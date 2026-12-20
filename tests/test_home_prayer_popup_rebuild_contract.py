@@ -80,12 +80,13 @@ class HomePrayerPopupRebuildContractTest(unittest.TestCase):
         self.assertIn("Suara Azan", self.popup)
         self.assertIn("Tes Suara", self.popup)
 
-    def test_all_five_existing_sound_choices_remain_available(self):
+    def test_all_four_sound_choices_remain_available(self):
         for token in (
-            "Azan.SOUND_MAKKAH", "Azan.SOUND_MADINAH", "Azan.SOUND_KLCC",
+            "Azan.SOUND_MAKKAH", "Azan.SOUND_MADINAH",
             "Azan.SOUND_CHIME", "Azan.SOUND_SILENT"
         ):
             self.assertIn(token, self.popup)
+        self.assertNotIn("SOUND_KLCC", self.popup)
 
     def test_compact_layout_is_measured_against_tv_safe_area_before_placement(self):
         self.assertIn("TvResponsiveLayout.safeInsetPx(root.getWidth())", self.popup)

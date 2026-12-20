@@ -285,9 +285,8 @@ final class PrayerPopup {
         }
         focusOrder.addAll(prayerSwitches);
         addPrayerPopupSpacing(rows);
-        String[] soundKeys = {Azan.SOUND_MAKKAH, Azan.SOUND_MADINAH,
-                Azan.SOUND_KLCC, Azan.SOUND_CHIME, Azan.SOUND_SILENT};
-        String[] soundLabels = {"Makkah", "Madinah", "KLCC", "Chime", "Senyap"};
+        String[] soundKeys = {Azan.SOUND_MAKKAH, Azan.SOUND_MADINAH, Azan.SOUND_CHIME, Azan.SOUND_SILENT};
+        String[] soundLabels = {"Makkah", "Madinah", "Chime", "Senyap"};
 
         LinearLayout masterRow = createPrayerPopupControlRow(
                 "Azan", "Notifikasi azan", "");

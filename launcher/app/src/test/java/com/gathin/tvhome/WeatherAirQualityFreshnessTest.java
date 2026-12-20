@@ -30,11 +30,11 @@ public class WeatherAirQualityFreshnessTest {
     }
 
     @Test
-    public void legacyJasCacheCannotSuppressCamsRefresh() {
+    public void freshAqiCacheForTheSamePlaceSkipsTheRefresh() {
         long now = 2_000_000L;
-        assertFalse(WeatherAirQuality.isAqiCacheFresh(true, true, now, now - 1_000L,
+        assertTrue(WeatherAirQuality.isAqiCacheFresh(true, now, now - 1_000L,
                 "-6.2088", "106.8456", -6.2088, 106.8456, INTERVAL));
-        assertTrue(WeatherAirQuality.isAqiCacheFresh(true, false, now, now - 1_000L,
+        assertFalse(WeatherAirQuality.isAqiCacheFresh(false, now, now - 1_000L,
                 "-6.2088", "106.8456", -6.2088, 106.8456, INTERVAL));
     }
 

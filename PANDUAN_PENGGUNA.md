@@ -207,8 +207,8 @@ keras, penyimpanan, jaringan, dan lama TV menyala, dibaca langsung dari TV saat 
   perhitungannya sendiri (sudut Subuh 20° dan Isya 18° seperti Kemenag), yang bisa berbeda beberapa menit. TV
   memeriksa lagi sendiri, paling cepat setiap 6 jam; tekan baris ini untuk memeriksa saat itu juga.
 - **Azan dan pengingat** (tab Layar Utama → Azan dan pengingat): kartu azan muncul di atas aplikasi apa pun dan
-  ditutup dengan OK atau Kembali. Pilih suaranya: Masjidil Haram (Makkah), Masjid Nabawi (Madinah), Masjid
-  As-Syakirin (KLCC), nada pendek, atau tanpa suara. Setiap waktu salat bisa dinyalakan atau dimatikan sendiri,
+  ditutup dengan OK atau Kembali. Pilih suaranya: Masjidil Haram (Makkah), Masjid Nabawi (Madinah), nada
+  pendek, atau tanpa suara. Setiap waktu salat bisa dinyalakan atau dimatikan sendiri,
   dan **Coba pengingat** memutar contohnya.
 - **Ayat dan doa harian**: berganti setiap hari, dengan terjemahan. Ayat tampil di dalam panel jadwal salat,
   jadi panel itu harus aktif.

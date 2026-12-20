@@ -43,14 +43,12 @@ class WeatherCacheLocationContractTest(unittest.TestCase):
 
 
     def test_refresh_freshness_is_scoped_to_the_selected_coordinates(self):
-        # Legacy APIMS/JAS payloads cannot satisfy the current US AQI/CAMS freshness contract.
         method = self.source.split("private static void syncInternal", 1)[1].split(
             "static boolean isCurrentRequest", 1
         )[0]
         self.assertIn("isCacheFresh(prefs.contains(KEY_WEATHER_JSON)", method)
         self.assertNotIn("isCacheFresh(prefs.contains(KEY_AQI_JSON)", method)
         self.assertIn("isAqiCacheFresh(prefs.contains(KEY_AQI_JSON)", method)
-        self.assertIn("prefs.getBoolean(KEY_AQI_IS_JAS, false)", method)
         self.assertIn("lat, lon, REFRESH_INTERVAL_MS", method)
 
     def test_weather_and_aqi_requests_cover_the_approved_v4_metrics(self):

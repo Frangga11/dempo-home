@@ -63,16 +63,15 @@ public class LocationAndLanguageTest {
     public void testWeeklyAyahTranslations() {
         WeeklyAyah.Ayah a = new WeeklyAyah.Ayah(
                 "فَاذْكُرُونِي أَذْكُرْكُمْ",
-                "Oleh itu ingatlah kamu kepada-Ku",
                 "So remember Me",
                 "Maka ingatlah kepada-Ku",
                 "2:152"
         );
 
-        assertEquals("Oleh itu ingatlah kamu kepada-Ku", a.translation("ms"));
+        assertEquals("Maka ingatlah kepada-Ku", a.translation("ms"));
         assertEquals("So remember Me", a.translation("en"));
         assertEquals("Maka ingatlah kepada-Ku", a.translation("id"));
         assertEquals("So remember Me", a.translation(true));
-        assertEquals("Oleh itu ingatlah kamu kepada-Ku", a.translation(false));
+        assertEquals("Maka ingatlah kepada-Ku", a.translation(false));
     }
 }

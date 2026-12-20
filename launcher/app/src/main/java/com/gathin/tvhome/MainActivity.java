@@ -6091,7 +6091,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
     }
 
     private void showAzanSoundDialog() {
-        String[] keys = {Azan.SOUND_MAKKAH, Azan.SOUND_MADINAH, Azan.SOUND_KLCC, Azan.SOUND_CHIME, Azan.SOUND_SILENT};
+        String[] keys = {Azan.SOUND_MAKKAH, Azan.SOUND_MADINAH, Azan.SOUND_CHIME, Azan.SOUND_SILENT};
         String current = Azan.getSoundChoice(this);
         SettingsSheet sheet = new SettingsSheet(this, R.drawable.ic_sound, getString(R.string.azan_sound_title),
                 getString(R.string.azan_sound_summary));

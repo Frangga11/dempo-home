@@ -120,11 +120,6 @@
     <string name="close_all_description">Tutup semua aplikasi terbaru</string>
     <string name="today_label">Hari ini</string>
 
-    <string name="weather_condition_clear">Cerah</string>
-    <string name="weather_condition_night">Malam Tenang</string>
-    <string name="weather_condition_storm">Ribut Petir</string>
-    <string name="weather_condition_rain">Hujan</string>
-    <string name="weather_condition_cloudy">Mendung</string>
 
     <string name="switch_user_title">Pilih Profil</string>
     <string name="switch_user_subtitle">Pilih profil yang akan digunakan pada perangkat ini</string>
@@ -173,15 +168,6 @@
     <string name="update_apk_missing">Berkas APK pembaruan tidak ditemukan.</string>
     <string name="install_update_error">Gagal memulai instalasi: %1$s</string>
 
-    <string name="weather_location_dialog_title">🌏 Lokasi &amp; Suasana Cuaca</string>
-    <string name="weather_mood_dialog_title">✨ Pilihan Suasana Latar Belakang</string>
-    <string name="weather_mood_selected">Suasana diatur ke: %1$s</string>
-    <string name="weather_mood_auto">Kembali ke data cuaca aktual (Otomatis)</string>
-    <string name="weather_region_picker_title">🌏 Pilih Negara / Kawasan Asia</string>
-    <string name="weather_region_selected">Kawasan dipilih: %1$s</string>
-    <string name="weather_no_stations">Tidak ada stasiun cuaca untuk %1$s</string>
-    <string name="weather_station_picker_title">📍 Pilih Kota / Stasiun (%1$s)</string>
-    <string name="weather_syncing">Menyelaraskan cuaca %1$s...</string>
     <string name="back_action">Kembali</string>
 
     <string name="now_playing_subtitle">Sedang diputar • %1$s</string>
@@ -434,15 +420,6 @@ adb shell pm disable-user --user 0 %1$s</string>
     <string name="one_hour_label">1 jam</string>
     <string name="minutes_label">%1$d menit</string>
     <string name="no_daily_ayah">Tidak ada ayat harian.</string>
-    <string name="weather_pick_city_station">📍 Pilih Kota / Stasiun (%1$s)</string>
-    <string name="weather_change_asia_region">🌏 Ganti Negara / Wilayah Asia (Default: Indonesia)</string>
-    <string name="weather_set_background_mood">✨ Atur Suasana Latar Cuaca (Cerah, Hujan, Badai, Malam)</string>
-    <string name="weather_set_sunny">☀️ Atur Cerah / Sunny (Pantulan surya, lens flare &amp; cahaya)</string>
-    <string name="weather_set_rain">🌧️ Atur Hujan / Rain (Tetesan hujan &amp; percikan air)</string>
-    <string name="weather_set_storm">⛈️ Atur Badai Petir / Thunderstorm (Kilat menyambar &amp; hujan)</string>
-    <string name="weather_set_cloudy">⛅ Atur Mendung / Cloudy (Awan berarak di langit)</string>
-    <string name="weather_set_night">🌙 Atur Malam / Night (Bintang berkelip &amp; sinar bulan)</string>
-    <string name="weather_restore_live">🔄 Kembali ke Cuaca Aktual (Otomatis)</string>
     <string name="switch_from_child_pin_prompt">Masukkan PIN orang tua untuk keluar dari Mode Anak dan beralih ke profil %1$s.</string>
     <string name="location_setup_subtitle">Di mana posisi TV ini? Waktu salat mengikuti zona, dan cuaca mengikuti kota utama.</string>
     <string name="location_setup_hint">OK: pilih  ·  Kembali: batalkan</string>
@@ -714,7 +691,6 @@ adb shell pm disable-user --user 0 %1$s</string>
     <string name="azan_sound_summary">Diputar bersama kartu pengingat.</string>
     <string name="azan_sound_makkah">Masjidil Haram, Makkah</string>
     <string name="azan_sound_madinah">Masjid Nabawi, Madinah</string>
-    <string name="azan_sound_klcc">Masjid As-Syakirin, KLCC</string>
     <string name="azan_sound_chime">Nada pendek</string>
     <string name="azan_sound_silent">Tanpa suara</string>
     <string name="azan_test_title">Coba pengingat</string>

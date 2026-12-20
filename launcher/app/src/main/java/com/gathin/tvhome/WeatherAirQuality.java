@@ -45,7 +45,6 @@ final class WeatherAirQuality {
     private static final String KEY_AQI_PARAM = "aqi_param";
     private static final String KEY_AQI_STATION_PLACE = "aqi_place";
     private static final String KEY_AQI_DATETIME = "aqi_datetime";
-    private static final String KEY_AQI_IS_JAS = "aqi_is_jas";
     private static final String KEY_LAST_UPDATE = "last_update";
     private static final String KEY_WEATHER_LAST_SUCCESS = "weather_last_success";
     private static final String KEY_AQI_LAST_SUCCESS = "aqi_last_success";
@@ -297,8 +296,7 @@ final class WeatherAirQuality {
                     prefs.getLong(KEY_WEATHER_LAST_SUCCESS, 0L),
                     prefs.getString(KEY_WEATHER_LAT, null), prefs.getString(KEY_WEATHER_LON, null),
                     lat, lon, REFRESH_INTERVAL_MS);
-            boolean aqiFresh = isAqiCacheFresh(prefs.contains(KEY_AQI_JSON),
-                    prefs.getBoolean(KEY_AQI_IS_JAS, false), now,
+            boolean aqiFresh = isAqiCacheFresh(prefs.contains(KEY_AQI_JSON), now,
                     prefs.getLong(KEY_AQI_LAST_SUCCESS, 0L),
                     prefs.getString(KEY_AQI_LAT, null), prefs.getString(KEY_AQI_LON, null),
                     lat, lon, REFRESH_INTERVAL_MS);
@@ -356,8 +354,7 @@ final class WeatherAirQuality {
                         edit.putBoolean(KEY_AQI_LAST_FAILED, true);
                     }
                     if (aqiJson != null) {
-                        edit.putString(KEY_AQI_STATION_PLACE, defaultPlace)
-                                .putBoolean(KEY_AQI_IS_JAS, false);
+                        edit.putString(KEY_AQI_STATION_PLACE, defaultPlace);
                     }
                     if (wJson != null || aqiJson != null) edit.putLong(KEY_LAST_UPDATE, completedAt);
                     edit.apply();
@@ -388,10 +385,10 @@ final class WeatherAirQuality {
      * A fresh timestamp is insufficient after a location change: the cached payload must
      * belong to the currently selected coordinates before it can suppress a refresh.
      */
-    static boolean isAqiCacheFresh(boolean hasCache, boolean legacyJasSource, long now,
+    static boolean isAqiCacheFresh(boolean hasCache, long now,
                                    long lastSuccess, String cachedLat, String cachedLon,
                                    double selectedLat, double selectedLon, long refreshIntervalMs) {
-        return !legacyJasSource && isCacheFresh(hasCache, now, lastSuccess, cachedLat, cachedLon,
+        return isCacheFresh(hasCache, now, lastSuccess, cachedLat, cachedLon,
                 selectedLat, selectedLon, refreshIntervalMs);
     }
 
@@ -438,9 +435,7 @@ final class WeatherAirQuality {
         double selectedLat = AppLocationManager.getLatitude(context);
         double selectedLon = AppLocationManager.getLongitude(context);
         if (!cacheMatchesLocation(prefs, KEY_WEATHER_LAT, KEY_WEATHER_LON, selectedLat, selectedLon)) weatherJson = null;
-        // APIMS/JAS index values are not interchangeable with the US AQI/CAMS cache contract.
-        boolean legacyJasCache = prefs.getBoolean(KEY_AQI_IS_JAS, false);
-        if (legacyJasCache || !cacheMatchesLocation(prefs, KEY_AQI_LAT, KEY_AQI_LON, selectedLat, selectedLon)) {
+        if (!cacheMatchesLocation(prefs, KEY_AQI_LAT, KEY_AQI_LON, selectedLat, selectedLon)) {
             aqiJson = null;
         }
         // Each half of the Home capsule has room for a few words: the icon carries the rest.
@@ -780,7 +775,7 @@ final class WeatherAirQuality {
                 return isEnglish ? "Overcast" : "Mendung";
             case 45:
             case 48:
-                return isEnglish ? "Fog / Haze" : "Kabut / Jerebu";
+                return isEnglish ? "Fog / Haze" : "Kabut / Asap";
             case 51:
             case 53:
             case 55:

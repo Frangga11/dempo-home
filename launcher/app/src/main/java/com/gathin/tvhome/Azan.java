@@ -20,8 +20,8 @@ import java.util.Calendar;
  * that is switched on, worked out from the stored regional prayer timetable; Home sets it again each time it comes
  * to the front, and the alarm sets the one after. Nothing runs in between.
  *
- * The recording is the theme's azan.mp3 when there is one, else the call to prayer recorded at Masjid
- * KLCC (Internet Archive "AzanZhurMasjidKlcc", CC0), fetched once and kept.
+ * The recording is the theme's azan.mp3 when there is one, else the chosen call to prayer (Makkah or Madinah,
+ * Internet Archive), fetched once and kept.
  */
 final class Azan {
     private static final String TAG = "TvHome.Azan";
@@ -31,18 +31,14 @@ final class Azan {
 
     static final String SOUND_MAKKAH = "makkah";
     static final String SOUND_MADINAH = "madinah";
-    static final String SOUND_KLCC = "klcc";
     static final String SOUND_CHIME = "chime";
     static final String SOUND_SILENT = "silent";
 
     private static final String SOURCE_MAKKAH = "https://archive.org/download/full-madinah.mp3/full-makkah.mp3.mp3";
     private static final String SOURCE_MADINAH = "https://archive.org/download/full-madinah.mp3/full-madinah.mp3.mp3";
-    private static final String SOURCE_KLCC = "https://archive.org/download/AzanZhurMasjidKlcc/CallToPrayer.mp3";
 
     /** An alarm delivered this late (the TV was asleep) is let go rather than played out of time. */
     static final long LATE_MS = 2 * 60 * 1000L;
-    /** Where the azan itself begins in the KLCC recording (before it: birds and the park). */
-    static final int KLCC_START_MS = 12_000;
 
     private Azan() {
     }
@@ -64,7 +60,15 @@ final class Azan {
     }
 
     static String getSoundChoice(Context ctx) {
-        return prefs(ctx).getString("sound_choice", SOUND_MAKKAH);
+        String choice = prefs(ctx).getString("sound_choice", SOUND_MAKKAH);
+        if ("klcc".equals(choice)) {
+            // The Kuala Lumpur recording is no longer offered: move to Makkah and free its space.
+            prefs(ctx).edit().putString("sound_choice", SOUND_MAKKAH).apply();
+            //noinspection ResultOfMethodCallIgnored
+            new File(ctx.getFilesDir(), "azan-klcc.mp3").delete();
+            return SOUND_MAKKAH;
+        }
+        return choice;
     }
 
     static void setSoundChoice(Context ctx, String choice) {
@@ -73,7 +77,6 @@ final class Azan {
 
     static String soundLabel(Context ctx, String choice) {
         int label = SOUND_MADINAH.equals(choice) ? R.string.azan_sound_madinah
-                : SOUND_KLCC.equals(choice) ? R.string.azan_sound_klcc
                 : SOUND_CHIME.equals(choice) ? R.string.azan_sound_chime
                 : SOUND_SILENT.equals(choice) ? R.string.azan_sound_silent : R.string.azan_sound_makkah;
         return LocaleContext.wrap(ctx).getString(label);
@@ -140,7 +143,6 @@ final class Azan {
     static File recording(Context ctx, String soundKey) {
         String targetName = "azan-makkah.mp3";
         if (SOUND_MADINAH.equals(soundKey)) targetName = "azan-madinah.mp3";
-        else if (SOUND_KLCC.equals(soundKey)) targetName = "azan-klcc.mp3";
 
         File dir = Config.dir(ctx);
         if (dir != null) {
@@ -183,9 +185,6 @@ final class Azan {
             if (SOUND_MADINAH.equals(soundKey)) {
                 url = SOURCE_MADINAH;
                 fileName = "azan-madinah.mp3";
-            } else if (SOUND_KLCC.equals(soundKey)) {
-                url = SOURCE_KLCC;
-                fileName = "azan-klcc.mp3";
             }
             File dest = new File(app.getFilesDir(), fileName);
             if (dest.exists() && dest.length() > 100_000) {
@@ -267,10 +266,10 @@ final class Azan {
             String channelId = "azan_alarm_channel";
             android.app.NotificationChannel channel = new android.app.NotificationChannel(
                     channelId,
-                    "Waktu Solat & Azan TV",
+                    "Waktu Salat & Azan",
                     android.app.NotificationManager.IMPORTANCE_HIGH
             );
-            channel.setDescription("Notifikasi dan popup waktu solat / azan terapung");
+            channel.setDescription("Pemberitahuan dan kartu azan saat waktu salat tiba");
             channel.setLockscreenVisibility(android.app.Notification.VISIBILITY_PUBLIC);
             channel.setBypassDnd(true);
             nm.createNotificationChannel(channel);
@@ -281,11 +280,11 @@ final class Azan {
                     azanIntent,
                     PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
             );
-            String prayerName = (prayer >= 0 && prayer < PrayerTimes.NAMES.length) ? PrayerTimes.NAMES[prayer] : "Solat";
+            String prayerName = (prayer >= 0 && prayer < PrayerTimes.NAMES.length) ? PrayerTimes.NAMES[prayer] : "Salat";
             android.app.Notification.Builder builder = new android.app.Notification.Builder(ctx, channelId)
                     .setSmallIcon(R.drawable.ic_azan)
                     .setContentTitle("🕌 Masuk Waktu " + prayerName)
-                    .setContentText("Peringatan Waktu Solat")
+                    .setContentText("Pengingat Waktu Salat")
                     .setCategory(android.app.Notification.CATEGORY_ALARM)
                     .setVisibility(android.app.Notification.VISIBILITY_PUBLIC)
                     .setFullScreenIntent(pi, true)
