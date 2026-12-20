@@ -5665,11 +5665,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
                 months = new String[]{"JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"};
                 break;
             case AppLanguage.LANG_ID:
-                months = new String[]{"JAN", "FEB", "MAR", "APR", "MEI", "JUN", "JUL", "AGU", "SEP", "OKT", "NOV", "DES"};
-                break;
-            case AppLanguage.LANG_MS:
             default:
-                months = new String[]{"JAN", "FEB", "MAC", "APR", "MEI", "JUN", "JUL", "OGO", "SEP", "OKT", "NOV", "DIS"};
+                months = new String[]{"JAN", "FEB", "MAR", "APR", "MEI", "JUN", "JUL", "AGU", "SEP", "OKT", "NOV", "DES"};
                 break;
         }
         String mStr = (month >= 0 && month < 12) ? months[month] : "";

@@ -717,7 +717,7 @@ final class PrayerTimes {
             int day = h.get(java.time.temporal.ChronoField.DAY_OF_MONTH);
             int month = h.get(java.time.temporal.ChronoField.MONTH_OF_YEAR);
             int year = h.get(java.time.temporal.ChronoField.YEAR);
-            String lang = context != null ? AppLanguage.getLanguage(context) : AppLanguage.LANG_MS;
+            String lang = context != null ? AppLanguage.getLanguage(context) : AppLanguage.LANG_ID;
             String[] months;
             switch (lang) {
                 case AppLanguage.LANG_EN:
@@ -728,18 +728,11 @@ final class PrayerTimes {
                     };
                     break;
                 case AppLanguage.LANG_ID:
+                default:
                     months = new String[]{
                         "Muharram", "Safar", "Rabiul Awal", "Rabiul Akhir",
                         "Jumadil Awal", "Jumadil Akhir", "Rajab", "Sya'ban",
                         "Ramadhan", "Syawal", "Zulkaidah", "Zulhijjah"
-                    };
-                    break;
-                case AppLanguage.LANG_MS:
-                default:
-                    months = new String[]{
-                        "Muharram", "Safar", "Rabiulawal", "Rabiulakhir",
-                        "Jamadilawal", "Jamadilakhir", "Rejab", "Syaaban",
-                        "Ramadan", "Syawal", "Zulkaedah", "Zulhijjah"
                     };
                     break;
             }
