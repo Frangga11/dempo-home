@@ -1090,4 +1090,10 @@ adb shell pm disable-user --user 0 %1$s</string>
     <string name="weather_ticker_lead">Prakiraan besok:</string>
     <string name="weather_ticker_body">tertinggi %1$s / terendah %2$s · peluang hujan %3$s</string>
     <string name="weather_ticker_sun">Terbit %1$s · terbenam %2$s</string>
+    <string name="prayer_source_title">Sumber jadwal salat</string>
+    <string name="prayer_source_summary">Kemenag RI, atau dihitung di TV bila belum terbit.</string>
+    <string name="prayer_source_kemenag">Kemenag RI %1$d</string>
+    <string name="prayer_source_calculated">Dihitung di TV</string>
+    <string name="prayer_source_checking">Memeriksa jadwal Kemenag…</string>
+    <string name="prayer_source_loaded">Jadwal Kemenag RI %1$d dimuat.</string>
 </resources>

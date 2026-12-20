@@ -1179,6 +1179,20 @@ public final class ModernSettingsDialog {
                             return place == null || place.town == null ? "" : place.town;
                         },
                         () -> activity.startActivity(new Intent(activity, LocationActivity.class))));
+                // Which schedule is on screen: Kemenag's own, or the TV's calculation when Kemenag's year is not out.
+                rightContent.addView(buildCardRow(activity, density, outfit, "prayer.source",
+                        activity.getString(R.string.prayer_source_title),
+                        activity.getString(R.string.prayer_source_summary),
+                        () -> PrayerTimes.sourceLabel(activity),
+                        () -> {
+                            TvFeedback.show(activity, R.string.prayer_source_checking, Toast.LENGTH_SHORT);
+                            PrayerTimes.sync(activity, () -> {
+                                if (PrayerTimes.isUsingOfficialKemenagSchedule(activity)) {
+                                    TvFeedback.show(activity, activity.getString(R.string.prayer_source_loaded,
+                                            PrayerTimes.calendar(activity).get(java.util.Calendar.YEAR)), Toast.LENGTH_SHORT);
+                                }
+                            });
+                        }));
 
                 addSectionHeader(rightContent, outfit, activity.getString(R.string.settings_section_app));
                 rightContent.addView(buildCardRow(activity, density, outfit, "general.language",
@@ -1988,6 +2002,8 @@ public final class ModernSettingsDialog {
 
         addSearchEntry(entries, "prayer.location", TAB_GENERAL,
                 activity.getString(R.string.location_prayer_title), activity.getString(R.string.location_prayer_summary));
+        addSearchEntry(entries, "prayer.source", TAB_GENERAL,
+                activity.getString(R.string.prayer_source_title), activity.getString(R.string.prayer_source_summary));
         addSearchEntry(entries, "prayer.azan", TAB_HOME_SCREEN,
                 activity.getString(R.string.azan_settings_row_title), activity.getString(R.string.azan_settings_row_summary));
         addSearchEntry(entries, "prayer.panel", TAB_HOME_SCREEN,

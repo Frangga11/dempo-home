@@ -1862,7 +1862,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
         updateLocationPill();
         updateHomeTabIndicator();
         Location.Zone chosenPlace = Location.chosen(this);
-        String zoneCode = (chosenPlace != null) ? chosenPlace.code : "WLY01";
+        String zoneCode = (chosenPlace != null) ? chosenPlace.code : "ID_PGA";
         Azan.schedule(this, zoneCode);
         Azan.fetch(this);
         NowPlayingManager.updateCurrentMedia(this);

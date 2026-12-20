@@ -1094,4 +1094,10 @@ adb shell pm disable-user --user 0 %1$s</string>
     <string name="weather_ticker_lead">Tomorrow:</string>
     <string name="weather_ticker_body">high %1$s / low %2$s · rain chance %3$s</string>
     <string name="weather_ticker_sun">Sunrise %1$s · sunset %2$s</string>
+    <string name="prayer_source_title">Prayer times source</string>
+    <string name="prayer_source_summary">Kemenag RI, else calculated on the TV.</string>
+    <string name="prayer_source_kemenag">Kemenag RI %1$d</string>
+    <string name="prayer_source_calculated">Calculated on the TV</string>
+    <string name="prayer_source_checking">Checking the Kemenag schedule…</string>
+    <string name="prayer_source_loaded">Kemenag RI %1$d schedule loaded.</string>
 </resources>

@@ -258,6 +258,14 @@ final class PrayerTimes {
         }
     }
 
+    /** What the prayer times on screen come from right now, for the settings row: "Kemenag RI 2026" or calculated. */
+    static String sourceLabel(Context context) {
+        if (isUsingOfficialKemenagSchedule(context)) {
+            return context.getString(R.string.prayer_source_kemenag, calendar(context).get(Calendar.YEAR));
+        }
+        return context.getString(R.string.prayer_source_calculated);
+    }
+
     private static TimeZone getPrayerTimeZone(Context context) {
         String zone = getActiveZone(context);
         if (zone != null && zone.startsWith("ID_")) {
