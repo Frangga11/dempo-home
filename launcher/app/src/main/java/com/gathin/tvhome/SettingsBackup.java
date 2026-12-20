@@ -107,7 +107,7 @@ final class SettingsBackup {
                 .put("stores", stores);
     }
 
-    private static JSONArray typed(Object value) {
+    private static JSONArray typed(Object value) throws JSONException {
         if (value instanceof String) return new JSONArray().put("s").put(value);
         if (value instanceof Boolean) return new JSONArray().put("b").put(value);
         if (value instanceof Integer) return new JSONArray().put("i").put(value);
