@@ -52,7 +52,7 @@ names (never their values).
 
 ## 3. Publish a release
 
-Pushing a version tag (`v0.5.0`, `v0.6.0`, ...) runs **Signed release APK**. It runs the unit tests, builds,
+Pushing a version tag (`v1.0.0`, `v1.1.0`, ...) runs **Signed release APK**. It runs the unit tests, builds,
 signs with the release key, refuses an APK signed with the test key, and attaches `Dempo-Home-<version>.apk`
 (and its SHA-256) to a **draft** GitHub Release. A draft is visible only to the repository's owner and
 collaborators: download the APK from it and share the file with the people it is meant for. Dempo Home is not

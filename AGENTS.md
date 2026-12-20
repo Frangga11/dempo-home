@@ -156,7 +156,7 @@ Written so that any model can follow it to the letter:
 - Configure in `launcher/app/src/main/res/values/config.xml`, or better with a theme (step 6): ask which four
   apps go in the dock and in what order, using the package names from `pm list packages -3`.
 - Build: `cd launcher && ./gradlew testReleaseUnitTest assembleRelease`. CI reports the APK's size.
-- **Check**: `launcher/app/build/outputs/apk/release/app-release.apk` exists (about 3.4 MB for 0.5.0: the
+- **Check**: `launcher/app/build/outputs/apk/release/app-release.apk` exists (about 3.4 MB for 1.0.0: the
   fonts, sound packs and built-in Pagar Alam wallpapers are inside it).
 - Or skip the build: download the signed `Dempo-Home-<version>.apk` from the repository's Releases page.
 
