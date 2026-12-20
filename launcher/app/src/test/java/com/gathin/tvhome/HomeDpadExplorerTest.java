@@ -210,8 +210,9 @@ public class HomeDpadExplorerTest {
         if (list != null) {
             RecyclerView.ViewHolder holder = list.findContainingViewHolder(v);
             int pos = holder == null ? -1 : holder.getBindingAdapterPosition();
-            return idName(list) + "[" + pos + "]";
+            return listName(list) + "[" + pos + "]";
         }
+        if (v instanceof RecyclerView) return listName((RecyclerView) v);
         return idName(v);
     }
 
@@ -224,7 +225,28 @@ public class HomeDpadExplorerTest {
             }
         }
         Object tag = v.getTag();
-        return v.getClass().getSimpleName() + (tag instanceof String ? "(" + tag + ")" : "@" + Integer.toHexString(System.identityHashCode(v)));
+        if (tag instanceof String) return v.getClass().getSimpleName() + "(" + tag + ")";
+        for (Object p = v.getParent(); p instanceof View; p = ((View) p).getParent()) {
+            View pv = (View) p;
+            if (pv.getId() != View.NO_ID) return idName(pv) + "/" + v.getClass().getSimpleName();
+        }
+        return v.getClass().getSimpleName();
+    }
+
+    private String listName(RecyclerView list) {
+        try {
+            if (list == field("dockRecycler")) return "dock";
+            if (list == field("grid")) return "grid";
+        } catch (Exception ignored) {
+            // fall back to the view's own name
+        }
+        if (list.getId() != View.NO_ID) return idName(list);
+        // A list inside a card or popup: name it by the nearest parent with an id.
+        for (Object p = list.getParent(); p instanceof View; p = ((View) p).getParent()) {
+            View pv = (View) p;
+            if (pv.getId() != View.NO_ID) return idName(pv) + "/" + list.getClass().getSimpleName();
+        }
+        return list.getClass().getSimpleName();
     }
 
     private RecyclerView containingList(View v) {
@@ -305,7 +327,19 @@ public class HomeDpadExplorerTest {
         ((ViewGroup) home.findViewById(R.id.root)).offsetDescendantRectToMyCoords(focused, r);
         float dx = Math.abs(r.exactCenterX() - (shape[0] + shape[2]) / 2f);
         float dy = Math.abs(r.exactCenterY() - (shape[1] + shape[3]) / 2f);
-        return dx > 4f || dy > 4f ? "glass cursor is off the focused card by " + Math.round(dx) + "," + Math.round(dy) + " px" : null;
+        if (dx <= 4f && dy <= 4f) return null;
+        frames(90); // a slow glide still lands; a stuck one does not
+        View still = home.getCurrentFocus();
+        float[] later = new float[5];
+        glider.copyVisualBounds(later);
+        Rect r2 = new Rect(0, 0, still.getWidth(), still.getHeight());
+        ((ViewGroup) home.findViewById(R.id.root)).offsetDescendantRectToMyCoords(still, r2);
+        float dx2 = Math.abs(r2.exactCenterX() - (later[0] + later[2]) / 2f);
+        float dy2 = Math.abs(r2.exactCenterY() - (later[1] + later[3]) / 2f);
+        return "glass cursor is off the focused card by " + Math.round(dx) + "," + Math.round(dy)
+                + " px (card centre x " + Math.round(r.exactCenterX()) + ", cursor x " + Math.round((shape[0] + shape[2]) / 2f)
+                + "); 1.5 s later " + Math.round(dx2) + "," + Math.round(dy2) + " px (card x " + Math.round(r2.exactCenterX())
+                + ", cursor x " + Math.round((later[0] + later[2]) / 2f) + ", focus " + name(still) + ")";
     }
 
     @SuppressWarnings("unchecked")

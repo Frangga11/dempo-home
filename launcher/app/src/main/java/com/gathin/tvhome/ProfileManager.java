@@ -107,8 +107,32 @@ public final class ProfileManager {
 
     private ProfileManager() {}
 
+    /**
+     * Finished round avatars, by picture and size. A phone photo is kept at full size and Home redraws its avatar
+     * every time it comes back, so without this the photo was decoded again on the main thread on each return.
+     */
+    private static final android.util.LruCache<String, Bitmap> AVATARS =
+            new android.util.LruCache<String, Bitmap>(4 * 1024 * 1024) {
+                @Override protected int sizeOf(String key, Bitmap value) {
+                    return value.getByteCount();
+                }
+            };
+
+    private static Drawable cached(Context context, String key) {
+        Bitmap bitmap = key == null ? null : AVATARS.get(key);
+        return bitmap == null ? null : new BitmapDrawable(context.getResources(), bitmap);
+    }
+
+    private static Drawable remember(Context context, String key, Bitmap output) {
+        if (key != null) AVATARS.put(key, output);
+        return new BitmapDrawable(context.getResources(), output);
+    }
+
     public static Drawable getCircularAvatarDrawable(Context context, int avatarIndex, int sizePx, boolean isChild) {
         if (context == null || sizePx <= 0) return null;
+        String key = "builtin|" + avatarIndex + "|" + sizePx + "|" + isChild;
+        Drawable known = cached(context, key);
+        if (known != null) return known;
         try {
             int resId = getAvatarResId(avatarIndex);
             Bitmap src = BitmapFactory.decodeResource(context.getResources(), resId);
@@ -137,7 +161,7 @@ public final class ProfileManager {
             ringPaint.setColor(isChild ? 0xFFF59E0B : 0xF2FFFFFF);
             canvas.drawCircle(radius, radius, radius - inset / 2f, ringPaint);
 
-            return new BitmapDrawable(context.getResources(), output);
+            return remember(context, key, output);
         } catch (Exception e) {
             return null;
         }
@@ -159,6 +183,11 @@ public final class ProfileManager {
                 File photo = new File(profile.customAvatarPath);
                 if (isPrivateAvatarFile(avatarDir, photo) && photo.getCanonicalFile().isFile()
                         && photo.getCanonicalFile().length() > 0) {
+                    File canonical = photo.getCanonicalFile();
+                    String key = "photo|" + canonical.getPath() + "|" + canonical.lastModified() + "|"
+                            + canonical.length() + "|" + sizePx + "|" + isChild;
+                    Drawable known = cached(context, key);
+                    if (known != null) return known;
                     BitmapFactory.Options bounds = new BitmapFactory.Options();
                     bounds.inJustDecodeBounds = true;
                     BitmapFactory.decodeFile(photo.getAbsolutePath(), bounds);
@@ -212,7 +241,7 @@ public final class ProfileManager {
                             // The rim takes the photo's own strongest colour; amber still marks a child.
                             ring.setColor(isChild ? 0xFFF59E0B : rimColour(output));
                             canvas.drawCircle(radius, radius, radius - inset / 2f, ring);
-                            return new BitmapDrawable(context.getResources(), output);
+                            return remember(context, key, output);
                         }
                     }
                 }
