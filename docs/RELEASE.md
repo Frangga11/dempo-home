@@ -52,12 +52,22 @@ names (never their values).
 
 ## 3. Publish a release
 
-Pushing a version tag (`v1.0.0`, `v1.1.0`, ...) runs **Signed release APK**. It runs the unit tests, builds,
-signs with the release key, refuses an APK signed with the test key, and attaches `Dempo-Home-<version>.apk`
-(and its SHA-256) to a **draft** GitHub Release. A draft is visible only to the repository's owner and
-collaborators: download the APK from it and share the file with the people it is meant for. Dempo Home is not
-published for everyone, because its console sound packs are recordings it has no licence to distribute. Raise `versionCode` and `versionName` in
-`launcher/app/build.gradle` before each release.
+The simplest way, from a phone: on the repository's **Releases** page choose **Draft a new release**, type the new
+tag (`v1.0.0`, `v1.1.0`, ...: a lowercase `v`, no spaces) as **Create new tag on publish**, target `main`, write the
+title and notes, and press **Publish release**. The new tag runs **Signed release APK**: it runs the unit tests,
+builds, signs with the release key, refuses an APK signed with the test key, and attaches `Dempo-Home-<version>.apk`
+(and its SHA-256) to that release within about ten minutes. Until then the release is public without its APK.
+The download link is then `https://github.com/Frangga11/dempo-home/releases/download/v<version>/Dempo-Home-<version>.apk`.
+
+Pushing the tag yourself (`git tag v1.1.0 && git push origin v1.1.0`) instead makes the workflow create a **draft**
+release with the APK already attached; publish it from the Releases page when you are ready.
+
+Releases are public: anyone with the link can download the APK. That includes the console sound packs, which
+Dempo Home has no licence to distribute (see THIRD_PARTY_NOTICES.md); the owner chose to publish anyway, and a
+copyright claim could take the release, or the whole repository, offline.
+
+Raise `versionCode` (by one) and `versionName` in `launcher/app/build.gradle` before each release, and keep
+`release/version.json` in step with them.
 
 ## Moving a TV from a test build to the release
 

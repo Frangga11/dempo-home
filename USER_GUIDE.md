@@ -188,7 +188,7 @@ above them.
 | **Tampilan** (Appearance) | Wallpaper collection, automatic change, own photos, glass effect, icon animation and glow, weather animation |
 | **Layar Siaga** (Standby) | Automatic standby screen, widget shape and position, family photos, Android screensaver and screen-off settings |
 | **Perangkat TV** (TV device) | Default launcher, Home button service, Input button service, notification access (music titles), launcher sounds and their volume, turning off and restarting the TV, clearing cache |
-| **Umum** (General) | TV location, language, updates, TV specifications, remote tips, Android settings |
+| **Umum** (General) | TV location, prayer times source, language, updates, TV specifications, remote tips, Android settings |
 
 **Glass effect** (Appearance tab): when off, the capsules, Dock and popups become plain dark panels, with more
 contrast and lighter on the TV. Useful for eyes that no longer see as sharply.
@@ -202,7 +202,12 @@ hardware, storage, network and uptime, read from the TV when opened.
 ## 8. Prayer times, azan and the daily verse
 
 - **Prayer times**: the five prayers plus sunrise. For Kota Pagar Alam they come from the official **Kemenag RI**
-  (Indonesian Ministry of Religious Affairs) schedule; elsewhere they are calculated on the TV from the location.
+  (Indonesian Ministry of Religious Affairs) schedule, a year at a time; elsewhere they are calculated on the TV
+  from the location.
+- **Sumber jadwal salat** (Prayer times source, General tab): shows which schedule is in use, **Kemenag RI** with
+  its year, or **Calculated on the TV**. Early in a year Kemenag's new schedule is often not out yet; until it is,
+  the TV uses its own calculation (Fajr 20° and Isha 18°, as Kemenag does), which can differ by a few minutes.
+  The TV checks again by itself, at most every 6 hours; press the row to check right away.
 - **Azan and reminders** (Home screen tab → Azan dan pengingat): the azan card shows over any app and closes
   with OK or Back. Pick its sound: Masjidil Haram (Makkah), Masjid Nabawi (Madinah), Masjid As-Syakirin (KLCC),
   a short tone, or silent. Each prayer can be switched on or off on its own, and **Coba pengingat** (Try the

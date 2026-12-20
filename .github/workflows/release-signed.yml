@@ -1,7 +1,8 @@
 name: Signed release APK
 
-# Builds the APK with the owner's release key and attaches it, as a direct .apk download, to a DRAFT GitHub
-# Release: only the owner can see or download it, and shares the file with the people it is meant for. It runs only when the owner pushes a version tag (v1.0.0, v1.1.0, ...) or starts it by hand.
+# Builds the APK with the owner's release key and attaches it, as a direct .apk download, to the GitHub Release
+# of a version tag (v1.0.0, v1.1.0, ...). If the owner published that release from the Releases page, the APK is
+# added to it; if the tag was pushed on its own, a draft release is created for the owner to publish.
 # The key comes from the repository's Actions secrets; it is written to the runner's temporary folder for the
 # build, never printed, never uploaded, and removed when the job ends. See docs/RELEASE.md.
 
