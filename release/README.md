@@ -4,8 +4,8 @@ APK Dempo Home **tidak disimpan di folder ini**. Setiap versi dibangun dan ditan
 oleh GitHub Actions, lalu dilampirkan ke halaman
 [Releases](https://github.com/Frangga11/dempo-home/releases) sebagai file `.apk` yang bisa langsung diunduh.
 
-- Versi 0.5.0: `https://github.com/Frangga11/dempo-home/releases/download/v0.5.0/Dempo-Home-0.5.0.apk`
-  (link ini aktif setelah tag `v0.5.0` dibuat dan workflow rilis selesai).
+- Versi 1.0.0: `https://github.com/Frangga11/dempo-home/releases/download/v1.0.0/Dempo-Home-1.0.0.apk`
+  (link ini aktif setelah tag `v1.0.0` dibuat dan workflow rilis selesai).
 - Paket: `id.dempo.home`, Android 8.0 atau lebih baru.
 - Cara memasang ada di [README](../README.md#pemasangan); cara membuat rilis ada di
   [docs/RELEASE.md](../docs/RELEASE.md).

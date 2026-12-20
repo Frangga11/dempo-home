@@ -28,7 +28,7 @@ import java.util.Set;
  */
 final class PlaceSearch {
     private static final String TAG = "PlaceSearch";
-    private static final String AGENT = "DempoHome/0.5 (Android TV launcher; https://github.com/Frangga11/dempo-home)";
+    private static final String AGENT = "DempoHome/1.0 (Android TV launcher; https://github.com/Frangga11/dempo-home)";
     private static long lastSearch;
 
     /** Address parts, smallest first, that tell the place apart: desa or kelurahan, kecamatan, kota or kabupaten. */
