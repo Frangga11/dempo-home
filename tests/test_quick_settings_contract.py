@@ -3,11 +3,13 @@ from pathlib import Path
 import re
 import unittest
 
+from home_source import home_source
+
 
 ROOT = Path(__file__).resolve().parents[1]
 JAVA = ROOT / "launcher/app/src/main/java/com/gathin/tvhome"
 RES = ROOT / "launcher/app/src/main/res"
-MAIN = (JAVA / "MainActivity.java").read_text(encoding="utf-8")
+MAIN = home_source()
 DIALOG = (JAVA / "QuickSettingsDialog.java").read_text(encoding="utf-8")
 GRAPH = (JAVA / "QuickSettingsFocusGraph.java").read_text(encoding="utf-8")
 MANIFEST = (ROOT / "launcher/app/src/main/AndroidManifest.xml").read_text(encoding="utf-8")
@@ -180,10 +182,10 @@ class QuickSettingsContractTest(unittest.TestCase):
         self.assertIn("@Override public void openInputs() {", MAIN)
         self.assertIn("showInputs();", MAIN)
         self.assertIn("void showInputs()", MAIN)
-        self.assertIn("TvInputManager tim = (TvInputManager) getSystemService(TV_INPUT_SERVICE);", MAIN)
+        self.assertIn("TvInputManager tim = (TvInputManager) home.getSystemService(Context.TV_INPUT_SERVICE);", MAIN)
         self.assertIn("TvContract.buildChannelUriForPassthroughInput(inputId)", MAIN)
         self.assertIn("private void openInput(String inputId)", MAIN)
-        self.assertIn("private void openSourcePanel()", MAIN)
+        self.assertIn("void openSourcePanel()", MAIN)
         self.assertIn("QuickSettingsFocusGraph.INPUT", DIALOG)
         self.assertIn("getString(R.string.input_external_tv_title)", MAIN)
         self.assertIn("R.string.input_external_tv_hint", MAIN)

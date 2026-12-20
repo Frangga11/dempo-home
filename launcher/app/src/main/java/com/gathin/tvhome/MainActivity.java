@@ -123,10 +123,10 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
     /** Tiles per row and dock slots (res/values/config.xml, columns). Set in onCreate. */
     static int COLUMNS = 4;
     private static final long MINUTE_MS = 60_000L;
-    private String liveTvPkg;
+    String liveTvPkg;
     private String liveTvAction;
-    private String inputAction;
-    private String sourcePanelService;
+    String inputAction;
+    String sourcePanelService;
     private String sourcePanelAction;
 
     private AppAdapter adapter;
@@ -189,7 +189,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
     private float islamicShelfBottomAnchor = Float.NaN;
     private boolean homeShelfAnchorReady;
     private int homeShelfAnchorRetryCount;
-    private View btnInputs;
+    View btnInputs;
     private TextView btnWifi;
     private View btnAssistant;
     private View btnCandyBox;
@@ -274,7 +274,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
     private WeatherBackgroundView weatherOverlayView;
     String testWeatherOverride = null;
     /** The theme's settings, kept from onCreate. */
-    private Config config;
+    Config config;
     private boolean screensaverActive = false;
     private StandbyCoordinator standbyCoordinator;
     private View screensaverView;
@@ -7281,7 +7281,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
     private boolean hasInputs;
 
     /** The Live TV app's launch intent: its leanback entry point, or the configured action if it has none. */
-    private Intent liveTvIntent() {
+    Intent liveTvIntent() {
         if (liveTvPkg.isEmpty()) return null;
         Intent i = getPackageManager().getLeanbackLaunchIntentForPackage(liveTvPkg);
         if (i != null || liveTvAction.isEmpty()) return i;
@@ -7290,7 +7290,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
     }
 
     /** The TV's own source-selection panel, for TVs that have no TvInputManager (TCL Android TV 9). */
-    private void openSourcePanel() {
+    void openSourcePanel() {
         Intent i = new Intent(sourcePanelAction);
         ComponentName c = ComponentName.unflattenFromString(sourcePanelService);
         if (c != null) i.setComponent(c);
@@ -7301,11 +7301,11 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
         }
     }
 
-    private void openSystemSettings(Intent intent) {
+    void openSystemSettings(Intent intent) {
         SystemSettingsAccess.open(this, intent);
     }
 
-    private void open(Intent i) {
+    void open(Intent i) {
         tryOpen(i);
     }
 
@@ -7321,177 +7321,14 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
         }
     }
 
-    /** Switches to a passthrough input (HDMI, AV). The standard way is ACTION_VIEW on its channel URI,
-     *  which the Live TV app handles; where nothing takes that, the configured `input_action` is sent
-     *  with the same URI instead (XGIMI's HDMI player only answers com.xgimi.action.hdmiPlayer). */
-    private void openInput(String inputId) {
-        Uri uri = TvContract.buildChannelUriForPassthroughInput(inputId);
-        Intent view = new Intent(Intent.ACTION_VIEW).setDataAndType(uri, "vnd.android.cursor.item/channel")
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-        try {
-            startActivity(view);
-            return;
-        } catch (ActivityNotFoundException e) {
-            if (inputAction.isEmpty()) {
-                TvFeedback.show(this, R.string.not_available, Toast.LENGTH_SHORT);
-                return;
-            }
-        }
-        open(new Intent(inputAction).setDataAndType(uri, "vnd.android.cursor.item/channel"));
-    }
-
     /** The glass menu while one is open (Inputs, or an app's), and what it opened from. */
     View openMenu;
     View menuAnchor;
     Runnable menuReturnAction;
     private final int[] menuAt = new int[2], menuGliderAt = new int[2];
 
-    /**
-     * Menu under the Inputs pill: HDMI ports (with connection state), AV and Live TV. It is drawn in
-     * Home's own window rather than a popup window of its own: a new window takes about a quarter of
-     * a second to reach the screen on this TV, so the selection could not glide out of the pill into
-     * it. Here Home's own focus shape glides from the pill to the first row, the way it glides into
-     * the dock's tray, and the menu's glass paints it over itself.
-     */
     void showInputs() {
-        if (openMenu != null) return;
-        SoundEffects.playSelect();
-        View anchor = btnInputs;
-        if (anchor == null || !anchor.isShown() || anchor.getWidth() == 0 || anchor.getHeight() == 0) {
-            // Streaming sticks may expose no local TV inputs, so the header Input pill is hidden.
-            // Keep the Quick Settings tile and remote shortcut useful by anchoring to Settings.
-            View settingsAnchor = findViewById(R.id.btnSettings);
-            if (settingsAnchor != null && settingsAnchor.isShown()
-                    && settingsAnchor.getWidth() > 0 && settingsAnchor.getHeight() > 0) {
-                anchor = settingsAnchor;
-            } else {
-                anchor = findViewById(R.id.btnHome);
-            }
-        }
-        if (anchor == null || !anchor.isShown()) {
-            TvFeedback.show(this, R.string.not_available, Toast.LENGTH_SHORT);
-            return;
-        }
-        // The rows are gathered first, then shown as the home popups are: Quick Settings' glass and cursor.
-        LinearLayout rows = new LinearLayout(this);
-        rows.setOrientation(LinearLayout.VERTICAL);
-        AlertDialog[] inputsDialog = new AlertDialog[1];
-        Runnable close = () -> {
-            if (inputsDialog[0] != null) inputsDialog[0].dismiss();
-        };
-        TvInputManager tim = (TvInputManager) getSystemService(TV_INPUT_SERVICE);
-        boolean sawNonHdmi = false;
-        String tunerId = null;
-        boolean tunerIsHw = false;
-        if (tim != null) {
-            List<TvInputInfo> inputs = new ArrayList<>(tim.getTvInputList());
-            // HDMI ports first in port order, then AV and the rest.
-            Collections.sort(inputs, (a, b) -> {
-                boolean ha = a.getType() == TvInputInfo.TYPE_HDMI, hb = b.getType() == TvInputInfo.TYPE_HDMI;
-                if (ha != hb) return ha ? -1 : 1;
-                return String.valueOf(a.loadLabel(this)).compareToIgnoreCase(String.valueOf(b.loadLabel(this)));
-            });
-            // Some TVs (Sony) report every HDMI port as connected whether or not anything is plugged in,
-            // so drop the HDMI status then. A TV with every port really in use loses it too.
-            int hdmiPorts = 0, hdmiConnected = 0;
-            for (TvInputInfo info : inputs) {
-                if (!info.isPassthroughInput() || info.getType() != TvInputInfo.TYPE_HDMI) continue;
-                hdmiPorts++;
-                if (tim.getInputState(info.getId()) == TvInputManager.INPUT_STATE_CONNECTED) hdmiConnected++;
-            }
-            boolean hdmiStateBogus = hdmiPorts > 1 && hdmiConnected == hdmiPorts;
-            for (TvInputInfo info : inputs) {
-                if (info.getType() == TvInputInfo.TYPE_TUNER
-                        && (info.getServiceInfo().applicationInfo.flags & ApplicationInfo.FLAG_SYSTEM) != 0) {
-                    // Prefer a hardware tuner: the framework names those ".../HW<n>". System apps such as
-                    // AirPlay also register software inputs of type TUNER and may sort first (seen on TCL G05).
-                    boolean hw = info.getId().matches(".*/HW\\d+$");
-                    if (tunerId == null || (hw && !tunerIsHw) || (hw == tunerIsHw && info.getId().compareTo(tunerId) < 0)) {
-                        tunerId = info.getId();
-                        tunerIsHw = hw;
-                    }
-                }
-                if (!info.isPassthroughInput()) continue;
-                CharSequence l = info.loadLabel(this);
-                String label = l == null ? info.getId() : l.toString();
-                boolean hdmi = info.getType() == TvInputInfo.TYPE_HDMI;
-                if (hdmi && !label.toUpperCase(Locale.ROOT).contains("HDMI")) label = "HDMI " + label;
-                final String id = info.getId();
-                int state = hdmi && hdmiStateBogus ? -1 : tim.getInputState(id);
-                if (!hdmi && rows.getChildCount() > 0 && !sawNonHdmi) addSeparator(rows);
-                if (!hdmi) sawNonHdmi = true;
-                addInputRow(rows, close, hdmi ? R.drawable.ic_hdmi : R.drawable.ic_av, label, state,
-                        () -> openInput(id));
-            }
-        }
-        // Use the TV platform's source chooser only when this device actually declares a handler.
-        // A Mi TV Stick may not expose TV inputs at all; its HDMI ports belong to the external TV.
-        if (rows.getChildCount() == 0 && !sourcePanelService.isEmpty()) {
-            addInputRow(rows, close, R.drawable.ic_input, getString(R.string.inputs), -1, this::openSourcePanel);
-        }
-        if (rows.getChildCount() == 0) {
-            Intent systemInputPicker = new Intent("com.android.tv.action.VIEW_INPUTS");
-            if (getPackageManager().resolveActivity(systemInputPicker, 0) != null) {
-                addInputRow(rows, close, R.drawable.ic_input,
-                        getString(R.string.input_system_picker_title), -1,
-                        () -> open(systemInputPicker));
-            }
-        }
-        Intent liveTv = liveTvIntent();
-        if (liveTv != null && tunerId != null) {
-            liveTv = new Intent(Intent.ACTION_VIEW)
-                    .setDataAndType(TvContract.buildChannelUriForPassthroughInput(tunerId), "vnd.android.cursor.item/channel")
-                    .setPackage(liveTvPkg);
-        }
-        if (liveTv != null && config.showLiveTv) {
-            if (rows.getChildCount() > 0) addSeparator(rows);
-            final Intent liveTvIntent = liveTv;
-            addInputRow(rows, close, R.drawable.ic_livetv, getString(R.string.live_tv), -1, () -> open(liveTvIntent));
-        }
-        if (rows.getChildCount() == 0) {
-            // The Stick is an HDMI playback source; HDMI 1/2 ports are owned by the external TV.
-            // Offer actual TV settings and honest guidance instead of fabricating source entries.
-            addInputRow(rows, close, R.drawable.ic_tv_display,
-                    getString(R.string.input_hdmi_cec_settings_title), -1,
-                    () -> openSystemSettings(systemIntent(Settings.ACTION_SETTINGS)));
-            addInputRow(rows, close, R.drawable.ic_input,
-                    getString(R.string.input_external_tv_title), -1,
-                    () -> TvFeedback.show(this, R.string.input_external_tv_hint, Toast.LENGTH_LONG));
-        }
-
-        inputsDialog[0] = showInputsPopup(rows, anchor.getId());
-    }
-
-    /** The Inputs rows as capsules under {@code anchorId}, each with its icon and, when known, its state. */
-    private AlertDialog showInputsPopup(LinearLayout rows, int anchorId) {
-        LinearLayout panel = HomePopupStyle.panel(this, "inputs.popup");
-        panel.setMinimumWidth(Math.round(240 * density));
-        HomePopupStyle.title(this, panel, R.drawable.ic_input, getString(R.string.inputs));
-        List<View> controls = new ArrayList<>();
-        boolean gap = false;
-        for (int i = 0; i < rows.getChildCount(); i++) {
-            View row = rows.getChildAt(i);
-            if (!row.isFocusable()) {  // a separator: a little more room before the next group
-                gap = true;
-                continue;
-            }
-            Object icon = row.getTag(R.id.icon);
-            TextView status = row.findViewById(R.id.status);
-            CharSequence state = status != null && status.getVisibility() == View.VISIBLE ? status.getText() : null;
-            LinearLayout capsule = HomePopupStyle.capsule(this, "inputs.row." + i, icon instanceof Integer ? (Integer) icon : 0,
-                    ((TextView) row.findViewById(R.id.title)).getText(), state);
-            capsule.setOnClickListener(v -> {
-                SoundEffects.playSelect();
-                row.performClick();
-            });
-            LinearLayout.LayoutParams lp = HomePopupStyle.below(density);
-            if (gap) lp.topMargin = Math.round(10 * density);
-            gap = false;
-            panel.addView(capsule, lp);
-            controls.add(capsule);
-        }
-        return HomePopupStyle.show(this, panel, controls.toArray(new View[0]),
-                controls.isEmpty() ? null : controls.get(0), null, anchorId);
+        new HomeInputsMenu(this).showInputs();
     }
 
     /**
@@ -7676,39 +7513,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
         Backdrop.follow(panel).alpha(1f).scaleY(1f).translationY(0f).setDuration(220)                .setInterpolator(new android.view.animation.DecelerateInterpolator(1.6f)).start();
     }
 
-    private void addSeparator(LinearLayout rows) {
-        View line = new View(this);
-        line.setBackgroundColor(0x1FFFFFFF);
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, (int) density);
-        int m = (int) (6 * density), h = (int) (12 * density);
-        lp.setMargins(h, m, h, m);
-        rows.addView(line, lp);
-    }
-
-    private void addInputRow(LinearLayout rows, Runnable close, int iconRes, String title, int state, Runnable action) {
-        View row = getLayoutInflater().inflate(R.layout.item_input, rows, false);
-        row.setTag(R.id.icon, iconRes);
-        ((ImageView) row.findViewById(R.id.icon)).setImageResource(iconRes);
-        ((TextView) row.findViewById(R.id.title)).setText(title);
-        TextView status = row.findViewById(R.id.status);
-        View dot = row.findViewById(R.id.dot);
-        // This TV reports "standby" for every port whether or not something is plugged in, so only
-        // definite states are shown.
-        if (state == TvInputManager.INPUT_STATE_CONNECTED) {
-            status.setText(R.string.connected);
-            dot.setVisibility(View.VISIBLE);
-        } else if (state == TvInputManager.INPUT_STATE_DISCONNECTED) {
-            status.setText(R.string.not_connected);
-            dot.setVisibility(View.GONE);
-        } else {
-            status.setVisibility(View.GONE);
-            dot.setVisibility(View.GONE);
-        }
-        row.setOnClickListener(v -> {
-            close.run();
-            action.run();
-        });
-        rows.addView(row);
+    void addInputRow(LinearLayout rows, Runnable close, int iconRes, String title, int state, Runnable action) {
+        new HomeInputsMenu(this).addInputRow(rows, close, iconRes, title, state, action);
     }
 
     // ---- module cards ----------------------------------------------------------------------------

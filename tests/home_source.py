@@ -13,6 +13,7 @@ HOME_PARTS = (
     "HomeAyahReader.java",
     "NowPlayingPopup.java",
     "HomeWallpaperLibrary.java",
+    "HomeInputsMenu.java",
 )
 
 
