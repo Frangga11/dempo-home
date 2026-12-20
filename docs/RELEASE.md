@@ -66,8 +66,20 @@ Releases are public: anyone with the link can download the APK. That includes th
 Dempo Home has no licence to distribute (see THIRD_PARTY_NOTICES.md); the owner chose to publish anyway, and a
 copyright claim could take the release, or the whole repository, offline.
 
-Raise `versionCode` (by one) and `versionName` in `launcher/app/build.gradle` before each release, and keep
-`release/version.json` in step with them.
+Raise `versionCode` (by one) and `versionName` in `launcher/app/build.gradle` before each release, and in the
+same pull request set `release/version.json` to the same `versionCode` and `versionName`, its `apkUrl` to
+`https://github.com/Frangga11/dempo-home/releases/download/v<version>/Dempo-Home-<version>.apk` and a short
+Indonesian `changelog`. TVs read that file: each checks quietly at most once a day, mentions a new version once,
+and installs it only when someone presses Update. Publish the release soon after merging, so the file never
+points at an APK that is not there yet.
+
+### Prayer times bundled in the APK
+
+Before building, the release workflow runs `tools/kemenag_timetable.py`, which bundles the official Kemenag RI
+timetable for Kota Pagar Alam for this year and next, each only when it is published and passes every check
+the app makes. The app then uses one timetable per year, in a fixed order: the bundled one, else one downloaded
+and checked on the TV, else its own calculation. A year that is not out yet at release time is simply left out;
+a later release picks it up. To check a file by hand: `python3 tools/kemenag_timetable.py --check <file>`.
 
 ## Moving a TV from a test build to the release
 

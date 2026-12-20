@@ -19,14 +19,8 @@ class F06LocalizationUiContractTest(unittest.TestCase):
                     return node.text or ""
             self.fail(f"Missing {key} in {locale}")
 
-        self.assertEqual(
-            "Pembaruan diperiksa dan dipasang secara manual.",
-            read_value("values-id", "ota_manual_update_status"),
-        )
-        self.assertEqual(
-            "Updates are checked and installed manually.",
-            read_value("values-en", "ota_manual_update_status"),
-        )
+        self.assertIn("sekali untuk setiap versi baru", read_value("values-id", "ota_manual_update_status"))
+        self.assertIn("once about each new version", read_value("values-en", "ota_manual_update_status"))
         self.assertIn("Belum ada rilis publik", read_value("values-id", "update_no_release_yet"))
         self.assertIn("no public release yet", read_value("values-en", "update_no_release_yet"))
         source = (JAVA / "MainActivity.java").read_text(encoding="utf-8")

@@ -49,7 +49,6 @@ final class PrayerTimes {
 
     static final String[] NAMES = {"Subuh", "Terbit", "Dzuhur", "Ashar", "Maghrib", "Isya"};
     private static final String[] PRAYER_NAMES = NAMES;
-    private static final String[] PRAYER_KEYS = {"fajr", "syuruk", "dhuhr", "asr", "maghrib", "isha"};
 
     static final class Day {
         final int[] minutes;
@@ -121,6 +120,11 @@ final class PrayerTimes {
                         return;
                     }
                     int year = now.get(Calendar.YEAR);
+                    if (bundledTimetable(context, year) != null) {
+                        // This year's official timetable ships in the APK: nothing to download.
+                        if (onUpdated != null) new Handler(Looper.getMainLooper()).post(onUpdated);
+                        return;
+                    }
                     String cachedJson = prefs.getString(KEY_JSON, null);
                     boolean validCache = false;
                     if (!force && zone.equals(cachedZone) && prefs.getInt(KEY_YEAR, 0) == year
@@ -169,7 +173,7 @@ final class PrayerTimes {
     }
 
     /** Validate the full annual timetable before trusting or caching the Kemenag mirror. */
-    private static boolean isValidIndonesiaTimetable(JSONObject obj, int expectedYear) {
+    static boolean isValidIndonesiaTimetable(JSONObject obj, int expectedYear) {
         try {
             JSONObject authority = obj.getJSONObject("authority");
             JSONObject region = obj.getJSONObject("region");
@@ -217,12 +221,56 @@ final class PrayerTimes {
 
     static boolean isUsingOfficialKemenagSchedule(Context context) {
         if (!"ID_PGA".equals(getActiveZone(context))) return false;
+        return officialTimetable(context, calendar(context).get(Calendar.YEAR)) != null;
+    }
+
+    /** Where bundled timetables live in the APK; the release build fills it (tools/kemenag_timetable.py). */
+    static final String BUNDLED_DIR = "prayer";
+    private static final java.util.Map<Integer, JSONObject> BUNDLED = new java.util.HashMap<>();
+    private static final java.util.Set<Integer> NOT_BUNDLED = new java.util.HashSet<>();
+
+    static String bundledFileName(int year) {
+        return "kemenag-kota-pagar-alam-" + year + ".json";
+    }
+
+    /** The Kemenag timetable for Kota Pagar Alam that ships inside this APK for that year, validated; or null. */
+    static JSONObject bundledTimetable(Context context, int year) {
+        synchronized (BUNDLED) {
+            JSONObject known = BUNDLED.get(year);
+            if (known != null || NOT_BUNDLED.contains(year)) return known;
+            JSONObject found = null;
+            try (java.io.InputStream in = context.getAssets().open(BUNDLED_DIR + "/" + bundledFileName(year))) {
+                java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
+                byte[] buffer = new byte[16384];
+                for (int n; (n = in.read(buffer)) > 0; ) out.write(buffer, 0, n);
+                JSONObject candidate = new JSONObject(out.toString("UTF-8"));
+                if (isValidIndonesiaTimetable(candidate, year)) found = candidate;
+                else Log.w(TAG, "Bundled Kemenag timetable for " + year + " failed validation; not used");
+            } catch (java.io.FileNotFoundException none) {
+                // No timetable shipped for this year.
+            } catch (Exception e) {
+                Log.w(TAG, "Bundled Kemenag timetable for " + year + " unreadable: " + e.getMessage());
+            }
+            if (found != null) BUNDLED.put(year, found);
+            else NOT_BUNDLED.add(year);
+            return found;
+        }
+    }
+
+    /**
+     * The one Kemenag timetable used for a year, in a fixed order with no mixing: the one bundled in the APK,
+     * otherwise the one downloaded and validated for that year, otherwise none (the TV calculates).
+     */
+    static JSONObject officialTimetable(Context context, int year) {
+        JSONObject bundled = bundledTimetable(context, year);
+        if (bundled != null) return bundled;
         try {
-            SharedPreferences prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
-            String json = prefs.getString(KEY_JSON, null);
-            return json != null && isValidIndonesiaTimetable(new JSONObject(json), calendar(context).get(Calendar.YEAR));
+            String json = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).getString(KEY_JSON, null);
+            if (json == null) return null;
+            JSONObject cached = new JSONObject(json);
+            return isValidIndonesiaTimetable(cached, year) ? cached : null;
         } catch (Exception e) {
-            return false;
+            return null;
         }
     }
 
@@ -475,17 +523,15 @@ final class PrayerTimes {
 
     private static long[] getTimesForDate(Context context, Calendar requestedDate) {
         try {
-            SharedPreferences prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
-            String jsonStr = prefs.getString(KEY_JSON, null);
-            if (jsonStr == null || requestedDate == null) return null;
-            JSONObject obj = new JSONObject(jsonStr);
+            if (requestedDate == null) return null;
             String activeZone = getActiveZone(context);
             if ("ID_PGA".equals(activeZone)) {
                 TimeZone tz = getPrayerTimeZone(context);
                 Calendar target = (Calendar) requestedDate.clone();
                 target.setTimeZone(tz);
                 int year = target.get(Calendar.YEAR);
-                if (!isValidIndonesiaTimetable(obj, year)) return null;
+                JSONObject obj = officialTimetable(context, year);
+                if (obj == null) return null;
                 SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd", Locale.ROOT);
                 dateFormat.setTimeZone(tz);
                 String dateKey = dateFormat.format(target.getTime());
@@ -517,16 +563,8 @@ final class PrayerTimes {
                 }
                 return null;
             }
-            int day = requestedDate.get(Calendar.DAY_OF_MONTH);
-            JSONArray prayers = obj.getJSONArray("prayers");
-            for (int i = 0; i < prayers.length(); i++) {
-                JSONObject prayer = prayers.getJSONObject(i);
-                if (prayer.optInt("day") == day) {
-                    long[] result = new long[6];
-                    for (int k = 0; k < 6; k++) result[k] = prayer.getLong(PRAYER_KEYS[k]) * 1000L;
-                    return result;
-                }
-            }
+            // Outside Kota Pagar Alam there is no official city timetable: the TV calculates.
+            return null;
         } catch (Exception e) { Log.w(TAG, "Unable to read cached prayer timetable: " + e.getMessage()); }
         return null;
     }
