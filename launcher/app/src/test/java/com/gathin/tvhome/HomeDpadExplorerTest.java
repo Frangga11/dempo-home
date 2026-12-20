@@ -143,6 +143,14 @@ public class HomeDpadExplorerTest {
 
     private void start(DockPreferences.Orientation orientation, int capacity) throws Exception {
         closeHome();
+        // Home remembers the last place it was focused; each replay must start from the same memory.
+        for (String name : new String[] {"lastFocusedKey", "lastFocusedTopPillKey", "lastDockFocusedKey"}) {
+            Field f = MainActivity.class.getDeclaredField(name);
+            f.setAccessible(true);
+            f.set(null, null);
+        }
+        RuntimeEnvironment.getApplication().getSharedPreferences(NavigationState.PREFS, Context.MODE_PRIVATE)
+                .edit().clear().commit();
         Context context = RuntimeEnvironment.getApplication();
         for (int i = 0; i < APPS; i++) {
             ComponentName app = new ComponentName("com.example.app" + (char) ('a' + i), "com.example.Main");
