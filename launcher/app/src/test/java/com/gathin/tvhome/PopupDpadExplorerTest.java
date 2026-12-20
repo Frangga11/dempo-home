@@ -196,13 +196,29 @@ public class PopupDpadExplorerTest {
         KeyEvent down = new KeyEvent(KeyEvent.ACTION_DOWN, code), up = new KeyEvent(KeyEvent.ACTION_UP, code);
         Dialog d = ShadowDialog.getLatestDialog();
         if (d != null && d.isShowing()) {
-            d.dispatchKeyEvent(down);
+            boolean used = d.dispatchKeyEvent(down);
             d.dispatchKeyEvent(up);
+            fallBack(d.getWindow().getDecorView(), used, code);
         } else {
-            home.dispatchKeyEvent(down);
+            boolean used = home.dispatchKeyEvent(down);
             home.dispatchKeyEvent(up);
+            fallBack(home.getWindow().getDecorView(), used, code);
         }
         frames(40);
+    }
+
+
+    /** What the TV's window does with an arrow nobody handled: move focus to the nearest control that way. */
+    private static void fallBack(View root, boolean used, int code) {
+        int direction = code == KeyEvent.KEYCODE_DPAD_UP ? View.FOCUS_UP
+                : code == KeyEvent.KEYCODE_DPAD_DOWN ? View.FOCUS_DOWN
+                : code == KeyEvent.KEYCODE_DPAD_LEFT ? View.FOCUS_LEFT
+                : code == KeyEvent.KEYCODE_DPAD_RIGHT ? View.FOCUS_RIGHT : 0;
+        if (used || direction == 0 || root == null) return;
+        View focused = root.findFocus();
+        if (focused == null) return;
+        View next = focused.focusSearch(direction);
+        if (next != null) next.requestFocus(direction);
     }
 
     private void frames(int count) {
