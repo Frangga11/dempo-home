@@ -61,6 +61,10 @@ final class CarouselRecyclerView extends RecyclerView {
         if (manualHorizontalFocus) return false;
         return super.requestChildRectangleOnScreen(child, rect, immediate);
     }
+
+    boolean isManualHorizontalFocus() {
+        return manualHorizontalFocus;
+    }
 }
 
 /**
@@ -82,6 +86,21 @@ final class CarouselLinearLayoutManager extends LinearLayoutManager {
         keepAllCarouselItems = keepAll;
         carouselExtraLayoutSpacePx = nextExtent;
         requestLayout();
+    }
+
+    /**
+     * When Home places the carousel itself, a focused card must not also scroll the row. RecyclerView asks the
+     * layout manager directly when a child takes focus, past CarouselRecyclerView's own override; for a card
+     * outside the visible window (the remembered app after Home was created again) that started a second,
+     * smooth scroll measured from before Home's own alignment, and the row slid past the cursor.
+     */
+    @Override
+    public boolean requestChildRectangleOnScreen(RecyclerView parent, View child, Rect rect,
+                                                 boolean immediate, boolean focusedChildVisible) {
+        if (parent instanceof CarouselRecyclerView && ((CarouselRecyclerView) parent).isManualHorizontalFocus()) {
+            return false;
+        }
+        return super.requestChildRectangleOnScreen(parent, child, rect, immediate, focusedChildVisible);
     }
 
     @Override
