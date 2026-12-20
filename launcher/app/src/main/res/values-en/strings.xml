@@ -244,7 +244,6 @@
     <string name="pin_default_not_allowed">Do not use 0000, it is the default PIN.</string>
     <string name="pin_updated">Security PIN updated successfully.</string>
     <string name="launcher_settings_unsupported">Launcher selection settings are not supported by this firmware.</string>
-    <string name="installer_phone_hint">Open glass-tv-installer.apk on a phone connected to the same Wi-Fi network.</string>
 
     <string name="next_wallpaper_toast">Showing the next wallpaper...</string>
     <string name="assistant_unavailable">Google Assistant could not be opened.</string>

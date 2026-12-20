@@ -424,7 +424,7 @@ final class OnlineWallpapers {
             conn = (HttpURLConnection) url.openConnection();
             conn.setConnectTimeout(10_000);
             conn.setReadTimeout(15_000);
-            conn.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android 10; TV) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36 GlassTV/2.4 (https://github.com/aqmangge/glass-tv-home)");
+            conn.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android 10; TV) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36 DempoHome/0.5.0 (https://github.com/Frangga11/dempo-home)");
             conn.setInstanceFollowRedirects(true);
             conn.connect();
 
