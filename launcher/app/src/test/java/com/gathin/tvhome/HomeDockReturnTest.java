@@ -61,10 +61,27 @@ public class HomeDockReturnTest {
                 assertNotNull(at + "the Dock holds that app", key);
                 launch(capacity, key); // Home created again, with the app remembered
 
+                RecyclerView dockList = field("dockRecycler");
+                StringBuilder trace = new StringBuilder("scroll after launch " + dockList.computeHorizontalScrollOffset());
                 View header = home.findViewById(R.id.btnHome);
                 assertTrue(at + "header takes focus", header.requestFocus());
                 frames(20);
-                press(KeyEvent.KEYCODE_DPAD_DOWN);
+                trace.append(", header ").append(dockList.computeHorizontalScrollOffset());
+                leaveTouchMode();
+                home.dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DPAD_DOWN));
+                trace.append(", key down ").append(dockList.computeHorizontalScrollOffset());
+                home.dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_DPAD_DOWN));
+                for (int f = 0; f < 12; f++) {
+                    frames(1);
+                    trace.append(" f").append(f).append('=').append(dockList.computeHorizontalScrollOffset());
+                }
+                frames(78);
+                View first = dockList.getChildAt(0);
+                trace.append("; item width ").append(first == null ? -1 : first.getWidth())
+                        .append(" slot ").append(DockGeometry.horizontalDockSlotWidthPx(
+                                DockGeometry.horizontalContentWidthPx(dockList.getWidth(), home.getResources().getDisplayMetrics().density),
+                                capacity, home.getResources().getDisplayMetrics().density))
+                        .append(" children ").append(dockList.getChildCount());
                 View card = home.getCurrentFocus();
                 int position = positionInDock(card);
                 if (position != remembered) {
@@ -72,7 +89,7 @@ public class HomeDockReturnTest {
                     continue;
                 }
                 String off = cursorOff(card);
-                if (off != null) problems.add(at + off);
+                if (off != null) problems.add(at + off + " | " + trace);
                 // One step each way must keep the cursor on the app too.
                 press(KeyEvent.KEYCODE_DPAD_RIGHT);
                 off = cursorOff(home.getCurrentFocus());
