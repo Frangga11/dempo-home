@@ -1,0 +1,48 @@
+VERTICAL 4
+d0 g0+652 g1+666 d1 btnHome btnCandyBox btnHome locationPill btnHome d0 d1 d2 d3 btnHome btnCandyBox d0 g0+652 g0+666 g0+666 g0+666 g4+718 g4+830 g8+1099 g4+924 g8+959 g8+959 g8+988 g8+988 g8+1099 g8+1099 g8+1099 g9+1099 g9+1099 g9+1099 g9+1099 g8+1099 g8+1099 g8+1099 g9+1099 g9+1099 g9+1099 g9+1099 g8+1099 g8+1099 g8+1099 g9+1099 g9+1099 g9+1099 g5+1064 g6+1064 g7+924 g9+959 g9+1035 g5+1013 g9+1099 g9+1099 g9+1099 g9+1099 g5+1064 g6+1064 g5+988 g9+1010 g9+1045 g9+1059 g9+1070 g8+1070 g9+1099 g8+1099 g4+1064 g8+1099
+move b
+d1 d2 d2 g2+666 g6+922 g9+1099 g9+1099 g9+1099 g9+1099 g8+1099 g9+1099 g8+1099 g8+1099 g8+1099 g4+928 g5+924 g1+667 d1 g1+666 d1+50 d2 d1 g1+666 g5+905 g6+924 g6+924
+order acdefghijkblmn
+move g
+g5+924 g1+666 g2+666 g3+666 g7+913 g9+1099 g9+1099 g8+1099 g9+1099 g8+1099 g8+1099 g8+1099 g4+928 g0+668 g1+666 g0+666 g1+666 g5+924 g9+1099 g9+1099 g9+1099 g9+1099 g9+1099 g5+924 g6+924 g1+666
+order acdefghijkblmn
+VERTICAL 5
+d0 g0+697 g0+697 g1+697 g2+697 g7+741 g2+697 g1+697 g6+706 g7+741 g7+741 g8+741 g7+741 g2+732 g1+697 g2+697 d2+2 d3 g3+141 g2+697 g7+741 g7+741 g7+741 g7+741 g7+741 g8+741 g8+741 g8+741 g3+697 g2+697 g3+697 g2+697 d2+2 d3 d3 g3+141 g4+444 g4+697 g3+697 d3+556 d2+556 d2+442 d2+262 g2+693 g7+703 g8+711 g8+728 g8+728 g8+741 g3+697 g4+697 g4+697 d4+556 d4+442 d4 g4+141 g4+444 g3+612 g4+697 g4+697 g8+706 g8+725 g3+711 g8+717 g3+697 g8+741 g7+741 g2+732 g7+734 g7+737
+move c
+d0 g0+697 g1+697 g6+741 g6+741 g7+741 g8+741 g8+741 g8+741 g8+741 g8+741 g8+741 g7+741 g7+741 g8+741 g8+741 g7+741 g8+741 g7+741 g7+741 g2+697 g3+697 g8+741 g8+741 g7+741 g7+741
+order adefghijkblmcn
+move i
+d1 g1+697 g6+741 g7+741 g8+741 g8+741 g3+697 g8+739 g8+741 g8+741 g7+741 g7+741 g7+741 g6+741 g7+741 g7+741 g7+741 g7+741 g7+741 g6+741 g6+741 g7+741 g8+741 g8+741 g8+741 g1+697
+order adefghijkblmcn
+VERTICAL 6
+d1 g1+679 g2+679 d2+541 d3 g3+679 d3+541 d3+541 d4 d3 d2 d2 g2+650 d2+518 d2+518 g2+679 d2+2 btnHome btnHome d0 d1 g1+679 g7+679 g7+679 g7+679 g7+679 g7+679 g7+679 g6+679 g0+679 d0+2 d0 g0+665 d0+530 btnHome+530 btnCandyBox+242 btnSettings+242 btnSettings+175 btnWifi btnWifi btnSettings btnWifi d0 d0 g0+679 g1+679 g2+679 d2+330 d2+330 d3 d3 d3 d3 g3+673 g7+673 g7+679 g7+679 g7+679 g6+679 g7+679 g7+679 g1+679 g2+679 g7+679 g1+679 g7+679 g6+679 g0+679 g1+679 g7+679
+move d
+d2 g2+679 d2+51 d2 d3 d3 g3+679 g4+679 g5+679 g7+679 g7+679 g6+679 g7+679 g7+679 g1+679 d1+6 d1 d2 d3 d3 d3 g3+650 g4+679 g5+679 g4+679 g4+679
+order aefghijkbldmcn
+move k
+d1 d1 d1 d2 d2 g2+679 g3+679 g2+679 g7+679 g7+679 g7+679 g1+679 g2+679 g7+679 g7+679 g1+679 d1 d2 d2 g2+679 g7+679 g1+679 g7+679 g7+679 g7+679 g1+679
+order aefghijkbldmcn
+HORIZONTAL 4
+btnHome+679 d7+679 btnHome+679 btnCandyBox+679 btnCandyBox+679 d7+679 d7+679 d8+679 d7+679 d6+679 d6+679 btnHome+679 btnCandyBox+679 btnSettings+679 btnSettings+679 d6+679 btnHome+679 btnCandyBox+679 btnSettings+679 btnSettings+679 btnCandyBox+679 btnSettings+679 d6+679 btnHome+679 d6+679 d7+679 d6+679 d5+679 d4+679 d5+679 d6+679 d6+679 btnHome+679 d6+679 d7+679 d7+679 d8+679 btnHome+679 locationPill+679 weatherAirQuality+679 d8+679 d8+679 d7+679 d7+679 d6+679 d5+679 d4+679 d5+679 btnHome+679 btnCandyBox+679 btnCandyBox+679 btnSettings+679 btnWifi+679 btnSettings+679 btnCandyBox+679 d5+679 d4+679 d4+679 d5+679 d4+679 d5+679 d5+679 d6+679 d7+679 d7+679 d8+679 d9+679 d8+679 btnHome+679 btnCandyBox+679
+move e
+d1+679 d1+679 d1+679 d1+679 d1+679 d1+679 d1+679 d1+679 d2+679 d1+679 d1+679 d1+679 d2+679 d2+679 d2+679 d1+679 d1+679 d1+679 d1+679 d2+679 d2+679 d2+679 d2+679 d3+679 d3+679 d3+679
+order afgehijkbldmcn
+move f
+d2+679 d3+679 d4+679 d4+679 d5+679 d6+679 d6+679 d5+679 d6+679 d6+679 d7+679 d7+679 d8+679 d8+679 d9+679 d9+679 d10+679 d10+679 d9+679 d10+679 d10+679 d10+679 d10+679 d9+679 d10+679 d10+679
+order agehijkbldfmcn
+HORIZONTAL 5
+d10+679 btnHome+679 btnCandyBox+679 btnCandyBox+679 btnCandyBox+679 btnSettings+679 btnWifi+679 btnSettings+679 btnWifi+679 btnWifi+679 btnAssistant+679 btnWifi+679 btnSettings+679 btnWifi+679 btnSettings+679 d10+679 btnHome+679 btnHome+679 btnCandyBox+679 btnSettings+679 btnSettings+679 btnCandyBox+679 btnSettings+679 d10+679 d10+679 d10+679 d10+679 d11+679 d12+679 btnHome+679 btnHome+679 d12+679 d13+679 d13+679 d12+679 btnHome+679 btnHome+679 btnHome+679 locationPill+679 weatherAirQuality+679 locationPill+679 weatherAirQuality+679 d12+679 d13+679 d13+679 d13+679 btnHome+679 btnHome+679 btnCandyBox+679 d13+679 d13+679 d13+679 d13+679 btnHome+679 btnCandyBox+679 btnCandyBox+679 d13+679 d13+679 btnHome+679 btnHome+679 d13+679 btnHome+679 btnCandyBox+679 btnCandyBox+679 btnCandyBox+679 d13+679 btnHome+679 d13+679 d13+679 d13+679
+move g
+d0+679 d0+679 d1+679 d1+679 d1+679 d2+679 d1+679 d0+679 d0+679 d0+679 d0+679 d1+679 d1+679 d0+679 d1+679 d1+679 d1+679 d1+679 d2+679 d2+679 d2+679 d2+679 d3+679 d2+679 d2+679 d2+679
+order aeghijkbldfmcn
+move e
+d1+679 d2+679 d1+679 d1+679 d2+679 d2+679 d1+679 d1+679 d2+679 d2+679 d2+679 d3+679 d2+679 d2+679 d2+679 d1+679 d0+679 d0+679 d1+679 d0+679 d1+679 d1+679 d1+679 d1+679 d1+679 d1+679
+order aeghijkbldfmcn
+HORIZONTAL 6
+d2+679 d2+679 d2+679 d3+679 btnHome+679 btnCandyBox+679 d3+679 d4+679 d4+679 d4+679 d4+679 d5+679 d6+679 d7+679 d7+679 d7+679 d8+679 d8+679 d7+679 d7+679 d8+679 d8+679 d7+679 d6+679 d5+679 d6+679 d7+679 d6+679 btnHome+679 d6+679 d7+679 d8+679 d9+679 d10+679 d11+679 d12+679 d13+679 d13+679 d13+679 d13+679 d13+679 d13+679 d13+679 btnHome+679 locationPill+679 locationPill+679 btnHome+679 btnHome+679 btnCandyBox+679 btnSettings+679 d13+679 d13+679 d13+679 d13+679 d13+679 d12+679 d13+679 btnHome+679 locationPill+679 locationPill+679 weatherAirQuality+679 locationPill+679 weatherAirQuality+679 btnHome+679 btnCandyBox+679 d13+679 d13+679 d13+679 btnHome+679 locationPill+679
+move e
+d2+679 d1+679 d0+679 d0+679 d1+679 d0+679 d1+679 d1+679 d0+679 d0+679 d0+679 d0+679 d1+679 d1+679 d0+679 d0+679 d0+679 d0+679 d0+679 d1+679 d0+679 d0+679 d0+679 d1+679 d1+679 d1+679
+order aeghijkbldfmcn
+move e
+d1+679 d0+679 d0+679 d1+679 d1+679 d1+679 d2+679 d3+679 d3+679 d3+679 d4+679 d3+679 d3+679 d3+679 d3+679 d4+679 d4+679 d3+679 d4+679 d4+679 d4+679 d4+679 d3+679 d2+679 d3+679 d3+679
+order agheijkbldfmcn

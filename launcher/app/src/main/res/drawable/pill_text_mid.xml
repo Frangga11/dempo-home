@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Secondary lines remain cool silver and readable on the dark neutral focused surface. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_focused="true" android:color="#FFE2E8EE" />
+    <item android:color="#B3E2E8EE" />
+</selector>

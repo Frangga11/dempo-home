@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- How far a popup reaches left of its usual edge, kept on its window (the wallpaper popup's collections). -->
+    <item name="popup_left_shift" type="id" />
+</resources>

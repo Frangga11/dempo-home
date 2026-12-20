@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Dempo Home</string>
+    <string name="inputs">Entrades</string>
+    <string name="wifi">Wi-Fi</string>
+    <string name="settings">Configuració</string>
+    <string name="choose_input">Entrades</string>
+    <string name="connected">Connectat</string>
+    <string name="standby">En espera</string>
+    <string name="not_connected">Cap dispositiu</string>
+    <string name="live_tv">TV en directe</string>
+    <string name="no_inputs">No s\'ha trobat cap entrada</string>
+    <string name="ethernet">Ethernet</string>
+    <string name="offline">Sense connexió</string>
+    <string name="not_available">No disponible en aquest televisor</string>
+    <string name="cant_open">No s\'ha pogut obrir %1$s</string>
+    <string name="dream_name">Nightstand Screensaver</string>
+    <string name="tile_move">Mou</string>
+    <string name="tile_app_info">Informació de l\'aplicació</string>
+    <string name="dock_orientation_title">Orientació del Dock</string>
+    <string name="dock_orientation_summary">Trieu una disposició horitzontal o vertical del Dock.</string>
+    <string name="dock_orientation_horizontal">Horitzontal</string>
+    <string name="dock_orientation_vertical">Vertical</string>
+    <string name="dock_capacity_title">Capacitat del Dock</string>
+    <string name="dock_capacity_summary">Trieu quantes aplicacions es mostren: 4, 5 o 6.</string>
+    <string name="dock_settings_save_failed">No s\'han pogut desar els paràmetres del Dock.</string>
+</resources>

@@ -1,0 +1,1315 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The weather screen, as clear glass over the animated sky, fitted to the TV without scrolling.
+  The main card: place, what is coming, last update · the time, today and now · six measures ·
+  the air, pollutant by pollutant. Under it: the next three hours and seven days.
+-->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/tv_ui_shell">
+
+    <com.gathin.tvhome.WeatherBackgroundView
+        android:id="@+id/weatherBgView"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+    <LinearLayout
+        android:id="@+id/weatherPanel"
+        android:layout_width="900dp"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:orientation="vertical">
+
+        <LinearLayout
+            android:id="@+id/weatherMainCard"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/weather_glass_card"
+            android:orientation="vertical"
+            android:paddingStart="16dp"
+            android:paddingTop="12dp"
+            android:paddingEnd="16dp"
+            android:paddingBottom="12dp">
+
+            <!-- The place; what is coming, running past; the last update, which OK refreshes. -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="32dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <ImageView
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_wx_pin"
+                    android:tint="#FFFF5A6A" />
+
+                <TextView
+                    android:id="@+id/weatherLocation"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/inter"
+                    android:fontVariationSettings="'wght' 700"
+                    android:includeFontPadding="false"
+                    android:singleLine="true"
+                    android:shadowColor="#99000000"
+                    android:shadowDy="1"
+                    android:shadowRadius="3"
+                    android:text="Pagar Alam"
+                    android:textColor="#FFFFFFFF"
+                    android:textSize="18sp"
+                    android:layout_marginStart="6dp"
+                    android:ellipsize="end"
+                    android:maxWidth="260dp" />
+
+                <TextView
+                    android:id="@+id/weatherTicker"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="18dp"
+                    android:layout_marginEnd="14dp"
+                    android:layout_weight="1"
+                    android:ellipsize="marquee"
+                    android:fontFamily="@font/inter"
+                    android:fontVariationSettings="'wght' 600"
+                    android:gravity="end"
+                    android:includeFontPadding="false"
+                    android:marqueeRepeatLimit="marquee_forever"
+                    android:shadowColor="#99000000"
+                    android:shadowDy="1"
+                    android:shadowRadius="3"
+                    android:singleLine="true"
+                    android:textColor="#FFFFFFFF"
+                    android:textSize="12sp" />
+
+                <LinearLayout
+                    android:id="@+id/weatherRefresh"
+                    android:layout_width="wrap_content"
+                    android:layout_height="30dp"
+                    android:background="@drawable/weather_glass_cell_focus"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingStart="14dp"
+                    android:paddingEnd="10dp">
+
+                    <TextView
+                        android:id="@+id/weatherUpdated"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/inter"
+                        android:fontVariationSettings="'wght' 500"
+                        android:includeFontPadding="false"
+                        android:singleLine="true"
+                        android:shadowColor="#99000000"
+                        android:shadowDy="1"
+                        android:shadowRadius="3"
+                        android:text="—"
+                        android:textColor="#FFFFFFFF"
+                        android:textSize="11.5sp" />
+
+                    <ImageView
+                        android:id="@+id/weatherRefreshIcon"
+                        android:layout_width="16dp"
+                        android:layout_height="16dp"
+                        android:layout_marginStart="8dp"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_wx_refresh"
+                        android:tint="#FFFFFFFF" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- Now: the sky and the time, then six measures in clear cells. -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="190dp"
+                android:layout_marginTop="8dp"
+                android:orientation="horizontal">
+
+                <LinearLayout
+                    android:layout_width="310dp"
+                    android:layout_height="match_parent"
+                    android:gravity="center"
+                    android:orientation="horizontal">
+
+                    <ImageView
+                        android:id="@+id/weatherMainIcon"
+                        android:layout_width="104dp"
+                        android:layout_height="104dp"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/wx_partly" />
+
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="10dp"
+                        android:gravity="center_horizontal"
+                        android:orientation="vertical">
+
+                        <TextClock
+                            android:id="@+id/weatherClock"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="@font/inter"
+                            android:fontVariationSettings="'wght' 700"
+                            android:format12Hour="h:mm:ss"
+                            android:format24Hour="HH:mm:ss"
+                            android:includeFontPadding="false"
+                            android:shadowColor="#99000000"
+                            android:shadowDy="1"
+                            android:shadowRadius="3"
+                            android:textColor="#FFFFFFFF"
+                            android:textSize="28sp" />
+
+                        <TextView
+                            android:id="@+id/weatherDate"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="@font/inter"
+                            android:fontVariationSettings="'wght' 500"
+                            android:includeFontPadding="false"
+                            android:singleLine="true"
+                            android:shadowColor="#99000000"
+                            android:shadowDy="1"
+                            android:shadowRadius="3"
+                            android:text="—"
+                            android:textColor="#FFC9D6E3"
+                            android:textSize="12sp"
+                            android:layout_marginTop="4dp" />
+
+                        <TextView
+                            android:id="@+id/weatherMainTemp"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="@font/inter"
+                            android:fontVariationSettings="'wght' 700"
+                            android:includeFontPadding="false"
+                            android:singleLine="true"
+                            android:shadowColor="#99000000"
+                            android:shadowDy="1"
+                            android:shadowRadius="3"
+                            android:text="—"
+                            android:textColor="#FFFFFFFF"
+                            android:textSize="46sp"
+                            android:layout_marginTop="6dp"
+                            android:letterSpacing="-0.02" />
+
+                        <LinearLayout
+                            android:layout_width="wrap_content"
+                            android:layout_height="26dp"
+                            android:layout_marginTop="6dp"
+                            android:background="@drawable/weather_feels_pill"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal"
+                            android:paddingStart="8dp"
+                            android:paddingEnd="12dp">
+
+                            <ImageView
+                                android:layout_width="16dp"
+                                android:layout_height="16dp"
+                                android:importantForAccessibility="no"
+                                android:src="@drawable/ic_wx_thermo"
+                                android:tint="#FF7DD3FC" />
+
+                            <TextView
+                                android:id="@+id/weatherFeelsLike"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:fontFamily="@font/inter"
+                                android:fontVariationSettings="'wght' 700"
+                                android:includeFontPadding="false"
+                                android:singleLine="true"
+                                android:shadowColor="#99000000"
+                                android:shadowDy="1"
+                                android:shadowRadius="3"
+                                android:text="—"
+                                android:textColor="#FF7DD3FC"
+                                android:textSize="12.5sp"
+                                android:layout_marginStart="4dp" />
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="7dp"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <TextView
+                                android:id="@+id/weatherMainCondition"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:fontFamily="@font/inter"
+                                android:fontVariationSettings="'wght' 500"
+                                android:includeFontPadding="false"
+                                android:singleLine="true"
+                                android:shadowColor="#99000000"
+                                android:shadowDy="1"
+                                android:shadowRadius="3"
+                                android:text="—"
+                                android:textColor="#FFFFFFFF"
+                                android:textSize="13sp"
+                                android:textStyle="italic"
+                                android:ellipsize="end"
+                                android:maxWidth="110dp" />
+
+                            <TextView
+                                android:id="@+id/weatherHigh"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:fontFamily="@font/inter"
+                                android:fontVariationSettings="'wght' 700"
+                                android:includeFontPadding="false"
+                                android:singleLine="true"
+                                android:shadowColor="#99000000"
+                                android:shadowDy="1"
+                                android:shadowRadius="3"
+                                android:text="—"
+                                android:textColor="#FFFFFFFF"
+                                android:textSize="12.5sp"
+                                android:layout_marginStart="8dp" />
+
+                            <TextView
+                                android:id="@+id/weatherLow"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:fontFamily="@font/inter"
+                                android:fontVariationSettings="'wght' 700"
+                                android:includeFontPadding="false"
+                                android:singleLine="true"
+                                android:shadowColor="#99000000"
+                                android:shadowDy="1"
+                                android:shadowRadius="3"
+                                android:text="—"
+                                android:textColor="#FFFFFFFF"
+                                android:textSize="12.5sp"
+                                android:layout_marginStart="6dp" />
+                        </LinearLayout>
+                    </LinearLayout>
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_marginStart="8dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="0dp"
+                        android:layout_weight="1"
+                        android:orientation="horizontal">
+
+                    <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:background="@drawable/weather_glass_cell"
+                    android:gravity="center"
+                    android:orientation="vertical">
+
+                        <LinearLayout
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <ImageView
+                                android:layout_width="18dp"
+                                android:layout_height="18dp"
+                                android:importantForAccessibility="no"
+                                android:src="@drawable/ic_wx_droplet"
+                            android:tint="#FF38BDF8" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:fontFamily="@font/inter"
+                                android:fontVariationSettings="'wght' 500"
+                                android:includeFontPadding="false"
+                                android:singleLine="true"
+                                android:shadowColor="#99000000"
+                                android:shadowDy="1"
+                                android:shadowRadius="3"
+                                android:text="@string/weather_humidity_short"
+                                android:textColor="#FFC9D6E3"
+                                android:textSize="13sp"
+                                android:layout_marginStart="7dp" />
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <TextView
+                                android:id="@+id/weatherHumidity"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:fontFamily="@font/inter"
+                                android:fontVariationSettings="'wght' 700"
+                                android:includeFontPadding="false"
+                                android:singleLine="true"
+                                android:shadowColor="#99000000"
+                                android:shadowDy="1"
+                                android:shadowRadius="3"
+                                android:text="—"
+                                android:textColor="#FFFFFFFF"
+                                android:textSize="19sp" />
+                        </LinearLayout>
+                    </LinearLayout>
+
+                    <Space
+                    android:layout_width="8dp"
+                    android:layout_height="1dp" />
+
+                    <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:background="@drawable/weather_glass_cell"
+                    android:gravity="center"
+                    android:orientation="vertical">
+
+                        <LinearLayout
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <ImageView
+                                android:layout_width="18dp"
+                                android:layout_height="18dp"
+                                android:importantForAccessibility="no"
+                                android:src="@drawable/ic_wx_wind"
+                            android:tint="#FFE2E8F0" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:fontFamily="@font/inter"
+                                android:fontVariationSettings="'wght' 500"
+                                android:includeFontPadding="false"
+                                android:singleLine="true"
+                                android:shadowColor="#99000000"
+                                android:shadowDy="1"
+                                android:shadowRadius="3"
+                                android:text="@string/weather_wind_short"
+                                android:textColor="#FFC9D6E3"
+                                android:textSize="13sp"
+                                android:layout_marginStart="7dp" />
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <TextView
+                                android:id="@+id/weatherWind"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:fontFamily="@font/inter"
+                                android:fontVariationSettings="'wght' 700"
+                                android:includeFontPadding="false"
+                                android:singleLine="true"
+                                android:shadowColor="#99000000"
+                                android:shadowDy="1"
+                                android:shadowRadius="3"
+                                android:text="—"
+                                android:textColor="#FFFFFFFF"
+                                android:textSize="19sp" />
+
+                            <ImageView
+                                android:id="@+id/weatherWindArrow"
+                                android:layout_width="20dp"
+                                android:layout_height="20dp"
+                                android:layout_marginStart="8dp"
+                                android:background="@drawable/weather_wind_badge"
+                                android:importantForAccessibility="no"
+                                android:padding="3dp"
+                                android:src="@drawable/ic_wx_arrow"
+                                android:tint="#FFFFFFFF" />
+
+                            <TextView
+                                android:id="@+id/weatherWindDir"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:fontFamily="@font/inter"
+                                android:fontVariationSettings="'wght' 700"
+                                android:includeFontPadding="false"
+                                android:singleLine="true"
+                                android:shadowColor="#99000000"
+                                android:shadowDy="1"
+                                android:shadowRadius="3"
+                                android:text="—"
+                                android:textColor="#FFFFFFFF"
+                                android:textSize="15sp"
+                                android:layout_marginStart="5dp" />
+                        </LinearLayout>
+                    </LinearLayout>
+
+                    <Space
+                    android:layout_width="8dp"
+                    android:layout_height="1dp" />
+
+                    <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:background="@drawable/weather_glass_cell"
+                    android:gravity="center"
+                    android:orientation="vertical">
+
+                        <LinearLayout
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <ImageView
+                                android:layout_width="18dp"
+                                android:layout_height="18dp"
+                                android:importantForAccessibility="no"
+                                android:src="@drawable/ic_wx_wind"
+                            android:tint="#FFA5B4FC" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:fontFamily="@font/inter"
+                                android:fontVariationSettings="'wght' 500"
+                                android:includeFontPadding="false"
+                                android:singleLine="true"
+                                android:shadowColor="#99000000"
+                                android:shadowDy="1"
+                                android:shadowRadius="3"
+                                android:text="@string/weather_gust_short"
+                                android:textColor="#FFC9D6E3"
+                                android:textSize="13sp"
+                                android:layout_marginStart="7dp" />
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <TextView
+                                android:id="@+id/weatherGust"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:fontFamily="@font/inter"
+                                android:fontVariationSettings="'wght' 700"
+                                android:includeFontPadding="false"
+                                android:singleLine="true"
+                                android:shadowColor="#99000000"
+                                android:shadowDy="1"
+                                android:shadowRadius="3"
+                                android:text="—"
+                                android:textColor="#FFFFFFFF"
+                                android:textSize="19sp" />
+                        </LinearLayout>
+                    </LinearLayout>
+                    </LinearLayout>
+
+                    <Space
+                        android:layout_width="1dp"
+                        android:layout_height="8dp" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="0dp"
+                        android:layout_weight="1"
+                        android:orientation="horizontal">
+
+                    <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:background="@drawable/weather_glass_cell"
+                    android:gravity="center"
+                    android:orientation="vertical">
+
+                        <LinearLayout
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <ImageView
+                                android:layout_width="18dp"
+                                android:layout_height="18dp"
+                                android:importantForAccessibility="no"
+                                android:src="@drawable/ic_wx_droplet"
+                            android:tint="#FF60A5FA" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:fontFamily="@font/inter"
+                                android:fontVariationSettings="'wght' 500"
+                                android:includeFontPadding="false"
+                                android:singleLine="true"
+                                android:shadowColor="#99000000"
+                                android:shadowDy="1"
+                                android:shadowRadius="3"
+                                android:text="@string/weather_dew_short"
+                                android:textColor="#FFC9D6E3"
+                                android:textSize="13sp"
+                                android:layout_marginStart="7dp" />
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <TextView
+                                android:id="@+id/weatherDew"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:fontFamily="@font/inter"
+                                android:fontVariationSettings="'wght' 700"
+                                android:includeFontPadding="false"
+                                android:singleLine="true"
+                                android:shadowColor="#99000000"
+                                android:shadowDy="1"
+                                android:shadowRadius="3"
+                                android:text="—"
+                                android:textColor="#FFFFFFFF"
+                                android:textSize="19sp" />
+                        </LinearLayout>
+                    </LinearLayout>
+
+                    <Space
+                    android:layout_width="8dp"
+                    android:layout_height="1dp" />
+
+                    <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:background="@drawable/weather_glass_cell"
+                    android:gravity="center"
+                    android:orientation="vertical">
+
+                        <LinearLayout
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <ImageView
+                                android:layout_width="18dp"
+                                android:layout_height="18dp"
+                                android:importantForAccessibility="no"
+                                android:src="@drawable/ic_wx_gauge"
+                            android:tint="#FFE2E8F0" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:fontFamily="@font/inter"
+                                android:fontVariationSettings="'wght' 500"
+                                android:includeFontPadding="false"
+                                android:singleLine="true"
+                                android:shadowColor="#99000000"
+                                android:shadowDy="1"
+                                android:shadowRadius="3"
+                                android:text="@string/weather_pressure_short"
+                                android:textColor="#FFC9D6E3"
+                                android:textSize="13sp"
+                                android:layout_marginStart="7dp" />
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <TextView
+                                android:id="@+id/weatherPressure"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:fontFamily="@font/inter"
+                                android:fontVariationSettings="'wght' 700"
+                                android:includeFontPadding="false"
+                                android:singleLine="true"
+                                android:shadowColor="#99000000"
+                                android:shadowDy="1"
+                                android:shadowRadius="3"
+                                android:text="—"
+                                android:textColor="#FFFFFFFF"
+                                android:textSize="19sp" />
+                        </LinearLayout>
+                    </LinearLayout>
+
+                    <Space
+                    android:layout_width="8dp"
+                    android:layout_height="1dp" />
+
+                    <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:background="@drawable/weather_glass_cell"
+                    android:gravity="center"
+                    android:orientation="vertical">
+
+                        <LinearLayout
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <ImageView
+                                android:layout_width="18dp"
+                                android:layout_height="18dp"
+                                android:importantForAccessibility="no"
+                                android:src="@drawable/wx_sun" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:fontFamily="@font/inter"
+                                android:fontVariationSettings="'wght' 500"
+                                android:includeFontPadding="false"
+                                android:singleLine="true"
+                                android:shadowColor="#99000000"
+                                android:shadowDy="1"
+                                android:shadowRadius="3"
+                                android:text="@string/weather_uv_short"
+                                android:textColor="#FFC9D6E3"
+                                android:textSize="13sp"
+                                android:layout_marginStart="7dp" />
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <TextView
+                                android:id="@+id/weatherUv"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:fontFamily="@font/inter"
+                                android:fontVariationSettings="'wght' 700"
+                                android:includeFontPadding="false"
+                                android:singleLine="true"
+                                android:shadowColor="#99000000"
+                                android:shadowDy="1"
+                                android:shadowRadius="3"
+                                android:text="—"
+                                android:textColor="#FFFFFFFF"
+                                android:textSize="19sp" />
+                        </LinearLayout>
+                    </LinearLayout>
+                    </LinearLayout>
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- The air, pollutant by pollutant. -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="80dp"
+                android:layout_marginTop="10dp"
+                android:orientation="horizontal">
+
+                <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:gravity="center"
+                android:orientation="vertical">
+
+                    <FrameLayout
+                        android:layout_width="54dp"
+                        android:layout_height="34dp">
+
+                        <ImageView
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/ic_wx_cloud"
+                            android:tint="#FF2DD4BF" />
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:layout_marginTop="4dp"
+                            android:fontFamily="@font/inter"
+                            android:fontVariationSettings="'wght' 800"
+                            android:gravity="center"
+                            android:includeFontPadding="false"
+                            android:maxLines="1"
+                            android:shadowColor="#66000000"
+                            android:shadowDy="1"
+                            android:shadowRadius="2"
+                            android:text="AQI"
+                            android:textColor="#FFFFFFFF"
+                            android:textSize="10sp" />
+                    </FrameLayout>
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/inter"
+                        android:fontVariationSettings="'wght' 500"
+                        android:includeFontPadding="false"
+                        android:maxLines="1"
+                        android:shadowColor="#99000000"
+                        android:shadowDy="1"
+                        android:shadowRadius="3"
+                        android:text="@string/weather_aqi_index"
+                        android:textColor="#FFC9D6E3"
+                        android:textSize="10.5sp"
+                        android:layout_marginTop="5dp" />
+
+                    <TextView
+                        android:id="@+id/weatherAqiValue"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/inter"
+                        android:fontVariationSettings="'wght' 700"
+                        android:includeFontPadding="false"
+                        android:maxLines="1"
+                        android:shadowColor="#99000000"
+                        android:shadowDy="1"
+                        android:shadowRadius="3"
+                        android:text="—"
+                        android:textColor="#FFFFFFFF"
+                        android:textSize="12.5sp"
+                        android:layout_marginTop="4dp" />
+                </LinearLayout>
+
+                <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:gravity="center"
+                android:orientation="vertical">
+
+                    <FrameLayout
+                        android:layout_width="54dp"
+                        android:layout_height="34dp">
+
+                        <ImageView
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/ic_wx_cloud"
+                            android:tint="#FF3B82F6" />
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:layout_marginTop="4dp"
+                            android:fontFamily="@font/inter"
+                            android:fontVariationSettings="'wght' 800"
+                            android:gravity="center"
+                            android:includeFontPadding="false"
+                            android:maxLines="1"
+                            android:shadowColor="#66000000"
+                            android:shadowDy="1"
+                            android:shadowRadius="2"
+                            android:text="NO₂"
+                            android:textColor="#FFFFFFFF"
+                            android:textSize="10sp" />
+                    </FrameLayout>
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/inter"
+                        android:fontVariationSettings="'wght' 500"
+                        android:includeFontPadding="false"
+                        android:maxLines="1"
+                        android:shadowColor="#99000000"
+                        android:shadowDy="1"
+                        android:shadowRadius="3"
+                        android:text="@string/weather_no2"
+                        android:textColor="#FFC9D6E3"
+                        android:textSize="10.5sp"
+                        android:layout_marginTop="5dp" />
+
+                    <TextView
+                        android:id="@+id/weatherNo2"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/inter"
+                        android:fontVariationSettings="'wght' 700"
+                        android:includeFontPadding="false"
+                        android:maxLines="1"
+                        android:shadowColor="#99000000"
+                        android:shadowDy="1"
+                        android:shadowRadius="3"
+                        android:text="—"
+                        android:textColor="#FFFFFFFF"
+                        android:textSize="12.5sp"
+                        android:layout_marginTop="4dp" />
+                </LinearLayout>
+
+                <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:gravity="center"
+                android:orientation="vertical">
+
+                    <FrameLayout
+                        android:layout_width="54dp"
+                        android:layout_height="34dp">
+
+                        <ImageView
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/ic_wx_cloud"
+                            android:tint="#FF8B5CF6" />
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:layout_marginTop="4dp"
+                            android:fontFamily="@font/inter"
+                            android:fontVariationSettings="'wght' 800"
+                            android:gravity="center"
+                            android:includeFontPadding="false"
+                            android:maxLines="1"
+                            android:shadowColor="#66000000"
+                            android:shadowDy="1"
+                            android:shadowRadius="2"
+                            android:text="O₃"
+                            android:textColor="#FFFFFFFF"
+                            android:textSize="10sp" />
+                    </FrameLayout>
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/inter"
+                        android:fontVariationSettings="'wght' 500"
+                        android:includeFontPadding="false"
+                        android:maxLines="1"
+                        android:shadowColor="#99000000"
+                        android:shadowDy="1"
+                        android:shadowRadius="3"
+                        android:text="@string/weather_o3"
+                        android:textColor="#FFC9D6E3"
+                        android:textSize="10.5sp"
+                        android:layout_marginTop="5dp" />
+
+                    <TextView
+                        android:id="@+id/weatherO3"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/inter"
+                        android:fontVariationSettings="'wght' 700"
+                        android:includeFontPadding="false"
+                        android:maxLines="1"
+                        android:shadowColor="#99000000"
+                        android:shadowDy="1"
+                        android:shadowRadius="3"
+                        android:text="—"
+                        android:textColor="#FFFFFFFF"
+                        android:textSize="12.5sp"
+                        android:layout_marginTop="4dp" />
+                </LinearLayout>
+
+                <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:gravity="center"
+                android:orientation="vertical">
+
+                    <FrameLayout
+                        android:layout_width="54dp"
+                        android:layout_height="34dp">
+
+                        <ImageView
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/ic_wx_cloud"
+                            android:tint="#FFEAB308" />
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:layout_marginTop="4dp"
+                            android:fontFamily="@font/inter"
+                            android:fontVariationSettings="'wght' 800"
+                            android:gravity="center"
+                            android:includeFontPadding="false"
+                            android:maxLines="1"
+                            android:shadowColor="#66000000"
+                            android:shadowDy="1"
+                            android:shadowRadius="2"
+                            android:text="SO₂"
+                            android:textColor="#FFFFFFFF"
+                            android:textSize="10sp" />
+                    </FrameLayout>
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/inter"
+                        android:fontVariationSettings="'wght' 500"
+                        android:includeFontPadding="false"
+                        android:maxLines="1"
+                        android:shadowColor="#99000000"
+                        android:shadowDy="1"
+                        android:shadowRadius="3"
+                        android:text="@string/weather_so2"
+                        android:textColor="#FFC9D6E3"
+                        android:textSize="10.5sp"
+                        android:layout_marginTop="5dp" />
+
+                    <TextView
+                        android:id="@+id/weatherSo2"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/inter"
+                        android:fontVariationSettings="'wght' 700"
+                        android:includeFontPadding="false"
+                        android:maxLines="1"
+                        android:shadowColor="#99000000"
+                        android:shadowDy="1"
+                        android:shadowRadius="3"
+                        android:text="—"
+                        android:textColor="#FFFFFFFF"
+                        android:textSize="12.5sp"
+                        android:layout_marginTop="4dp" />
+                </LinearLayout>
+
+                <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:gravity="center"
+                android:orientation="vertical">
+
+                    <FrameLayout
+                        android:layout_width="54dp"
+                        android:layout_height="34dp">
+
+                        <ImageView
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/ic_wx_cloud"
+                            android:tint="#FFF97316" />
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:layout_marginTop="4dp"
+                            android:fontFamily="@font/inter"
+                            android:fontVariationSettings="'wght' 800"
+                            android:gravity="center"
+                            android:includeFontPadding="false"
+                            android:maxLines="1"
+                            android:shadowColor="#66000000"
+                            android:shadowDy="1"
+                            android:shadowRadius="2"
+                            android:text="CO"
+                            android:textColor="#FFFFFFFF"
+                            android:textSize="10sp" />
+                    </FrameLayout>
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/inter"
+                        android:fontVariationSettings="'wght' 500"
+                        android:includeFontPadding="false"
+                        android:maxLines="1"
+                        android:shadowColor="#99000000"
+                        android:shadowDy="1"
+                        android:shadowRadius="3"
+                        android:text="@string/weather_co"
+                        android:textColor="#FFC9D6E3"
+                        android:textSize="10.5sp"
+                        android:layout_marginTop="5dp" />
+
+                    <TextView
+                        android:id="@+id/weatherCo"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/inter"
+                        android:fontVariationSettings="'wght' 700"
+                        android:includeFontPadding="false"
+                        android:maxLines="1"
+                        android:shadowColor="#99000000"
+                        android:shadowDy="1"
+                        android:shadowRadius="3"
+                        android:text="—"
+                        android:textColor="#FFFFFFFF"
+                        android:textSize="12.5sp"
+                        android:layout_marginTop="4dp" />
+                </LinearLayout>
+
+                <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:gravity="center"
+                android:orientation="vertical">
+
+                    <FrameLayout
+                        android:layout_width="54dp"
+                        android:layout_height="34dp">
+
+                        <ImageView
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/ic_wx_cloud"
+                            android:tint="#FFEC4899" />
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:layout_marginTop="4dp"
+                            android:fontFamily="@font/inter"
+                            android:fontVariationSettings="'wght' 800"
+                            android:gravity="center"
+                            android:includeFontPadding="false"
+                            android:maxLines="1"
+                            android:shadowColor="#66000000"
+                            android:shadowDy="1"
+                            android:shadowRadius="2"
+                            android:text="PM2.5"
+                            android:textColor="#FFFFFFFF"
+                            android:textSize="10sp" />
+                    </FrameLayout>
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/inter"
+                        android:fontVariationSettings="'wght' 500"
+                        android:includeFontPadding="false"
+                        android:maxLines="1"
+                        android:shadowColor="#99000000"
+                        android:shadowDy="1"
+                        android:shadowRadius="3"
+                        android:text="@string/weather_pm25_name"
+                        android:textColor="#FFC9D6E3"
+                        android:textSize="10.5sp"
+                        android:layout_marginTop="5dp" />
+
+                    <TextView
+                        android:id="@+id/weatherPm25"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/inter"
+                        android:fontVariationSettings="'wght' 700"
+                        android:includeFontPadding="false"
+                        android:maxLines="1"
+                        android:shadowColor="#99000000"
+                        android:shadowDy="1"
+                        android:shadowRadius="3"
+                        android:text="—"
+                        android:textColor="#FFFFFFFF"
+                        android:textSize="12.5sp"
+                        android:layout_marginTop="4dp" />
+                </LinearLayout>
+
+                <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:gravity="center"
+                android:orientation="vertical">
+
+                    <FrameLayout
+                        android:layout_width="54dp"
+                        android:layout_height="34dp">
+
+                        <ImageView
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/ic_wx_cloud"
+                            android:tint="#FFEF4444" />
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:layout_marginTop="4dp"
+                            android:fontFamily="@font/inter"
+                            android:fontVariationSettings="'wght' 800"
+                            android:gravity="center"
+                            android:includeFontPadding="false"
+                            android:maxLines="1"
+                            android:shadowColor="#66000000"
+                            android:shadowDy="1"
+                            android:shadowRadius="2"
+                            android:text="PM10"
+                            android:textColor="#FFFFFFFF"
+                            android:textSize="10sp" />
+                    </FrameLayout>
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/inter"
+                        android:fontVariationSettings="'wght' 500"
+                        android:includeFontPadding="false"
+                        android:maxLines="1"
+                        android:shadowColor="#99000000"
+                        android:shadowDy="1"
+                        android:shadowRadius="3"
+                        android:text="@string/weather_pm10_name"
+                        android:textColor="#FFC9D6E3"
+                        android:textSize="10.5sp"
+                        android:layout_marginTop="5dp" />
+
+                    <TextView
+                        android:id="@+id/weatherPm10"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/inter"
+                        android:fontVariationSettings="'wght' 700"
+                        android:includeFontPadding="false"
+                        android:maxLines="1"
+                        android:shadowColor="#99000000"
+                        android:shadowDy="1"
+                        android:shadowRadius="3"
+                        android:text="—"
+                        android:textColor="#FFFFFFFF"
+                        android:textSize="12.5sp"
+                        android:layout_marginTop="4dp" />
+                </LinearLayout>
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- Under it: the next three hours, and seven days. -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="124dp"
+            android:layout_marginTop="10dp"
+            android:orientation="horizontal">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="0.42"
+                android:background="@drawable/weather_glass_card"
+                android:orientation="vertical"
+                android:padding="12dp">
+
+                <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="16dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                    <ImageView
+                        android:layout_width="14dp"
+                        android:layout_height="14dp"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_wx_clock"
+                        android:tint="#FFFFFFFF" />
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_weight="1"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/inter"
+                        android:fontVariationSettings="'wght' 600"
+                        android:includeFontPadding="false"
+                        android:singleLine="true"
+                        android:shadowColor="#99000000"
+                        android:shadowDy="1"
+                        android:shadowRadius="3"
+                        android:text="@string/weather_hourly_next3"
+                        android:textColor="#FFFFFFFF"
+                        android:textSize="12sp"
+                        android:layout_marginStart="7dp"
+                        android:ellipsize="end" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/hourlyContainer"
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_marginTop="8dp"
+                    android:layout_weight="1"
+                    android:orientation="horizontal" />
+            </LinearLayout>
+
+            <Space
+                android:layout_width="10dp"
+                android:layout_height="1dp" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="0.58"
+                android:background="@drawable/weather_glass_card"
+                android:orientation="vertical"
+                android:padding="12dp">
+
+                <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="16dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                    <ImageView
+                        android:layout_width="14dp"
+                        android:layout_height="14dp"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_wx_calendar"
+                        android:tint="#FFFFFFFF" />
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_weight="1"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/inter"
+                        android:fontVariationSettings="'wght' 600"
+                        android:includeFontPadding="false"
+                        android:singleLine="true"
+                        android:shadowColor="#99000000"
+                        android:shadowDy="1"
+                        android:shadowRadius="3"
+                        android:text="@string/weather_daily7"
+                        android:textColor="#FFFFFFFF"
+                        android:textSize="12sp"
+                        android:layout_marginStart="7dp"
+                        android:ellipsize="end" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/dailyContainer"
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_marginTop="8dp"
+                    android:layout_weight="1"
+                    android:orientation="horizontal" />
+            </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
+</FrameLayout>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Memory module: RAM. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M3,7h18v9H3zM5,9v5h2V9zM9,9v5h2V9zM13,9v5h2V9zM17,9v5h2V9zM4,17h2v2H4zM8,17h2v2H8zM12,17h2v2h-2zM16,17h2v2h-2z" />
+</vector>

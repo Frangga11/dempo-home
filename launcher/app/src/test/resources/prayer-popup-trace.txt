@@ -1,0 +1,181 @@
+capacity 4
+0 FrameLayout 1340,146 520x620 focusable
+ 1 Glider 24,8 472x604
+ 2 LinearLayout 24,8 472x604
+  3 LinearLayout 0,0 472x51
+   4 TextView 8,0 400x51 25.504763 'WAKTU SHOLAT'
+   5 View 416,8 2x35
+   6 LinearLayout 428,0 40x51
+    7 LinearLayout 0,0 40x26
+     8 ImageView 0,2 22x22
+     9 TextView 30,0 10x26 21.580952 'Pagar Alam'
+    10 LinearLayout 0,26 38x24
+     11 ImageView 0,2 22x20
+     12 TextView 30,0 8x24 17.657143 '### mdpl'
+  13 View 14,51 444x2
+  14 LinearLayout 0,55 472x106
+   15 TextView 18,6 436x35 17.657143 'Waktu Sholat Berikutnya'
+   16 TextView 18,41 436x35 29.428572 '<prayer>'
+   17 TextView 18,76 436x24 27.466667 '##:##'
+  18 View 14,161 444x2
+  19 LinearLayout 0,169 472x31
+   20 TextView 8,0 15x31 20.6 'JADWAL HARI INI'
+  21 LinearLayout 0,204 472x61
+   22 LinearLayout 0,2 230x57 focusable "Subuh, azan aktif"
+    23 LinearLayout 12,0 154x57
+     24 TextView 0,0 154x35 19.619047 '<prayer>'
+     25 TextView 0,35 154x22 23.542858 '##:##'
+    26 FrameLayout 166,14 52x29
+     27 View 2,1 48x26
+     28 View 4,5 18x18
+   29 LinearLayout 242,2 230x57 focusable "Ashar, azan aktif"
+    30 LinearLayout 12,0 154x57
+     31 TextView 0,0 154x35 19.619047 '<prayer>'
+     32 TextView 0,35 154x22 23.542858 '##:##'
+    33 FrameLayout 166,14 52x29
+     34 View 2,1 48x26
+     35 View 4,5 18x18
+  36 LinearLayout 0,269 472x61
+   37 LinearLayout 0,2 230x57
+    38 LinearLayout 12,0 206x57
+     39 TextView 0,0 206x35 19.619047 '<prayer>'
+     40 TextView 0,35 206x22 23.542858 '##:##'
+   41 LinearLayout 242,2 230x57 focusable "Maghrib, azan aktif"
+    42 LinearLayout 12,0 154x57
+     43 TextView 0,0 154x35 19.619047 '<prayer>'
+     44 TextView 0,35 154x22 23.542858 '##:##'
+    45 FrameLayout 166,14 52x29
+     46 View 2,1 48x26
+     47 View 4,5 18x18
+  48 LinearLayout 0,334 472x61
+   49 LinearLayout 0,2 230x57 focusable "Dzuhur, azan aktif"
+    50 LinearLayout 12,0 154x57
+     51 TextView 0,0 154x35 19.619047 '<prayer>'
+     52 TextView 0,35 154x22 23.542858 '##:##'
+    53 FrameLayout 166,14 52x29
+     54 View 2,1 48x26
+     55 View 4,5 18x18
+   56 LinearLayout 242,2 230x57 focusable "Isya, azan aktif"
+    57 LinearLayout 12,0 154x57
+     58 TextView 0,0 154x35 19.619047 '<prayer>'
+     59 TextView 0,35 154x22 23.542858 '##:##'
+    60 FrameLayout 166,14 52x29
+     61 View 2,1 48x26
+     62 View 4,5 18x18
+  63 View 14,395 444x2
+  64 LinearLayout 0,399 472x59 focusable "Azan, aktif"
+   65 LinearLayout 18,0 390x59
+    66 TextView 0,0 390x35 21.580952 'Azan'
+    67 TextView 0,35 390x24 16.0 'Notifikasi azan'
+   68 TextView 0,0 0x0 19.619047 ''
+   69 FrameLayout 408,15 52x29
+    70 View 2,1 48x26
+    71 View 4,5 18x18
+  72 View 14,458 444x2
+  73 LinearLayout 0,462 472x55 focusable
+   74 LinearLayout 18,0 244x55
+    75 TextView 0,0 244x35 21.580952 'Suara Azan'
+    76 TextView 0,35 244x20 16.0 'Pilih suara muazin'
+   77 TextView 262,0 192x55 19.619047 'Makkah  ›'
+  78 View 14,517 444x2
+  79 LinearLayout 0,521 472x55 focusable
+   80 LinearLayout 18,0 244x55
+    81 TextView 0,0 244x35 21.580952 'Tes Suara Azan'
+    82 TextView 0,35 244x20 16.0 'Dengarkan contoh suara azan'
+   83 TextView 262,0 192x55 19.619047 '▶  UJI'
+  84 View 14,576 444x2
+  85 LinearLayout 0,580 472x24
+   86 TextView 224,0 24x24 16.0 'OK Pilih . BACK Kembali.'
+keys 22+ma 29+ma 41+ma 41+ma 29+ma 29+ma 29+ma 41+ma 41+ma 56+ma 64+ma 49+ma 22+ma 22+ma 
+closed true btnHome
+capacity 6
+0 FrameLayout 1340,146 520x630 focusable
+ 1 Glider 24,8 472x614
+ 2 LinearLayout 24,8 472x614
+  3 LinearLayout 0,0 472x52
+   4 TextView 8,0 400x52 26.0 'WAKTU SHOLAT'
+   5 View 416,8 2x36
+   6 LinearLayout 428,0 40x52
+    7 LinearLayout 0,1 40x26
+     8 ImageView 0,2 22x22
+     9 TextView 30,0 10x26 22.0 'Pagar Alam'
+    10 LinearLayout 0,27 38x24
+     11 ImageView 0,2 22x20
+     12 TextView 30,0 8x24 18.0 '### mdpl'
+  13 View 14,52 444x2
+  14 LinearLayout 0,56 472x108
+   15 TextView 18,6 436x35 18.0 'Waktu Sholat Berikutnya'
+   16 TextView 18,41 436x35 30.0 '<prayer>'
+   17 TextView 18,76 436x26 28.0 '##:##'
+  18 View 14,164 444x2
+  19 LinearLayout 0,172 472x32
+   20 TextView 8,0 15x32 21.0 'JADWAL HARI INI'
+  21 LinearLayout 0,208 472x62
+   22 LinearLayout 0,2 230x58 focusable "Subuh, azan aktif"
+    23 LinearLayout 12,0 154x58
+     24 TextView 0,0 154x35 20.0 '<prayer>'
+     25 TextView 0,35 154x23 24.0 '##:##'
+    26 FrameLayout 166,14 52x30
+     27 View 2,2 48x26
+     28 View 4,6 18x18
+   29 LinearLayout 242,2 230x58 focusable "Ashar, azan aktif"
+    30 LinearLayout 12,0 154x58
+     31 TextView 0,0 154x35 20.0 '<prayer>'
+     32 TextView 0,35 154x23 24.0 '##:##'
+    33 FrameLayout 166,14 52x30
+     34 View 2,2 48x26
+     35 View 4,6 18x18
+  36 LinearLayout 0,274 472x62
+   37 LinearLayout 0,2 230x58
+    38 LinearLayout 12,0 206x58
+     39 TextView 0,0 206x35 20.0 '<prayer>'
+     40 TextView 0,35 206x23 24.0 '##:##'
+   41 LinearLayout 242,2 230x58 focusable "Maghrib, azan nonaktif"
+    42 LinearLayout 12,0 154x58
+     43 TextView 0,0 154x35 20.0 '<prayer>'
+     44 TextView 0,35 154x23 24.0 '##:##'
+    45 FrameLayout 166,14 52x30
+     46 View 2,2 48x26
+     47 View 4,6 18x18
+  48 LinearLayout 0,340 472x62
+   49 LinearLayout 0,2 230x58 focusable "Dzuhur, azan aktif"
+    50 LinearLayout 12,0 154x58
+     51 TextView 0,0 154x35 20.0 '<prayer>'
+     52 TextView 0,35 154x23 24.0 '##:##'
+    53 FrameLayout 166,14 52x30
+     54 View 2,2 48x26
+     55 View 4,6 18x18
+   56 LinearLayout 242,2 230x58 focusable "Isya, azan aktif"
+    57 LinearLayout 12,0 154x58
+     58 TextView 0,0 154x35 20.0 '<prayer>'
+     59 TextView 0,35 154x23 24.0 '##:##'
+    60 FrameLayout 166,14 52x30
+     61 View 2,2 48x26
+     62 View 4,6 18x18
+  63 View 14,402 444x2
+  64 LinearLayout 0,406 472x60 focusable "Azan, aktif"
+   65 LinearLayout 18,0 390x60
+    66 TextView 0,0 390x35 22.0 'Azan'
+    67 TextView 0,35 390x25 16.0 'Notifikasi azan'
+   68 TextView 0,0 0x0 20.0 ''
+   69 FrameLayout 408,15 52x30
+    70 View 2,2 48x26
+    71 View 4,6 18x18
+  72 View 14,466 444x2
+  73 LinearLayout 0,470 472x56 focusable
+   74 LinearLayout 18,0 244x56
+    75 TextView 0,0 244x35 22.0 'Suara Azan'
+    76 TextView 0,35 244x21 16.0 'Pilih suara muazin'
+   77 TextView 262,0 192x56 20.0 'Makkah  ›'
+  78 View 14,526 444x2
+  79 LinearLayout 0,530 472x56 focusable
+   80 LinearLayout 18,0 244x56
+    81 TextView 0,0 244x35 22.0 'Tes Suara Azan'
+    82 TextView 0,35 244x21 16.0 'Dengarkan contoh suara azan'
+   83 TextView 262,0 192x56 20.0 '▶  UJI'
+  84 View 14,586 444x2
+  85 LinearLayout 0,590 472x24
+   86 TextView 224,0 24x24 16.0 'OK Pilih . BACK Kembali.'
+keys 22+ma 29+ma 41+ma 41+ma 29+ma 29+ma 29+ma 41+ma 41+ma 56+ma 64+ma 49+ma 22+ma 22+ma 
+closed true btnHome
+

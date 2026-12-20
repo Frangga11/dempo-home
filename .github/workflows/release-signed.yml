@@ -1,0 +1,114 @@
+name: Signed release APK
+
+# Builds the APK with the owner's release key and attaches it, as a direct .apk download, to a DRAFT GitHub
+# Release: only the owner can see or download it, and shares the file with the people it is meant for. It runs only when the owner pushes a version tag (v0.5.0, v0.6.0, ...) or starts it by hand.
+# The key comes from the repository's Actions secrets; it is written to the runner's temporary folder for the
+# build, never printed, never uploaded, and removed when the job ends. See docs/RELEASE.md.
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: signed-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Build, sign, verify and publish
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407 # v3
+        with:
+          packages: platforms;android-34 build-tools;34.0.0
+      - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4
+
+      - name: Check the release key is set up
+        env:
+          KEY: ${{ secrets.DEMPO_RELEASE_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.DEMPO_RELEASE_STORE_PASSWORD }}
+          ALIAS: ${{ secrets.DEMPO_RELEASE_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.DEMPO_RELEASE_KEY_PASSWORD }}
+        run: |
+          missing=""
+          [ -n "$KEY" ] || missing="$missing DEMPO_RELEASE_KEYSTORE_BASE64"
+          [ -n "$STORE_PASSWORD" ] || missing="$missing DEMPO_RELEASE_STORE_PASSWORD"
+          [ -n "$ALIAS" ] || missing="$missing DEMPO_RELEASE_KEY_ALIAS"
+          [ -n "$KEY_PASSWORD" ] || missing="$missing DEMPO_RELEASE_KEY_PASSWORD"
+          if [ -n "$missing" ]; then
+            echo "::error::These Actions secrets are missing:$missing (docs/RELEASE.md, step 2)."
+            exit 1
+          fi
+
+      - name: Put the release key in the runner's temporary folder
+        env:
+          KEY: ${{ secrets.DEMPO_RELEASE_KEYSTORE_BASE64 }}
+        run: |
+          umask 077
+          printf '%s' "$KEY" | base64 --decode > "$RUNNER_TEMP/dempo-release.p12"
+          test -s "$RUNNER_TEMP/dempo-release.p12"
+
+      - name: Unit tests and signed release build
+        working-directory: launcher
+        env:
+          DEMPO_RELEASE_STORE_FILE: ${{ runner.temp }}/dempo-release.p12
+          DEMPO_RELEASE_STORE_PASSWORD: ${{ secrets.DEMPO_RELEASE_STORE_PASSWORD }}
+          DEMPO_RELEASE_KEY_ALIAS: ${{ secrets.DEMPO_RELEASE_KEY_ALIAS }}
+          DEMPO_RELEASE_KEY_PASSWORD: ${{ secrets.DEMPO_RELEASE_KEY_PASSWORD }}
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon testReleaseUnitTest assembleRelease
+
+      - name: Verify the APK is signed with the release key, not the test key
+        id: apk
+        run: |
+          set -euo pipefail
+          apk=launcher/app/build/outputs/apk/release/app-release.apk
+          signer="$ANDROID_HOME/build-tools/34.0.0/apksigner"
+          "$signer" verify --verbose "$apk"
+          certs=$("$signer" verify --print-certs "$apk")
+          echo "$certs"
+          if echo "$certs" | grep -q "CN=Android Debug"; then
+            echo "::error::The APK is signed with the test key, not the release key."
+            exit 1
+          fi
+          version=$(grep -oP "versionName '\K[^']+" launcher/app/build.gradle)
+          name="Dempo-Home-${version}.apk"
+          mkdir -p dist
+          cp "$apk" "dist/$name"
+          ( cd dist && sha256sum "$name" > "$name.sha256" )
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "cert=$(echo "$certs" | grep -m1 'certificate SHA-256 digest' | awk '{print $NF}')" >> "$GITHUB_OUTPUT"
+
+      - name: Remove the release key from the runner
+        if: always()
+        run: rm -f "$RUNNER_TEMP/dempo-release.p12"
+
+      - name: Publish the APK on a GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NAME: ${{ steps.apk.outputs.name }}
+          VERSION: ${{ steps.apk.outputs.version }}
+          CERT: ${{ steps.apk.outputs.cert }}
+        run: |
+          set -euo pipefail
+          if [ "${GITHUB_REF_TYPE}" = "tag" ]; then tag="${GITHUB_REF_NAME}"; else tag="v${VERSION}-${GITHUB_SHA::7}"; fi
+          notes="Dempo Home ${VERSION}, signed with the release key (certificate SHA-256: ${CERT}).
+          Download the .apk below and install it with an ADB app or a file manager."
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release upload "$tag" "dist/$NAME" "dist/$NAME.sha256" --clobber
+          else
+            gh release create "$tag" "dist/$NAME" "dist/$NAME.sha256" --target "$GITHUB_SHA" \
+              --title "Dempo Home ${VERSION}" --notes "$notes" --draft
+          fi
+          echo "Draft release ${tag}: open it from the repository's Releases page while signed in."

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Dempo Home</string>
+    <string name="inputs">输入源</string>
+    <string name="wifi">无线网络</string>
+    <string name="settings">设置</string>
+    <string name="choose_input">输入源</string>
+    <string name="connected">已连接</string>
+    <string name="standby">待机</string>
+    <string name="not_connected">未连接</string>
+    <string name="live_tv">电视直播</string>
+    <string name="no_inputs">未找到输入源</string>
+    <string name="ethernet">有线网络</string>
+    <string name="offline">未连接网络</string>
+    <string name="not_available">此电视不支持该功能</string>
+    <string name="cant_open">无法打开 %1$s</string>
+    <string name="date_format">yyyy年M月d日</string>
+    <string name="dream_name">Nightstand Screensaver</string>
+    <string name="tile_move">移动</string>
+    <string name="tile_app_info">应用信息</string>
+    <string name="dock_orientation_title">Dock 方向</string>
+    <string name="dock_orientation_summary">选择水平或垂直 Dock 布局。</string>
+    <string name="dock_orientation_horizontal">水平</string>
+    <string name="dock_orientation_vertical">垂直</string>
+    <string name="dock_capacity_title">Dock 容量</string>
+    <string name="dock_capacity_summary">选择显示的应用数量：4、5 或 6。</string>
+    <string name="dock_settings_save_failed">无法保存 Dock 设置。</string>
+</resources>

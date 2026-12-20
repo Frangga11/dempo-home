@@ -1,0 +1,70 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.gathin.tvhome'
+    compileSdk 34
+
+    defaultConfig {
+        // Permanent: Android treats another id as another app, without this one's settings or updates.
+        // The Java package and namespace keep their original name; only this is what users install.
+        applicationId 'id.dempo.home'
+        minSdk 26
+        targetSdk 34
+        versionCode 1
+        versionName '0.5.0'
+    }
+
+    // The release key lives only with the owner and in the repository's Actions secrets, never in the repository.
+    // The release workflow hands it over through these four variables; without them (every test build) the
+    // kept test key signs, as before. See docs/RELEASE.md.
+    def releaseStore = System.getenv('DEMPO_RELEASE_STORE_FILE')
+    signingConfigs {
+        if (releaseStore) {
+            release {
+                storeFile file(releaseStore)
+                storeType 'pkcs12'
+                storePassword System.getenv('DEMPO_RELEASE_STORE_PASSWORD')
+                keyAlias System.getenv('DEMPO_RELEASE_KEY_ALIAS')
+                keyPassword System.getenv('DEMPO_RELEASE_KEY_PASSWORD')
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            // R8 strips and optimises the code (AndroidX included): smaller APK, faster start on a slow TV CPU.
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            // Test builds: the kept test key, so each one installs over the last. Releases: the owner's key.
+            signingConfig releaseStore ? signingConfigs.release : signingConfigs.debug
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    testOptions {
+        unitTests.includeAndroidResources = true
+        unitTests.all {
+            // Name the failing assertion in the CI log, not only its line.
+            testLogging { exceptionFormat 'full' }
+            // Robolectric downloads android-all at test runtime outside Gradle's dependency resolver.
+            // Use Google's Maven Central mirror to avoid intermittent Maven Central 429/network failures in CI.
+            systemProperty 'robolectric.dependency.repo.url', 'https://maven-central.storage-download.googleapis.com/maven2'
+            systemProperty 'robolectric.dependency.repo.id', 'google-maven-central-mirror'
+        }
+    }
+}
+
+dependencies {
+    implementation 'androidx.recyclerview:recyclerview:1.3.2'
+    implementation 'androidx.dynamicanimation:dynamicanimation:1.0.0'
+    // Test only (never in the APK): plain JVM tests for the module card validators, src/test.
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.robolectric:robolectric:4.14.1'
+}
