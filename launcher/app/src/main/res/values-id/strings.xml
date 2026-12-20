@@ -112,7 +112,7 @@
     <string name="media_close_stop">Tutup &amp; Hentikan</string>
     <string name="ota_support_title">Pembaruan Sistem</string>
     <string name="ota_version_subtitle">Dempo Home • Pembaruan Manual</string>
-    <string name="ota_manual_update_status">Pembaruan diperiksa dan dipasang secara manual.</string>
+    <string name="ota_manual_update_status">Dempo Home memeriksa diam-diam paling sering sekali sehari dan memberi tahu sekali untuk setiap versi baru. Unduh dan pasang hanya berjalan setelah Anda menekan Perbarui.</string>
     <string name="ota_update_description">Pembaruan diperiksa dan dipasang hanya saat Anda memilihnya.</string>
     <string name="ota_check_now">Periksa sekarang</string>
     <string name="close_label">Tutup</string>
@@ -156,7 +156,7 @@
     <string name="update_dialog_title">Pembaruan Baru Tersedia (v%1$s)</string>
     <string name="update_dialog_message">Versi saat ini: v%1$s\nVersi terbaru: v%2$s\n\n📋 Catatan pembaruan:\n%3$s\n\nApakah Anda ingin memperbarui sekarang?</string>
     <string name="update_now_action">Perbarui Sekarang</string>
-    <string name="update_later_action">Lewati / Nanti Saja</string>
+    <string name="update_later_action">Nanti saja</string>
     <string name="update_deferred">Pembaruan ditunda.</string>
     <string name="install_permission_title">Izin Instalasi Diperlukan</string>
     <string name="install_permission_message">Aktifkan opsi Allow from this source agar Dempo Home dapat memasang pembaruan otomatis.</string>
@@ -1072,4 +1072,6 @@ adb shell pm disable-user --user 0 %1$s</string>
     <string name="prayer_source_calculated">Dihitung di TV</string>
     <string name="prayer_source_checking">Memeriksa jadwal Kemenag…</string>
     <string name="prayer_source_loaded">Jadwal Kemenag RI %1$d dimuat.</string>
+    <string name="update_default_changelog">Perbaikan dan peningkatan stabilitas.</string>
+    <string name="update_quiet_notice">Dempo Home %1$s tersedia. Perbarui kapan saja di Pengaturan → Umum.</string>
 </resources>

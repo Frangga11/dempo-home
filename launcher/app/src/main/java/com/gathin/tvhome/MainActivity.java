@@ -1832,6 +1832,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
         // Home is no way around the watch timer: when time is up, its screen comes back in front.
         WatchTimerReceiver.showIfTimeIsUp(this);
         activityResumed = true;
+        // At most once a day, silent unless a new version appeared that has not been mentioned yet.
+        AppUpdateManager.checkQuietlyIfDue(this);
         standbyCoordinator = StandbyCoordinator.get(this);
         standbyCoordinator.bindHome(this);
         standbyCoordinator.onHomeResumed();

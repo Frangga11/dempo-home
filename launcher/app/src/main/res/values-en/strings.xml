@@ -112,7 +112,7 @@
     <string name="media_close_stop">Close &amp; Stop</string>
     <string name="ota_support_title">System Updates</string>
     <string name="ota_version_subtitle">Dempo Home • Manual Updates</string>
-    <string name="ota_manual_update_status">Updates are checked and installed manually.</string>
+    <string name="ota_manual_update_status">Dempo Home checks quietly at most once a day and tells you once about each new version. Nothing downloads or installs until you press Update.</string>
     <string name="ota_update_description">Updates are checked and installed only when you choose to do so.</string>
     <string name="ota_check_now">Check now</string>
     <string name="close_label">Close</string>
@@ -156,7 +156,7 @@
     <string name="update_dialog_title">New Update Available (v%1$s)</string>
     <string name="update_dialog_message">Current version: v%1$s\nLatest version: v%2$s\n\n📋 Release notes:\n%3$s\n\nWould you like to update now?</string>
     <string name="update_now_action">Update Now</string>
-    <string name="update_later_action">Skip / Later</string>
+    <string name="update_later_action">Later</string>
     <string name="update_deferred">The update was postponed.</string>
     <string name="install_permission_title">Installation Permission Required</string>
     <string name="install_permission_message">Enable the Allow from this source option so Dempo Home can install updates automatically.</string>
@@ -1076,4 +1076,6 @@ adb shell pm disable-user --user 0 %1$s</string>
     <string name="prayer_source_calculated">Calculated on the TV</string>
     <string name="prayer_source_checking">Checking the Kemenag schedule…</string>
     <string name="prayer_source_loaded">Kemenag RI %1$d schedule loaded.</string>
+    <string name="update_default_changelog">Fixes and stability improvements.</string>
+    <string name="update_quiet_notice">Dempo Home %1$s is available. Update any time in Settings → General.</string>
 </resources>
