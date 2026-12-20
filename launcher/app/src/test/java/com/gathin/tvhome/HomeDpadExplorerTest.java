@@ -157,10 +157,33 @@ public class HomeDpadExplorerTest {
         controller = Robolectric.buildActivity(HomeModesIntegrationTest.FocusReportingHome.class).setup();
         home = controller.get();
         frames(64);
+        waitUntilSettled();
         leaveTouchMode();
         View button = home.findViewById(R.id.btnHome);
         assertTrue("Home's first button must take focus", button.requestFocus());
         frames(20);
+    }
+
+    /**
+     * Apps load on a background thread: wait until both lists hold every app and stand still, the way a person
+     * only presses the remote once Home is drawn. Without this the same keys could land in different places.
+     */
+    private void waitUntilSettled() throws Exception {
+        CarouselRecyclerView dock = field("dockRecycler");
+        RecyclerView grid = field("grid");
+        int stable = 0;
+        String last = "";
+        for (int i = 0; i < 200 && stable < 6; i++) {
+            Thread.sleep(5);
+            frames(4);
+            int inDock = dock == null || dock.getAdapter() == null ? 0 : dock.getAdapter().getItemCount();
+            int inGrid = grid == null || grid.getAdapter() == null ? 0 : grid.getAdapter().getItemCount();
+            boolean still = (dock == null || dock.getScrollState() == RecyclerView.SCROLL_STATE_IDLE)
+                    && (grid == null || grid.getScrollState() == RecyclerView.SCROLL_STATE_IDLE);
+            String now = inDock + "/" + inGrid + "/" + still;
+            stable = still && inDock + inGrid >= APPS && now.equals(last) ? stable + 1 : 0;
+            last = now;
+        }
     }
 
     private void press(int code) {
@@ -168,6 +191,11 @@ public class HomeDpadExplorerTest {
         home.dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, code));
         home.dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_UP, code));
         frames(40);
+        try {
+            waitUntilSettled();
+        } catch (Exception e) {
+            throw new AssertionError(e);
+        }
     }
 
     private int pressCountingLayouts(int code) {
@@ -175,6 +203,11 @@ public class HomeDpadExplorerTest {
         home.dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, code));
         home.dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_UP, code));
         frames(40); // the move and its animations
+        try {
+            waitUntilSettled();
+        } catch (Exception e) {
+            throw new AssertionError(e);
+        }
         View host = home.findViewById(R.id.root);
         int[] passes = {0};
         View.OnLayoutChangeListener counter = (v, l, t, r, b, ol, ot, or, ob) -> passes[0]++;
@@ -266,12 +299,22 @@ public class HomeDpadExplorerTest {
 
     private void focusables(View v, List<View> into) {
         if (!v.isShown() || v.getWidth() == 0 || v.getHeight() == 0 || visibleAlpha(v) < 0.05f) return;
-        if (v.isFocusable() && v.isEnabled() && onScreen(v)) into.add(v);
+        if (v.isFocusable() && v.isEnabled() && onScreen(v) && !isContainer(v)) into.add(v);
         if (v instanceof ViewGroup) {
             ViewGroup g = (ViewGroup) v;
             if (g.getDescendantFocusability() == ViewGroup.FOCUS_BLOCK_DESCENDANTS) return;
             for (int i = 0; i < g.getChildCount(); i++) focusables(g.getChildAt(i), into);
         }
+    }
+
+    /** A scrolling list or panel that passes focus on to its children never takes it itself. */
+    private static boolean isContainer(View v) {
+        if (!(v instanceof ViewGroup)) return false;
+        ViewGroup g = (ViewGroup) v;
+        if (g.getDescendantFocusability() == ViewGroup.FOCUS_BLOCK_DESCENDANTS) return false;
+        java.util.ArrayList<View> inside = new java.util.ArrayList<>();
+        for (int i = 0; i < g.getChildCount(); i++) g.getChildAt(i).addFocusables(inside, View.FOCUS_DOWN);
+        return !inside.isEmpty() || v instanceof RecyclerView || v instanceof android.widget.ScrollView;
     }
 
     private static float visibleAlpha(View v) {
