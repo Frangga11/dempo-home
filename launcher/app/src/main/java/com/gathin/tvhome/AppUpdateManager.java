@@ -40,10 +40,15 @@ import java.util.concurrent.atomic.AtomicReference;
 public final class AppUpdateManager {
     private static final String TAG = "AppUpdateManager";
     /**
-     * Off until this fork publishes its own APK. Before turning it on, release/version.json on main
-     * must carry a higher versionCode and an apkUrl that points at this repository.
+     * On since Dempo Home publishes signed releases. release/version.json on main names the newest one; an
+     * update installs over this app only when it is signed with the same release key.
      */
-    static final boolean UPDATE_CHANNEL_ENABLED = false;
+    static final boolean UPDATE_CHANNEL_ENABLED = true;
+    /** The quiet check runs at most this often, only when Home comes to the front. */
+    static final long QUIET_CHECK_INTERVAL_MS = 24L * 60L * 60L * 1000L;
+    /** The newest versionCode the person has already been told about once, and has seen in Settings. */
+    private static final String KEY_ANNOUNCED_CODE = "announced_version_code";
+    private static final String KEY_SEEN_CODE = "seen_version_code";
     private static final String VERSION_URL = "https://raw.githubusercontent.com/Frangga11/dempo-home/main/release/version.json";
     private static final String PREFS_NAME = "update_prefs";
     private static final String KEY_LAST_CHECK = "last_check_timestamp";
@@ -113,6 +118,34 @@ public final class AppUpdateManager {
         return activity != null && !activity.isFinishing() && !activity.isDestroyed();
     }
 
+    /**
+     * The quiet check Home runs when it comes to the front: at most once a day, nothing on screen unless a new
+     * version appeared that the person has not been told about yet. It never downloads or installs anything.
+     */
+    public static void checkQuietlyIfDue(Activity activity) {
+        if (!UPDATE_CHANNEL_ENABLED || !isActivityUsable(activity)) return;
+        SharedPreferences sp = activity.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+        long last = sp.getLong(KEY_LAST_CHECK, 0L);
+        long now = System.currentTimeMillis();
+        if (last > 0L && now >= last && now - last < QUIET_CHECK_INTERVAL_MS) return;
+        checkForUpdates(activity, false);
+    }
+
+    /** True while a new version is known and the person has not yet seen it in Settings → Umum. */
+    public static boolean hasUnseenUpdate(Context context) {
+        if (!isUpdateAvailable(context)) return false;
+        SharedPreferences sp = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+        return sp.getInt(KEY_SEEN_CODE, 0) < sp.getInt(KEY_NEW_VERSION_CODE, 0);
+    }
+
+    /** Settings → Umum was opened with the update in view: its mark goes away for this version for good. */
+    public static void markSeen(Context context) {
+        if (context == null) return;
+        SharedPreferences sp = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+        int code = sp.getInt(KEY_NEW_VERSION_CODE, 0);
+        if (code > sp.getInt(KEY_SEEN_CODE, 0)) sp.edit().putInt(KEY_SEEN_CODE, code).apply();
+    }
+
     public static void checkForUpdates(Activity activity, boolean manualCheck) {
         if (!isActivityUsable(activity)) return;
         if (!UPDATE_CHANNEL_ENABLED) {
@@ -158,7 +191,7 @@ public final class AppUpdateManager {
                 int remoteVersionCode = json.optInt("versionCode", 0);
                 String remoteVersionName = json.optString("versionName", "");
                 String apkUrl = json.optString("apkUrl", "");
-                String changelog = json.optString("changelog", "Penambahbaikan prestasi dan kestabilan.");
+                String changelog = json.optString("changelog", activity.getString(R.string.update_default_changelog));
 
                 PackageManager pm = activity.getPackageManager();
                 PackageInfo pInfo = pm.getPackageInfo(activity.getPackageName(), 0);
@@ -182,7 +215,13 @@ public final class AppUpdateManager {
                                 .apply();
 
                         if (manualCheck) {
+                            markSeen(activity);
                             showUpdateDialog(activity, remoteVersionName, currentVersionName, changelog, apkUrl);
+                        } else if (sp.getInt(KEY_ANNOUNCED_CODE, 0) < remoteVersionCode) {
+                            // Told once per version, quietly; never again for the same one.
+                            sp.edit().putInt(KEY_ANNOUNCED_CODE, remoteVersionCode).apply();
+                            TvFeedback.show(activity, activity.getString(R.string.update_quiet_notice, remoteVersionName),
+                                    Toast.LENGTH_LONG);
                         }
                     } else {
                         clearUpdateState(activity);

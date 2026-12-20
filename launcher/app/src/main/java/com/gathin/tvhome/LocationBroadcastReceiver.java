@@ -10,7 +10,7 @@ import android.widget.Toast;
 
 /**
  * Handles location configuration broadcasts (e.g. from AI assistant scripts or adb):
- * adb shell am broadcast -a com.gathin.tvhome.SET_LOCATION -p id.dempo.home --es query "Putrajaya"
+ * adb shell am broadcast -a com.gathin.tvhome.SET_LOCATION -p id.dempo.home --es query "Pagar Alam"
  * adb shell am broadcast -a com.gathin.tvhome.SET_LOCATION -p id.dempo.home --es station_id "CA17W"
  * adb shell am broadcast -a com.gathin.tvhome.SET_LOCATION -p id.dempo.home --ef lat 2.9158 --ef lon 101.6909
  */

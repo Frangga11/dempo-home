@@ -79,7 +79,7 @@ class HomeFocusOverlayDpadContractTest(unittest.TestCase):
     def test_profile_and_wifi_popups_restore_their_trigger_focus(self):
         self.assertIn("UserSwitchDialog.show(this, () -> restoreFocusTo(originFocus));", MAIN)
         self.assertIn("Runnable onReturn = returnToParent != null ? returnToParent : () -> restoreFocusTo(originFocus);", MAIN)
-        self.assertIn("private void restoreFocusTo(View origin)", MAIN)
+        self.assertIn("void restoreFocusTo(View origin)", MAIN)
         profile = (JAVA / "UserSwitchDialog.java").read_text(encoding="utf-8")
         self.assertIn("public static void show(MainActivity activity, Runnable onDismiss)", profile)
         self.assertIn("HomePopupStyle.show(activity, root, controls.toArray(new View[0]), first, onDismiss)", profile)
@@ -87,7 +87,9 @@ class HomeFocusOverlayDpadContractTest(unittest.TestCase):
         self.assertIn("dialog.setOnDismissListener", style)
         quick = (JAVA / "QuickSettingsDialog.java").read_text(encoding="utf-8")
         self.assertIn("if (onDismiss != null) onDismiss.run();", quick)
-        self.assertIn("dialog.setOnDismissListener(d -> restoreFocusTo(originFocus));", MAIN)
+        # The daily verse reader lives in its own class and hands focus back through Home.
+        reader = (JAVA / "HomeAyahReader.java").read_text(encoding="utf-8")
+        self.assertIn("dialog.setOnDismissListener(d -> home.restoreFocusTo(originFocus));", reader)
         self.assertIn("View anchor = home.findViewById(R.id.prayerTable);", (ROOT / "launcher/app/src/main/java/com/gathin/tvhome/PrayerPopup.java").read_text(encoding="utf-8"))
 
 

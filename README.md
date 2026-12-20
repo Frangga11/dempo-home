@@ -148,7 +148,7 @@ internet hanya dipakai untuk mengambil:
 |---|---|
 | Cuaca dan kualitas udara | [Open-Meteo](https://open-meteo.com) |
 | Pencarian lokasi | [OpenStreetMap Nominatim](https://nominatim.openstreetmap.org) |
-| Jadwal salat Kemenag RI | sajadah.org (cermin jadwal Kemenag) dan api.waktusolat.app |
+| Jadwal salat Kemenag RI | sajadah.org (cermin jadwal Kemenag) |
 | Ayat pilihan | [Quran.com](https://quran.com) |
 | Rekaman azan | archive.org |
 | Wallpaper koleksi daring | Unsplash, Pexels, dan gambar harian Bing |

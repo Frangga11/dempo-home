@@ -204,9 +204,6 @@ public class AzanActivity extends Activity {
                 return true;
             });
             player.prepare();
-            if (Azan.SOUND_KLCC.equals(soundChoice) && file.getName().contains("klcc")) {
-                player.seekTo(Azan.KLCC_START_MS);
-            }
             player.start();
         } catch (Exception e) {
             recordingFailed(soundChoice);

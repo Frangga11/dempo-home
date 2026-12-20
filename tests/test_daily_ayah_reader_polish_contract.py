@@ -3,16 +3,17 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 MAIN = (ROOT / "launcher/app/src/main/java/com/gathin/tvhome/MainActivity.java").read_text(encoding="utf-8")
-START = MAIN.index("private void showDailyAyahDialog()")
-END = MAIN.index("private void updateDateAndPeriod()", START)
-DIALOG = MAIN[START:END]
+# The reader moved out of MainActivity into its own class; Home only opens it.
+READER = (ROOT / "launcher/app/src/main/java/com/gathin/tvhome/HomeAyahReader.java").read_text(encoding="utf-8")
+START = READER.index("private void showDailyAyahDialog()")
+DIALOG = READER[START:]
 
 
 class DailyAyahReaderPolishContractTest(unittest.TestCase):
     def test_reader_uses_prayer_popup_glass_material(self):
         self.assertIn("new GlassDrawable(panel, 20 * density, density, null, 0.5f)", DIALOG)
         self.assertIn("Backdrop.watch(panel);", DIALOG)
-        self.assertIn("TvDialogStyle.applyCustom(dialog, this, panelWidthDp, panelHeightDp, 0.48f)", DIALOG)
+        self.assertIn("TvDialogStyle.applyCustom(dialog, home, panelWidthDp, panelHeightDp, 0.48f)", DIALOG)
 
     def test_panel_height_is_capped_at_forty_percent_of_display(self):
         self.assertIn("screenHeightPx * 0.42f / density", DIALOG)

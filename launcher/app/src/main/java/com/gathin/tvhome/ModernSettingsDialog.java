@@ -291,7 +291,8 @@ public final class ModernSettingsDialog {
         navItems.add(new NavItem(TAB_STANDBY, activity.getString(R.string.settings_tab_standby), R.drawable.ic_standby_clock));
         navItems.add(new NavItem(TAB_DEVICE_SETTINGS, activity.getString(R.string.settings_tab_device), R.drawable.ic_tv_display));
         String generalLabel = activity.getString(R.string.settings_tab_general);
-        if (AppUpdateManager.isUpdateAvailable(activity)) generalLabel += "  ●";
+        // A mark only until Settings → Umum has been opened once with this version in view; never again for it.
+        if (AppUpdateManager.hasUnseenUpdate(activity)) generalLabel += "  ●";
         navItems.add(new NavItem(TAB_GENERAL, generalLabel, R.drawable.ic_settings));
 
         Runnable[] renderRightPane = new Runnable[1];
@@ -1200,6 +1201,7 @@ public final class ModernSettingsDialog {
                         () -> AppLanguage.LANG_EN.equals(AppLanguage.getLanguage(activity)) ? "English" : "Bahasa Indonesia",
                         activity::showLanguageDialog));
                 boolean hasUpdate = AppUpdateManager.isUpdateAvailable(activity);
+                if (hasUpdate) AppUpdateManager.markSeen(activity);
                 rightContent.addView(buildCardRow(activity, density, outfit, "general.updates",
                         activity.getString(hasUpdate ? R.string.update_available_title : R.string.check_updates_title),
                         hasUpdate ? activity.getString(R.string.update_available_summary, AppUpdateManager.getNewVersionName(activity))
@@ -1209,6 +1211,10 @@ public final class ModernSettingsDialog {
                             if (hasUpdate) AppUpdateManager.checkForUpdates(activity, true);
                             else activity.showManualUpdateDialog();
                         }));
+
+                rightContent.addView(buildCardRow(activity, density, outfit, "general.backup",
+                        activity.getString(R.string.backup_row_title), activity.getString(R.string.backup_row_summary),
+                        null, activity::showSettingsBackupQrDialog));
 
                 addSectionHeader(rightContent, outfit, activity.getString(R.string.settings_section_help));
                 // Everything about this TV in one popup of tiles, read from Android when it opens.
@@ -2002,6 +2008,8 @@ public final class ModernSettingsDialog {
 
         addSearchEntry(entries, "prayer.location", TAB_GENERAL,
                 activity.getString(R.string.location_prayer_title), activity.getString(R.string.location_prayer_summary));
+        addSearchEntry(entries, "general.backup", TAB_GENERAL,
+                activity.getString(R.string.backup_row_title), activity.getString(R.string.backup_row_summary));
         addSearchEntry(entries, "prayer.source", TAB_GENERAL,
                 activity.getString(R.string.prayer_source_title), activity.getString(R.string.prayer_source_summary));
         addSearchEntry(entries, "prayer.azan", TAB_HOME_SCREEN,

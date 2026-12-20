@@ -18,7 +18,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * The daily selected Quran verse above the prayer times: one of 52 short verses, selected by the
- * Western Indonesian (WIB) calendar day, with Uthmani text and available Malay, English and Indonesian
+ * Western Indonesian (WIB) calendar day, with Uthmani text and the Indonesian (Kemenag) and English
  * translations from Quran.com. The last valid verse is retained for offline display.
  */
 final class WeeklyAyah {
@@ -29,7 +29,7 @@ final class WeeklyAyah {
     private static final String KEY_LAST_ATTEMPT_MS = "last_attempt_ms";
     static final long RETRY_COOLDOWN_MS = 30L * 60L * 1000L;
     private static final AtomicBoolean REFRESH_RUNNING = new AtomicBoolean(false);
-    /** Short enough for two lines of Arabic and a few of Malay; read in order, one a day. */
+    /** Short enough for two lines of Arabic and a few of translation; read in order, one a day. */
     static final String[] VERSES = {
             "2:152", "94:5", "13:28", "2:153", "20:25", "2:45", "3:8", "94:6", "3:134", "7:23",
             "2:201", "93:5", "3:31", "40:60", "20:114", "2:156", "14:7", "4:28", "18:10", "17:24",
@@ -37,33 +37,26 @@ final class WeeklyAyah {
             "49:10", "50:16", "51:56", "55:13", "73:9", "76:9", "87:14", "93:3", "94:8", "96:1",
             "103:2", "108:1", "110:3", "112:1", "2:155", "3:92", "28:24", "31:18", "35:34", "42:19",
             "67:2", "9:129"};
-    /** Abdullah Muhammad Basmeih (Malay), Saheeh International (English), Kemenag (Indonesian). */
-    private static final int MALAY = 39, ENGLISH = 20, INDONESIAN = 33;
+    /** Saheeh International (English), Kemenag (Indonesian). */
+    private static final int ENGLISH = 20, INDONESIAN = 33;
 
     /** The day's verse: Arabic, translations, and "Al-Baqarah 2:152". */
     static final class Ayah {
-        final String arabic, malay, english, indonesian, reference;
+        final String arabic, english, indonesian, reference;
 
-        Ayah(String arabic, String malay, String english, String indonesian, String reference) {
+        Ayah(String arabic, String english, String indonesian, String reference) {
             this.arabic = arabic;
-            this.malay = malay;
             this.english = english;
-            this.indonesian = indonesian != null ? indonesian : "";
+            this.indonesian = indonesian;
             this.reference = reference;
         }
 
-        Ayah(String arabic, String malay, String english, String reference) {
-            this(arabic, malay, english, "", reference);
-        }
-
         String translation(String lang) {
-            if (AppLanguage.LANG_EN.equals(lang)) return firstNonEmpty(english, malay, indonesian);
-            if (AppLanguage.LANG_ID.equals(lang)) return firstNonEmpty(indonesian, malay, english);
-            return firstNonEmpty(malay, english, indonesian);
+            return translation(AppLanguage.LANG_EN.equals(lang));
         }
 
         String translation(boolean inEnglish) {
-            return inEnglish ? firstNonEmpty(english, malay, indonesian) : firstNonEmpty(malay, english, indonesian);
+            return inEnglish ? firstNonEmpty(english, indonesian) : firstNonEmpty(indonesian, english);
         }
 
         private static String firstNonEmpty(String... values) {
@@ -73,7 +66,7 @@ final class WeeklyAyah {
     }
 
     /**
-     * The owner's choice of translation, from the Wallpaper menu: Malay unless set to English. Its key is
+     * The owner's choice of translation, from the Wallpaper menu: Indonesian unless set to English. Its key is
      * not the English text's: one name for both, a boolean and a string, crashed Home on its first start.
      */
     static boolean english(Context ctx) {
@@ -127,8 +120,7 @@ final class WeeklyAyah {
     }
     private static boolean hasUsableContent(SharedPreferences p) {
         String arabic = p.getString("arabic", "");
-        boolean hasTranslation = !p.getString("translation", "").trim().isEmpty()
-                || !p.getString("text_english", "").trim().isEmpty()
+        boolean hasTranslation = !p.getString("text_english", "").trim().isEmpty()
                 || !p.getString("text_indonesian", "").trim().isEmpty();
         return arabic != null && !arabic.trim().isEmpty() && hasTranslation;
     }
@@ -145,7 +137,6 @@ final class WeeklyAyah {
         }
         return new Ayah(
                 "فَاذْكُرُونِي أَذْكُرْكُمْ وَاشْكُرُوا لِي وَلَا تَكْفُرُونِ",
-                "Oleh itu ingatlah kamu kepada-Ku, supaya Aku membalas ingat kepada kamu; dan bersyukurlah kamu kepada-Ku dan janganlah kamu kufur.",
                 "So remember Me; I will remember you. And be grateful to Me and do not deny Me.",
                 "Maka ingatlah kepada-Ku, niscaya Aku ingat kepadamu. Bersyukurlah kepada-Ku, dan janganlah kamu ingkar kepada-Ku.",
                 "Al-Baqarah 2:152"
@@ -153,7 +144,7 @@ final class WeeklyAyah {
     }
 
     private static Ayah read(SharedPreferences p) {
-        return new Ayah(p.getString("arabic", ""), p.getString("translation", ""), p.getString("text_english", ""),
+        return new Ayah(p.getString("arabic", ""), p.getString("text_english", ""),
                 p.getString("text_indonesian", ""), p.getString("reference", ""));
     }
 
@@ -176,27 +167,26 @@ final class WeeklyAyah {
             cache.edit().putInt(KEY_LAST_ATTEMPT_DAY, dayIndex).putLong(KEY_LAST_ATTEMPT_MS, attemptTime).apply();
             try {
                 JSONObject v = new JSONObject(get(API + "verses/by_key/" + key + "?fields=text_uthmani&translations="
-                        + MALAY + "," + ENGLISH + "," + INDONESIAN)).getJSONObject("verse");
+                        + ENGLISH + "," + INDONESIAN)).getJSONObject("verse");
                 JSONArray trs = v.optJSONArray("translations");
-                String malay = "", english = "", indonesian = "";
+                String english = "", indonesian = "";
                 for (int i = 0; trs != null && i < trs.length(); i++) {
                     JSONObject t = trs.getJSONObject(i);
                     String text = t.optString("text").replaceAll("<sup[^>]*>.*?</sup>", "").replaceAll("<[^>]+>", "").trim();
-                    if (t.optInt("resource_id") == MALAY) malay = text;
-                    else if (t.optInt("resource_id") == ENGLISH) english = text;
+                    if (t.optInt("resource_id") == ENGLISH) english = text;
                     else if (t.optInt("resource_id") == INDONESIAN) indonesian = text;
                 }
                 String chapter = key.substring(0, key.indexOf(':'));
-                String name = new JSONObject(get(API + "chapters/" + chapter + "?language=ms"))
+                String name = new JSONObject(get(API + "chapters/" + chapter + "?language=id"))
                         .getJSONObject("chapter").optString("name_simple");
                 String arabic = v.optString("text_uthmani", "").trim();
-                if (arabic.isEmpty() || (malay.isEmpty() && english.isEmpty() && indonesian.isEmpty())) {
+                if (arabic.isEmpty() || (english.isEmpty() && indonesian.isEmpty())) {
                     throw new IllegalStateException("Incomplete Quran verse payload for " + key);
                 }
                 if (name == null || name.trim().isEmpty()) name = "Surah";
-                Ayah a = new Ayah(arabic, malay, english, indonesian, name + " " + key);
+                Ayah a = new Ayah(arabic, english, indonesian, name + " " + key);
                 cache.edit().putString("key", key).putInt(KEY_DAY_INDEX, dayIndex)
-                        .putString("arabic", a.arabic).putString("translation", a.malay)
+                        .putString("arabic", a.arabic).remove("translation")
                         .putString("text_english", a.english).putString("text_indonesian", a.indonesian)
                         .putString("reference", a.reference).apply();
                 return a;

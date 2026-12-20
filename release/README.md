@@ -12,6 +12,10 @@ oleh GitHub Actions, lalu dilampirkan ke halaman
 
 ## version.json
 
-`version.json` dibaca oleh pemeriksa pembaruan di dalam aplikasi (`AppUpdateManager`), yang saat ini masih
-**dimatikan**. Sebelum menyalakannya, naikkan `versionCode` di sini dan di `launcher/app/build.gradle`
-secara bersamaan, dan pastikan `apkUrl` menunjuk ke APK rilis di repositori ini.
+`version.json` tells TVs that a new version exists. Dempo Home checks it quietly at most once a day, mentions
+a new version once, and downloads and installs it only when someone presses **Perbarui** in Pengaturan → Umum.
+For each release, set `versionCode`, `versionName`, `apkUrl` and `changelog` here in the same pull request that
+raises them in `launcher/app/build.gradle` (see [docs/RELEASE.md](../docs/RELEASE.md)).
+
+An update installs over Dempo Home only when both are signed with the same release key. A TV still running a
+test build has to uninstall it once first.

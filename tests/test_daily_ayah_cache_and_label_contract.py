@@ -1,6 +1,8 @@
 from pathlib import Path
 import unittest
 
+from home_source import home_source
+
 ROOT = Path(__file__).resolve().parents[1]
 WEEKLY = ROOT / "launcher/app/src/main/java/com/gathin/tvhome/WeeklyAyah.java"
 LANGUAGE = ROOT / "launcher/app/src/main/java/com/gathin/tvhome/AppLanguage.java"
@@ -14,7 +16,7 @@ class DailyAyahCacheAndLabelContract(unittest.TestCase):
     def setUpClass(cls):
         cls.weekly = WEEKLY.read_text(encoding="utf-8")
         cls.language = LANGUAGE.read_text(encoding="utf-8")
-        cls.main = MAIN.read_text(encoding="utf-8")
+        cls.main = home_source()
         cls.layout = LAYOUT.read_text(encoding="utf-8")
         cls.id_strings = ID_STRINGS.read_text(encoding="utf-8")
         cls.en_strings = EN_STRINGS.read_text(encoding="utf-8")

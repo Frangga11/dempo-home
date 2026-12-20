@@ -209,8 +209,8 @@ hardware, storage, network and uptime, read from the TV when opened.
   the TV uses its own calculation (Fajr 20° and Isha 18°, as Kemenag does), which can differ by a few minutes.
   The TV checks again by itself, at most every 6 hours; press the row to check right away.
 - **Azan and reminders** (Home screen tab → Azan dan pengingat): the azan card shows over any app and closes
-  with OK or Back. Pick its sound: Masjidil Haram (Makkah), Masjid Nabawi (Madinah), Masjid As-Syakirin (KLCC),
-  a short tone, or silent. Each prayer can be switched on or off on its own, and **Coba pengingat** (Try the
+  with OK or Back. Pick its sound: Masjidil Haram (Makkah), Masjid Nabawi (Madinah), a short tone,
+  or silent. Each prayer can be switched on or off on its own, and **Coba pengingat** (Try the
   reminder) plays an example.
 - **Daily verse and prayer**: changes every day, with a translation. It shows inside the prayer times panel,
   so that panel has to be on.

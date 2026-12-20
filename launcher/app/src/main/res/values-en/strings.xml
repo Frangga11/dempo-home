@@ -112,7 +112,7 @@
     <string name="media_close_stop">Close &amp; Stop</string>
     <string name="ota_support_title">System Updates</string>
     <string name="ota_version_subtitle">Dempo Home • Manual Updates</string>
-    <string name="ota_manual_update_status">Updates are checked and installed manually.</string>
+    <string name="ota_manual_update_status">Dempo Home checks quietly at most once a day and tells you once about each new version. Nothing downloads or installs until you press Update.</string>
     <string name="ota_update_description">Updates are checked and installed only when you choose to do so.</string>
     <string name="ota_check_now">Check now</string>
     <string name="close_label">Close</string>
@@ -120,11 +120,6 @@
     <string name="close_all_description">Close all recent apps</string>
     <string name="today_label">Today</string>
 
-    <string name="weather_condition_clear">Clear</string>
-    <string name="weather_condition_night">Clear Night</string>
-    <string name="weather_condition_storm">Thunderstorm</string>
-    <string name="weather_condition_rain">Rain</string>
-    <string name="weather_condition_cloudy">Cloudy</string>
 
     <string name="switch_user_title">Choose profile</string>
     <string name="switch_user_subtitle">Choose the profile to use on this device</string>
@@ -161,7 +156,7 @@
     <string name="update_dialog_title">New Update Available (v%1$s)</string>
     <string name="update_dialog_message">Current version: v%1$s\nLatest version: v%2$s\n\n📋 Release notes:\n%3$s\n\nWould you like to update now?</string>
     <string name="update_now_action">Update Now</string>
-    <string name="update_later_action">Skip / Later</string>
+    <string name="update_later_action">Later</string>
     <string name="update_deferred">The update was postponed.</string>
     <string name="install_permission_title">Installation Permission Required</string>
     <string name="install_permission_message">Enable the Allow from this source option so Dempo Home can install updates automatically.</string>
@@ -173,15 +168,6 @@
     <string name="update_apk_missing">Update APK file not found.</string>
     <string name="install_update_error">Could not start installation: %1$s</string>
 
-    <string name="weather_location_dialog_title">🌏 Weather Location &amp; Atmosphere</string>
-    <string name="weather_mood_dialog_title">✨ Background Atmosphere</string>
-    <string name="weather_mood_selected">Atmosphere set to: %1$s</string>
-    <string name="weather_mood_auto">Return to live weather data (Auto)</string>
-    <string name="weather_region_picker_title">🌏 Choose Country / Asia Region</string>
-    <string name="weather_region_selected">Region selected: %1$s</string>
-    <string name="weather_no_stations">No weather stations found for %1$s</string>
-    <string name="weather_station_picker_title">📍 Choose City / Station (%1$s)</string>
-    <string name="weather_syncing">Syncing weather for %1$s...</string>
     <string name="back_action">Back</string>
 
     <string name="now_playing_subtitle">Now playing • %1$s</string>
@@ -434,15 +420,6 @@ adb shell pm disable-user --user 0 %1$s</string>
     <string name="one_hour_label">1 hour</string>
     <string name="minutes_label">%1$d minutes</string>
     <string name="no_daily_ayah">No daily verse is available.</string>
-    <string name="weather_pick_city_station">📍 Choose City / Station (%1$s)</string>
-    <string name="weather_change_asia_region">🌏 Change Country / Asia Region (Default: Indonesia)</string>
-    <string name="weather_set_background_mood">✨ Set Weather Background Mood (Sunny, Rain, Storm, Night)</string>
-    <string name="weather_set_sunny">☀️ Set Sunny (Sun reflections, lens flare &amp; light)</string>
-    <string name="weather_set_rain">🌧️ Set Rain (Raindrops &amp; splashes)</string>
-    <string name="weather_set_storm">⛈️ Set Thunderstorm (Lightning &amp; rain)</string>
-    <string name="weather_set_cloudy">⛅ Set Cloudy (Moving clouds)</string>
-    <string name="weather_set_night">🌙 Set Night (Twinkling stars &amp; moonlight)</string>
-    <string name="weather_restore_live">🔄 Restore Live Weather (Auto)</string>
     <string name="switch_from_child_pin_prompt">Enter the parent PIN to exit Child Mode and switch to profile %1$s.</string>
     <string name="location_setup_subtitle">Where is this TV? Prayer times follow your zone, and weather follows its main town.</string>
     <string name="location_setup_hint">OK: choose  ·  Back: cancel</string>
@@ -717,7 +694,6 @@ adb shell pm disable-user --user 0 %1$s</string>
     <string name="azan_sound_summary">Plays with the reminder card.</string>
     <string name="azan_sound_makkah">Masjid al-Haram, Makkah</string>
     <string name="azan_sound_madinah">The Prophet\'s Mosque, Madinah</string>
-    <string name="azan_sound_klcc">As-Syakirin Mosque, KLCC</string>
     <string name="azan_sound_chime">Short chime</string>
     <string name="azan_sound_silent">Silent</string>
     <string name="azan_test_title">Try the reminder</string>
@@ -1100,4 +1076,37 @@ adb shell pm disable-user --user 0 %1$s</string>
     <string name="prayer_source_calculated">Calculated on the TV</string>
     <string name="prayer_source_checking">Checking the Kemenag schedule…</string>
     <string name="prayer_source_loaded">Kemenag RI %1$d schedule loaded.</string>
+    <string name="update_default_changelog">Fixes and stability improvements.</string>
+    <string name="update_quiet_notice">Dempo Home %1$s is available. Update any time in Settings → General.</string>
+    <string name="backup_row_title">Backup &amp; restore</string>
+    <string name="backup_row_summary">Save settings to a phone by QR.</string>
+    <string name="backup_pin_subtitle">Enter the PIN to open the settings backup.</string>
+    <string name="backup_qr_title">Backup &amp; restore</string>
+    <string name="backup_qr_instructions">Scan with a phone on the same Wi-Fi. Save this TV\'s settings as a file, or restore a saved file.</string>
+    <string name="backup_restored_tv">Settings restored. Dempo Home is reloading…</string>
+    <string name="backup_page_title">Settings Backup • Dempo Home</string>
+    <string name="backup_heading">Settings Backup</string>
+    <string name="backup_intro">This TV\'s settings in one small file: keep it on your phone, restore it any time, here or on another TV.</string>
+    <string name="backup_save_title">Save a backup</string>
+    <string name="backup_save_desc">App order, Dock, appearance, location, azan, standby, profiles and watch rules.</string>
+    <string name="backup_save_button">Save to phone</string>
+    <string name="backup_saving">Preparing the file…</string>
+    <string name="backup_restore_title">Restore</string>
+    <string name="backup_restore_desc">Pick a backup file. You see what is in it before it goes onto the TV.</string>
+    <string name="backup_choose_file">Choose a backup file</string>
+    <string name="backup_restore_button">Restore to this TV</string>
+    <string name="backup_preview_settings">settings</string>
+    <string name="backup_preview_profiles">profiles</string>
+    <string name="backup_restoring">Restoring…</string>
+    <string name="backup_restored">Done. The TV is reloading with these settings.</string>
+    <string name="backup_privacy_note">The PIN, caches and photos are not included. The file only travels over your home network.</string>
+    <string name="backup_error_busy">The TV is busy. Try again in a moment.</string>
+    <string name="backup_error_request">Request not recognised.</string>
+    <string name="backup_error_expired">This QR code has expired. Open it again on the TV.</string>
+    <string name="backup_error_used">This QR code was already used to restore. Open it again on the TV.</string>
+    <string name="backup_error_size">The file is too large for a Dempo Home backup.</string>
+    <string name="backup_error_incomplete">The file did not arrive in full. Try again.</string>
+    <string name="backup_error_not_backup">This is not a Dempo Home backup file.</string>
+    <string name="backup_error_restore">The settings could not be saved on the TV.</string>
+    <string name="backup_error_connection">Lost the connection to the TV. Make sure the phone is on the same Wi-Fi.</string>
 </resources>

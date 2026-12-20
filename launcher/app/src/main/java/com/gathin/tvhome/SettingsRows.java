@@ -71,6 +71,7 @@ final class SettingsRows {
         ICONS.put("effects.weather", R.drawable.ic_weather_rain);
         ICONS.put("prayer.location", R.drawable.ic_location);
         ICONS.put("prayer.source", R.drawable.ic_mosque);
+        ICONS.put("general.backup", R.drawable.ic_upload);
         ICONS.put("prayer.azan", R.drawable.ic_sound);
         ICONS.put("prayer.panel", R.drawable.ic_mosque);
         ICONS.put("prayer.daily-ayah", R.drawable.ic_book);

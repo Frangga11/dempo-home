@@ -17,21 +17,27 @@ ANDROID = "{http://schemas.android.com/apk/res/android}"
 
 
 class HomeUiProportionGlassFocusContractTest(unittest.TestCase):
-    def test_updates_are_manual_only_and_auto_prompt_paths_are_removed(self):
+    def test_updates_are_told_once_and_installed_only_when_asked(self):
+        # Owner's rule: a quiet check at most once a day, one notice per version, never a repeated reminder,
+        # and nothing downloads or installs until Update is pressed.
+        self.assertIn("AppUpdateManager.checkQuietlyIfDue(this)", MAIN)
         self.assertNotIn("checkForUpdates(this, false)", MAIN)
-        self.assertNotIn("badgeSettingsUpdate", MAIN)
-        self.assertNotIn("updateSettingsBadge", MAIN)
+        self.assertIn("QUIET_CHECK_INTERVAL_MS = 24L * 60L * 60L * 1000L", UPDATE)
+        self.assertIn("sp.getInt(KEY_ANNOUNCED_CODE, 0) < remoteVersionCode", UPDATE)
+        self.assertIn("putInt(KEY_ANNOUNCED_CODE, remoteVersionCode)", UPDATE)
+        quiet = UPDATE.split("} else if (sp.getInt(KEY_ANNOUNCED_CODE", 1)[1].split("} else {", 1)[0]
+        self.assertNotIn("showUpdateDialog", quiet)
+        self.assertNotIn("downloadAndInstallApk", quiet)
+        self.assertIn("if (manualCheck) {\n                            markSeen(activity);\n                            showUpdateDialog", UPDATE)
+        self.assertIn("AppUpdateManager.hasUnseenUpdate(activity)", SETTINGS)
+        self.assertIn("AppUpdateManager.markSeen(activity)", SETTINGS)
         self.assertNotIn("showAutoUpdateDialog", MAIN)
-        self.assertNotIn("checkAutoUpdateIfDue", UPDATE)
-        self.assertNotIn("KEY_AUTO_UPDATE", UPDATE)
-        self.assertNotIn("KEY_SKIPPED_VERSION_CODE", UPDATE)
-        self.assertIn("if (manualCheck) {\n                            showUpdateDialog", UPDATE)
         self.assertIn("AppUpdateManager.checkForUpdates(MainActivity.this, true)", MAIN)
         self.assertIn("AppUpdateManager.checkForUpdates(activity, true)", SETTINGS)
-        self.assertIn("activity.showManualUpdateDialog()", SETTINGS)
 
-    def test_update_channel_is_off_and_never_points_at_upstream(self):
-        self.assertIn("UPDATE_CHANNEL_ENABLED = false;", UPDATE)
+    def test_update_channel_points_only_at_this_repository(self):
+        self.assertIn("UPDATE_CHANNEL_ENABLED = true;", UPDATE)
+        self.assertIn("raw.githubusercontent.com/Frangga11/dempo-home/main/release/version.json", UPDATE)
         self.assertNotIn("aqmangge", UPDATE)
 
     def test_manual_update_installation_pipeline_is_preserved(self):

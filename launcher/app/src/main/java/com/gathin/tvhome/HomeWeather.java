@@ -77,7 +77,7 @@ final class HomeWeather {
                     .putString("language", selectedLanguage).apply();
             return null;
         }
-        // Drop cached Malaysian APIMS labels from older builds; this launcher uses Open-Meteo US AQI.
+        // Only an Open-Meteo US AQI label ("AQI …") is shown; anything else in the cache is dropped.
         if (!aqi.isEmpty() && !aqi.startsWith("AQI ")) {
             p.edit().putString("api", "").putInt("api_color", 0).putLong("at", 0).apply();
             aqi = "";
