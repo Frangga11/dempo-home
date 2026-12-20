@@ -36,9 +36,7 @@ class AppIdentityTest(unittest.TestCase):
 
     def test_no_screen_still_shows_the_old_name(self):
         for path in [*RES.rglob("*.xml"), *JAVA.glob("*.java")]:
-            # The phone installer is still the original one; it gets its name with its own release.
-            body = text(path).replace("Glass TV Installer", "")
-            self.assertNotRegex(body, r"(?i)glass tv", path)
+            self.assertNotRegex(text(path), r"(?i)glass tv", path)
 
     def test_nothing_outside_the_app_uses_the_old_id(self):
         for path in OUTSIDE:
@@ -54,6 +52,13 @@ class AppIdentityTest(unittest.TestCase):
         readme = text(ROOT / "README.md")
         for name in ("Gathin", "aqmangge", "Mihir Gupta"):
             self.assertIn(name, readme)
+
+    def test_no_old_glass_tv_apk_is_shipped(self):
+        # The old Glass TV APKs (another package) must never be offered as Dempo Home again.
+        self.assertEqual(sorted(p.name for p in ROOT.rglob("*.apk") if ".git" not in p.parts), [])
+        version = text(ROOT / "release/version.json")
+        self.assertNotIn("aqmangge", version)
+        self.assertIn("Frangga11/dempo-home", version)
 
     def test_nobody_is_asked_for_money(self):
         for path in [*RES.rglob("*.xml"), *JAVA.glob("*.java")]:

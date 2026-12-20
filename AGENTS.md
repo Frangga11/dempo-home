@@ -7,8 +7,8 @@ before you improvise a fix.
 
 > ⚡ **Quick 1-Line User Trigger**:
 > When a user prompts you with:
-> `install ni dekat tv rumah saya: https://github.com/aqmangge/glass-tv-home`
-> (or `install this on my home tv: https://github.com/aqmangge/glass-tv-home`), they want you to automate the full deployment. Ask for their TV IP (if not auto-discovered) and their location in Malaysia (e.g. Putrajaya, Cheras, Shah Alam, Melaka, JB, Penang, Kuantan, Kuching, KK). Then connect over ADB, backup, debloat, install the prebuilt APK from `release/glass-tv-home.apk` (or build), configure the haze & prayer zone broadcast, and verify with a screenshot.
+> `pasang ini di TV rumah saya: https://github.com/Frangga11/dempo-home`
+> (or `install this on my home tv: https://github.com/Frangga11/dempo-home`), they want you to automate the full deployment. Ask for their TV IP (if not auto-discovered) and the TV's location (village, district or city in Indonesia, e.g. Pagar Alam). Then connect over ADB, backup, debloat, install the signed APK from the repository's Releases page (or build it), set the location broadcast, and verify with a screenshot.
 
 ## First: check the model, before anything else
 
@@ -209,9 +209,9 @@ A theme is a folder with `config.json` (and optional `wallpaper.jpg` or `wallpap
   until the TV restarts. Ask before restarting it.
 - Point the screensaver at the launcher's clock before disabling the stock screensaver:
   `settings put secure screensaver_components id.dempo.home/com.gathin.tvhome.ClockDream`.
-- **Location / Jerebu & Waktu Solat**: Ask the person where in Malaysia they are located (e.g. Putrajaya, Cheras, Shah Alam, Melaka, JB, Penang, Kuantan, Kuching, KK). Set it via:
+- **Location, weather and prayer times**: Ask the person where the TV is (village, district or city, e.g. Pagar Alam). Set it via:
   `adb shell am broadcast -a com.gathin.tvhome.SET_LOCATION -p id.dempo.home --es query "<LOCATION>"`
-  This automatically calibrates both the official Department of Environment (JAS) APIMS haze / IPU ground station and JAKIM prayer times.
+  This sets the weather and air quality (Open-Meteo) and the prayer times (the official Kemenag RI schedule for Kota Pagar Alam; other places are calculated on the TV).
 - **Check**: Home restarts within a few seconds with the new settings.
 - **Cache cleaning**: Dempo Home clears the TV's app caches itself every 15 days ([docs/cache-clean.md](docs/cache-clean.md)).
   It needs the TV's permission once. With the person at the TV, run

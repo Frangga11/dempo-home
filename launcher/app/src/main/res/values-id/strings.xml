@@ -244,7 +244,6 @@
     <string name="pin_default_not_allowed">Jangan pakai 0000, itu PIN bawaan.</string>
     <string name="pin_updated">PIN keamanan berhasil diperbarui.</string>
     <string name="launcher_settings_unsupported">Menu pengaturan peluncur tidak didukung oleh firmware ini.</string>
-    <string name="installer_phone_hint">Buka glass-tv-installer.apk di ponsel pada jaringan Wi-Fi yang sama.</string>
 
     <string name="next_wallpaper_toast">Menampilkan gambar berikutnya...</string>
     <string name="assistant_unavailable">Google Assistant tidak dapat dibuka.</string>
