@@ -74,7 +74,7 @@ class F07PerformanceStabilityContractTest(unittest.TestCase):
 
     def test_wallpaper_selection_uses_latest_request_worker(self):
         source = (JAVA / "MainActivity.java").read_text(encoding="utf-8")
-        body = method_body(source, "private void showNextWallpaper(")
+        body = method_body(source, "void showNextWallpaper(")
         self.assertIn("queueWallpaperDecode(file, fade, !firstPicture, true)", body)
         self.assertNotIn("wallDecoder.execute", body)
         destroy = method_body(source, "protected void onDestroy()")

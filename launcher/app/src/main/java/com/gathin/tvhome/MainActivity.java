@@ -165,7 +165,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
     private static final float HERO_TITLE_MIN_SP = 26f;
     /** The shelf's width in pixels, worked out once from the screen. */
     private int heroMaxWidth, heroNameMaxWidth;
-    private View heroShelf;
+    View heroShelf;
     private TextView heroName;
     private TextView heroDesc;
     private TextView heroWhere;
@@ -260,7 +260,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
 
     final Handler handler = new Handler(Looper.getMainLooper());
     /** Rotating wallpaper (Config.wallpapers), the view that shows it and the bitmap on screen. */
-    private List<File> wallpapers = Collections.emptyList();
+    List<File> wallpapers = Collections.emptyList();
     private long wallpaperIntervalMs;
     /** Decodes the next picture off the main thread, so a switch never stutters the D-pad animations. */
     private final java.util.concurrent.ExecutorService wallDecoder = java.util.concurrent.Executors.newSingleThreadExecutor();
@@ -268,7 +268,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
     private final java.util.concurrent.atomic.AtomicLong wallpaperRequestGeneration = new java.util.concurrent.atomic.AtomicLong();
     private final java.util.concurrent.atomic.AtomicLong wallpaperThumbnailGeneration = new java.util.concurrent.atomic.AtomicLong();
     private long wallShownAt;
-    private android.widget.ImageView wallView;
+    android.widget.ImageView wallView;
     private android.graphics.Bitmap wallBitmap;
     /** Dynamic atmospheric weather canvas particle overlay over the wallpaper */
     private WeatherBackgroundView weatherOverlayView;
@@ -1439,12 +1439,12 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
         return getSharedPreferences("wallpaper_prefs", MODE_PRIVATE).getBoolean("show_wallpaper_desc", true);
     }
 
-    private void setWallpaperDescEnabled(boolean enabled) {
+    void setWallpaperDescEnabled(boolean enabled) {
         getSharedPreferences("wallpaper_prefs", MODE_PRIVATE).edit().putBoolean("show_wallpaper_desc", enabled).apply();
     }
 
     /** Shows the next picture from the wallpapers folder; the position survives restarts. */
-    private void showNextWallpaper(boolean fade) {
+    void showNextWallpaper(boolean fade) {
         if (wallpapers == null || wallpapers.isEmpty()) return;
         android.content.SharedPreferences prefs = getSharedPreferences("wallpaper", MODE_PRIVATE);
         int last = prefs.getInt("index", -1);
@@ -1516,7 +1516,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
     }
 
     /** Switches to the next picture every wallpaper interval while Home is in front. */
-    private final Runnable wallTick = new Runnable() {
+    final Runnable wallTick = new Runnable() {
         @Override
         public void run() {
             if (wallpapers != null && wallpapers.size() >= 2 && wallpaperIntervalMs > 0) {
@@ -1558,7 +1558,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
     };
 
     /** Whenever Home comes back: picks the rotation up where the interval left it. */
-    private void startWallpaperRotation() {
+    void startWallpaperRotation() {
         refreshOnlineWallpapersIfDue();
         handler.removeCallbacks(wallTick);
         wallpaperIntervalMs = getWallpaperIntervalMs();
@@ -2618,7 +2618,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
 
     // ---- top shelf -------------------------------------------------------------------------------
 
-    private boolean isCustomWallpaper() {
+    boolean isCustomWallpaper() {
         String activeCat = getSharedPreferences("wallpaper_prefs", MODE_PRIVATE).getString("active_category", "Natural");
         if ("Custom".equalsIgnoreCase(activeCat)) return true;
         if (wallpapers != null && !wallpapers.isEmpty()) {
@@ -2953,7 +2953,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
      * Follows the rotation: the shelf names whichever place is on screen. Called after the picture
      * changes, so the words and the picture never disagree.
      */
-    private void setPlace(File picture) {
+    void setPlace(File picture) {
         if ((picture != null && picture.getAbsolutePath().contains("custom_wallpapers")) || !isWallpaperDescEnabled()) {
             placeName = null;
             placeText = "";
@@ -5971,7 +5971,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
         }
     }
 
-    private void disableNowPlaying() {
+    void disableNowPlaying() {
         nowPlayingDisabledByUser = true;
         NowPlayingManager.pausePlayback();
         hideNowPlayingCard();
@@ -6006,167 +6006,10 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
         }
     }
 
-    private void showNowPlayingDialog() {
-        final Dialog dialog = new Dialog(this);
-        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
-
-        View panel = getLayoutInflater().inflate(R.layout.dialog_media_hub, root, false);
-        dialog.setContentView(panel);
-
-        Window w = dialog.getWindow();
-        if (w != null) {
-            w.setFlags(android.view.WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED,
-                    android.view.WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED);
-        }
-
-        ImageView btnPopupPrev = panel.findViewById(R.id.btnPopupPrev);
-        ImageView btnPlayPause = panel.findViewById(R.id.btnPlayPause);
-        ImageView btnPopupNext = panel.findViewById(R.id.btnPopupNext);
-        TextView btnOpenApp = panel.findViewById(R.id.btnOpenApp);
-        TextView btnCloseDialog = panel.findViewById(R.id.btnCloseDialog);
-
-        updatePopupMediaInfo(panel, dialog);
-
-        if (btnPopupPrev != null) {
-            btnPopupPrev.setOnClickListener(v -> {
-                SoundEffects.playSelect();
-                NowPlayingManager.skipToPrevious();
-                handler.postDelayed(() -> {
-                    NowPlayingManager.updateCurrentMedia(MainActivity.this);
-                    updatePopupMediaInfo(panel, dialog);
-                }, 300);
-            });
-        }
-
-        if (btnPlayPause != null) {
-            btnPlayPause.setOnClickListener(v -> {
-                SoundEffects.playSelect();
-                NowPlayingManager.togglePlayPause();
-                handler.postDelayed(() -> {
-                    NowPlayingManager.updateCurrentMedia(MainActivity.this);
-                    updatePopupMediaInfo(panel, dialog);
-                }, 300);
-            });
-        }
-
-        if (btnPopupNext != null) {
-            btnPopupNext.setOnClickListener(v -> {
-                SoundEffects.playSelect();
-                NowPlayingManager.skipToNext();
-                handler.postDelayed(() -> {
-                    NowPlayingManager.updateCurrentMedia(MainActivity.this);
-                    updatePopupMediaInfo(panel, dialog);
-                }, 300);
-            });
-        }
-
-        if (btnOpenApp != null) {
-            btnOpenApp.setOnClickListener(v -> {
-                SoundEffects.playSelect();
-                dialog.dismiss();
-                NowPlayingManager.openMediaApp(MainActivity.this);
-            });
-        }
-
-        if (btnCloseDialog != null) {
-            btnCloseDialog.setOnClickListener(v -> {
-                SoundEffects.playSelect();
-                dialog.dismiss();
-                disableNowPlaying();
-            });
-        }
-
-        View.OnFocusChangeListener btnFocus = (v, hasFocus) -> {
-            if (hasFocus) SoundEffects.playNav();
-            // The existing button drawables provide the cyan focus outline; keep geometry unchanged.
-        };
-
-        if (btnPopupPrev != null) btnPopupPrev.setOnFocusChangeListener(btnFocus);
-        if (btnPlayPause != null) btnPlayPause.setOnFocusChangeListener(btnFocus);
-        if (btnPopupNext != null) btnPopupNext.setOnFocusChangeListener(btnFocus);
-        if (btnOpenApp != null) btnOpenApp.setOnFocusChangeListener(btnFocus);
-        if (btnCloseDialog != null) btnCloseDialog.setOnFocusChangeListener(btnFocus);
-
-        dialog.show();
-        TvDialogStyle.applyCustom(dialog, this, 480, 0, 0.65f);
-        if (btnPlayPause != null) {
-            btnPlayPause.requestFocus();
-        }
+    void showNowPlayingDialog() {
+        new NowPlayingPopup(this).showNowPlayingDialog();
     }
 
-    private void updatePopupMediaInfo(View panel, Dialog dialog) {
-        if (panel == null || (dialog != null && !dialog.isShowing())) return;
-        NowPlayingManager.MediaInfo info = NowPlayingManager.getCurrentInfo();
-        boolean hasMedia = info != null && info.hasMusic();
-
-        ImageView headerIcon = panel.findViewById(R.id.headerIcon);
-        TextView badgeSource = panel.findViewById(R.id.badgeSource);
-        ImageView imgAlbumArt = panel.findViewById(R.id.imgAlbumArt);
-        TextView txtTrackTitle = panel.findViewById(R.id.txtTrackTitle);
-        TextView txtTrackArtist = panel.findViewById(R.id.txtTrackArtist);
-        TextView txtPlaybackStatus = panel.findViewById(R.id.txtPlaybackStatus);
-        ImageView btnPlayPause = panel.findViewById(R.id.btnPlayPause);
-        TextView btnOpenApp = panel.findViewById(R.id.btnOpenApp);
-
-        if (hasMedia) {
-            if (txtTrackTitle != null) {
-                txtTrackTitle.setText(info.title.isEmpty() ? getString(R.string.now_playing_fallback_title) : info.title);
-                txtTrackTitle.setSelected(true);
-            }
-            if (txtTrackArtist != null) {
-                txtTrackArtist.setText(info.artist.isEmpty() ? (info.appName.isEmpty() ? getString(R.string.now_playing_fallback_artist) : info.appName) : info.artist);
-            }
-            if (txtPlaybackStatus != null) {
-                txtPlaybackStatus.setText(info.isPlaying ? R.string.playback_status_playing : R.string.playback_status_paused);
-                txtPlaybackStatus.setTextColor(info.isPlaying ? Color.parseColor("#1DB954") : Color.parseColor("#FFC107"));
-            }
-
-            if (imgAlbumArt != null) {
-                if (info.albumArt != null) {
-                    imgAlbumArt.setImageBitmap(info.albumArt);
-                    imgAlbumArt.setPadding(0, 0, 0, 0);
-                } else if (!info.packageName.isEmpty()) {
-                    try {
-                        Drawable appIcon = getPackageManager().getApplicationIcon(info.packageName);
-                        imgAlbumArt.setImageDrawable(appIcon);
-                        imgAlbumArt.setPadding(16, 16, 16, 16);
-                    } catch (Exception e) {
-                        imgAlbumArt.setImageResource(R.drawable.ic_music);
-                        imgAlbumArt.setPadding(18, 18, 18, 18);
-                    }
-                }
-            }
-
-            if (badgeSource != null) {
-                badgeSource.setText(info.appName.isEmpty() ? "SPOTIFY" : info.appName.toUpperCase(Locale.ROOT));
-                if (info.packageName.contains("spotify")) {
-                    badgeSource.setTextColor(Color.parseColor("#1DB954"));
-                    if (headerIcon != null) headerIcon.setColorFilter(Color.parseColor("#1DB954"));
-                } else {
-                    badgeSource.setTextColor(Color.parseColor("#FF0033"));
-                    if (headerIcon != null) headerIcon.setColorFilter(Color.parseColor("#FF0033"));
-                }
-            }
-
-            if (btnPlayPause != null) {
-                btnPlayPause.setImageResource(info.isPlaying ? R.drawable.ic_pause : R.drawable.ic_play);
-            }
-
-            if (btnOpenApp != null) {
-                btnOpenApp.setText(getString(R.string.open_app_action, info.appName.isEmpty() ? getString(R.string.app_name) : info.appName));
-            }
-        } else {
-            if (txtTrackTitle != null) txtTrackTitle.setText(R.string.no_song_playing);
-            if (txtTrackArtist != null) txtTrackArtist.setText(R.string.now_playing_help);
-            if (txtPlaybackStatus != null) {
-                txtPlaybackStatus.setText(R.string.playback_idle);
-                txtPlaybackStatus.setTextColor(Color.parseColor("#80FFFFFF"));
-            }
-            if (btnPlayPause != null) {
-                btnPlayPause.setImageResource(R.drawable.ic_play);
-            }
-        }
-    }
 
     private Dialog qrUploadDialog;
     private WallpaperUploadServer uploadServer;
@@ -6308,16 +6151,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
         showWallpaperCollectionDialog(true);
     }
 
-    /** What each collection is called in the app's language; the keys are internal. */
     String wallpaperCollectionName(String category) {
-        int name = "Natural".equalsIgnoreCase(category) ? R.string.wallpaper_natural
-                : "Skyscraper".equalsIgnoreCase(category) ? R.string.wallpaper_skyscraper
-                : "Space".equalsIgnoreCase(category) ? R.string.wallpaper_space
-                : "Ocean".equalsIgnoreCase(category) ? R.string.wallpaper_ocean
-                : "Minimalist".equalsIgnoreCase(category) ? R.string.wallpaper_minimalist
-                : "Custom".equalsIgnoreCase(category) ? R.string.wallpaper_manage_title_card
-                : R.string.wallpaper_default;
-        return getString(name);
+        return new HomeWallpaperLibrary(this).wallpaperCollectionName(category);
     }
 
     String getWallpaperCollectionSummary() {
@@ -6325,11 +6160,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
     }
 
     File[] uploadedWallpapers() {
-        File[] files = new File(getFilesDir(), "custom_wallpapers")
-                .listFiles((dir, name) -> UploadFilePolicy.isSafeStoredImageName(name));
-        if (files == null) return new File[0];
-        Arrays.sort(files, (a, b) -> Long.compare(b.lastModified(), a.lastModified()));
-        return files;
+        return new HomeWallpaperLibrary(this).uploadedWallpapers();
     }
 
     private void showWallpaperCollectionDialog(boolean returnToQuickControl) {
@@ -6360,20 +6191,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
     }
 
     void showWallpaperDescription(boolean shown) {
-        setWallpaperDescEnabled(shown);
-        if (heroShelf == null) return;
-        if (!shown) {
-            heroShelf.animate().cancel();
-            heroShelf.setAlpha(0f);
-            heroShelf.setVisibility(View.GONE);
-        } else if (!isCustomWallpaper()) {
-            heroShelf.setVisibility(View.VISIBLE);
-            heroShelf.setAlpha(1f);
-            if (wallpapers != null && !wallpapers.isEmpty()) {
-                int index = getSharedPreferences("wallpaper", MODE_PRIVATE).getInt("index", 0);
-                if (index >= 0 && index < wallpapers.size()) setPlace(wallpapers.get(index));
-            }
-        }
+        new HomeWallpaperLibrary(this).showWallpaperDescription(shown);
     }
 
     void showWallpaperIntervalDialog() {
@@ -6553,162 +6371,12 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
         styleGlassDialog(dialog, maxWidthDp, maxHeightDp);
     }
 
-    /** The five Default pictures, copied from the APK when missing or changed, in their order. */
-    private List<File> getBundledDefaultWallpapers() {
-        List<File> pictures = new ArrayList<>();
-        for (String[] item : WallpaperMetadata.DEFAULTS) {
-            File picture = getBundledDefaultWallpaper(item[0], item[1]);
-            if (picture != null) pictures.add(picture);
-        }
-        return pictures;
-    }
-
-    private File getBundledDefaultWallpaper(String asset, String name) {
-        // The APK asset is the single source of truth. Never reuse an unverified legacy cache.
-        File target = new File(getFilesDir(), name);
-        try (android.content.res.AssetFileDescriptor fd = getAssets().openFd(asset)) {
-            // Already copied from this APK: the same length. Saves rewriting five pictures at every start.
-            if (target.isFile() && target.length() == fd.getLength()) return target;
-        } catch (Exception compressed) {
-            // A compressed asset has no length up front: copy it, as before.
-        }
-        File staged = new File(getFilesDir(), name + ".tmp");
-        File backup = new File(getFilesDir(), name + ".bak");
-        try (java.io.InputStream in = getAssets().open(asset);             java.io.FileOutputStream out = new java.io.FileOutputStream(staged, false)) {
-            byte[] buffer = new byte[8192];
-            int count;
-            while ((count = in.read(buffer)) != -1) out.write(buffer, 0, count);
-            out.flush();
-            out.getFD().sync();
-            if (!staged.isFile() || staged.length() == 0) {
-                staged.delete();
-                return null;
-            }
-
-            if (backup.exists() && !backup.delete()) {
-                staged.delete();
-                android.util.Log.e("TvHome", "Cannot clear previous Default wallpaper backup");
-                return null;
-            }
-            boolean hadTarget = target.isFile();
-            if (hadTarget && !target.renameTo(backup)) {
-                staged.delete();
-                android.util.Log.e("TvHome", "Cannot stage existing Default wallpaper for replacement");
-                return null;
-            }
-            if (!staged.renameTo(target)) {
-                staged.delete();
-                if (hadTarget) backup.renameTo(target);
-                android.util.Log.e("TvHome", "Cannot finalize bundled Default wallpaper asset");
-                return null;
-            }
-            if (backup.exists() && !backup.delete()) {
-                android.util.Log.w("TvHome", "Could not remove previous Default wallpaper backup");
-            }
-            return target;
-        } catch (Exception e) {
-            android.util.Log.e("TvHome", "Bundled Default wallpaper unavailable", e);
-            staged.delete();
-            // Do not display an unverified cache: it may contain an obsolete wallpaper.
-            return null;
-        }
+    List<File> getBundledDefaultWallpapers() {
+        return new HomeWallpaperLibrary(this).getBundledDefaultWallpapers();
     }
 
     void switchWallpaperCategory(String category) {
-        getSharedPreferences("wallpaper_prefs", MODE_PRIVATE).edit().putString("active_category", category).apply();
-        String displayLabel = wallpaperCollectionName(category);
-        TvFeedback.show(this, getString(R.string.wallpaper_category_selected, displayLabel), Toast.LENGTH_SHORT);
-        if ("Default".equalsIgnoreCase(category)) {
-            // Keep the existing hero shelf state while the bundled image is re-applied.
-            // setPlace() will update it when the metadata changes; hiding it here first
-            // can leave the shelf invisible when Default is selected again with the same title.
-            List<File> bundled = getBundledDefaultWallpapers();
-            if (!bundled.isEmpty()) {
-                wallpapers = bundled;
-                getSharedPreferences("wallpaper", MODE_PRIVATE).edit().putInt("index", -1).apply();
-                showNextWallpaper(true);
-            } else {
-                // Do not leave the previous category visible or fall back to a stale image.
-                root.setBackgroundColor(android.graphics.Color.BLACK);
-                if (wallView != null) {
-                    wallView.setImageDrawable(null);
-                    wallView.setBackgroundColor(android.graphics.Color.BLACK);
-                }
-                TvFeedback.show(this, R.string.default_wallpaper_missing, Toast.LENGTH_LONG);
-            }
-            handler.removeCallbacks(wallTick);
-            return;
-        }
-        if ("Minimalist".equalsIgnoreCase(category)) {
-            root.setBackgroundColor(android.graphics.Color.BLACK);
-            if (wallView != null) {
-                wallView.setImageDrawable(null);
-                wallView.setBackgroundColor(android.graphics.Color.BLACK);
-            }
-        }
-
-        if ("Custom".equalsIgnoreCase(category)) {
-            if (heroShelf != null) {
-                heroShelf.animate().cancel();
-                heroShelf.setAlpha(0f);
-                heroShelf.setVisibility(View.GONE);
-            }
-            File customDir = new File(getFilesDir(), "custom_wallpapers");
-            File[] files = customDir.listFiles((dir, name) -> UploadFilePolicy.isSafeStoredImageName(name));
-            if (files != null && files.length > 0) {
-                Arrays.sort(files, (a, b) -> Long.compare(b.lastModified(), a.lastModified()));
-                wallpapers = new ArrayList<>(Arrays.asList(files));
-                getSharedPreferences("wallpaper", MODE_PRIVATE).edit().putInt("index", -1).apply();
-                showNextWallpaper(true);
-                startWallpaperRotation();
-                return;
-            }
-        } else {
-            if (heroShelf != null) {
-                if (isWallpaperDescEnabled()) {
-                    heroShelf.setVisibility(View.VISIBLE);
-                } else {
-                    heroShelf.setVisibility(View.GONE);
-                    heroShelf.setAlpha(0f);
-                }
-            }
-        }
-
-        List<File> matching = OnlineWallpapers.listByCategory(this, category);
-        if (!matching.isEmpty()) {
-            wallpapers = matching;
-            showNextWallpaper(true);
-            startWallpaperRotation();
-        } else {
-            TvFeedback.show(this, getString(R.string.wallpaper_download_started, displayLabel), Toast.LENGTH_SHORT);
-            new Thread(() -> {
-                boolean downloaded;
-                try {
-                    downloaded = OnlineWallpapers.syncCategory(getApplicationContext(), category);
-                } catch (Exception e) {
-                    downloaded = false;
-                }
-                final boolean syncSucceeded = downloaded;
-                handler.post(() -> {
-                    if (isFinishing() || isDestroyed()) return;
-                    List<File> fresh = OnlineWallpapers.listByCategory(MainActivity.this, category);
-                    if (!fresh.isEmpty()) {
-                        wallpapers = fresh;
-                        showNextWallpaper(true);
-                        startWallpaperRotation();
-                    }
-                    if (syncSucceeded && !fresh.isEmpty()) {
-                        TvFeedback.show(MainActivity.this,
-                                getString(R.string.wallpaper_download_complete, displayLabel, fresh.size()),
-                                Toast.LENGTH_LONG);
-                    } else {
-                        TvFeedback.show(MainActivity.this,
-                                getString(R.string.wallpaper_download_failed, displayLabel),
-                                Toast.LENGTH_LONG);
-                    }
-                });
-            }, "wall-cat-sync").start();
-        }
+        new HomeWallpaperLibrary(this).switchWallpaperCategory(category);
     }
 
     void showInfoActionsDialog() {

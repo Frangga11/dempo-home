@@ -43,12 +43,15 @@ class MainActivityModalContractTest(unittest.TestCase):
         )
 
     def test_now_playing_custom_dialog_uses_global_modal_contract(self):
+        # The popup lives in NowPlayingPopup; Home only opens it.
+        popup = (SOURCE.parent / "NowPlayingPopup.java").read_text(encoding="utf-8")
+        self.assertIn("new NowPlayingPopup(this).showNowPlayingDialog();", self.source)
         self.assertRegex(
-            self.source,
+            popup,
             re.compile(
-                r"private void showNowPlayingDialog\(\)\s*\{[\s\S]*?"
+                r"void showNowPlayingDialog\(\)\s*\{[\s\S]*?"
                 r"dialog\.show\(\);\s*"
-                r"TvDialogStyle\.applyCustom\(dialog,\s*this,\s*480,\s*0,\s*0\.65f\);",
+                r"TvDialogStyle\.applyCustom\(dialog,\s*home,\s*480,\s*0,\s*0\.65f\);",
             ),
         )
 
