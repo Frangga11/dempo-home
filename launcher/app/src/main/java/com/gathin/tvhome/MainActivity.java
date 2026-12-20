@@ -2159,6 +2159,10 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
             avatarUploadServer.stop();
             avatarUploadServer = null;
         }
+        if (settingsBackupServer != null) {
+            settingsBackupServer.stop();
+            settingsBackupServer = null;
+        }
         if (nowPlayingListener != null) {
             NowPlayingManager.unregisterListener(nowPlayingListener);
         }
@@ -6485,6 +6489,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
     private Dialog qrUploadDialog;
     private WallpaperUploadServer uploadServer;
     private AvatarUploadServer avatarUploadServer;
+    private SettingsBackupServer settingsBackupServer;
     private ImageView qrImageView;
     private TextView qrStatusText;
     private TextView qrUrlText;
@@ -7094,6 +7099,57 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
         sheet.show(SettingsSheet.LIST_WIDTH_DP);
     }
 
+    /**
+     * Settings → Umum → Cadangan & pulihkan: a QR to a page on the phone that saves this TV's settings as a file
+     * and puts a saved file back. Behind the parent PIN once it is no longer the default.
+     */
+    void showSettingsBackupQrDialog() {
+        if (isFinishing() || isDestroyed()) return;
+        if (ChildModeManager.isDefaultPin(this)) {
+            openSettingsBackupQr();
+            return;
+        }
+        ChildModeManager.promptPin(this, getString(R.string.verify_parent_pin_title),
+                getString(R.string.backup_pin_subtitle), new ChildModeManager.PinCallback() {
+                    @Override public void onSuccess() { openSettingsBackupQr(); }
+                    @Override public void onCancelled() { }
+                });
+    }
+
+    private void openSettingsBackupQr() {
+        if (isFinishing() || isDestroyed()) return;
+        if (qrUploadDialog != null && qrUploadDialog.isShowing()) qrUploadDialog.dismiss();
+        if (uploadServer != null) { uploadServer.stop(); uploadServer = null; }
+        if (avatarUploadServer != null) { avatarUploadServer.stop(); avatarUploadServer = null; }
+        if (settingsBackupServer != null) { settingsBackupServer.stop(); settingsBackupServer = null; }
+        String ip = LocalNetworkAddress.getActiveLanIpv4(this);
+        if (ip == null || "127.0.0.1".equals(ip)) {
+            TvFeedback.show(this, R.string.tv_network_required, Toast.LENGTH_LONG);
+            return;
+        }
+        settingsBackupServer = new SettingsBackupServer(this, getAppVersionName(), settings -> runOnUiThread(() -> {
+            if (isFinishing() || isDestroyed()) return;
+            if (qrStatusText != null) {
+                qrStatusText.setText(R.string.backup_restored_tv);
+                qrStatusText.setTextColor(0xFF4ADE80);
+            }
+            TvFeedback.show(this, R.string.backup_restored_tv, Toast.LENGTH_LONG);
+            // Every setting is read again from the restored files: start Dempo Home afresh.
+            handler.postDelayed(() -> {
+                Intent restart = Intent.makeRestartActivityTask(new android.content.ComponentName(this, MainActivity.class));
+                startActivity(restart);
+                Runtime.getRuntime().exit(0);
+            }, 1800);
+        }));
+        if (!settingsBackupServer.start()) {
+            settingsBackupServer = null;
+            TvFeedback.show(this, R.string.local_upload_server_start_failed, Toast.LENGTH_LONG);
+            return;
+        }
+        showPhoneUploadQrDialog(getString(R.string.backup_qr_title), getString(R.string.backup_qr_instructions),
+                settingsBackupServer.getUrl());
+    }
+
     /** Starts a short-lived, profile-scoped QR upload session for exactly one avatar photo. */
     void showAvatarUploadQrDialog(String profileId, Runnable onUpdated) {
         if (profileId == null || profileId.trim().isEmpty() || isFinishing() || isDestroyed()) return;
@@ -7201,6 +7257,10 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
                 avatarUploadServer.stop();
                 avatarUploadServer = null;
             }
+            if (settingsBackupServer != null) {
+                settingsBackupServer.stop();
+                settingsBackupServer = null;
+            }
             TvFeedback.show(this, R.string.qr_create_failed, Toast.LENGTH_LONG);
             return;
         }
@@ -7244,6 +7304,10 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
             if (avatarUploadServer != null) {
                 avatarUploadServer.stop();
                 avatarUploadServer = null;
+            }
+            if (settingsBackupServer != null) {
+                settingsBackupServer.stop();
+                settingsBackupServer = null;
             }
             qrUploadDialog = null;
             qrImageView = null;

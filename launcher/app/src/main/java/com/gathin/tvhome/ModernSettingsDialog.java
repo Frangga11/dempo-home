@@ -1212,6 +1212,10 @@ public final class ModernSettingsDialog {
                             else activity.showManualUpdateDialog();
                         }));
 
+                rightContent.addView(buildCardRow(activity, density, outfit, "general.backup",
+                        activity.getString(R.string.backup_row_title), activity.getString(R.string.backup_row_summary),
+                        null, activity::showSettingsBackupQrDialog));
+
                 addSectionHeader(rightContent, outfit, activity.getString(R.string.settings_section_help));
                 // Everything about this TV in one popup of tiles, read from Android when it opens.
                 rightContent.addView(buildCardRow(activity, density, outfit, "device.information",
@@ -2004,6 +2008,8 @@ public final class ModernSettingsDialog {
 
         addSearchEntry(entries, "prayer.location", TAB_GENERAL,
                 activity.getString(R.string.location_prayer_title), activity.getString(R.string.location_prayer_summary));
+        addSearchEntry(entries, "general.backup", TAB_GENERAL,
+                activity.getString(R.string.backup_row_title), activity.getString(R.string.backup_row_summary));
         addSearchEntry(entries, "prayer.source", TAB_GENERAL,
                 activity.getString(R.string.prayer_source_title), activity.getString(R.string.prayer_source_summary));
         addSearchEntry(entries, "prayer.azan", TAB_HOME_SCREEN,
