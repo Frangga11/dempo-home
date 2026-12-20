@@ -5727,81 +5727,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
     }
 
     void showAzanSettingsDialog() {
-        SoundEffects.playSelect();
-        Location.Zone chosenPlace = Location.chosen(this);
-        String zoneCode = (chosenPlace != null) ? chosenPlace.code : "ID_PGA";
-        PrayerTimes.Day today = PrayerTimes.day(this, zoneCode, PrayerTimes.calendar(this));
-
-        SettingsSheet sheet = new SettingsSheet(this, R.drawable.ic_mosque, getString(R.string.azan_settings_row_title),
-                getString(R.string.azan_sheet_summary));
-        int[] prayers = {0, 2, 3, 4, 5};
-        View[] prayerRows = new View[prayers.length];
-        Runnable showWhetherPrayersApply = () -> {
-            boolean on = Azan.isMasterEnabled(this);
-            for (View row : prayerRows) {
-                row.setEnabled(on);
-                row.setFocusable(on);
-                row.setAlpha(on ? 1f : 0.45f);
-            }
-        };
-        sheet.toggle("azan.master", R.drawable.ic_mosque, getString(R.string.azan_master_title),
-                getString(R.string.azan_master_summary), Azan.isMasterEnabled(this), on -> {
-                    Azan.setMasterEnabled(this, on);
-                    Azan.schedule(this, zoneCode);
-                    showWhetherPrayersApply.run();
-                });
-        sheet.row("azan.sound", R.drawable.ic_sound, getString(R.string.azan_sound_title), null,
-                () -> Azan.soundLabel(this, Azan.getSoundChoice(this)), this::showAzanSoundDialog);
-        sheet.row("azan.test", R.drawable.ic_play, getString(R.string.azan_test_title),
-                getString(R.string.azan_test_summary), null, () -> {
-                    Intent azanIntent = new Intent(this, AzanActivity.class);
-                    azanIntent.putExtra("prayer", 4);
-                    azanIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
-                    startActivity(azanIntent);
-                });
-
-        sheet.section(getString(R.string.azan_prayers_section));
-        String[] names = AppLanguage.getPrayerNames(this);
-        for (int i = 0; i < prayers.length; i++) {
-            final int prayer = prayers[i];
-            String name = names[prayer];
-            if (today != null && prayer < today.minutes.length) {
-                int minutes = today.minutes[prayer];
-                name += String.format(Locale.ROOT, "  ·  %02d:%02d", minutes / 60, minutes % 60);
-            }
-            prayerRows[i] = sheet.toggle("azan.prayer." + prayer, 0, name, null, Azan.on(this, prayer), on -> {
-                Azan.set(this, prayer, on);
-                Azan.schedule(this, zoneCode);
-            });
-        }
-        showWhetherPrayersApply.run();
-        sheet.show(SettingsSheet.LIST_WIDTH_DP);
-    }
-
-    private void showAzanSoundDialog() {
-        String[] keys = {Azan.SOUND_MAKKAH, Azan.SOUND_MADINAH, Azan.SOUND_CHIME, Azan.SOUND_SILENT};
-        String current = Azan.getSoundChoice(this);
-        SettingsSheet sheet = new SettingsSheet(this, R.drawable.ic_sound, getString(R.string.azan_sound_title),
-                getString(R.string.azan_sound_summary));
-        for (String key : keys) {
-            String name = Azan.soundLabel(this, key);
-            sheet.choice("azan.sound." + key, 0, name, null, key.equalsIgnoreCase(current), () -> {
-                Azan.setSoundChoice(this, key);
-                boolean recording = !Azan.SOUND_CHIME.equals(key) && !Azan.SOUND_SILENT.equals(key);
-                if (!recording || Azan.recording(this, key) != null) {
-                    TvFeedback.show(this, getString(R.string.azan_audio_selected, name), Toast.LENGTH_SHORT);
-                    return;
-                }
-                // Chosen, but heard only once it has arrived: say so, and say when it has.
-                TvFeedback.show(this, getString(R.string.azan_audio_downloading, name), Toast.LENGTH_SHORT);
-                Azan.fetch(this, key, here -> {
-                    if (isFinishing() || isDestroyed()) return;
-                    TvFeedback.show(this, getString(here ? R.string.azan_audio_ready : R.string.azan_audio_failed, name),
-                            Toast.LENGTH_LONG);
-                });
-            });
-        }
-        sheet.show(SettingsSheet.LIST_WIDTH_DP);
+        new HomePrayerSettings(this).showAzanSettingsDialog();
     }
 
     void showRestartDialog() {
@@ -6414,52 +6340,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
         sheet.show(SettingsSheet.LIST_WIDTH_DP);
     }
 
-    private void showPrayerAndAyahDialog() {
-        Location.Zone zone = Location.chosen(this);
-        WeeklyAyah.Ayah ayah = WeeklyAyah.last(this);
-        SettingsSheet sheet = new SettingsSheet(this, R.drawable.ic_book, getString(R.string.info_prayer_title),
-                getString(R.string.info_prayer_summary));
-        sheet.facts(getString(R.string.info_prayer_title), new String[][]{
-                {getString(R.string.info_location_label), zone == null || zone.town == null
-                        ? getString(R.string.info_location_missing) : zone.town},
-                {getString(R.string.info_hijri_label), PrayerTimes.getHijriDate(this)},
-                {getString(R.string.info_prayer_label), PrayerTimes.getNextPrayerSummary(this)}});
-        if (ayah == null || ayah.arabic == null || ayah.arabic.trim().isEmpty()) {
-            sheet.note(getString(R.string.no_daily_ayah));
-            sheet.show(SettingsSheet.LIST_WIDTH_DP);
-            return;
-        }
-        LinearLayout verse = SettingsRows.buildRow(this, density, getResources().getFont(R.font.inter), null,
-                getString(R.string.info_prayer_title), null, null);
-        verse.removeAllViews();
-        verse.setOrientation(LinearLayout.VERTICAL);
-        verse.setClickable(false);
-        TextView arabic = new TextView(this);
-        arabic.setText(ayah.arabic.trim());
-        arabic.setTextColor(TvUiTokens.TEXT_PRIMARY);
-        arabic.setTextSize(TypedValue.COMPLEX_UNIT_SP, 25f);
-        arabic.setTypeface(getResources().getFont(R.font.amiri_quran));
-        arabic.setTextDirection(View.TEXT_DIRECTION_RTL);
-        arabic.setGravity(Gravity.RIGHT);
-        arabic.setLineSpacing(Math.round(5 * density), 1.12f);
-        verse.addView(arabic, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        String translated = ayah.translation(AppLanguage.getLanguage(this));
-        for (String words : new String[]{translated == null ? "" : translated.trim(), ayah.reference}) {
-            if (words == null || words.isEmpty()) continue;
-            TextView line = new TextView(this);
-            line.setText(words);
-            line.setTextColor(words.equals(ayah.reference) ? TvUiTokens.ACCENT_SECTION : TvUiTokens.TEXT_PRIMARY);
-            line.setTextSize(TvUiTokens.SETTINGS_VALUE_SP);
-            line.setTypeface(getResources().getFont(R.font.inter));
-            line.setLineSpacing(0, 1.2f);
-            line.setTextDirection(View.TEXT_DIRECTION_LTR);
-            line.setPadding(0, Math.round(10 * density), 0, 0);
-            verse.addView(line, new LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        }
-        sheet.view(verse);
-        sheet.show(SettingsSheet.LIST_WIDTH_DP);
+    void showPrayerAndAyahDialog() {
+        new HomePrayerSettings(this).showPrayerAndAyahDialog();
     }
 
     /**
