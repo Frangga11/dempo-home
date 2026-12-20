@@ -186,7 +186,7 @@
             android:launchMode="singleTask"
             android:theme="@style/Theme.TvHome.AzanCard" />
 
-        <!-- Where the TV is: JAKIM zone for Waktu Solat & Open-Meteo town for weather -->
+        <!-- Where the TV is: prayer zone (Kemenag schedule for Pagar Alam, calculated elsewhere) and Open-Meteo place for weather -->
         <activity
             android:name=".LocationActivity"
             android:exported="false"

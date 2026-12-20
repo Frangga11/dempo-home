@@ -11,6 +11,6 @@
 ### If this touches the launcher
 - [ ] Verified on a real TV, screenshot attached
 - [ ] D-pad checked from every edge (Up, Down, Left, Right)
-- [ ] No network, no background service, no new permission
+- [ ] No new background service or permission; network use stays within the README's "Privasi dan jaringan" table
 - [ ] New strings in `values/strings.xml` and the other `values-*` folders
 - [ ] Anything TV-specific is in `config.xml` or a theme, not in code

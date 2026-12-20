@@ -20,7 +20,7 @@ public class CacheCleanerTest {
     }
     @Test
     public void countsOnlyBytesFromFilesActuallyDeleted() throws Exception {
-        File root = Files.createTempDirectory("glass-tv-cache-cleaner").toFile();
+        File root = Files.createTempDirectory("dempo-cache-cleaner").toFile();
         File nested = new File(root, "nested");
         assertTrue(nested.mkdir());
         File cacheFile = new File(nested, "cache.tmp");

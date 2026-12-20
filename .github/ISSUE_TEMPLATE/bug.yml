@@ -12,14 +12,13 @@ body:
         - Debloat or restore scripts
         - tools/tv.py or b64push.py
         - The prompt (PROMPT.md)
-        - Website (cleanyour.tv)
     validations:
       required: true
   - type: input
     id: tv
     attributes:
       label: TV model and Android version
-      placeholder: Xiaomi MiTV-MOOQ1, Android TV 10
+      placeholder: Xiaomi TV Box S (MiTV-AYFR0), Android TV 11
     validations:
       required: true
   - type: textarea
