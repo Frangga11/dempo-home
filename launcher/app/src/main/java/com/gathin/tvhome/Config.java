@@ -62,8 +62,6 @@ final class Config {
     final List<File> wallpapers;
     /** Time between wallpaper changes (wallpaper_seconds, else wallpaper_minutes); 0 changes only when Home starts. */
     final long wallpaperIntervalMs;
-    /** Pictures of places to visit, renewed weekly (see PlaceWallpapers); "places": false keeps them off. */
-    final boolean places;
     /** Dynamic online wallpaper fetching (Unsplash 4K or custom web server feed). */
     final boolean wallpaperOnline;
     final String wallpaperFeed;
@@ -79,7 +77,7 @@ final class Config {
                    boolean showHomeSettingsShortcut, boolean showNetworkPill, boolean showLiveTv,
                    int backgroundColor,
                    File wallpaper, List<File> wallpapers, long wallpaperIntervalMs,
-                   boolean places, boolean wallpaperOnline, String wallpaperFeed,
+                   boolean wallpaperOnline, String wallpaperFeed,
                    int cacheCleanDays, boolean overlayApplied) {
         this.dockApps = Collections.unmodifiableList(dockApps);
         this.hiddenApps = Collections.unmodifiableList(hiddenApps);
@@ -102,7 +100,6 @@ final class Config {
         this.wallpaper = wallpaper;
         this.wallpapers = Collections.unmodifiableList(wallpapers);
         this.wallpaperIntervalMs = wallpaperIntervalMs;
-        this.places = places;
         this.wallpaperOnline = wallpaperOnline;
         this.wallpaperFeed = wallpaperFeed != null ? wallpaperFeed : "";
         this.cacheCleanDays = cacheCleanDays;
@@ -184,8 +181,6 @@ final class Config {
         int wallpaperMinutes = json != null ? integer(json, "wallpaper_minutes", 30, 0, 1440) : 30;
         int wallpaperSeconds = json != null ? integer(json, "wallpaper_seconds", 0, 5, 86400) : 0;
         long wallpaperIntervalMs = wallpaperSeconds > 0 ? wallpaperSeconds * 1000L : wallpaperMinutes * 60_000L;
-        // On unless a theme says otherwise: a fresh install shows places with nothing to set up.
-        boolean places = wallpaperOn && (json == null || bool(json, "places", true));
         String wallpaperFeed = json != null ? string(json, "wallpaper_feed", "") : "";
         boolean wallpaperOnline = wallpaperOn && json != null && (bool(json, "wallpaper_online", false) || !wallpaperFeed.isEmpty());
         if (dir != null && wallpaperOnline) {
@@ -207,7 +202,7 @@ final class Config {
         return new Config(dock, hidden, liveTv, liveTvAction, panelService, panelAction, inputAction,
                 inputKeyKeycodes, Math.max(1, columns), Math.max(0, rowsBelow), shamsi, moduleCards, reducedMotion,
                 vpn, homeSettings, networkPill, liveTvRow, background, wallpaper, wallpapers, wallpaperIntervalMs,
-                places, wallpaperOnline, wallpaperFeed, cacheCleanDays, applied);
+                wallpaperOnline, wallpaperFeed, cacheCleanDays, applied);
     }
 
     /** Reads and parses the overlay; any problem means "no overlay", never a crash on the home screen. */

@@ -231,7 +231,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
     /** Last focused top-bar pill, restored when returning from an external Android screen. */
     private static boolean lastFocusWasTopPill;
     private static String lastFocusedTopPillKey;
-    private float density;
+    float density;
     /** Module cards (res/values/config.xml, module_cards): discovered on resume, shown only after the owner's Show. */
     private boolean moduleCards;
     /** Calmer motion for weak GPUs (config.xml, reduced_motion): stiff spring, short fades, no replay. */
@@ -273,11 +273,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
     /** Dynamic atmospheric weather canvas particle overlay over the wallpaper */
     private WeatherBackgroundView weatherOverlayView;
     String testWeatherOverride = null;
-    /** Settings kept for the places refresh, which runs after onCreate. */
+    /** The theme's settings, kept from onCreate. */
     private Config config;
-    /** Pictures of places are on (see PlaceWallpapers); they are dimmed behind the tiles. */
-    private boolean placesMode;
-    private volatile boolean placesRefreshRunning;
     private boolean screensaverActive = false;
     private StandbyCoordinator standbyCoordinator;
     private View screensaverView;
@@ -357,7 +354,6 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
             // Polling from the active Home minute tick keeps it fresh without starting duplicate fetches.
             updateHomeWeather();
             updateIslamicShelf();
-            refreshPlacesIfDue();
             refreshOnlineWallpapersIfDue();
             refreshManualNightstand();
             handler.postDelayed(this, MINUTE_MS);
@@ -516,7 +512,6 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
         config = cfg;
         wallpapers = cfg.wallpapers;
         wallpaperIntervalMs = getWallpaperIntervalMs();
-        placesMode = cfg.places;
         mainContent = findViewById(R.id.mainContent);
         ambient = findViewById(R.id.ambient);
         Backdrop.setWorker(wallDecoder, handler);
@@ -539,10 +534,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
 
         String activeCat = reconcileActiveWallpaperCategoryForStartup();
         if ("Default".equalsIgnoreCase(activeCat)) {
-            placesMode = false;
             wallpapers = getBundledDefaultWallpapers();
         } else if ("Custom".equalsIgnoreCase(activeCat)) {
-            placesMode = false;
             File customDir = new File(getFilesDir(), "custom_wallpapers");
             File[] files = customDir.listFiles((dir, name) -> UploadFilePolicy.isSafeStoredImageName(name));
             boolean singleMode = getSharedPreferences("wallpaper_prefs", MODE_PRIVATE).getBoolean("custom_single_mode", false);
@@ -562,7 +555,6 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
                 wallpapers = OnlineWallpapers.list(this);
             }
         } else {
-            placesMode = false;
             List<File> catFiles = OnlineWallpapers.listByCategory(this, activeCat);
             if (!catFiles.isEmpty()) {
                 wallpapers = catFiles;
@@ -594,7 +586,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
             }
         }
         if (!wallpapers.isEmpty()) showNextWallpaper(false);
-        else if (cfg.wallpaper != null && !placesMode && !"Minimalist".equalsIgnoreCase(activeCat) && !"Default".equalsIgnoreCase(activeCat)) {
+        else if (cfg.wallpaper != null && !"Minimalist".equalsIgnoreCase(activeCat) && !"Default".equalsIgnoreCase(activeCat)) {
             queueWallpaperDecode(cfg.wallpaper, false, false, false);
         }
         else if ("Minimalist".equalsIgnoreCase(activeCat) || "Default".equalsIgnoreCase(activeCat)) {
@@ -1303,7 +1295,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
         final android.util.DisplayMetrics metrics = getResources().getDisplayMetrics();
         final int screenW = metrics.widthPixels;
         final int screenH = metrics.heightPixels;
-        final int multiply = placesMode ? 0xFF7A7A7A : 0;
+        final int multiply = 0;
         try {
             wallDecoder.execute(() -> {
                 if (Thread.currentThread().isInterrupted()
@@ -1387,8 +1379,6 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
         if (wallView == null) {
             wallView = new android.widget.ImageView(this);
             wallView.setScaleType(android.widget.ImageView.ScaleType.CENTER_CROP);
-            // Photos are bright: dim them so the clock, names and tiles stay readable.
-            if (placesMode) wallView.setColorFilter(0xFF7A7A7A, android.graphics.PorterDuff.Mode.MULTIPLY);
             root.addView(wallView, 0, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
             ensureWeatherOverlayView();
         }
@@ -1426,7 +1416,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
     private void blurBackdrop(android.graphics.Bitmap bmp) {
         if (!isGlassEffectsEnabled()) return;
         android.util.DisplayMetrics dm = getResources().getDisplayMetrics();
-        Backdrop.update(bmp, dm.widthPixels, dm.heightPixels, placesMode ? 0xFF7A7A7A : 0, wallDecoder, handler);
+        Backdrop.update(bmp, dm.widthPixels, dm.heightPixels, 0, wallDecoder, handler);
     }
 
     int getWallpaperIntervalMinutes() {
@@ -1538,26 +1528,6 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
         }
     };
 
-    /** Fetches the week's places in the background, then switches the rotation to them. */
-    private void refreshPlacesIfDue() {
-        if (!placesMode || placesRefreshRunning || !PlaceWallpapers.due(this)) return;
-        placesRefreshRunning = true;
-        new Thread(() -> {
-            boolean changed = PlaceWallpapers.refresh(getApplicationContext());
-            handler.post(() -> {
-                placesRefreshRunning = false;
-                if (!changed || isDestroyed()) return;
-                List<File> places = PlaceWallpapers.list(this);
-                if (places.isEmpty()) return;
-                // Last week's pictures are gone: show one of this week's straight away, so the
-                // name on the shelf and the picture behind it always match.
-                wallpapers = places;
-                showNextWallpaper(wallBitmap != null);
-                if (!isFinishing() && hasWindowFocus()) startWallpaperRotation();
-            });
-        }, "place-wallpapers").start();
-    }
-
     private boolean onlineRefreshRunning;
 
     /** Fetches fresh 4K online wallpapers in the background when due. */
@@ -1589,7 +1559,6 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
 
     /** Whenever Home comes back: picks the rotation up where the interval left it. */
     private void startWallpaperRotation() {
-        refreshPlacesIfDue();
         refreshOnlineWallpapersIfDue();
         handler.removeCallbacks(wallTick);
         wallpaperIntervalMs = getWallpaperIntervalMs();
@@ -2151,18 +2120,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
         if (sInstance != null && sInstance.get() == this) {
             sInstance = null;
         }
-        if (uploadServer != null) {
-            uploadServer.stop();
-            uploadServer = null;
-        }
-        if (avatarUploadServer != null) {
-            avatarUploadServer.stop();
-            avatarUploadServer = null;
-        }
-        if (settingsBackupServer != null) {
-            settingsBackupServer.stop();
-            settingsBackupServer = null;
-        }
+        stopPhoneServers();
         if (nowPlayingListener != null) {
             NowPlayingManager.unregisterListener(nowPlayingListener);
         }
@@ -2263,13 +2221,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
             ambient.animate().alpha(0f).setDuration(duration).start();
         }
 
-        if (wallView != null && placesMode) {
-            if (fullscreen) {
-                wallView.clearColorFilter();
-            } else {
-                wallView.setColorFilter(0xFF7A7A7A, android.graphics.PorterDuff.Mode.MULTIPLY);
-            }
-        }
+
         updateHomeTabIndicator();
     }
 
@@ -3019,7 +2971,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
         }
         String[] about = WallpaperMetadata.describe(picture);
         if (about == null) {
-            about = placesMode ? PlaceWallpapers.describe(picture) : OnlineWallpapers.describe(picture);
+            about = OnlineWallpapers.describe(picture);
         }
         String title = about != null ? titleCase(about[0]) : null;
         String overview = about != null ? about[1] : "";
@@ -3621,7 +3573,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
     private void holdFirstFrame() {
         final long start = android.os.SystemClock.uptimeMillis();
         firstFrameHeld = true;
-        final boolean expectsWallpaper = !wallpapers.isEmpty() || (config.wallpaper != null && !placesMode) || config.wallpaperOnline;
+        final boolean expectsWallpaper = !wallpapers.isEmpty() || config.wallpaper != null || config.wallpaperOnline;
         root.getViewTreeObserver().addOnPreDrawListener(new ViewTreeObserver.OnPreDrawListener() {
             @Override
             public boolean onPreDraw() {
@@ -5379,276 +5331,9 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
         ayahBlock.setVisibility(View.VISIBLE);
     }
 
-    /**
-     * Opens the complete daily verse in a centered, bounded glass reader. The Home shelf remains a
-     * deliberately short preview, so verse length cannot resize or displace the prayer timetable.
-     */
-    private void showDailyAyahDialog() {
-        if (isFinishing() || isDestroyed()) return;
-        View originFocus = getCurrentFocus();
-        WeeklyAyah.Ayah ayah = WeeklyAyah.last(this);
-        if (ayah == null || ayah.arabic == null || ayah.arabic.trim().isEmpty()) {
-            TvFeedback.show(this, R.string.no_daily_ayah, Toast.LENGTH_SHORT);
-            return;
-        }
-
-        final int screenHeightPx = getResources().getDisplayMetrics().heightPixels;
-        final int screenWidthPx = getResources().getDisplayMetrics().widthPixels;
-        final int panelHeightDp = Math.max(1, Math.round(screenHeightPx * 0.42f / density));
-        final int panelWidthDp = Math.max(360, Math.round(screenWidthPx * 0.55f / density));
-
-        // The reader follows the same GlassDrawable + Backdrop material as the Prayer popup.
-        // Owner-approved proportion: 55% display width x 42% display height; no ScrollView is permitted.
-        LinearLayout panel = new LinearLayout(this);
-        panel.setOrientation(LinearLayout.VERTICAL);
-        panel.setGravity(Gravity.CENTER_HORIZONTAL);
-        panel.setPadding(Math.round(12 * density), Math.round(7 * density),
-                Math.round(12 * density), Math.round(7 * density));
-        panel.setClipToPadding(true);
-        panel.setClipChildren(true);
-        panel.setElevation(12 * density);
-        panel.setBackground(new GlassDrawable(panel, 20 * density, density, null, 0.5f));
-        Backdrop.watch(panel);
-
-        FrameLayout header = new FrameLayout(this);
-
-        LinearLayout heading = new LinearLayout(this);
-        heading.setOrientation(LinearLayout.VERTICAL);
-        heading.setGravity(Gravity.CENTER);
-        TextView title = new TextView(this);
-        title.setText(R.string.daily_ayah_popup_title);
-        title.setTextColor(TvUiTokens.TEXT_PRIMARY);
-        title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f);
-        title.setTypeface(getResources().getFont(R.font.inter), Typeface.BOLD);
-        title.setLetterSpacing(0.055f);
-        title.setGravity(Gravity.CENTER);
-        title.setTextAlignment(View.TEXT_ALIGNMENT_CENTER);
-        title.setSingleLine(true);
-        title.setEllipsize(TextUtils.TruncateAt.END);
-        heading.addView(title, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
-        TextView reference = new TextView(this);
-        reference.setText(ayah.reference != null ? ayah.reference : "");
-        reference.setTextColor(TvUiTokens.TEXT_SECONDARY);
-        reference.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f);
-        reference.setTypeface(getResources().getFont(R.font.inter), Typeface.NORMAL);
-        reference.setGravity(Gravity.CENTER);
-        reference.setTextAlignment(View.TEXT_ALIGNMENT_CENTER);
-        reference.setSingleLine(true);
-        reference.setEllipsize(TextUtils.TruncateAt.END);
-        reference.setLetterSpacing(0.035f);
-        GradientDrawable referenceChip = new GradientDrawable();
-        referenceChip.setColor(0x223C7893);
-        referenceChip.setCornerRadius(18 * density);
-        referenceChip.setStroke(Math.max(1, Math.round(density)), 0x447FC5D8);
-        reference.setBackground(referenceChip);
-        reference.setPadding(Math.round(12 * density), Math.round(2 * density),
-                Math.round(12 * density), Math.round(2 * density));
-        LinearLayout.LayoutParams referenceLp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, 0);
-        referenceLp.weight = 1f;
-        referenceLp.gravity = Gravity.CENTER;
-        referenceLp.topMargin = Math.round(3 * density); // Exact 3dp breathing gap below the title.
-        heading.addView(reference, referenceLp);
-        FrameLayout.LayoutParams headingLp = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT, Gravity.CENTER);
-        heading.setPadding(Math.round(8 * density), 0, Math.round(8 * density), 0);
-        header.addView(heading, headingLp);
-        panel.addView(header, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Math.round(39 * density)));
-
-        View divider = new View(this);
-        divider.setBackgroundColor(0x66FFFFFF);
-        LinearLayout.LayoutParams dividerLp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, Math.max(1, Math.round(density)));
-        dividerLp.topMargin = Math.round(3 * density);
-        dividerLp.bottomMargin = Math.round(3 * density);
-        panel.addView(divider, dividerLp);
-
-        // Two independent, weighted text regions keep Arabic and translation inside this frame.
-        // Auto-size reduces type size before either region can clip a one- or two-line passage.
-        LinearLayout body = new LinearLayout(this);
-        body.setOrientation(LinearLayout.VERTICAL);
-        body.setGravity(Gravity.CENTER_HORIZONTAL);
-        body.setClipChildren(true);
-        body.setClipToPadding(true);
-
-        FrameLayout arabicStage = new FrameLayout(this);
-        GradientDrawable arabicGlow = new GradientDrawable(
-                GradientDrawable.Orientation.TL_BR,
-                new int[]{0x223A9BB8, 0x102C7897, 0x002C7897});
-        arabicGlow.setGradientType(GradientDrawable.RADIAL_GRADIENT);
-        arabicGlow.setGradientRadius(190 * density);
-        arabicGlow.setGradientCenter(0.5f, 0.5f);
-        arabicStage.setBackground(arabicGlow);
-        arabicStage.setClipToPadding(true);
-        TextView arabic = new TextView(this);
-        arabic.setText(ayah.arabic.trim());
-        arabic.setTextColor(TvUiTokens.ISLAMIC_GOLD);
-        arabic.setTextSize(TypedValue.COMPLEX_UNIT_SP, 33f);
-        arabic.setAutoSizeTextTypeUniformWithConfiguration(
-                20, 35, 1, TypedValue.COMPLEX_UNIT_SP);
-        arabic.setTypeface(getResources().getFont(R.font.amiri_quran));
-        arabic.setTextDirection(View.TEXT_DIRECTION_RTL);
-        arabic.setGravity(Gravity.RIGHT | Gravity.CENTER_VERTICAL);
-        arabic.setIncludeFontPadding(false);
-        arabic.setBreakStrategy(android.text.Layout.BREAK_STRATEGY_HIGH_QUALITY);
-        arabic.setHyphenationFrequency(android.text.Layout.HYPHENATION_FREQUENCY_NONE);
-        arabic.setLineSpacing(0, 1.0f);
-        arabic.setMaxLines(2);
-        arabic.setEllipsize(null);
-        arabic.setShadowLayer(3 * density, 0, 1 * density, 0xCC000000);
-        FrameLayout.LayoutParams arabicLp = new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
-        arabicLp.setMargins(Math.round(10 * density), Math.round(9 * density),
-                Math.round(10 * density), Math.round(9 * density));
-        arabicStage.addView(arabic, arabicLp);
-        body.addView(arabicStage, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, 0, 1.28f));
-
-        TextView meaningLabel = new TextView(this);
-        meaningLabel.setText(R.string.daily_ayah_meaning_label);
-        meaningLabel.setTextColor(TvUiTokens.TEXT_SECONDARY);
-        meaningLabel.setTextSize(TypedValue.COMPLEX_UNIT_SP, 9f);
-        meaningLabel.setTypeface(getResources().getFont(R.font.inter), Typeface.BOLD);
-        meaningLabel.setLetterSpacing(0.12f);
-        meaningLabel.setTextColor(0xFFE3C98B);
-        meaningLabel.setGravity(Gravity.CENTER);
-        meaningLabel.setTextAlignment(View.TEXT_ALIGNMENT_CENTER);
-        meaningLabel.setSingleLine(true);
-        LinearLayout meaningDivider = new LinearLayout(this);
-        meaningDivider.setOrientation(LinearLayout.HORIZONTAL);
-        meaningDivider.setGravity(Gravity.CENTER_VERTICAL);
-        View meaningRuleLeft = new View(this);
-        meaningRuleLeft.setBackgroundColor(0x88FFFFFF);
-        View meaningRuleRight = new View(this);
-        meaningRuleRight.setBackgroundColor(0x88FFFFFF);
-        meaningRuleLeft.setBackgroundColor(0x66C8A85E);
-        meaningRuleRight.setBackgroundColor(0x66C8A85E);
-        LinearLayout.LayoutParams ruleLeftLp = new LinearLayout.LayoutParams(0,
-                Math.max(1, Math.round(density)), 1f);
-        ruleLeftLp.leftMargin = Math.round(34 * density);
-        meaningDivider.addView(meaningRuleLeft, ruleLeftLp);
-        LinearLayout.LayoutParams meaningTextLp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.MATCH_PARENT);
-        meaningTextLp.leftMargin = Math.round(10 * density);
-        meaningTextLp.rightMargin = Math.round(10 * density);
-        meaningDivider.addView(meaningLabel, meaningTextLp);
-        LinearLayout.LayoutParams ruleRightLp = new LinearLayout.LayoutParams(0,
-                Math.max(1, Math.round(density)), 1f);
-        ruleRightLp.rightMargin = Math.round(34 * density);
-        meaningDivider.addView(meaningRuleRight, ruleRightLp);
-        body.addView(meaningDivider, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Math.round(16 * density)));
-
-        TextView translation = new TextView(this);
-        String translated = ayah.translation(AppLanguage.getLanguage(this));
-        translation.setText(translated != null && !translated.trim().isEmpty()
-                ? translated.trim() : getString(R.string.daily_ayah_translation_unavailable));
-        translation.setTextColor(TvUiTokens.TEXT_PRIMARY);
-        translation.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f);
-        translation.setAutoSizeTextTypeUniformWithConfiguration(
-                9, 12, 1, TypedValue.COMPLEX_UNIT_SP);
-        translation.setTypeface(getResources().getFont(R.font.inter), Typeface.NORMAL);
-        translation.setTextDirection(View.TEXT_DIRECTION_LTR);
-        translation.setGravity(Gravity.CENTER);
-        translation.setIncludeFontPadding(false);
-        translation.setLineSpacing(0, 0.96f);
-        translation.setMaxLines(3);
-        translation.setEllipsize(null);
-        body.addView(translation, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
-
-        panel.addView(body, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
-
-        final AlertDialog[] dialogHolder = new AlertDialog[1];
-
-        // Fixed footer: instruction first, then the sole TUTUP capsule.
-        LinearLayout footer = new LinearLayout(this);
-        footer.setOrientation(LinearLayout.VERTICAL);
-        footer.setGravity(Gravity.CENTER);
-        TextView footerHint = new TextView(this);
-        footerHint.setText(R.string.daily_ayah_navigation_hint);
-        footerHint.setTextColor(TvUiTokens.TEXT_SECONDARY);
-        footerHint.setTextSize(TypedValue.COMPLEX_UNIT_SP, 9f);
-        footerHint.setTypeface(getResources().getFont(R.font.inter), Typeface.NORMAL);
-        footerHint.setGravity(Gravity.CENTER);
-        footerHint.setSingleLine(true);
-        footer.addView(footerHint, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 0.85f));
-        TextView closeAction = new TextView(this);
-        closeAction.setText(R.string.daily_ayah_close);
-        closeAction.setTextColor(TvUiTokens.TEXT_PRIMARY);
-        closeAction.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f);
-        closeAction.setLetterSpacing(0.08f);
-        closeAction.setTypeface(getResources().getFont(R.font.inter), Typeface.BOLD);
-        closeAction.setGravity(Gravity.CENTER);
-        closeAction.setFocusable(true);
-        closeAction.setClickable(true);
-        GradientDrawable closeResting = new GradientDrawable();
-        closeResting.setColor(0x334C7185);
-        closeResting.setCornerRadius(18 * density);
-        closeResting.setStroke(Math.max(1, Math.round(density)), 0x88B8D7E5);
-        android.graphics.drawable.Drawable closeFocus = TvFocusIndicator.createRoundedStateBackground(
-                density, 18f, 0x334C7185, TvUiTokens.FOCUS_HALO, 0x55DCE5ED, TvUiTokens.FOCUS_BORDER);
-        closeAction.setBackground(closeFocus);
-        closeAction.setOnClickListener(v -> { SoundEffects.playSelect(); dialogHolder[0].dismiss(); });
-        closeAction.setOnFocusChangeListener((v, focused) -> { if (focused) SoundEffects.playNav(); });
-        LinearLayout.LayoutParams closeActionLp = new LinearLayout.LayoutParams(Math.round(88 * density), Math.round(26 * density));
-        closeActionLp.topMargin = Math.round(2 * density);
-        footer.addView(closeAction, closeActionLp);
-        panel.addView(footer, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Math.round(40 * density)));
-
-        AlertDialog dialog = new AlertDialog.Builder(this, R.style.Theme_TvHome_GlassDialog)
-                .setView(panel)
-                .create();
-        dialogHolder[0] = dialog;
-        dialog.setCanceledOnTouchOutside(true);
-        dialog.setOnDismissListener(d -> restoreFocusTo(originFocus));
-        dialog.setOnKeyListener((d, keyCode, event) -> {
-            if (event.getAction() != KeyEvent.ACTION_DOWN) return true;
-            if (keyCode == KeyEvent.KEYCODE_BACK || keyCode == KeyEvent.KEYCODE_ESCAPE) { d.dismiss(); return true; }
-            if (keyCode == KeyEvent.KEYCODE_DPAD_DOWN) { closeAction.requestFocus(); return true; }
-            if (closeAction.hasFocus() && (keyCode == KeyEvent.KEYCODE_DPAD_CENTER
-                    || keyCode == KeyEvent.KEYCODE_ENTER || keyCode == KeyEvent.KEYCODE_NUMPAD_ENTER
-                    || keyCode == KeyEvent.KEYCODE_BUTTON_A)) {
-                closeAction.performClick(); return true;
-            }
-            if (keyCode == KeyEvent.KEYCODE_DPAD_UP || keyCode == KeyEvent.KEYCODE_DPAD_LEFT
-                    || keyCode == KeyEvent.KEYCODE_DPAD_RIGHT) return true;
-            return false;
-        });
-        // Initial focus stays on the panel; only DOWN transfers it to TUTUP.
-        panel.setFocusable(true);
-        panel.setFocusableInTouchMode(true);
-        panel.setOnKeyListener((v, keyCode, event) -> {
-            if (event.getAction() != KeyEvent.ACTION_DOWN) return true;
-            if (keyCode == KeyEvent.KEYCODE_DPAD_DOWN) { closeAction.requestFocus(); return true; }
-            if (keyCode == KeyEvent.KEYCODE_DPAD_UP || keyCode == KeyEvent.KEYCODE_DPAD_LEFT || keyCode == KeyEvent.KEYCODE_DPAD_RIGHT) return true;
-            return false;
-        });
-        closeAction.setOnKeyListener((v, keyCode, event) -> {
-            if (event.getAction() != KeyEvent.ACTION_DOWN) return true;
-            if (keyCode == KeyEvent.KEYCODE_DPAD_CENTER || keyCode == KeyEvent.KEYCODE_ENTER
-                    || keyCode == KeyEvent.KEYCODE_NUMPAD_ENTER || keyCode == KeyEvent.KEYCODE_BUTTON_A) {
-                closeAction.performClick();
-                return true;
-            }
-            if (keyCode == KeyEvent.KEYCODE_DPAD_UP || keyCode == KeyEvent.KEYCODE_DPAD_DOWN
-                    || keyCode == KeyEvent.KEYCODE_DPAD_LEFT || keyCode == KeyEvent.KEYCODE_DPAD_RIGHT) return true;
-            return false;
-        });
-        dialog.show();
-        TvDialogStyle.applyCustom(dialog, this, panelWidthDp, panelHeightDp, 0.48f);
-        // Restrained premium entrance: animate the complete panel as one surface, never individual text.
-        panel.setAlpha(0f);
-        panel.setScaleX(0.985f);
-        panel.setScaleY(0.985f);
-        panel.setPivotX(panel.getWidth() / 2f);
-        panel.setPivotY(panel.getHeight() / 2f);
-        Backdrop.follow(panel).alpha(1f).scaleX(1f).scaleY(1f)
-                .setDuration(reducedMotion ? 100 : 200)
-                .setInterpolator(new android.view.animation.DecelerateInterpolator(1.5f))
-                .start();
-        panel.requestFocus();
-        panel.post(() -> {
-            if (dialog.isShowing() && !closeAction.hasFocus()) panel.requestFocus();
-        });
+    /** Opens the complete daily verse in its reader (HomeAyahReader). */
+    void showDailyAyahDialog() {
+        new HomeAyahReader(this).show();
     }
 
     private void updateDateAndPeriod() {
@@ -5783,7 +5468,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
     }
 
     /** Restores the exact Home control that launched a modal or popup. */
-    private void restoreFocusTo(View origin) {
+    void restoreFocusTo(View origin) {
         if (origin == null) return;
         origin.post(() -> {
             if (!isFinishing() && !isDestroyed() && origin.isAttachedToWindow()
@@ -6491,6 +6176,22 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
     private TextView qrStatusText;
     private TextView qrUrlText;
 
+    /** Stops whichever phone server (wallpaper, standby, avatar or settings backup) is running. */
+    private void stopPhoneServers() {
+        if (uploadServer != null) {
+            uploadServer.stop();
+            uploadServer = null;
+        }
+        if (avatarUploadServer != null) {
+            avatarUploadServer.stop();
+            avatarUploadServer = null;
+        }
+        if (settingsBackupServer != null) {
+            settingsBackupServer.stop();
+            settingsBackupServer = null;
+        }
+    }
+
     /** Keeps retired or unknown wallpaper selections compatible with the current catalog. */
     String getActiveWallpaperCategory() {
         android.content.SharedPreferences prefs = getSharedPreferences("wallpaper_prefs", MODE_PRIVATE);
@@ -6918,7 +6619,6 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
         String displayLabel = wallpaperCollectionName(category);
         TvFeedback.show(this, getString(R.string.wallpaper_category_selected, displayLabel), Toast.LENGTH_SHORT);
         if ("Default".equalsIgnoreCase(category)) {
-            placesMode = false;
             // Keep the existing hero shelf state while the bundled image is re-applied.
             // setPlace() will update it when the metadata changes; hiding it here first
             // can leave the shelf invisible when Default is selected again with the same title.
@@ -6948,7 +6648,6 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
         }
 
         if ("Custom".equalsIgnoreCase(category)) {
-            placesMode = false;
             if (heroShelf != null) {
                 heroShelf.animate().cancel();
                 heroShelf.setAlpha(0f);
@@ -6965,7 +6664,6 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
                 return;
             }
         } else {
-            placesMode = false;
             if (heroShelf != null) {
                 if (isWallpaperDescEnabled()) {
                     heroShelf.setVisibility(View.VISIBLE);
@@ -7116,9 +6814,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
     private void openSettingsBackupQr() {
         if (isFinishing() || isDestroyed()) return;
         if (qrUploadDialog != null && qrUploadDialog.isShowing()) qrUploadDialog.dismiss();
-        if (uploadServer != null) { uploadServer.stop(); uploadServer = null; }
-        if (avatarUploadServer != null) { avatarUploadServer.stop(); avatarUploadServer = null; }
-        if (settingsBackupServer != null) { settingsBackupServer.stop(); settingsBackupServer = null; }
+        stopPhoneServers();
         String ip = LocalNetworkAddress.getActiveLanIpv4(this);
         if (ip == null || "127.0.0.1".equals(ip)) {
             TvFeedback.show(this, R.string.tv_network_required, Toast.LENGTH_LONG);
@@ -7151,8 +6847,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
     void showAvatarUploadQrDialog(String profileId, Runnable onUpdated) {
         if (profileId == null || profileId.trim().isEmpty() || isFinishing() || isDestroyed()) return;
         if (qrUploadDialog != null && qrUploadDialog.isShowing()) qrUploadDialog.dismiss();
-        if (uploadServer != null) { uploadServer.stop(); uploadServer = null; }
-        if (avatarUploadServer != null) { avatarUploadServer.stop(); avatarUploadServer = null; }
+        stopPhoneServers();
 
         String ip = AvatarUploadServer.getLocalIpAddress(this);
         if (ip == null || "127.0.0.1".equals(ip)) {
@@ -7189,10 +6884,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
 
     void showWallpaperUploadQrDialog() {
         if (qrUploadDialog != null && qrUploadDialog.isShowing()) qrUploadDialog.dismiss();
-        if (uploadServer != null) {
-            uploadServer.stop();
-            uploadServer = null;
-        }
+        stopPhoneServers();
 
         String localIp = WallpaperUploadServer.getLocalIpAddress(this);
         if (localIp == null || "127.0.0.1".equals(localIp)) {
@@ -7213,10 +6905,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
 
     void showStandbyUploadQrDialog() {
         if (qrUploadDialog != null && qrUploadDialog.isShowing()) qrUploadDialog.dismiss();
-        if (uploadServer != null) {
-            uploadServer.stop();
-            uploadServer = null;
-        }
+        stopPhoneServers();
 
         String localIp = WallpaperUploadServer.getLocalIpAddress(this);
         if (localIp == null || "127.0.0.1".equals(localIp)) {
@@ -7246,18 +6935,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
     void showPhoneUploadQrDialog(String titleText, String subtitleText, String uploadUrl) {
         Bitmap qrBmp = QrBitmapUtil.createQrBitmap(uploadUrl, Math.round(260 * density));
         if (qrBmp == null) {
-            if (uploadServer != null) {
-                uploadServer.stop();
-                uploadServer = null;
-            }
-            if (avatarUploadServer != null) {
-                avatarUploadServer.stop();
-                avatarUploadServer = null;
-            }
-            if (settingsBackupServer != null) {
-                settingsBackupServer.stop();
-                settingsBackupServer = null;
-            }
+            stopPhoneServers();
             TvFeedback.show(this, R.string.qr_create_failed, Toast.LENGTH_LONG);
             return;
         }
@@ -7292,20 +6970,13 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
         sheet.primary(getString(R.string.close_label), sheet.dialog::dismiss);
 
         qrUploadDialog = sheet.dialog;
+        final Dialog shownDialog = sheet.dialog;
         qrUploadDialog.setOnDismissListener(dialog -> {
+            // Android reports a dismissal a moment later. If another QR sheet opened in the meantime,
+            // the running server and the views belong to that sheet: leave them alone.
+            if (qrUploadDialog != shownDialog) return;
             wallpaperThumbnailGeneration.incrementAndGet();
-            if (uploadServer != null) {
-                uploadServer.stop();
-                uploadServer = null;
-            }
-            if (avatarUploadServer != null) {
-                avatarUploadServer.stop();
-                avatarUploadServer = null;
-            }
-            if (settingsBackupServer != null) {
-                settingsBackupServer.stop();
-                settingsBackupServer = null;
-            }
+            stopPhoneServers();
             qrUploadDialog = null;
             qrImageView = null;
             qrStatusText = null;
@@ -7385,7 +7056,6 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
                     .remove("custom_single_file")
                     .apply();
 
-            placesMode = false;
             if (heroShelf != null) {
                 heroShelf.animate().cancel();
                 heroShelf.setAlpha(0f);
@@ -7430,7 +7100,6 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
                     .putString("custom_single_file", file.getName())
                     .apply();
 
-            placesMode = false;
             if (heroShelf != null) {
                 heroShelf.animate().cancel();
                 heroShelf.setAlpha(0f);
@@ -7452,7 +7121,6 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
                     .remove("custom_single_file")
                     .apply();
 
-            placesMode = false;
             if (heroShelf != null) {
                 heroShelf.animate().cancel();
                 heroShelf.setAlpha(0f);
@@ -7524,7 +7192,6 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
                 } else {
                     Arrays.sort(remaining, (a, b) -> Long.compare(b.lastModified(), a.lastModified()));
                     wallpapers = new ArrayList<>(Arrays.asList(remaining));
-                    placesMode = false;
                     if (heroShelf != null) {
                         heroShelf.animate().cancel();
                         heroShelf.setAlpha(0f);

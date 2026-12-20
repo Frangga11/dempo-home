@@ -142,10 +142,13 @@ class MediaFeatureIsolationTest(unittest.TestCase):
             "private WallpaperUploadServer.UploadListener createUploadListener()", 1
         )[0]
         dismiss = method.split("setOnDismissListener(", 1)[1]
-        self.assertIn("uploadServer.stop()", dismiss)
-        self.assertIn("avatarUploadServer.stop()", dismiss)
-        self.assertIn("uploadServer = null", dismiss)
-        self.assertIn("avatarUploadServer = null", dismiss)
+        self.assertIn("stopPhoneServers();", dismiss)
+        # A late dismissal of an older sheet must not stop the server of the sheet now showing.
+        self.assertIn("if (qrUploadDialog != shownDialog) return;", dismiss)
+        helper = self.main.split("private void stopPhoneServers() {", 1)[1].split("\n    }\n", 1)[0]
+        for server in ("uploadServer", "avatarUploadServer", "settingsBackupServer"):
+            self.assertIn(server + ".stop()", helper)
+            self.assertIn(server + " = null", helper)
 
     def test_standby_ui_refresh_requires_durable_collection_membership(self):
         method = self.main.split(

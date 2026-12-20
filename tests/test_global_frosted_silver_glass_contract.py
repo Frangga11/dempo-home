@@ -2,6 +2,8 @@
 from pathlib import Path
 import re
 import unittest
+
+from home_source import home_source
 import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -101,7 +103,7 @@ class GlobalFrostedSilverGlassContractTest(unittest.TestCase):
             self.assertNotIn("scaleY(", source)
 
     def test_media_popup_dpad_focus_does_not_zoom_controls(self):
-        main = (JAVA / "MainActivity.java").read_text(encoding="utf-8")
+        main = home_source()
         listener = main.split("View.OnFocusChangeListener btnFocus", 1)[1].split("dialog.show();", 1)[0]
         self.assertNotIn("scaleX(", listener)
         self.assertNotIn("scaleY(", listener)
@@ -195,7 +197,7 @@ class GlobalFrostedSilverGlassContractTest(unittest.TestCase):
         self.assertIn("focusStroke.setAlpha(Math.round(220 * opacity))", source)
         self.assertIn("rim = new GlassRim(", source)
         self.assertNotIn("FOCUS_ALPHA", source)
-        main = (JAVA / "MainActivity.java").read_text(encoding="utf-8")
+        main = home_source()
         self.assertIn("new FocusControlledGridLayoutManager(this, COLUMNS)", main)
         self.assertNotIn("R.id.glass", main)
         self.assertNotIn("GlassView", main)
@@ -208,7 +210,7 @@ class GlobalFrostedSilverGlassContractTest(unittest.TestCase):
         label = next(node for node in strings.findall("string")
                      if node.attrib.get("name") == "apps_other_label")
         self.assertEqual(label.text, 'APLIKASI LAINNYA • TAHAN OK UNTUK ATUR')
-        main = (JAVA / "MainActivity.java").read_text(encoding="utf-8")
+        main = home_source()
         self.assertIn("startMove(key, false);", main)
         self.assertIn("adapter.beginMoveTransaction()", main)
         self.assertIn("finishMoveFromUser(true)", main)
@@ -240,7 +242,7 @@ class GlobalFrostedSilverGlassContractTest(unittest.TestCase):
         self.assertIn("0x88343E48", tokens)
 
     def test_dynamic_islamic_text_and_active_prayer_use_protected_gold_tokens(self):
-        main = (JAVA / "MainActivity.java").read_text(encoding="utf-8")
+        main = home_source()
         tokens = (JAVA / "TvUiTokens.java").read_text(encoding="utf-8")
         self.assertIn("labels[i].setTextColor(TvUiTokens.ISLAMIC_GOLD)", main)
         self.assertIn("times[i].setTextColor(TvUiTokens.ISLAMIC_GOLD)", main)
@@ -312,7 +314,7 @@ class GlobalFrostedSilverGlassContractTest(unittest.TestCase):
         self.assertIn("TvUiTokens.DISABLED_BORDER", source)
 
     def test_home_islamic_and_manual_update_focus_use_shared_silver_tokens(self):
-        main = (JAVA / "MainActivity.java").read_text(encoding="utf-8")
+        main = home_source()
         self.assertNotIn("0xFF7DD3FC", main)
         self.assertNotIn("0x997DD3FC", main)
         self.assertNotIn("0x443B5872", main)
@@ -326,7 +328,7 @@ class GlobalFrostedSilverGlassContractTest(unittest.TestCase):
         self.assertIn("TvUiTokens.FOCUS_BORDER", main)
 
     def test_dynamic_dialog_focus_surfaces_use_shared_silver_tokens(self):
-        main = (JAVA / "MainActivity.java").read_text(encoding="utf-8")
+        main = home_source()
         # Popups take every focus surface from the shared rows; the main activity paints none itself.
         rows = (JAVA / "SettingsRows.java").read_text(encoding="utf-8")
         self.assertIn("cursor ? TvUiTokens.SETTINGS_CURSOR : TvUiTokens.NAV_SELECTION_BORDER", rows)
