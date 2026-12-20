@@ -142,8 +142,17 @@ public class HomeDockReturnTest {
         ((ViewGroup) home.findViewById(R.id.root)).offsetDescendantRectToMyCoords(card, r);
         float dx = Math.abs(r.exactCenterX() - (shape[0] + shape[2]) / 2f);
         float dy = Math.abs(r.exactCenterY() - (shape[1] + shape[3]) / 2f);
-        return dx > 4f || dy > 4f ? "cursor off the app by " + Math.round(dx) + "," + Math.round(dy) + " px (app x "
-                + Math.round(r.exactCenterX()) + ", cursor x " + Math.round((shape[0] + shape[2]) / 2f) + ")" : null;
+        if (dx <= 4f && dy <= 4f) return null;
+        RecyclerView dock = field("dockRecycler");
+        View item = card;
+        while (item.getParent() != dock && item.getParent() instanceof View) item = (View) item.getParent();
+        Object animator = field("horizontalCarouselAnimator");
+        return "cursor off the app by " + Math.round(dx) + "," + Math.round(dy) + " px (app x "
+                + Math.round(r.exactCenterX()) + ", cursor x " + Math.round((shape[0] + shape[2]) / 2f)
+                + "; item left " + item.getLeft() + " translationX " + item.getTranslationX()
+                + "; dock scroll " + dock.computeHorizontalScrollOffset() + " width " + dock.getWidth()
+                + " padding " + dock.getPaddingLeft() + "; carouselShift " + field("carouselShift")
+                + "; sliding " + (animator != null) + "; manualFocus " + manual(dock) + ")";
     }
 
     private void press(int code) {
@@ -169,6 +178,16 @@ public class HomeDockReturnTest {
         if (!(view instanceof ViewGroup)) return;
         ViewGroup group = (ViewGroup) view;
         for (int i = 0; i < group.getChildCount(); i++) allowFocus(group.getChildAt(i));
+    }
+
+    private static Object manual(RecyclerView dock) {
+        try {
+            Field f = dock.getClass().getDeclaredField("manualHorizontalFocus");
+            f.setAccessible(true);
+            return f.get(dock);
+        } catch (Exception e) {
+            return "?";
+        }
     }
 
     @SuppressWarnings("unchecked")
