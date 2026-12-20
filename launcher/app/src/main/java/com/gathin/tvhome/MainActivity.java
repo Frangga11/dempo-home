@@ -123,10 +123,10 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
     /** Tiles per row and dock slots (res/values/config.xml, columns). Set in onCreate. */
     static int COLUMNS = 4;
     private static final long MINUTE_MS = 60_000L;
-    private String liveTvPkg;
+    String liveTvPkg;
     private String liveTvAction;
-    private String inputAction;
-    private String sourcePanelService;
+    String inputAction;
+    String sourcePanelService;
     private String sourcePanelAction;
 
     private AppAdapter adapter;
@@ -165,7 +165,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
     private static final float HERO_TITLE_MIN_SP = 26f;
     /** The shelf's width in pixels, worked out once from the screen. */
     private int heroMaxWidth, heroNameMaxWidth;
-    private View heroShelf;
+    View heroShelf;
     private TextView heroName;
     private TextView heroDesc;
     private TextView heroWhere;
@@ -189,7 +189,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
     private float islamicShelfBottomAnchor = Float.NaN;
     private boolean homeShelfAnchorReady;
     private int homeShelfAnchorRetryCount;
-    private View btnInputs;
+    View btnInputs;
     private TextView btnWifi;
     private View btnAssistant;
     private View btnCandyBox;
@@ -260,7 +260,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
 
     final Handler handler = new Handler(Looper.getMainLooper());
     /** Rotating wallpaper (Config.wallpapers), the view that shows it and the bitmap on screen. */
-    private List<File> wallpapers = Collections.emptyList();
+    List<File> wallpapers = Collections.emptyList();
     private long wallpaperIntervalMs;
     /** Decodes the next picture off the main thread, so a switch never stutters the D-pad animations. */
     private final java.util.concurrent.ExecutorService wallDecoder = java.util.concurrent.Executors.newSingleThreadExecutor();
@@ -268,13 +268,13 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
     private final java.util.concurrent.atomic.AtomicLong wallpaperRequestGeneration = new java.util.concurrent.atomic.AtomicLong();
     private final java.util.concurrent.atomic.AtomicLong wallpaperThumbnailGeneration = new java.util.concurrent.atomic.AtomicLong();
     private long wallShownAt;
-    private android.widget.ImageView wallView;
+    android.widget.ImageView wallView;
     private android.graphics.Bitmap wallBitmap;
     /** Dynamic atmospheric weather canvas particle overlay over the wallpaper */
     private WeatherBackgroundView weatherOverlayView;
     String testWeatherOverride = null;
     /** The theme's settings, kept from onCreate. */
-    private Config config;
+    Config config;
     private boolean screensaverActive = false;
     private StandbyCoordinator standbyCoordinator;
     private View screensaverView;
@@ -1439,12 +1439,12 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
         return getSharedPreferences("wallpaper_prefs", MODE_PRIVATE).getBoolean("show_wallpaper_desc", true);
     }
 
-    private void setWallpaperDescEnabled(boolean enabled) {
+    void setWallpaperDescEnabled(boolean enabled) {
         getSharedPreferences("wallpaper_prefs", MODE_PRIVATE).edit().putBoolean("show_wallpaper_desc", enabled).apply();
     }
 
     /** Shows the next picture from the wallpapers folder; the position survives restarts. */
-    private void showNextWallpaper(boolean fade) {
+    void showNextWallpaper(boolean fade) {
         if (wallpapers == null || wallpapers.isEmpty()) return;
         android.content.SharedPreferences prefs = getSharedPreferences("wallpaper", MODE_PRIVATE);
         int last = prefs.getInt("index", -1);
@@ -1516,7 +1516,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
     }
 
     /** Switches to the next picture every wallpaper interval while Home is in front. */
-    private final Runnable wallTick = new Runnable() {
+    final Runnable wallTick = new Runnable() {
         @Override
         public void run() {
             if (wallpapers != null && wallpapers.size() >= 2 && wallpaperIntervalMs > 0) {
@@ -1558,7 +1558,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
     };
 
     /** Whenever Home comes back: picks the rotation up where the interval left it. */
-    private void startWallpaperRotation() {
+    void startWallpaperRotation() {
         refreshOnlineWallpapersIfDue();
         handler.removeCallbacks(wallTick);
         wallpaperIntervalMs = getWallpaperIntervalMs();
@@ -2618,7 +2618,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
 
     // ---- top shelf -------------------------------------------------------------------------------
 
-    private boolean isCustomWallpaper() {
+    boolean isCustomWallpaper() {
         String activeCat = getSharedPreferences("wallpaper_prefs", MODE_PRIVATE).getString("active_category", "Natural");
         if ("Custom".equalsIgnoreCase(activeCat)) return true;
         if (wallpapers != null && !wallpapers.isEmpty()) {
@@ -2953,7 +2953,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
      * Follows the rotation: the shelf names whichever place is on screen. Called after the picture
      * changes, so the words and the picture never disagree.
      */
-    private void setPlace(File picture) {
+    void setPlace(File picture) {
         if ((picture != null && picture.getAbsolutePath().contains("custom_wallpapers")) || !isWallpaperDescEnabled()) {
             placeName = null;
             placeText = "";
@@ -5727,81 +5727,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
     }
 
     void showAzanSettingsDialog() {
-        SoundEffects.playSelect();
-        Location.Zone chosenPlace = Location.chosen(this);
-        String zoneCode = (chosenPlace != null) ? chosenPlace.code : "ID_PGA";
-        PrayerTimes.Day today = PrayerTimes.day(this, zoneCode, PrayerTimes.calendar(this));
-
-        SettingsSheet sheet = new SettingsSheet(this, R.drawable.ic_mosque, getString(R.string.azan_settings_row_title),
-                getString(R.string.azan_sheet_summary));
-        int[] prayers = {0, 2, 3, 4, 5};
-        View[] prayerRows = new View[prayers.length];
-        Runnable showWhetherPrayersApply = () -> {
-            boolean on = Azan.isMasterEnabled(this);
-            for (View row : prayerRows) {
-                row.setEnabled(on);
-                row.setFocusable(on);
-                row.setAlpha(on ? 1f : 0.45f);
-            }
-        };
-        sheet.toggle("azan.master", R.drawable.ic_mosque, getString(R.string.azan_master_title),
-                getString(R.string.azan_master_summary), Azan.isMasterEnabled(this), on -> {
-                    Azan.setMasterEnabled(this, on);
-                    Azan.schedule(this, zoneCode);
-                    showWhetherPrayersApply.run();
-                });
-        sheet.row("azan.sound", R.drawable.ic_sound, getString(R.string.azan_sound_title), null,
-                () -> Azan.soundLabel(this, Azan.getSoundChoice(this)), this::showAzanSoundDialog);
-        sheet.row("azan.test", R.drawable.ic_play, getString(R.string.azan_test_title),
-                getString(R.string.azan_test_summary), null, () -> {
-                    Intent azanIntent = new Intent(this, AzanActivity.class);
-                    azanIntent.putExtra("prayer", 4);
-                    azanIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
-                    startActivity(azanIntent);
-                });
-
-        sheet.section(getString(R.string.azan_prayers_section));
-        String[] names = AppLanguage.getPrayerNames(this);
-        for (int i = 0; i < prayers.length; i++) {
-            final int prayer = prayers[i];
-            String name = names[prayer];
-            if (today != null && prayer < today.minutes.length) {
-                int minutes = today.minutes[prayer];
-                name += String.format(Locale.ROOT, "  ·  %02d:%02d", minutes / 60, minutes % 60);
-            }
-            prayerRows[i] = sheet.toggle("azan.prayer." + prayer, 0, name, null, Azan.on(this, prayer), on -> {
-                Azan.set(this, prayer, on);
-                Azan.schedule(this, zoneCode);
-            });
-        }
-        showWhetherPrayersApply.run();
-        sheet.show(SettingsSheet.LIST_WIDTH_DP);
-    }
-
-    private void showAzanSoundDialog() {
-        String[] keys = {Azan.SOUND_MAKKAH, Azan.SOUND_MADINAH, Azan.SOUND_CHIME, Azan.SOUND_SILENT};
-        String current = Azan.getSoundChoice(this);
-        SettingsSheet sheet = new SettingsSheet(this, R.drawable.ic_sound, getString(R.string.azan_sound_title),
-                getString(R.string.azan_sound_summary));
-        for (String key : keys) {
-            String name = Azan.soundLabel(this, key);
-            sheet.choice("azan.sound." + key, 0, name, null, key.equalsIgnoreCase(current), () -> {
-                Azan.setSoundChoice(this, key);
-                boolean recording = !Azan.SOUND_CHIME.equals(key) && !Azan.SOUND_SILENT.equals(key);
-                if (!recording || Azan.recording(this, key) != null) {
-                    TvFeedback.show(this, getString(R.string.azan_audio_selected, name), Toast.LENGTH_SHORT);
-                    return;
-                }
-                // Chosen, but heard only once it has arrived: say so, and say when it has.
-                TvFeedback.show(this, getString(R.string.azan_audio_downloading, name), Toast.LENGTH_SHORT);
-                Azan.fetch(this, key, here -> {
-                    if (isFinishing() || isDestroyed()) return;
-                    TvFeedback.show(this, getString(here ? R.string.azan_audio_ready : R.string.azan_audio_failed, name),
-                            Toast.LENGTH_LONG);
-                });
-            });
-        }
-        sheet.show(SettingsSheet.LIST_WIDTH_DP);
+        new HomePrayerSettings(this).showAzanSettingsDialog();
     }
 
     void showRestartDialog() {
@@ -5971,7 +5897,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
         }
     }
 
-    private void disableNowPlaying() {
+    void disableNowPlaying() {
         nowPlayingDisabledByUser = true;
         NowPlayingManager.pausePlayback();
         hideNowPlayingCard();
@@ -6006,167 +5932,10 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
         }
     }
 
-    private void showNowPlayingDialog() {
-        final Dialog dialog = new Dialog(this);
-        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
-
-        View panel = getLayoutInflater().inflate(R.layout.dialog_media_hub, root, false);
-        dialog.setContentView(panel);
-
-        Window w = dialog.getWindow();
-        if (w != null) {
-            w.setFlags(android.view.WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED,
-                    android.view.WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED);
-        }
-
-        ImageView btnPopupPrev = panel.findViewById(R.id.btnPopupPrev);
-        ImageView btnPlayPause = panel.findViewById(R.id.btnPlayPause);
-        ImageView btnPopupNext = panel.findViewById(R.id.btnPopupNext);
-        TextView btnOpenApp = panel.findViewById(R.id.btnOpenApp);
-        TextView btnCloseDialog = panel.findViewById(R.id.btnCloseDialog);
-
-        updatePopupMediaInfo(panel, dialog);
-
-        if (btnPopupPrev != null) {
-            btnPopupPrev.setOnClickListener(v -> {
-                SoundEffects.playSelect();
-                NowPlayingManager.skipToPrevious();
-                handler.postDelayed(() -> {
-                    NowPlayingManager.updateCurrentMedia(MainActivity.this);
-                    updatePopupMediaInfo(panel, dialog);
-                }, 300);
-            });
-        }
-
-        if (btnPlayPause != null) {
-            btnPlayPause.setOnClickListener(v -> {
-                SoundEffects.playSelect();
-                NowPlayingManager.togglePlayPause();
-                handler.postDelayed(() -> {
-                    NowPlayingManager.updateCurrentMedia(MainActivity.this);
-                    updatePopupMediaInfo(panel, dialog);
-                }, 300);
-            });
-        }
-
-        if (btnPopupNext != null) {
-            btnPopupNext.setOnClickListener(v -> {
-                SoundEffects.playSelect();
-                NowPlayingManager.skipToNext();
-                handler.postDelayed(() -> {
-                    NowPlayingManager.updateCurrentMedia(MainActivity.this);
-                    updatePopupMediaInfo(panel, dialog);
-                }, 300);
-            });
-        }
-
-        if (btnOpenApp != null) {
-            btnOpenApp.setOnClickListener(v -> {
-                SoundEffects.playSelect();
-                dialog.dismiss();
-                NowPlayingManager.openMediaApp(MainActivity.this);
-            });
-        }
-
-        if (btnCloseDialog != null) {
-            btnCloseDialog.setOnClickListener(v -> {
-                SoundEffects.playSelect();
-                dialog.dismiss();
-                disableNowPlaying();
-            });
-        }
-
-        View.OnFocusChangeListener btnFocus = (v, hasFocus) -> {
-            if (hasFocus) SoundEffects.playNav();
-            // The existing button drawables provide the cyan focus outline; keep geometry unchanged.
-        };
-
-        if (btnPopupPrev != null) btnPopupPrev.setOnFocusChangeListener(btnFocus);
-        if (btnPlayPause != null) btnPlayPause.setOnFocusChangeListener(btnFocus);
-        if (btnPopupNext != null) btnPopupNext.setOnFocusChangeListener(btnFocus);
-        if (btnOpenApp != null) btnOpenApp.setOnFocusChangeListener(btnFocus);
-        if (btnCloseDialog != null) btnCloseDialog.setOnFocusChangeListener(btnFocus);
-
-        dialog.show();
-        TvDialogStyle.applyCustom(dialog, this, 480, 0, 0.65f);
-        if (btnPlayPause != null) {
-            btnPlayPause.requestFocus();
-        }
+    void showNowPlayingDialog() {
+        new NowPlayingPopup(this).showNowPlayingDialog();
     }
 
-    private void updatePopupMediaInfo(View panel, Dialog dialog) {
-        if (panel == null || (dialog != null && !dialog.isShowing())) return;
-        NowPlayingManager.MediaInfo info = NowPlayingManager.getCurrentInfo();
-        boolean hasMedia = info != null && info.hasMusic();
-
-        ImageView headerIcon = panel.findViewById(R.id.headerIcon);
-        TextView badgeSource = panel.findViewById(R.id.badgeSource);
-        ImageView imgAlbumArt = panel.findViewById(R.id.imgAlbumArt);
-        TextView txtTrackTitle = panel.findViewById(R.id.txtTrackTitle);
-        TextView txtTrackArtist = panel.findViewById(R.id.txtTrackArtist);
-        TextView txtPlaybackStatus = panel.findViewById(R.id.txtPlaybackStatus);
-        ImageView btnPlayPause = panel.findViewById(R.id.btnPlayPause);
-        TextView btnOpenApp = panel.findViewById(R.id.btnOpenApp);
-
-        if (hasMedia) {
-            if (txtTrackTitle != null) {
-                txtTrackTitle.setText(info.title.isEmpty() ? getString(R.string.now_playing_fallback_title) : info.title);
-                txtTrackTitle.setSelected(true);
-            }
-            if (txtTrackArtist != null) {
-                txtTrackArtist.setText(info.artist.isEmpty() ? (info.appName.isEmpty() ? getString(R.string.now_playing_fallback_artist) : info.appName) : info.artist);
-            }
-            if (txtPlaybackStatus != null) {
-                txtPlaybackStatus.setText(info.isPlaying ? R.string.playback_status_playing : R.string.playback_status_paused);
-                txtPlaybackStatus.setTextColor(info.isPlaying ? Color.parseColor("#1DB954") : Color.parseColor("#FFC107"));
-            }
-
-            if (imgAlbumArt != null) {
-                if (info.albumArt != null) {
-                    imgAlbumArt.setImageBitmap(info.albumArt);
-                    imgAlbumArt.setPadding(0, 0, 0, 0);
-                } else if (!info.packageName.isEmpty()) {
-                    try {
-                        Drawable appIcon = getPackageManager().getApplicationIcon(info.packageName);
-                        imgAlbumArt.setImageDrawable(appIcon);
-                        imgAlbumArt.setPadding(16, 16, 16, 16);
-                    } catch (Exception e) {
-                        imgAlbumArt.setImageResource(R.drawable.ic_music);
-                        imgAlbumArt.setPadding(18, 18, 18, 18);
-                    }
-                }
-            }
-
-            if (badgeSource != null) {
-                badgeSource.setText(info.appName.isEmpty() ? "SPOTIFY" : info.appName.toUpperCase(Locale.ROOT));
-                if (info.packageName.contains("spotify")) {
-                    badgeSource.setTextColor(Color.parseColor("#1DB954"));
-                    if (headerIcon != null) headerIcon.setColorFilter(Color.parseColor("#1DB954"));
-                } else {
-                    badgeSource.setTextColor(Color.parseColor("#FF0033"));
-                    if (headerIcon != null) headerIcon.setColorFilter(Color.parseColor("#FF0033"));
-                }
-            }
-
-            if (btnPlayPause != null) {
-                btnPlayPause.setImageResource(info.isPlaying ? R.drawable.ic_pause : R.drawable.ic_play);
-            }
-
-            if (btnOpenApp != null) {
-                btnOpenApp.setText(getString(R.string.open_app_action, info.appName.isEmpty() ? getString(R.string.app_name) : info.appName));
-            }
-        } else {
-            if (txtTrackTitle != null) txtTrackTitle.setText(R.string.no_song_playing);
-            if (txtTrackArtist != null) txtTrackArtist.setText(R.string.now_playing_help);
-            if (txtPlaybackStatus != null) {
-                txtPlaybackStatus.setText(R.string.playback_idle);
-                txtPlaybackStatus.setTextColor(Color.parseColor("#80FFFFFF"));
-            }
-            if (btnPlayPause != null) {
-                btnPlayPause.setImageResource(R.drawable.ic_play);
-            }
-        }
-    }
 
     private Dialog qrUploadDialog;
     private WallpaperUploadServer uploadServer;
@@ -6308,16 +6077,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
         showWallpaperCollectionDialog(true);
     }
 
-    /** What each collection is called in the app's language; the keys are internal. */
     String wallpaperCollectionName(String category) {
-        int name = "Natural".equalsIgnoreCase(category) ? R.string.wallpaper_natural
-                : "Skyscraper".equalsIgnoreCase(category) ? R.string.wallpaper_skyscraper
-                : "Space".equalsIgnoreCase(category) ? R.string.wallpaper_space
-                : "Ocean".equalsIgnoreCase(category) ? R.string.wallpaper_ocean
-                : "Minimalist".equalsIgnoreCase(category) ? R.string.wallpaper_minimalist
-                : "Custom".equalsIgnoreCase(category) ? R.string.wallpaper_manage_title_card
-                : R.string.wallpaper_default;
-        return getString(name);
+        return new HomeWallpaperLibrary(this).wallpaperCollectionName(category);
     }
 
     String getWallpaperCollectionSummary() {
@@ -6325,11 +6086,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
     }
 
     File[] uploadedWallpapers() {
-        File[] files = new File(getFilesDir(), "custom_wallpapers")
-                .listFiles((dir, name) -> UploadFilePolicy.isSafeStoredImageName(name));
-        if (files == null) return new File[0];
-        Arrays.sort(files, (a, b) -> Long.compare(b.lastModified(), a.lastModified()));
-        return files;
+        return new HomeWallpaperLibrary(this).uploadedWallpapers();
     }
 
     private void showWallpaperCollectionDialog(boolean returnToQuickControl) {
@@ -6360,20 +6117,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
     }
 
     void showWallpaperDescription(boolean shown) {
-        setWallpaperDescEnabled(shown);
-        if (heroShelf == null) return;
-        if (!shown) {
-            heroShelf.animate().cancel();
-            heroShelf.setAlpha(0f);
-            heroShelf.setVisibility(View.GONE);
-        } else if (!isCustomWallpaper()) {
-            heroShelf.setVisibility(View.VISIBLE);
-            heroShelf.setAlpha(1f);
-            if (wallpapers != null && !wallpapers.isEmpty()) {
-                int index = getSharedPreferences("wallpaper", MODE_PRIVATE).getInt("index", 0);
-                if (index >= 0 && index < wallpapers.size()) setPlace(wallpapers.get(index));
-            }
-        }
+        new HomeWallpaperLibrary(this).showWallpaperDescription(shown);
     }
 
     void showWallpaperIntervalDialog() {
@@ -6553,162 +6297,12 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
         styleGlassDialog(dialog, maxWidthDp, maxHeightDp);
     }
 
-    /** The five Default pictures, copied from the APK when missing or changed, in their order. */
-    private List<File> getBundledDefaultWallpapers() {
-        List<File> pictures = new ArrayList<>();
-        for (String[] item : WallpaperMetadata.DEFAULTS) {
-            File picture = getBundledDefaultWallpaper(item[0], item[1]);
-            if (picture != null) pictures.add(picture);
-        }
-        return pictures;
-    }
-
-    private File getBundledDefaultWallpaper(String asset, String name) {
-        // The APK asset is the single source of truth. Never reuse an unverified legacy cache.
-        File target = new File(getFilesDir(), name);
-        try (android.content.res.AssetFileDescriptor fd = getAssets().openFd(asset)) {
-            // Already copied from this APK: the same length. Saves rewriting five pictures at every start.
-            if (target.isFile() && target.length() == fd.getLength()) return target;
-        } catch (Exception compressed) {
-            // A compressed asset has no length up front: copy it, as before.
-        }
-        File staged = new File(getFilesDir(), name + ".tmp");
-        File backup = new File(getFilesDir(), name + ".bak");
-        try (java.io.InputStream in = getAssets().open(asset);             java.io.FileOutputStream out = new java.io.FileOutputStream(staged, false)) {
-            byte[] buffer = new byte[8192];
-            int count;
-            while ((count = in.read(buffer)) != -1) out.write(buffer, 0, count);
-            out.flush();
-            out.getFD().sync();
-            if (!staged.isFile() || staged.length() == 0) {
-                staged.delete();
-                return null;
-            }
-
-            if (backup.exists() && !backup.delete()) {
-                staged.delete();
-                android.util.Log.e("TvHome", "Cannot clear previous Default wallpaper backup");
-                return null;
-            }
-            boolean hadTarget = target.isFile();
-            if (hadTarget && !target.renameTo(backup)) {
-                staged.delete();
-                android.util.Log.e("TvHome", "Cannot stage existing Default wallpaper for replacement");
-                return null;
-            }
-            if (!staged.renameTo(target)) {
-                staged.delete();
-                if (hadTarget) backup.renameTo(target);
-                android.util.Log.e("TvHome", "Cannot finalize bundled Default wallpaper asset");
-                return null;
-            }
-            if (backup.exists() && !backup.delete()) {
-                android.util.Log.w("TvHome", "Could not remove previous Default wallpaper backup");
-            }
-            return target;
-        } catch (Exception e) {
-            android.util.Log.e("TvHome", "Bundled Default wallpaper unavailable", e);
-            staged.delete();
-            // Do not display an unverified cache: it may contain an obsolete wallpaper.
-            return null;
-        }
+    List<File> getBundledDefaultWallpapers() {
+        return new HomeWallpaperLibrary(this).getBundledDefaultWallpapers();
     }
 
     void switchWallpaperCategory(String category) {
-        getSharedPreferences("wallpaper_prefs", MODE_PRIVATE).edit().putString("active_category", category).apply();
-        String displayLabel = wallpaperCollectionName(category);
-        TvFeedback.show(this, getString(R.string.wallpaper_category_selected, displayLabel), Toast.LENGTH_SHORT);
-        if ("Default".equalsIgnoreCase(category)) {
-            // Keep the existing hero shelf state while the bundled image is re-applied.
-            // setPlace() will update it when the metadata changes; hiding it here first
-            // can leave the shelf invisible when Default is selected again with the same title.
-            List<File> bundled = getBundledDefaultWallpapers();
-            if (!bundled.isEmpty()) {
-                wallpapers = bundled;
-                getSharedPreferences("wallpaper", MODE_PRIVATE).edit().putInt("index", -1).apply();
-                showNextWallpaper(true);
-            } else {
-                // Do not leave the previous category visible or fall back to a stale image.
-                root.setBackgroundColor(android.graphics.Color.BLACK);
-                if (wallView != null) {
-                    wallView.setImageDrawable(null);
-                    wallView.setBackgroundColor(android.graphics.Color.BLACK);
-                }
-                TvFeedback.show(this, R.string.default_wallpaper_missing, Toast.LENGTH_LONG);
-            }
-            handler.removeCallbacks(wallTick);
-            return;
-        }
-        if ("Minimalist".equalsIgnoreCase(category)) {
-            root.setBackgroundColor(android.graphics.Color.BLACK);
-            if (wallView != null) {
-                wallView.setImageDrawable(null);
-                wallView.setBackgroundColor(android.graphics.Color.BLACK);
-            }
-        }
-
-        if ("Custom".equalsIgnoreCase(category)) {
-            if (heroShelf != null) {
-                heroShelf.animate().cancel();
-                heroShelf.setAlpha(0f);
-                heroShelf.setVisibility(View.GONE);
-            }
-            File customDir = new File(getFilesDir(), "custom_wallpapers");
-            File[] files = customDir.listFiles((dir, name) -> UploadFilePolicy.isSafeStoredImageName(name));
-            if (files != null && files.length > 0) {
-                Arrays.sort(files, (a, b) -> Long.compare(b.lastModified(), a.lastModified()));
-                wallpapers = new ArrayList<>(Arrays.asList(files));
-                getSharedPreferences("wallpaper", MODE_PRIVATE).edit().putInt("index", -1).apply();
-                showNextWallpaper(true);
-                startWallpaperRotation();
-                return;
-            }
-        } else {
-            if (heroShelf != null) {
-                if (isWallpaperDescEnabled()) {
-                    heroShelf.setVisibility(View.VISIBLE);
-                } else {
-                    heroShelf.setVisibility(View.GONE);
-                    heroShelf.setAlpha(0f);
-                }
-            }
-        }
-
-        List<File> matching = OnlineWallpapers.listByCategory(this, category);
-        if (!matching.isEmpty()) {
-            wallpapers = matching;
-            showNextWallpaper(true);
-            startWallpaperRotation();
-        } else {
-            TvFeedback.show(this, getString(R.string.wallpaper_download_started, displayLabel), Toast.LENGTH_SHORT);
-            new Thread(() -> {
-                boolean downloaded;
-                try {
-                    downloaded = OnlineWallpapers.syncCategory(getApplicationContext(), category);
-                } catch (Exception e) {
-                    downloaded = false;
-                }
-                final boolean syncSucceeded = downloaded;
-                handler.post(() -> {
-                    if (isFinishing() || isDestroyed()) return;
-                    List<File> fresh = OnlineWallpapers.listByCategory(MainActivity.this, category);
-                    if (!fresh.isEmpty()) {
-                        wallpapers = fresh;
-                        showNextWallpaper(true);
-                        startWallpaperRotation();
-                    }
-                    if (syncSucceeded && !fresh.isEmpty()) {
-                        TvFeedback.show(MainActivity.this,
-                                getString(R.string.wallpaper_download_complete, displayLabel, fresh.size()),
-                                Toast.LENGTH_LONG);
-                    } else {
-                        TvFeedback.show(MainActivity.this,
-                                getString(R.string.wallpaper_download_failed, displayLabel),
-                                Toast.LENGTH_LONG);
-                    }
-                });
-            }, "wall-cat-sync").start();
-        }
+        new HomeWallpaperLibrary(this).switchWallpaperCategory(category);
     }
 
     void showInfoActionsDialog() {
@@ -6746,52 +6340,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
         sheet.show(SettingsSheet.LIST_WIDTH_DP);
     }
 
-    private void showPrayerAndAyahDialog() {
-        Location.Zone zone = Location.chosen(this);
-        WeeklyAyah.Ayah ayah = WeeklyAyah.last(this);
-        SettingsSheet sheet = new SettingsSheet(this, R.drawable.ic_book, getString(R.string.info_prayer_title),
-                getString(R.string.info_prayer_summary));
-        sheet.facts(getString(R.string.info_prayer_title), new String[][]{
-                {getString(R.string.info_location_label), zone == null || zone.town == null
-                        ? getString(R.string.info_location_missing) : zone.town},
-                {getString(R.string.info_hijri_label), PrayerTimes.getHijriDate(this)},
-                {getString(R.string.info_prayer_label), PrayerTimes.getNextPrayerSummary(this)}});
-        if (ayah == null || ayah.arabic == null || ayah.arabic.trim().isEmpty()) {
-            sheet.note(getString(R.string.no_daily_ayah));
-            sheet.show(SettingsSheet.LIST_WIDTH_DP);
-            return;
-        }
-        LinearLayout verse = SettingsRows.buildRow(this, density, getResources().getFont(R.font.inter), null,
-                getString(R.string.info_prayer_title), null, null);
-        verse.removeAllViews();
-        verse.setOrientation(LinearLayout.VERTICAL);
-        verse.setClickable(false);
-        TextView arabic = new TextView(this);
-        arabic.setText(ayah.arabic.trim());
-        arabic.setTextColor(TvUiTokens.TEXT_PRIMARY);
-        arabic.setTextSize(TypedValue.COMPLEX_UNIT_SP, 25f);
-        arabic.setTypeface(getResources().getFont(R.font.amiri_quran));
-        arabic.setTextDirection(View.TEXT_DIRECTION_RTL);
-        arabic.setGravity(Gravity.RIGHT);
-        arabic.setLineSpacing(Math.round(5 * density), 1.12f);
-        verse.addView(arabic, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        String translated = ayah.translation(AppLanguage.getLanguage(this));
-        for (String words : new String[]{translated == null ? "" : translated.trim(), ayah.reference}) {
-            if (words == null || words.isEmpty()) continue;
-            TextView line = new TextView(this);
-            line.setText(words);
-            line.setTextColor(words.equals(ayah.reference) ? TvUiTokens.ACCENT_SECTION : TvUiTokens.TEXT_PRIMARY);
-            line.setTextSize(TvUiTokens.SETTINGS_VALUE_SP);
-            line.setTypeface(getResources().getFont(R.font.inter));
-            line.setLineSpacing(0, 1.2f);
-            line.setTextDirection(View.TEXT_DIRECTION_LTR);
-            line.setPadding(0, Math.round(10 * density), 0, 0);
-            verse.addView(line, new LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        }
-        sheet.view(verse);
-        sheet.show(SettingsSheet.LIST_WIDTH_DP);
+    void showPrayerAndAyahDialog() {
+        new HomePrayerSettings(this).showPrayerAndAyahDialog();
     }
 
     /**
@@ -7613,7 +7163,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
     private boolean hasInputs;
 
     /** The Live TV app's launch intent: its leanback entry point, or the configured action if it has none. */
-    private Intent liveTvIntent() {
+    Intent liveTvIntent() {
         if (liveTvPkg.isEmpty()) return null;
         Intent i = getPackageManager().getLeanbackLaunchIntentForPackage(liveTvPkg);
         if (i != null || liveTvAction.isEmpty()) return i;
@@ -7622,7 +7172,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
     }
 
     /** The TV's own source-selection panel, for TVs that have no TvInputManager (TCL Android TV 9). */
-    private void openSourcePanel() {
+    void openSourcePanel() {
         Intent i = new Intent(sourcePanelAction);
         ComponentName c = ComponentName.unflattenFromString(sourcePanelService);
         if (c != null) i.setComponent(c);
@@ -7633,11 +7183,11 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
         }
     }
 
-    private void openSystemSettings(Intent intent) {
+    void openSystemSettings(Intent intent) {
         SystemSettingsAccess.open(this, intent);
     }
 
-    private void open(Intent i) {
+    void open(Intent i) {
         tryOpen(i);
     }
 
@@ -7653,177 +7203,14 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
         }
     }
 
-    /** Switches to a passthrough input (HDMI, AV). The standard way is ACTION_VIEW on its channel URI,
-     *  which the Live TV app handles; where nothing takes that, the configured `input_action` is sent
-     *  with the same URI instead (XGIMI's HDMI player only answers com.xgimi.action.hdmiPlayer). */
-    private void openInput(String inputId) {
-        Uri uri = TvContract.buildChannelUriForPassthroughInput(inputId);
-        Intent view = new Intent(Intent.ACTION_VIEW).setDataAndType(uri, "vnd.android.cursor.item/channel")
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-        try {
-            startActivity(view);
-            return;
-        } catch (ActivityNotFoundException e) {
-            if (inputAction.isEmpty()) {
-                TvFeedback.show(this, R.string.not_available, Toast.LENGTH_SHORT);
-                return;
-            }
-        }
-        open(new Intent(inputAction).setDataAndType(uri, "vnd.android.cursor.item/channel"));
-    }
-
     /** The glass menu while one is open (Inputs, or an app's), and what it opened from. */
     View openMenu;
     View menuAnchor;
     Runnable menuReturnAction;
     private final int[] menuAt = new int[2], menuGliderAt = new int[2];
 
-    /**
-     * Menu under the Inputs pill: HDMI ports (with connection state), AV and Live TV. It is drawn in
-     * Home's own window rather than a popup window of its own: a new window takes about a quarter of
-     * a second to reach the screen on this TV, so the selection could not glide out of the pill into
-     * it. Here Home's own focus shape glides from the pill to the first row, the way it glides into
-     * the dock's tray, and the menu's glass paints it over itself.
-     */
     void showInputs() {
-        if (openMenu != null) return;
-        SoundEffects.playSelect();
-        View anchor = btnInputs;
-        if (anchor == null || !anchor.isShown() || anchor.getWidth() == 0 || anchor.getHeight() == 0) {
-            // Streaming sticks may expose no local TV inputs, so the header Input pill is hidden.
-            // Keep the Quick Settings tile and remote shortcut useful by anchoring to Settings.
-            View settingsAnchor = findViewById(R.id.btnSettings);
-            if (settingsAnchor != null && settingsAnchor.isShown()
-                    && settingsAnchor.getWidth() > 0 && settingsAnchor.getHeight() > 0) {
-                anchor = settingsAnchor;
-            } else {
-                anchor = findViewById(R.id.btnHome);
-            }
-        }
-        if (anchor == null || !anchor.isShown()) {
-            TvFeedback.show(this, R.string.not_available, Toast.LENGTH_SHORT);
-            return;
-        }
-        // The rows are gathered first, then shown as the home popups are: Quick Settings' glass and cursor.
-        LinearLayout rows = new LinearLayout(this);
-        rows.setOrientation(LinearLayout.VERTICAL);
-        AlertDialog[] inputsDialog = new AlertDialog[1];
-        Runnable close = () -> {
-            if (inputsDialog[0] != null) inputsDialog[0].dismiss();
-        };
-        TvInputManager tim = (TvInputManager) getSystemService(TV_INPUT_SERVICE);
-        boolean sawNonHdmi = false;
-        String tunerId = null;
-        boolean tunerIsHw = false;
-        if (tim != null) {
-            List<TvInputInfo> inputs = new ArrayList<>(tim.getTvInputList());
-            // HDMI ports first in port order, then AV and the rest.
-            Collections.sort(inputs, (a, b) -> {
-                boolean ha = a.getType() == TvInputInfo.TYPE_HDMI, hb = b.getType() == TvInputInfo.TYPE_HDMI;
-                if (ha != hb) return ha ? -1 : 1;
-                return String.valueOf(a.loadLabel(this)).compareToIgnoreCase(String.valueOf(b.loadLabel(this)));
-            });
-            // Some TVs (Sony) report every HDMI port as connected whether or not anything is plugged in,
-            // so drop the HDMI status then. A TV with every port really in use loses it too.
-            int hdmiPorts = 0, hdmiConnected = 0;
-            for (TvInputInfo info : inputs) {
-                if (!info.isPassthroughInput() || info.getType() != TvInputInfo.TYPE_HDMI) continue;
-                hdmiPorts++;
-                if (tim.getInputState(info.getId()) == TvInputManager.INPUT_STATE_CONNECTED) hdmiConnected++;
-            }
-            boolean hdmiStateBogus = hdmiPorts > 1 && hdmiConnected == hdmiPorts;
-            for (TvInputInfo info : inputs) {
-                if (info.getType() == TvInputInfo.TYPE_TUNER
-                        && (info.getServiceInfo().applicationInfo.flags & ApplicationInfo.FLAG_SYSTEM) != 0) {
-                    // Prefer a hardware tuner: the framework names those ".../HW<n>". System apps such as
-                    // AirPlay also register software inputs of type TUNER and may sort first (seen on TCL G05).
-                    boolean hw = info.getId().matches(".*/HW\\d+$");
-                    if (tunerId == null || (hw && !tunerIsHw) || (hw == tunerIsHw && info.getId().compareTo(tunerId) < 0)) {
-                        tunerId = info.getId();
-                        tunerIsHw = hw;
-                    }
-                }
-                if (!info.isPassthroughInput()) continue;
-                CharSequence l = info.loadLabel(this);
-                String label = l == null ? info.getId() : l.toString();
-                boolean hdmi = info.getType() == TvInputInfo.TYPE_HDMI;
-                if (hdmi && !label.toUpperCase(Locale.ROOT).contains("HDMI")) label = "HDMI " + label;
-                final String id = info.getId();
-                int state = hdmi && hdmiStateBogus ? -1 : tim.getInputState(id);
-                if (!hdmi && rows.getChildCount() > 0 && !sawNonHdmi) addSeparator(rows);
-                if (!hdmi) sawNonHdmi = true;
-                addInputRow(rows, close, hdmi ? R.drawable.ic_hdmi : R.drawable.ic_av, label, state,
-                        () -> openInput(id));
-            }
-        }
-        // Use the TV platform's source chooser only when this device actually declares a handler.
-        // A Mi TV Stick may not expose TV inputs at all; its HDMI ports belong to the external TV.
-        if (rows.getChildCount() == 0 && !sourcePanelService.isEmpty()) {
-            addInputRow(rows, close, R.drawable.ic_input, getString(R.string.inputs), -1, this::openSourcePanel);
-        }
-        if (rows.getChildCount() == 0) {
-            Intent systemInputPicker = new Intent("com.android.tv.action.VIEW_INPUTS");
-            if (getPackageManager().resolveActivity(systemInputPicker, 0) != null) {
-                addInputRow(rows, close, R.drawable.ic_input,
-                        getString(R.string.input_system_picker_title), -1,
-                        () -> open(systemInputPicker));
-            }
-        }
-        Intent liveTv = liveTvIntent();
-        if (liveTv != null && tunerId != null) {
-            liveTv = new Intent(Intent.ACTION_VIEW)
-                    .setDataAndType(TvContract.buildChannelUriForPassthroughInput(tunerId), "vnd.android.cursor.item/channel")
-                    .setPackage(liveTvPkg);
-        }
-        if (liveTv != null && config.showLiveTv) {
-            if (rows.getChildCount() > 0) addSeparator(rows);
-            final Intent liveTvIntent = liveTv;
-            addInputRow(rows, close, R.drawable.ic_livetv, getString(R.string.live_tv), -1, () -> open(liveTvIntent));
-        }
-        if (rows.getChildCount() == 0) {
-            // The Stick is an HDMI playback source; HDMI 1/2 ports are owned by the external TV.
-            // Offer actual TV settings and honest guidance instead of fabricating source entries.
-            addInputRow(rows, close, R.drawable.ic_tv_display,
-                    getString(R.string.input_hdmi_cec_settings_title), -1,
-                    () -> openSystemSettings(systemIntent(Settings.ACTION_SETTINGS)));
-            addInputRow(rows, close, R.drawable.ic_input,
-                    getString(R.string.input_external_tv_title), -1,
-                    () -> TvFeedback.show(this, R.string.input_external_tv_hint, Toast.LENGTH_LONG));
-        }
-
-        inputsDialog[0] = showInputsPopup(rows, anchor.getId());
-    }
-
-    /** The Inputs rows as capsules under {@code anchorId}, each with its icon and, when known, its state. */
-    private AlertDialog showInputsPopup(LinearLayout rows, int anchorId) {
-        LinearLayout panel = HomePopupStyle.panel(this, "inputs.popup");
-        panel.setMinimumWidth(Math.round(240 * density));
-        HomePopupStyle.title(this, panel, R.drawable.ic_input, getString(R.string.inputs));
-        List<View> controls = new ArrayList<>();
-        boolean gap = false;
-        for (int i = 0; i < rows.getChildCount(); i++) {
-            View row = rows.getChildAt(i);
-            if (!row.isFocusable()) {  // a separator: a little more room before the next group
-                gap = true;
-                continue;
-            }
-            Object icon = row.getTag(R.id.icon);
-            TextView status = row.findViewById(R.id.status);
-            CharSequence state = status != null && status.getVisibility() == View.VISIBLE ? status.getText() : null;
-            LinearLayout capsule = HomePopupStyle.capsule(this, "inputs.row." + i, icon instanceof Integer ? (Integer) icon : 0,
-                    ((TextView) row.findViewById(R.id.title)).getText(), state);
-            capsule.setOnClickListener(v -> {
-                SoundEffects.playSelect();
-                row.performClick();
-            });
-            LinearLayout.LayoutParams lp = HomePopupStyle.below(density);
-            if (gap) lp.topMargin = Math.round(10 * density);
-            gap = false;
-            panel.addView(capsule, lp);
-            controls.add(capsule);
-        }
-        return HomePopupStyle.show(this, panel, controls.toArray(new View[0]),
-                controls.isEmpty() ? null : controls.get(0), null, anchorId);
+        new HomeInputsMenu(this).showInputs();
     }
 
     /**
@@ -8008,39 +7395,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
         Backdrop.follow(panel).alpha(1f).scaleY(1f).translationY(0f).setDuration(220)                .setInterpolator(new android.view.animation.DecelerateInterpolator(1.6f)).start();
     }
 
-    private void addSeparator(LinearLayout rows) {
-        View line = new View(this);
-        line.setBackgroundColor(0x1FFFFFFF);
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, (int) density);
-        int m = (int) (6 * density), h = (int) (12 * density);
-        lp.setMargins(h, m, h, m);
-        rows.addView(line, lp);
-    }
-
-    private void addInputRow(LinearLayout rows, Runnable close, int iconRes, String title, int state, Runnable action) {
-        View row = getLayoutInflater().inflate(R.layout.item_input, rows, false);
-        row.setTag(R.id.icon, iconRes);
-        ((ImageView) row.findViewById(R.id.icon)).setImageResource(iconRes);
-        ((TextView) row.findViewById(R.id.title)).setText(title);
-        TextView status = row.findViewById(R.id.status);
-        View dot = row.findViewById(R.id.dot);
-        // This TV reports "standby" for every port whether or not something is plugged in, so only
-        // definite states are shown.
-        if (state == TvInputManager.INPUT_STATE_CONNECTED) {
-            status.setText(R.string.connected);
-            dot.setVisibility(View.VISIBLE);
-        } else if (state == TvInputManager.INPUT_STATE_DISCONNECTED) {
-            status.setText(R.string.not_connected);
-            dot.setVisibility(View.GONE);
-        } else {
-            status.setVisibility(View.GONE);
-            dot.setVisibility(View.GONE);
-        }
-        row.setOnClickListener(v -> {
-            close.run();
-            action.run();
-        });
-        rows.addView(row);
+    void addInputRow(LinearLayout rows, Runnable close, int iconRes, String title, int state, Runnable action) {
+        new HomeInputsMenu(this).addInputRow(rows, close, iconRes, title, state, action);
     }
 
     // ---- module cards ----------------------------------------------------------------------------

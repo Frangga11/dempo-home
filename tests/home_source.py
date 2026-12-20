@@ -11,6 +11,10 @@ JAVA = Path(__file__).resolve().parents[1] / "launcher/app/src/main/java/com/gat
 HOME_PARTS = (
     "MainActivity.java",
     "HomeAyahReader.java",
+    "NowPlayingPopup.java",
+    "HomeWallpaperLibrary.java",
+    "HomeInputsMenu.java",
+    "HomePrayerSettings.java",
 )
 
 

@@ -3,7 +3,7 @@
 Panduan ini untuk siapa saja yang memakai Dempo Home di rumah: cara memasang, cara memakai dengan remote, dan
 penjelasan setiap pengaturan. Versi bahasa Inggris: [USER_GUIDE.md](USER_GUIDE.md).
 
-Dempo Home versi 1.0.0 · paket `id.dempo.home` · Android TV atau Google TV, Android 8.0 atau lebih baru.
+Dempo Home versi 1.0.1 · paket `id.dempo.home` · Android TV atau Google TV, Android 8.0 atau lebih baru.
 
 ## Daftar isi
 
@@ -60,7 +60,7 @@ pasang APK, lalu jadikan layar utama.
 
 ### 3.1 Siapkan APK
 
-Unduh `Dempo-Home-1.0.0.apk` dari halaman
+Unduh `Dempo-Home-1.0.1.apk` dari halaman
 [Releases](https://github.com/Frangga11/dempo-home/releases), atau minta berkasnya dari pembuat Dempo Home.
 
 ### 3.2 Nyalakan debugging di TV
@@ -77,7 +77,7 @@ Letak menu ini bisa berbeda pada tiap merek. Catatan per model ada di folder [ex
 1. Pasang aplikasi ADB di HP (misalnya Bugjaeger atau aplikasi ADB lain) dan pastikan HP satu Wi-Fi dengan TV.
 2. Sambungkan aplikasi ke alamat IP TV, port 5555.
 3. Saat TV menampilkan **Allow USB debugging?**, centang **Always allow** lalu tekan OK.
-4. Pasang berkas `Dempo-Home-1.0.0.apk` dari aplikasi itu.
+4. Pasang berkas `Dempo-Home-1.0.1.apk` dari aplikasi itu.
 5. Jalankan perintah berikut di menu shell aplikasi, agar tombol Home membuka Dempo Home:
 
    ```
@@ -88,7 +88,7 @@ Letak menu ini bisa berbeda pada tiap merek. Catatan per model ada di folder [ex
 
 ```
 adb connect <IP-TV>:5555
-adb install Dempo-Home-1.0.0.apk
+adb install Dempo-Home-1.0.1.apk
 adb shell cmd package set-home-activity id.dempo.home/com.gathin.tvhome.MainActivity
 ```
 
