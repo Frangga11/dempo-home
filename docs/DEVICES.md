@@ -1,32 +1,37 @@
 # Which TVs work
 
-Glass TV runs on **Android TV and Google TV, Android 8 or newer**: on the TV itself, or on a box or stick
+Dempo Home runs on **Android TV and Google TV, Android 8 or newer**: on the TV itself, or on a box or stick
 plugged into any TV. This page says how far each device has been tested. "Tested" means a person ran it on
 that exact model; nothing here is guessed from a spec sheet without saying so.
 
-## 1. Glass TV tested end to end
+## 1. Dempo Home tested end to end
 
-Every feature of this version (debloat, Glass TV as Home, the glass and gliding selection, places, moving apps,
-the Inputs menu, the clock screensaver, self-cleaning caches, the install safeguard), on the real TV, over weeks
-of daily use and stress tests:
+Dempo Home as Home, over daily use by its maker's family: the dock and grid, moving apps, prayer times and
+azan, weather, standby screen, profiles, watch timer, Quick Settings and the TV specifications page.
 
-| Device | System | Example list |
+| Device | System | Notes |
 |---|---|---|
-| Xiaomi Mi TV (MiTV-MOOQ0, croods) | Android TV 10 | [`xiaomi-mitv-mooq0`](../examples/xiaomi-mitv-mooq0/) |
+| Xiaomi TV Box S (MiTV-AYFR0) on an LG TV | Android TV 11, 2 GB RAM | Used every day; installed from a phone with an ADB app |
+| Polytron 2K Google TV (POLYTRON2K) | Google TV, Android 11 | Dempo Home is Home; the stock launcher and the setup wizard (`setupwraith`) disabled with `pm disable-user` |
 
-Also run with Glass TV by others, for the parts they checked:
+## 1b. Tested with Glass TV Home, the app Dempo Home grew from
+
+Glass TV Home (aqmangge) is the launcher Dempo Home was built on. These were run with Glass TV, not with
+Dempo Home itself; they share the same Android 8 minimum and the same Home-button handling, so they are
+expected to run Dempo Home too.
 
 | Device | System | Checked | Report |
 |---|---|---|---|
+| Xiaomi Mi TV (MiTV-MOOQ0, croods) | Android TV 10 | Every feature of Glass TV over weeks of daily use | [`xiaomi-mitv-mooq0`](../examples/xiaomi-mitv-mooq0/) |
 | Toshiba TV with MIC (Hisense-made, `songshan`, MediaTek) | Google TV, Android 11 | Installed from Windows, became Home, Input button; the accessibility helpers are cleared on every boot on this firmware | [#4](https://github.com/cocombee/glass-tv/issues/4) |
 | Sharp 4T-C65FJ1X 4K Google TV (MTC, `expo`, MediaTek MSD9602PA), Malaysia | Google TV, Android 14 | Installed from Windows, became Home after setupwraith was disabled; dock, Input button, HDMI, mic and Cast checked on the day | [`sharp-4t-c65fj1x`](../examples/sharp-4t-c65fj1x/) |
 
 ## 2. Tested with the original launcher
 
 Contributors debloated these and made the original [Clean Your TV](https://github.com/Gathin23/cleanyourtv)
-launcher their Home. Glass TV is that launcher with more on top and the same Android 8 minimum, so these are
-expected to run it too, but each has been checked with the original, not with Glass TV itself. If you run Glass
-TV on one, add a line to its `debloat.txt` and it moves to section 1.
+launcher their Home. Dempo Home descends from that launcher and keeps the same Android 8 minimum, so these are
+expected to run it too, but each has been checked with the original, not with Dempo Home itself. If you run
+Dempo Home on one, add a line to its `debloat.txt` and it moves to section 1.
 
 | Device | System | Example list |
 |---|---|---|
@@ -107,11 +112,11 @@ Android TV or Google TV 8 or newer, so nothing stands in the way, but no one has
 | Runs | Why | Instead |
 |---|---|---|
 | Samsung (Tizen) | No Android apps, and no app can replace its Home or Home button | A Google TV or Android TV box in an HDMI port |
-| LG (webOS) | Same | A box; or the webOS app you open yourself, a preview in [`webos/`](../webos/README.md) |
+| LG (webOS) | Same | A box in an HDMI port |
 | Hisense / Toshiba VIDAA, Roku, Vizio SmartCast, Panasonic My Home Screen, Apple TV | Same | A box |
 | Older unifi IPTV set-top boxes (before the Plus Box) | Not Android TV | A box |
 
-With a box, the TV becomes the screen and Glass TV is the whole experience. Turn on HDMI-CEC on the TV (Anynet+
+With a box, the TV becomes the screen and Dempo Home is the whole experience. Turn on HDMI-CEC on the TV (Anynet+
 on Samsung, SIMPLINK on LG, "CEC Control" on Hisense) so the TV's remote drives the box.
 
 Before setting up any device, look up where developer settings are on that exact model: see

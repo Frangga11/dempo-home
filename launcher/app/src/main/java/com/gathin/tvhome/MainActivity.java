@@ -655,7 +655,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
         updateWeatherAqi();
         WeatherAirQuality.syncIfDue(this, this::updateWeatherAqi);
 
-        // Now Playing Widget Card (matching bravia-glass-tv UI)
+        // Now Playing Widget Card
         nowPlayingCard = findViewById(R.id.nowPlayingCard);
         if (nowPlayingCard != null) {
             cardAlbumArt = findViewById(R.id.cardAlbumArt);

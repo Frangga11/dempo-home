@@ -85,7 +85,7 @@
             android:visibility="gone" />
     </LinearLayout>
 
-    <!-- Right shelf: Waktu Solat Table matching bravia-glass-tv UI -->
+    <!-- Right shelf: prayer times table -->
     <LinearLayout
         android:id="@+id/islamicShelf"
         android:layout_width="wrap_content"
@@ -96,7 +96,7 @@
         android:gravity="end"
         android:alpha="1">
 
-        <!-- Ayat / Doa Harian (WeeklyAyah) matching bravia-glass-tv UI -->
+        <!-- Daily verse and prayer (WeeklyAyah) -->
         <LinearLayout
             android:id="@+id/ayahBlock"
             android:layout_width="wrap_content"
@@ -655,7 +655,7 @@
                 android:singleLine="true"
                 android:ellipsize="end" />
 
-            <!-- Now Playing Widget Card: Matching bravia-glass-tv design -->
+            <!-- Now Playing Widget Card -->
             <LinearLayout
                 android:id="@+id/nowPlayingCard"
                 android:layout_width="wrap_content"

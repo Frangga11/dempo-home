@@ -6,7 +6,7 @@
   <a href="https://cleanyour.tv">cleanyour.tv</a> ·
   <a href="../PROMPT.md">The prompt</a> ·
   <a href="../examples/">55 TV lists</a> ·
-  <a href="../SHOWCASE.md">12 built on it</a> ·
+  <a href="https://github.com/Gathin23/cleanyourtv/blob/main/SHOWCASE.md">12 built on it</a> ·
   <a href="https://x.com/gathint/status/2111379569030939102">The tweet</a>
 </p>
 
@@ -86,7 +86,7 @@ phoning home, no apps you never asked for.
 ## Supported TVs
 
 Anything running **Android TV** or **Google TV**. Samsung (Tizen) and LG (webOS) run different
-systems; see [SHOWCASE.md](../SHOWCASE.md) for a webOS port. **Fire TV** takes the debloat half only,
+systems; see [SHOWCASE.md](https://github.com/Gathin23/cleanyourtv/blob/main/SHOWCASE.md) for a webOS port. **Fire TV** takes the debloat half only,
 since Fire OS will not hand Home to a third-party launcher. A few China-market TCL sets refuse to
 install any launcher at all; their lists say so in the header.
 
@@ -289,7 +289,7 @@ control what goes on your TV. No prebuilt binaries.
 The most useful contribution is your TV's debloat list, so the next person with that model does
 not have to rediscover it. Launcher improvements and sharper prompt wording are welcome too.
 [CONTRIBUTING.md](../CONTRIBUTING.md) has the format and the testing we ask for. Built something on
-top, a launcher, a port, a theme? Add it to [SHOWCASE.md](../SHOWCASE.md), where eleven projects already
+top, a launcher, a port, a theme? Add it to [SHOWCASE.md](https://github.com/Gathin23/cleanyourtv/blob/main/SHOWCASE.md), where eleven projects already
 live: a webOS port for LG, a Stremio shelf, a Hisense restyle, Fire TV launchers, an AirPlay installer.
 
 The people whose work is in this repo:

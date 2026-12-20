@@ -63,7 +63,7 @@ final class PrayerTimes {
     }
 
     static Day day(Context ctx, String zone, Calendar date) {
-        if (zone == null || zone.isEmpty() || !zone.startsWith("ID_")) zone = getJakimZone(ctx);
+        if (zone == null || zone.isEmpty() || !zone.startsWith("ID_")) zone = getPrayerZone(ctx);
         long[] times = getTimesForDate(ctx, date);
         if (times == null || times.length < 6) {
             times = calculateFallback(ctx, date);
@@ -108,7 +108,7 @@ final class PrayerTimes {
                 long attemptTime = System.currentTimeMillis();
                 Calendar now = calendar(context);
                 int currentMonth = now.get(Calendar.YEAR) * 100 + (now.get(Calendar.MONTH) + 1);
-                String zone = getJakimZone(context);
+                String zone = getPrayerZone(context);
                 String attemptKey = KEY_LAST_SYNC_ATTEMPT + "_" + String.valueOf(zone) + "_" + currentMonth;
                 long lastAttempt = prefs.getLong(attemptKey, 0L);
                 if (!force && lastAttempt > 0L && attemptTime - lastAttempt < SYNC_RETRY_COOLDOWN_MS) return;
@@ -375,9 +375,9 @@ final class PrayerTimes {
     public static String getActiveZone(Context context) {
         SharedPreferences prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
         if (prefs.contains("manual_prayer_zone")) {
-            return getJakimZone(context);
+            return getPrayerZone(context);
         }
-        return getJakimZone(context);
+        return getPrayerZone(context);
     }
 
     public static String getActiveZoneName(Context context) {
@@ -452,7 +452,7 @@ final class PrayerTimes {
         sync(context, null);
     }
 
-    private static String getJakimZone(Context context) {
+    private static String getPrayerZone(Context context) {
         SharedPreferences prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
         String selected = prefs.getString("manual_prayer_zone", "ID_PGA");
         if (selected == null || !selected.startsWith("ID_")) {

@@ -1,74 +1,44 @@
-# Contributing
+# Berkontribusi
 
-Thanks for helping more TVs lose their ads. Three kinds of contributions are especially welcome.
+Dempo Home dibuat untuk dipakai sendiri dan oleh orang-orang terdekat pembuatnya. Laporan masalah dan
+perbaikan kecil tetap disambut, dengan beberapa catatan di bawah.
 
-## 1. Add your TV model
+## Melaporkan masalah
 
-Every brand ships different bloat. If you ran the prompt (or did it by hand) on a TV that isn't in
-`examples/`, add it:
+Buka issue dengan templat **Bug**. Sebutkan model TV atau box dan versi Android-nya (`tools/tv.py --probe`
+menampilkan keduanya), apa yang terjadi, dan apa yang Anda harapkan. Tangkapan layar sangat membantu.
 
-1. Create `examples/<brand>-<model>/debloat.txt`. Copy the format from
-   `examples/xiaomi-mi-tv-4a/debloat.txt`: one package per line, grouped with a comment that says
-   what the group is, and a trailing comment on anything non-obvious ("re-enable for firmware
-   updates", "needed for HDMI-CEC", etc.).
-2. Put the exact model name, Android version and firmware build in the header so people can tell
-   whether it matches theirs. `tools/tv.py --probe` prints all three.
-3. Only list packages you have actually disabled and lived with for a few days. Note anything that
-   broke and what you re-enabled.
-4. Add a row to `examples/README.md`.
-5. If your TV's Live TV app or stock launcher has a different package name, say so in the header;
-   `tools/restore.sh` and `launcher/build-and-install.sh` accept them as arguments.
+## Menambahkan daftar debloat untuk model TV Anda
 
-Never list packages to *uninstall*. Everything in this repo disables with `pm disable-user`, which
-is reversible from the TV's own settings if the tools are gone.
+1. Buat `examples/<merek>-<model>/debloat.txt`, dengan format seperti contoh lain: satu paket per baris,
+   dikelompokkan dengan komentar, dan catatan pada paket yang tidak jelas fungsinya.
+2. Tulis model, versi Android, dan build firmware di bagian atas berkas.
+3. Hanya cantumkan paket yang benar-benar sudah Anda nonaktifkan dan dipakai beberapa hari. Catat apa yang
+   rusak dan apa yang Anda nyalakan lagi.
+4. Tambahkan satu baris di `examples/README.md`.
 
-## 2. Improve the launcher
+Jangan pernah mencantumkan paket untuk *dihapus*. Semua di repositori ini memakai `pm disable-user`, yang bisa
+dikembalikan dari pengaturan TV.
 
-The launcher lives in `launcher/` and is deliberately small: plain Java, AndroidX RecyclerView and
-DynamicAnimation, no Kotlin, no Compose, no network. It targets TVs with 1 GB of RAM, so:
+## Mengubah launcher
 
-- No blur, no video backgrounds, no polling, no background services.
-- Anything that depends on a specific TV goes in `app/src/main/res/values/config.xml`, not in code.
-- Keep D-pad navigation deterministic. Test Up/Down/Left/Right from every edge.
-- Verify on a real TV, not only the emulator. The easiest way is remote key injection plus a
-  screenshot: `tools/tv.py 'input keyevent KEYCODE_DPAD_DOWN; screencap -p /sdcard/s.png'` then
-  `tools/tv.py --pull /sdcard/s.png s.png`. Include a screenshot in your pull request.
+Launcher ada di `launcher/`: Java biasa dengan AndroidX RecyclerView dan DynamicAnimation, tanpa Kotlin atau
+Compose. Aturannya:
 
-Build with `TV_HOST=<ip> launcher/build-and-install.sh` (JDK 17, Android SDK platform 34 and
-build-tools 34.0.0; on macOS `brew install openjdk@17 android-commandlinetools` then
-`sdkmanager "platforms;android-34" "build-tools;34.0.0"`; with the newer command-line tools the form is
-`android sdk install platforms/android-34 build-tools/34.0.0`).
+- Ringan untuk TV dengan RAM kecil: tidak ada layanan baru yang terus berjalan di belakang, dan koneksi
+  internet hanya untuk yang tercantum di tabel "Privasi dan jaringan" di README.
+- Navigasi tombol arah harus pasti. Uji Atas, Bawah, Kiri, Kanan dari setiap tepi.
+- Perbaikan tidak boleh merusak atau memundurkan yang sudah bagus.
+- Teks baru masuk ke `values/strings.xml` dan folder `values-*` lainnya.
+- Uji di TV sungguhan, bukan hanya emulator, dan lampirkan tangkapan layar.
 
-Ideas that fit the direction: an idle screensaver with clock and ambient colour, per-TV icon packs
-for apps without banners, a settings screen to edit the dock from the TV, localisation.
-Ideas that don't: recommendation rows, content feeds, ads, telemetry.
+Build: `cd launcher && ./gradlew testReleaseUnitTest assembleRelease` (JDK 17, Android SDK platform 34 dan
+build-tools 34.0.0). Tes kontrak: `python3 -m unittest discover -s tests`.
 
-## 3. Improve the prompt and tools
+## Pull request
 
-`PROMPT.md` is what most people will actually use. If your assistant got stuck somewhere, the fix
-usually belongs in the prompt as one extra sentence, not in a script. Keep it brand-neutral; put
-brand-specific knowledge in `examples/`.
+- Satu topik per PR. Kecil itu baik.
+- Sebutkan TV tempat Anda mengujinya.
+- Jangan menambah dependensi baru tanpa membahasnya dulu di issue.
 
-`tools/tv.py` and `tools/b64push.py` exist because the stock `adb` is blocked on recent macOS. If
-you find a cleaner workaround, open an issue first.
-
-## 4. Show what you built
-
-Built your own launcher, a port to another platform, or an add-on that is too big or too personal
-for the shared launcher? Put it in its own repository and add one row to
-[`SHOWCASE.md`](SHOWCASE.md). That page is the place for alternative launchers, forks with a
-different look, and tools around the launcher; this repo keeps one small reference launcher and
-points at everything else. The rules for a row are on that page.
-
-Things that stay in this repo: debloat lists, fixes and small, opt-in features for the reference
-launcher, prompt and tool improvements. Things that go in the showcase: a second launcher, a
-restyle, a platform port, anything with its own background services or network access.
-
-## Pull requests
-
-- One topic per PR. Small is fine.
-- Say which TV you tested on.
-- No new dependencies in the launcher without discussing it in an issue.
-- Be kind in reviews. Most contributors here are doing this for their parents.
-
-By contributing you agree your work is released under the repo's MIT licence.
+Dengan berkontribusi, Anda setuju karya Anda dirilis di bawah lisensi MIT repositori ini.

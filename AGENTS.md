@@ -1,7 +1,7 @@
 # Instructions for AI agents
 
 You are helping someone set up **Dempo Home** on their own TV: on Android TV and Google TV, debloat it and install
-this launcher as the home screen, with pictures of places behind it; on LG webOS, install the webOS app. This file is the playbook. It is written for any brand and for any
+this launcher as the home screen. This file is the playbook. It is written for any brand and for any
 AI model, large or small. Follow it in order, and read [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md)
 before you improvise a fix.
 
@@ -17,8 +17,8 @@ check it **before** connecting, asking for an IP address, downloading tools or t
 
 1. Look it up in [docs/DEVICES.md](docs/DEVICES.md) and the table below.
 2. If it is **not supported** (Samsung Tizen, Hisense or Toshiba VIDAA, Roku, Vizio, Panasonic My Home Screen,
-   Apple TV, an older unifi IPTV box), or only partly (Fire TV and the debloat-only models: no Dempo Home;
-   LG webOS: only an app you open), say so **first**, in plain words, before any setup step. For example:
+   Apple TV, LG webOS, an older unifi IPTV box), or only partly (Fire TV and the debloat-only models: no
+   Dempo Home), say so **first**, in plain words, before any setup step. For example:
    "Your Samsung QN90B runs Tizen, so Dempo Home can't run on it. A Google TV stick in its HDMI port gives you
    all of it." Then stop, unless they choose the box or the partial option.
 3. If you don't know whether the model runs Android TV, find out first (the About screen, the maker's spec
@@ -35,8 +35,7 @@ system that matters, not the brand: Hisense, Panasonic, Toshiba, TCL and Philips
 | **Android TV or Google TV, Android 8 or newer** (Sony, TCL, Xiaomi, Philips, many Hisense, Sharp, OnePlus, NVIDIA Shield, Chromecast with Google TV, Mi Box, Android projectors…) | **The Android launcher**: debloat + Dempo Home as the home screen + self-cleaning | This file, steps 1 to 7 |
 | Android TV 5, 6 or 7 | Debloat only: the launcher needs Android 8 | Steps 1 to 3, then step 7 |
 | Fire TV (Amazon sticks, Fire TV Edition TVs) | Debloat only: Fire OS takes Home back from any other launcher | Steps 1 to 3, then step 7 |
-| **LG (webOS)** | **The webOS app** (preview): an app you open, not the home screen; no debloat, no cache cleaning | [webos/README.md](webos/README.md) only. Not these steps: they are for Android |
-| Samsung (Tizen), Roku, VIDAA, Vizio SmartCast, Panasonic My Home Screen, Apple TV | Nothing: these cannot run any version | Stop |
+| Samsung (Tizen), LG (webOS), Roku, VIDAA, Vizio SmartCast, Panasonic My Home Screen, Apple TV | Nothing: these cannot run any version | Stop |
 
 [docs/DEVICES.md](docs/DEVICES.md) says how far each model has been tested; tell the person which section their
 model is in, and don't promise more than that.
@@ -44,8 +43,6 @@ model is in, and don't promise more than that.
 How to tell them apart:
 - **Android**: About shows "Android TV OS" or an Android version, or the setup connects with `tools/tv.py
   --probe` (step 1). Confirm with `ro.build.version.sdk`: **26 or higher** for the launcher.
-- **webOS**: an LG TV; About shows "webOS TV" and a version. `tools/tv.py` cannot connect to it, and that is
-  expected: webOS has no Android debugging. Only LG's tools (`ares-*`) and Developer Mode reach it.
 - Not sure: ask for a photo of the About screen. Install only the version for that system; none runs on the
   others.
 
@@ -95,7 +92,7 @@ Written so that any model can follow it to the letter:
    bloat but is the Miracast screen. When unsure, leave it on and ask.
 8. **Credentials stay with the person.** They type passwords, PINs and pairing codes themselves. Never write an
    API key or token into the repository.
-9. **Family-friendly by default.** The places pictures skip any picture with people in it; keep it that way.
+9. **Family-friendly by default.** The wallpapers are landscapes and scenery; keep it that way.
    Ask about the person's preferences for any images you show them or put in docs.
 10. **Downloads need a yes.** Say the file name, source and size before downloading tools (Android platform
     tools, JDK 17, Android SDK, GitHub CLI).
@@ -158,9 +155,10 @@ Written so that any model can follow it to the letter:
   path without spaces.
 - Configure in `launcher/app/src/main/res/values/config.xml`, or better with a theme (step 6): ask which four
   apps go in the dock and in what order, using the package names from `pm list packages -3`.
-- Build: `cd launcher && ./gradlew testReleaseUnitTest assembleRelease`. The APK must stay under 400 KB
-  (CI checks it).
-- **Check**: `launcher/app/build/outputs/apk/release/app-release.apk` exists and is about 300 KB.
+- Build: `cd launcher && ./gradlew testReleaseUnitTest assembleRelease`. CI reports the APK's size.
+- **Check**: `launcher/app/build/outputs/apk/release/app-release.apk` exists (about 3.4 MB for 0.5.0: the
+  fonts, sound packs and built-in Pagar Alam wallpapers are inside it).
+- Or skip the build: download the signed `Dempo-Home-<version>.apk` from the repository's Releases page.
 
 ### 5. Install and make it Home
 
@@ -200,9 +198,9 @@ A theme is a folder with `config.json` (and optional `wallpaper.jpg` or `wallpap
 
 - `dock_apps` beyond the dock's size continue as the first grid rows, in order, so the person can order the
   grid too.
-- **Places**: on by default, nothing to set up. The first week's pictures arrive within a minute of Home first
-  starting with internet; until then the background is plain. `"places": false` uses the theme's own pictures
-  and keeps the launcher offline.
+- **Wallpaper**: by default five built-in photos of Pagar Alam and Gunung Dempo, no internet needed. The person
+  can switch to an online collection (nature, city, ocean, space, dark minimal) or their own photos sent from a
+  phone by QR code, in Settings → Tampilan → Wallpaper. The theme key `places` has no effect in Dempo Home.
 - **App order**: the person can arrange the apps themselves on the TV (hold OK on an app → Move); once they
   have, their order wins over `dock_apps`.
 - **Android 10 quirk**: the first time the launcher gains the internet permission, sockets fail with `EPERM`
@@ -240,11 +238,13 @@ A theme is a folder with `config.json` (and optional `wallpaper.jpg` or `wallpap
   `cd launcher && ./gradlew testReleaseUnitTest assembleRelease`.
 - The original Clean Your TV guide lives in [docs/CLEANYOURTV-README.md](docs/CLEANYOURTV-README.md); the tests
   read its TV table and counts. Keep its relative links pointing one level up (`../`).
-- Keep the launcher light: no new background services, no network use but the weekly places pictures (none with
-  `"places": false`), one wallpaper bitmap
-  in memory, decoding off the main thread, nothing running while another app is in front.
+- Keep the launcher light: no new background services, no network use beyond what the README's "Privasi dan
+  jaringan" table lists, one wallpaper bitmap in memory, decoding off the main thread, nothing running while another app is in front.
 - Commits carry only the human author's identity. Don't add AI attribution lines.
-- Credit stays: this project is based on [Clean Your TV](https://github.com/Gathin23/cleanyourtv) by Gathin (MIT).
-  Keep `LICENSE`, `launcher/FONT-LICENSE-OFL.txt` and the note in the README on where the places pictures
-  come from.
-- [PROMPT.md](PROMPT.md) is the original one-paste prompt; this file adds the safety rules and the lessons above.
+- Credit stays: Dempo Home continues [Glass TV Home](https://github.com/aqmangge/glass-tv-home) by aqmangge,
+  built on [Clean Your TV](https://github.com/Gathin23/cleanyourtv) by Gathin, with parts adapted from
+  [TV Home Universal](https://github.com/destradess/tv-home-universal) by Mihir Gupta (all MIT). Keep `LICENSE`,
+  `THIRD_PARTY_NOTICES.md`, `launcher/FONT-LICENSE-OFL.txt` and the README's credits and note on where the
+  online wallpapers come from.
+- [PROMPT.md](PROMPT.md) is the one-paste prompt for setting up Dempo Home; this file adds the safety rules and
+  the lessons above.

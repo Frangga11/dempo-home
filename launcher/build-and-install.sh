@@ -44,7 +44,7 @@ if [ -z "${STOCK_LAUNCHER:-}" ]; then
   case " $KNOWN_STOCK_LAUNCHERS " in
     *" $HOME_PKG "*) STOCK_LAUNCHER=$HOME_PKG ;;
     *)
-      # The original Glass TV Home may stay installed beside this one; it is not a stock launcher either.
+      # Glass TV Home (com.gathin.tvhome), the app Dempo Home grew from, may stay installed beside it; it is not a stock launcher either.
       if [ "$HOME_PKG" = id.dempo.home ] || [ "$HOME_PKG" = com.gathin.tvhome ]; then
         STOCK_LAUNCHER=none; echo "Home already belongs to this launcher; nothing will be disabled."
       elif [ "$HOME_PKG" = android ]; then

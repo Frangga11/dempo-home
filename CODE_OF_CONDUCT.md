@@ -1,7 +1,7 @@
 # Code of conduct
 
-This project exists because a few thousand people helped each other fix their TVs in the replies
-to a tweet. Keep it like that.
+Dempo Home is a family project from Pagar Alam, made for the maker's own home and the people close to
+them. Anyone who takes part here is expected to keep it friendly.
 
 ## Expected
 
@@ -11,14 +11,14 @@ to a tweet. Keep it like that.
   hurt anyone.
 - Say what you tested on. Specifics ("Android TV 11, build RTT1, Hisense A4") help; verdicts
   ("doesn't work") do not.
-- Respect the maintainers' decisions on scope. The launcher stays small, offline and without
-  prebuilt binaries; if your idea does not fit, a fork with a SHOWCASE row is a good outcome, not a
+- Respect the maintainer's decisions on scope. Dempo Home stays light and calm, without ads,
+  recommendation rows or telemetry; if your idea does not fit, a fork of your own is a good outcome, not a
   rejection of you.
 
 ## Not accepted
 
 - Insults, harassment, slurs, sexualised language or imagery, or personal attacks, in issues,
-  pull requests, Discussions or the showcase.
+  pull requests or Discussions.
 - Publishing other people's private information: device identifiers, Wi-Fi names, IP addresses,
   ADB keys or anything that could identify a TV or a home.
 - Lists or instructions that uninstall, root, or intentionally damage a TV, or that target a

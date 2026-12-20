@@ -683,7 +683,7 @@ public class WeatherActivity extends Activity {
             return WeatherBackgroundView.ConditionType.NIGHT;
         }
 
-        // Daytime: In Malaysia, if condition is trace drizzle or sunny or partly cloudy or clear
+        // Daytime: in a tropical climate, if condition is trace drizzle or sunny or partly cloudy or clear
         // default to Sunny with radiant sky and sun lens flare!
         return WeatherBackgroundView.ConditionType.SUNNY;
     }

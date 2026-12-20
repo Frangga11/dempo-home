@@ -277,7 +277,7 @@ public final class AppUpdateManager {
 
         executor.execute(() -> {
             File cacheDir = activity.getExternalCacheDir() != null ? activity.getExternalCacheDir() : activity.getCacheDir();
-            File apkFile = new File(cacheDir, "glass-tv-update.apk");
+            File apkFile = new File(cacheDir, "dempo-home-update.apk");
 
             InputStream is = null;
             FileOutputStream fos = null;
