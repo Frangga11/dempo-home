@@ -258,7 +258,7 @@ public class PopupDpadExplorerTest {
                 return idName((View) p) + "[" + (h == null ? -1 : h.getBindingAdapterPosition()) + "]";
             }
         }
-        if (v.getId() == View.NO_ID && v.getTag() == null) {
+        if (v.getId() == View.NO_ID && !(v.getTag() instanceof String)) {
             CharSequence text = v instanceof android.widget.TextView ? ((android.widget.TextView) v).getText()
                     : v.getContentDescription();
             if (text == null && v instanceof ViewGroup) text = firstText((ViewGroup) v);
