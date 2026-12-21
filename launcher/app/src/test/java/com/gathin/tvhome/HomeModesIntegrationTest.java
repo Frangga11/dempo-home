@@ -128,7 +128,7 @@ public class HomeModesIntegrationTest {
     }
 
     /** Icon animation off: no tile grows, including tiles that were waiting off screen when it was switched off. */
-    @org.junit.Ignore("probe") @Test public void iconAnimationOffMeansNoTileGrowsAnywhere() throws Exception {
+    @Test public void iconAnimationOffMeansNoTileGrowsAnywhere() throws Exception {
         try {
             choose(DockPreferences.Orientation.HORIZONTAL, 5);
             CarouselRecyclerView dock = field("dockRecycler");
