@@ -1873,7 +1873,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
     /** After the app list changed: the cursor must sit on a live control, or it goes where Home puts it. */
     private final Runnable focusGuard = () -> {
         if (isFinishing() || isDestroyed() || !hasWindowFocus()) return;
-        if (screensaverActive || isInternalMoveOverlayShowing() || movingPos >= 0) return;
+        if (MainActivity.this.screensaverActive || isInternalMoveOverlayShowing() || MainActivity.this.movingPos >= 0) return;
         if (!cursorIsLost(getCurrentFocus())) return;
         android.util.Log.i("TvHome.Focus", "cursor lost after an app change; back to the last tile");
         focusLastTile();
