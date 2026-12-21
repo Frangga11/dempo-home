@@ -118,7 +118,7 @@ langkah dipandu dengan remote, dan setiap tombol membuka langsung halaman yang d
    Kemenag untuk kab/kota tempat desa itu berada, dan namanya ditampilkan. Kalau zona jam TV berbeda dengan
    zona daerah (WIB, WITA, WIT), ada tombol ke pengaturan Tanggal & waktu.
 3. **Salat**: azan, ayat harian, dan Mode Ramadan.
-4. **Dempo Home sebagai Home**: launcher utama, tombol Home, dan akses notifikasi (opsional), masing-masing
+4. **Jadikan layar utama**: launcher utama, tombol Home, dan akses notifikasi (opsional), masing-masing
    dengan tanda ✓ bila sudah aktif. Kalau TV tidak menawarkan pilihan launcher, panduan membuka halaman
    **Tentang** (tekan *Build* 7 kali) lalu **Opsi pengembang** (nyalakan *Debugging USB*); setelah itu Dempo
    Home mengatur dirinya sendiri, TV cukup ditanya sekali "Izinkan debugging USB?" (centang *Selalu

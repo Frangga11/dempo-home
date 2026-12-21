@@ -1139,7 +1139,7 @@ adb shell pm disable-user --user 0 %1$s</string>
     <string name="setup_hint_ok">pilih</string>
     <string name="setup_hint_move">pindah</string>
     <string name="setup_hint_back_key">Kembali</string>
-    <string name="setup_hint_back">langkah sebelumnya</string>
+    <string name="setup_hint_back">mundur</string>
     <string name="setup_badge_done">Sudah</string>
     <string name="setup_badge_todo">Belum</string>
     <string name="setup_step_of">LANGKAH %1$d DARI %2$d</string>
@@ -1149,7 +1149,7 @@ adb shell pm disable-user --user 0 %1$s</string>
     <string name="setup_welcome_title">Selamat datang di Dempo Home</string>
     <string name="setup_welcome_summary">Beberapa langkah singkat agar TV ini siap: bahasa, lokasi, salat, dan Dempo Home sebagai layar utama.</string>
     <string name="setup_start">Mulai</string>
-    <string name="setup_start_summary">Sekitar dua menit.</string>
+    <string name="setup_start_summary">5 langkah singkat, sekitar dua menit.</string>
     <string name="setup_restore">Pulihkan dari cadangan</string>
     <string name="setup_restore_summary">Salin pengaturan dari TV lain lewat kode QR.</string>
     <string name="setup_skip">Lewati</string>
@@ -1165,7 +1165,7 @@ adb shell pm disable-user --user 0 %1$s</string>
     <string name="setup_offline">TV belum tersambung ke internet: pencarian desa belum bisa, tapi kota bisa dipilih dari daftar di layar Lokasi.</string>
     <string name="setup_prayer_title">Salat</string>
     <string name="setup_prayer_summary">Bisa diubah kapan saja di Pengaturan.</string>
-    <string name="setup_ready_title">Dempo Home sebagai Home</string>
+    <string name="setup_ready_title">Jadikan layar utama</string>
     <string name="setup_ready_summary">Agar tombol Home selalu membuka Dempo Home. Launcher bawaan TV tidak diubah atau dimatikan.</string>
     <string name="setup_home_title">Launcher utama</string>
     <string name="setup_home_done">Android membuka Dempo Home sebagai Home.</string>
@@ -1192,7 +1192,7 @@ adb shell pm disable-user --user 0 %1$s</string>
     <string name="setup_optional_on">Aktif.</string>
     <string name="setup_summary_title">Ringkasan</string>
     <string name="setup_summary_summary">Semua bisa diubah lagi di Pengaturan.</string>
-    <string name="setup_later">Belum. Atur nanti di Pengaturan › Perangkat.</string>
+    <string name="setup_later">Atur nanti di Pengaturan › Perangkat.</string>
     <string name="setup_on">Nyala</string>
     <string name="setup_off">Mati</string>
     <string name="setup_settings_title">Panduan awal</string>

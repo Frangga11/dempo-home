@@ -164,12 +164,14 @@ public class SetupActivity extends Activity {
     private FrameLayout root, welcomeView, stepView;
     private ImageView backdrop;
     private View blackout;
-    private LinearLayout rail, choices, hint;
+    private LinearLayout rail, choices, hint, welcomeHint, stepHint;
     private TextView welcomeTitle, welcomeSubtitle;
     private ImageView welcomeLogo;
     private View welcomeGlow;
     private LinearLayout titleBlock;
     private boolean motion;
+    /** Tests switch the motion on, which Robolectric leaves off; null follows the TV. */
+    static Boolean motionForTests;
     /** +1 forward, -1 back, 0 first show: which way the next step slides in. */
     private int direction;
     private Thread decoder;
@@ -185,7 +187,8 @@ public class SetupActivity extends Activity {
         showing = true;
         density = getResources().getDisplayMetrics().density;
         font = getResources().getFont(R.font.inter);
-        motion = ValueAnimator.areAnimatorsEnabled() && !Config.isReducedMotion(this);
+        motion = motionForTests != null ? motionForTests
+                : ValueAnimator.areAnimatorsEnabled() && !Config.isReducedMotion(this);
         fromSettings = getIntent().getBooleanExtra(EXTRA_FROM_SETTINGS, false);
         String saved = fromSettings && state == null ? null : prefs(this).getString(KEY_STEP, null);
         if (saved != null) {
@@ -213,11 +216,6 @@ public class SetupActivity extends Activity {
 
         buildWelcome();
         buildSteps();
-        hint = new LinearLayout(this);
-        hint.setOrientation(LinearLayout.HORIZONTAL);
-        hint.setGravity(Gravity.CENTER_VERTICAL);
-        root.addView(hint, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM | Gravity.START));
 
         blackout = new View(this);
         blackout.setBackgroundColor(0xFF000000);
@@ -303,6 +301,11 @@ public class SetupActivity extends Activity {
                 ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER);
         lp.bottomMargin = dp(20);
         welcomeView.addView(column, lp);
+        welcomeHint = hintRow();
+        FrameLayout.LayoutParams hlp = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
+        hlp.bottomMargin = dp(32);
+        welcomeView.addView(welcomeHint, hlp);
         root.addView(welcomeView, match());
     }
 
@@ -343,12 +346,20 @@ public class SetupActivity extends Activity {
         rail.setOrientation(LinearLayout.VERTICAL);
         LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT);
-        rlp.topMargin = dp(26);
+        rlp.topMargin = dp(22);
         left.addView(rail, rlp);
 
-        FrameLayout.LayoutParams leftLp = new FrameLayout.LayoutParams(dp(300), ViewGroup.LayoutParams.WRAP_CONTENT);
+        // The keys sit at the foot of the column, under the rail, never on top of it.
+        left.addView(new View(this), new LinearLayout.LayoutParams(1, 0, 1f));
+        stepHint = hintRow();
+        LinearLayout.LayoutParams shl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT);
+        shl.topMargin = dp(16);
+        left.addView(stepHint, shl);
+        FrameLayout.LayoutParams leftLp = new FrameLayout.LayoutParams(dp(320), ViewGroup.LayoutParams.MATCH_PARENT);
         leftLp.leftMargin = dp(56);
         leftLp.topMargin = dp(40);
+        leftLp.bottomMargin = dp(38);
         stepView.addView(left, leftLp);
 
         LinearLayout panel = new LinearLayout(this);
@@ -428,6 +439,13 @@ public class SetupActivity extends Activity {
         list.setTranslationX(from);
         list.animate().alpha(1f).translationX(0f).setStartDelay(60).setDuration(300)
                 .setInterpolator(new DecelerateInterpolator(1.6f)).start();
+    }
+
+    private LinearLayout hintRow() {
+        LinearLayout h = new LinearLayout(this);
+        h.setOrientation(LinearLayout.HORIZONTAL);
+        h.setGravity(Gravity.CENTER_VERTICAL);
+        return h;
     }
 
     private FrameLayout.LayoutParams match() {
@@ -569,7 +587,7 @@ public class SetupActivity extends Activity {
             LinearLayout item = new LinearLayout(this);
             item.setOrientation(LinearLayout.HORIZONTAL);
             item.setGravity(Gravity.CENTER_VERTICAL);
-            item.setPadding(dp(6), dp(5), dp(14), dp(5));
+            item.setPadding(dp(6), dp(4), dp(14), dp(4));
             if (now) item.setBackground(rounded(0x1FFFFFFF, dp(19), 0, 0));
 
             FrameLayout dot = new FrameLayout(this);
@@ -596,7 +614,7 @@ public class SetupActivity extends Activity {
             if (i < count) {
                 View link = new View(this);
                 link.setBackgroundColor(done ? 0xAA3E93AC : 0x26FFFFFF);
-                LinearLayout.LayoutParams llp = new LinearLayout.LayoutParams(dp(2), dp(8));
+                LinearLayout.LayoutParams llp = new LinearLayout.LayoutParams(dp(2), dp(6));
                 llp.leftMargin = dp(18);
                 rail.addView(link, llp);
             }
@@ -605,15 +623,12 @@ public class SetupActivity extends Activity {
 
     /** The remote's keys as small caps along the bottom; Back only where it does something. */
     private void buildHint(boolean welcome) {
-        hint.removeAllViews();
+        welcomeHint.removeAllViews();
+        stepHint.removeAllViews();
+        hint = welcome ? welcomeHint : stepHint;
         keycap("OK", getString(R.string.setup_hint_ok));
-        keycap("◀ ▶ ▲ ▼", getString(R.string.setup_hint_move));
+        keycap("◀▶▲▼", getString(R.string.setup_hint_move));
         if (!welcome) keycap(getString(R.string.setup_hint_back_key), getString(R.string.setup_hint_back));
-        FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) hint.getLayoutParams();
-        lp.gravity = welcome ? Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL : Gravity.BOTTOM | Gravity.START;
-        lp.leftMargin = welcome ? 0 : dp(56);
-        lp.bottomMargin = dp(welcome ? 34 : 40);
-        hint.setLayoutParams(lp);
     }
 
     private void keycap(String key, String what) {
@@ -622,10 +637,10 @@ public class SetupActivity extends Activity {
         cap.setBackground(rounded(0x1FFFFFFF, dp(6), dp(1), 0x40FFFFFF));
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT);
-        if (hint.getChildCount() > 0) lp.setMarginStart(dp(18));
+        if (hint.getChildCount() > 0) lp.setMarginStart(dp(14));
         hint.addView(cap, lp);
         TextView w = text(what, 12, TEXT_DIM, 450);
-        w.setPadding(dp(7), 0, 0, 0);
+        w.setPadding(dp(6), 0, 0, 0);
         hint.addView(w);
     }
 
@@ -749,7 +764,7 @@ public class SetupActivity extends Activity {
         title.setText(R.string.setup_location_title);
         subtitle.setText(R.string.setup_location_summary);
         Location.Zone z = Location.chosen(this);
-        String place = z == null ? "—" : (z.districts == null || z.districts.isEmpty() ? z.town : z.town + ", " + z.districts);
+        String place = placeName(z);
         row(R.drawable.ic_location, getString(R.string.setup_location_choose), place, End.OPEN, () ->
                 startActivityForResult(new Intent(this, LocationActivity.class), REQUEST_LOCATION));
         KemenagPlaces.Point point = PrayerTimes.point(this);
@@ -764,6 +779,15 @@ public class SetupActivity extends Activity {
             }
         }
         if (!online()) note(R.drawable.ic_wifi, getString(R.string.setup_offline));
+    }
+
+    /** The place as people say it: its name and the first area it is in, not the whole list of districts. */
+    static String placeName(Location.Zone z) {
+        if (z == null) return "—";
+        String town = z.town == null ? "" : z.town.trim();
+        String first = z.districts == null ? "" : z.districts.split(",")[0].trim();
+        if (first.isEmpty() || first.equalsIgnoreCase(town)) return town.isEmpty() ? "—" : town;
+        return town.isEmpty() ? first : town + ", " + first;
     }
 
     private static String zoneName(double hours) {
@@ -911,7 +935,7 @@ public class SetupActivity extends Activity {
         KemenagPlaces.Point point = PrayerTimes.point(this);
         Location.Zone z = Location.chosen(this);
         status(R.drawable.ic_location, getString(R.string.setup_location_title),
-                (z == null ? "—" : z.town) + (point == null ? "" : "\n" + getString(R.string.setup_location_prayer, point.title())),
+                placeName(z) + (point == null ? "" : "\n" + getString(R.string.setup_location_prayer, point.title())),
                 z == null ? End.TODO : End.DONE);
         status(R.drawable.ic_azan, getString(R.string.azan_master_title), onOff(Azan.isMasterEnabled(this)), Azan.isMasterEnabled(this) ? End.DONE : End.NONE);
         status(R.drawable.ic_book, getString(R.string.daily_ayah_switch_title), onOff(WeeklyAyah.shown(this)), WeeklyAyah.shown(this) ? End.DONE : End.NONE);

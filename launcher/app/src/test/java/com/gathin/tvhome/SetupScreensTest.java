@@ -17,6 +17,7 @@ import android.view.ViewGroup;
 import android.widget.ScrollView;
 import android.widget.TextView;
 
+import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -54,9 +55,17 @@ public class SetupScreensTest {
         PICTURES.mkdirs();
     }
 
+    @After
+    public void motionBack() {
+        SetupActivity.motionForTests = null;
+    }
+
     @Test
     public void theOpeningPlaysThenSettlesOnStart() throws Exception {
+        SetupActivity.motionForTests = true;
         SetupActivity a = open("WELCOME");
+        View logo = find(a.getWindow().getDecorView(), a.getString(R.string.setup_welcome_title));
+        assertTrue("the words wait for the mark", logo.getAlpha() < 0.05f);
         // The first frames: the mountain out of the dark, the mark, the words, the choices.
         long[] at = {120, 450, 800, 1150, 1500};
         long passed = 0;
@@ -66,6 +75,8 @@ public class SetupScreensTest {
             picture(a, String.format(java.util.Locale.ROOT, "00-intro-%04dms", t));
         }
         idleFor(2500);
+        assertEquals("the words have settled", 1f, logo.getAlpha(), 0.001f);
+        assertEquals(0f, logo.getTranslationY(), 0.001f);
         View focus = focus(a);
         assertNotNull("the remote starts on a card", focus);
         assertTrue(text(focus).contains(a.getString(R.string.setup_start)));
@@ -114,6 +125,11 @@ public class SetupScreensTest {
     }
 
     @Test
+    public void aPlaceReadsAsPeopleSayIt() {
+        assertEquals("—", SetupActivity.placeName(null));
+    }
+
+    @Test
     public void aSwitchFlipsAndKeepsTheCursor() throws Exception {
         SetupActivity a = open("PRAYER");
         idleFor(800);
@@ -132,6 +148,7 @@ public class SetupScreensTest {
 
     @Test
     public void goingOnFromTheWelcomeSlidesIntoTheLanguage() throws Exception {
+        SetupActivity.motionForTests = true;
         SetupActivity a = open("WELCOME");
         idleFor(2500);
         press(a, KeyEvent.KEYCODE_DPAD_CENTER);
@@ -139,7 +156,11 @@ public class SetupScreensTest {
         picture(a, "01b-into-language-120ms");
         idleFor(800);
         View root = a.getWindow().getDecorView();
-        assertNotNull(find(root, a.getString(R.string.setup_language_title)));
+        View heading = find(root, a.getString(R.string.setup_language_title));
+        assertNotNull(heading);
+        View block = (View) heading.getParent();
+        assertEquals("the step has finished sliding in", 0f, block.getTranslationX(), 0.001f);
+        assertEquals(1f, block.getAlpha(), 0.001f);
         assertNotNull("the cursor lands on the language in use", focus(a));
         picture(a, "01c-into-language-settled");
     }
@@ -230,6 +251,9 @@ public class SetupScreensTest {
         List<TextView> texts = new ArrayList<>();
         collect(root, texts);
         Rect screen = new Rect(0, 0, root.getWidth(), root.getHeight());
+        View scroll = scroll(a);
+        View panel = scroll != null && shown(scroll) ? (View) scroll.getParent() : null;
+        List<TextView> placed = new ArrayList<>();
         for (TextView t : texts) {
             if (t.getVisibility() != View.VISIBLE || !shown(t) || t.getText().length() == 0) continue;
             Layout layout = t.getLayout();
@@ -240,11 +264,32 @@ public class SetupScreensTest {
             assertTrue("'" + t.getText() + "' fits its box",
                     layout.getHeight() <= t.getHeight() - t.getPaddingTop() - t.getPaddingBottom() + 2);
             if (inScroll(t)) continue; // the list scrolls: its rows are checked as the remote reaches them
-            int[] at = new int[2];
-            t.getLocationOnScreen(at);
-            Rect box = new Rect(at[0], at[1], at[0] + t.getWidth(), at[1] + t.getHeight());
+            Rect box = box(t);
             assertTrue("'" + t.getText() + "' is on the screen: " + box, screen.contains(box));
+            if (panel != null && !inside(t, panel)) {
+                assertTrue("'" + t.getText() + "' stays clear of the panel", !Rect.intersects(box, box(panel)));
+            }
+            for (TextView o : placed) {
+                assertTrue("'" + t.getText() + "' and '" + o.getText() + "' do not overlap",
+                        !Rect.intersects(box, box(o)));
+            }
+            placed.add(t);
         }
+    }
+
+    private static Rect box(View v) {
+        int[] at = new int[2];
+        v.getLocationOnScreen(at);
+        return new Rect(at[0], at[1], at[0] + v.getWidth(), at[1] + v.getHeight());
+    }
+
+    private static boolean inside(View v, View group) {
+        Object p = v.getParent();
+        while (p instanceof View) {
+            if (p == group) return true;
+            p = ((View) p).getParent();
+        }
+        return false;
     }
 
     private static boolean shown(View v) {

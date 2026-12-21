@@ -118,7 +118,7 @@ button opens the right page directly:
    for the kab/kota that village is in, and its name is shown. If the TV clock is on another zone than the area
    (WIB, WITA, WIT), a button opens Date & time.
 3. **Prayer**: azan, the daily verse and Ramadan mode.
-4. **Dempo Home as Home**: main launcher, Home button and notification access (optional), each ticked ✓ once
+4. **Set as home screen**: main launcher, Home button and notification access (optional), each ticked ✓ once
    on. If the TV offers no choice of launcher, the setup opens **About** (press *Build* 7 times) and then
    **Developer options** (turn on *USB debugging*); Dempo Home then sets itself up, and the TV asks once
    "Allow USB debugging?" (tick *Always allow*). The TV's own launcher is not turned off. Last, a test: press
