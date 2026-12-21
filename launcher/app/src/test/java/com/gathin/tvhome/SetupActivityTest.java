@@ -57,7 +57,7 @@ public class SetupActivityTest {
         ActivityController<SetupActivity> c = Robolectric.buildActivity(SetupActivity.class).setup();
         SetupActivity a = c.get();
         tv(a);
-        View focus = a.getCurrentFocus();
+        View focus = focus(a);
         assertNotNull("something holds the focus on the welcome", focus);
         assertNotNull(find(focus, a.getString(R.string.setup_start)));
         focus.performClick();
@@ -69,7 +69,7 @@ public class SetupActivityTest {
             View root = a.getWindow().getDecorView();
             assertNotNull("step " + (i + 1) + " shows " + titles[i], find(root, titles[i]));
             assertNotNull(find(root, a.getString(R.string.setup_step_of, i + 1, 5)));
-            assertNotNull("a row or button holds the focus on step " + (i + 1), a.getCurrentFocus());
+            assertNotNull("a row or button holds the focus on step " + (i + 1), focus(a));
             View primary = find(root, a.getString(i == titles.length - 1 ? R.string.setup_done : R.string.setup_next));
             assertNotNull(primary);
             primary.performClick();
@@ -85,11 +85,11 @@ public class SetupActivityTest {
         SetupActivity.prefs(context).edit().putString(SetupActivity.KEY_STEP, "PRAYER").commit();
         SetupActivity a = Robolectric.buildActivity(SetupActivity.class).setup().get();
         tv(a);
-        View row = a.getCurrentFocus();
+        View row = focus(a);
         assertNotNull(row);
         a.dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DPAD_RIGHT));
         idle();
-        View now = a.getCurrentFocus();
+        View now = focus(a);
         assertTrue(now instanceof TextView);
         assertEquals(a.getString(R.string.setup_next), ((TextView) now).getText().toString());
     }
@@ -148,6 +148,10 @@ public class SetupActivityTest {
         if (!(view instanceof ViewGroup)) return;
         ViewGroup group = (ViewGroup) view;
         for (int i = 0; i < group.getChildCount(); i++) allowFocus(group.getChildAt(i));
+    }
+
+    private static View focus(SetupActivity a) {
+        return a.getWindow().getDecorView().findFocus();
     }
 
     private static void idle() {

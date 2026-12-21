@@ -259,7 +259,7 @@ public class SetupActivity extends Activity {
         // Right on a row goes straight to Next, so a long list need not be walked to the end.
         if (e.getAction() == KeyEvent.ACTION_DOWN && e.getKeyCode() == KeyEvent.KEYCODE_DPAD_RIGHT
                 && footer.getChildCount() > 0) {
-            View f = getCurrentFocus();
+            View f = getWindow().getDecorView().findFocus();
             if (f != null && f.getParent() == list) {
                 footer.getChildAt(footer.getChildCount() - 1).requestFocus();
                 return true;
