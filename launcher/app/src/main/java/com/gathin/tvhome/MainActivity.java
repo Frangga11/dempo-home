@@ -342,6 +342,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
             // Updates send REMOVED followed by ADDED; keep the tile until the new APK is ready.
             if (Intent.ACTION_PACKAGE_REMOVED.equals(intent.getAction())
                     && intent.getBooleanExtra(Intent.EXTRA_REPLACING, false)) return;
+            View before = getCurrentFocus();
+            tileHadCursor = before != null && before.getId() == R.id.card;
             reloadApps(false);
             // An app removed while its tile had the cursor (adb, Bugjaeger, Play) can leave the cursor on
             // nothing, or on the grid itself: the remote then does nothing until Home. Check once the tiles
@@ -1874,12 +1876,17 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
 
     /** Rebuilds the tiles (and the module cards), then puts focus back where it was. */
     static final long FOCUS_GUARD_MS = 450;
+    /** A tile had the cursor when the app list changed: it must land on a tile again, not on some hint. */
+    private boolean tileHadCursor;
 
     /** After the app list changed: the cursor must sit on a live control, or it goes where Home puts it. */
     private final Runnable focusGuard = () -> {
         if (isFinishing() || isDestroyed() || !hasWindowFocus()) return;
         if (MainActivity.this.screensaverActive || isInternalMoveOverlayShowing() || MainActivity.this.movingPos >= 0) return;
-        if (!cursorIsLost(getCurrentFocus())) return;
+        View now = getCurrentFocus();
+        boolean leftTheTiles = tileHadCursor && (now == null || now.getId() != R.id.card);
+        tileHadCursor = false;
+        if (!leftTheTiles && !cursorIsLost(now)) return;
         android.util.Log.i("TvHome.Focus", "cursor lost after an app change; back to the last tile");
         focusLastTile();
     };
