@@ -55,14 +55,33 @@ public class SetupScreensTest {
         PICTURES.mkdirs();
     }
 
+    private Float scale;
+
+    /** Animations as on a TV with them on; Robolectric starts with them off. */
+    private void motionOn() {
+        scale = android.animation.ValueAnimator.getDurationScale();
+        org.robolectric.util.ReflectionHelpers.callStaticMethod(android.animation.ValueAnimator.class, "setDurationScale",
+                org.robolectric.util.ReflectionHelpers.ClassParameter.from(float.class, 1f));
+    }
+
     @After
     public void motionBack() {
-        SetupActivity.motionForTests = null;
+        if (scale == null) return;
+        org.robolectric.util.ReflectionHelpers.callStaticMethod(android.animation.ValueAnimator.class, "setDurationScale",
+                org.robolectric.util.ReflectionHelpers.ClassParameter.from(float.class, scale));
+    }
+
+    @Test
+    public void withTheTvsAnimationsOffItShowsAtOnce() throws Exception {
+        SetupActivity a = open("WELCOME");
+        View title = find(a.getWindow().getDecorView(), a.getString(R.string.setup_welcome_title));
+        assertEquals("nothing waits on an animation that will not play", 1f, title.getAlpha(), 0.001f);
+        assertNotNull(focus(a));
     }
 
     @Test
     public void theOpeningPlaysThenSettlesOnStart() throws Exception {
-        SetupActivity.motionForTests = true;
+        motionOn();
         SetupActivity a = open("WELCOME");
         View logo = find(a.getWindow().getDecorView(), a.getString(R.string.setup_welcome_title));
         assertTrue("the words wait for the mark", logo.getAlpha() < 0.05f);
@@ -148,7 +167,7 @@ public class SetupScreensTest {
 
     @Test
     public void goingOnFromTheWelcomeSlidesIntoTheLanguage() throws Exception {
-        SetupActivity.motionForTests = true;
+        motionOn();
         SetupActivity a = open("WELCOME");
         idleFor(2500);
         press(a, KeyEvent.KEYCODE_DPAD_CENTER);

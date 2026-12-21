@@ -170,8 +170,6 @@ public class SetupActivity extends Activity {
     private View welcomeGlow;
     private LinearLayout titleBlock;
     private boolean motion;
-    /** Tests switch the motion on, which Robolectric leaves off; null follows the TV. */
-    static Boolean motionForTests;
     /** +1 forward, -1 back, 0 first show: which way the next step slides in. */
     private int direction;
     private Thread decoder;
@@ -187,8 +185,8 @@ public class SetupActivity extends Activity {
         showing = true;
         density = getResources().getDisplayMetrics().density;
         font = getResources().getFont(R.font.inter);
-        motion = motionForTests != null ? motionForTests
-                : ValueAnimator.areAnimatorsEnabled() && !Config.isReducedMotion(this);
+        // Off when the TV's animations are off (Developer options) or the theme asks for calmer motion.
+        motion = ValueAnimator.areAnimatorsEnabled() && !Config.isReducedMotion(this);
         fromSettings = getIntent().getBooleanExtra(EXTRA_FROM_SETTINGS, false);
         String saved = fromSettings && state == null ? null : prefs(this).getString(KEY_STEP, null);
         if (saved != null) {
