@@ -71,7 +71,17 @@ public class HomeModesIntegrationTest {
         }
         ShadowChoreographer.setPaused(true);
         ShadowChoreographer.setFrameDelay(Duration.ofMillis(16));
-        android.util.Log.i("ZoomProbe", "before Home: iconZoom=" + AppAdapter.iconZoom);
+        // Home remembers the last app across restarts in statics; every test starts as a TV just switched on.
+        for (String remembered : new String[]{"lastFocusedKey", "lastFocusedTopPillKey"}) {
+            try {
+                Field f = MainActivity.class.getDeclaredField(remembered);
+                f.setAccessible(true);
+                f.set(null, null);
+            } catch (ReflectiveOperationException e) {
+                throw new AssertionError(e);
+            }
+        }
+        NavigationState.startAtHome = true;
         controller = Robolectric.buildActivity(FocusReportingHome.class).setup();
         home = controller.get();
         frames(4); // The window attaches on its first frame.
@@ -164,7 +174,7 @@ public class HomeModesIntegrationTest {
     }
 
     /** An app removed (adb, Bugjaeger) while its Grid tile has the cursor: the remote keeps working at once. */
-    @org.junit.Ignore("probe") @Test public void removingTheAppUnderTheCursorLeavesTheRemoteWorking() throws Exception {
+    @Test public void removingTheAppUnderTheCursorLeavesTheRemoteWorking() throws Exception {
         choose(DockPreferences.Orientation.VERTICAL, 4);
         RecyclerView grid = field("grid");
         AppAdapter gridAdapter = field("adapter");
