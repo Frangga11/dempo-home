@@ -1002,11 +1002,12 @@ public class AppAdapter extends RecyclerView.Adapter<AppAdapter.Holder> {
 
             card.setOnFocusChangeListener((view, focused) -> {
                 setBreathingRimFocused(focused);
-                iconAnimationsEnabled = iconZoom;
-                float s = focused && iconAnimationsEnabled ? focusScale() : 1.0f;
+                Holder.this.iconAnimationsEnabled = iconZoom;
+                boolean zoom = iconZoom;
+                float s = focused && zoom ? focusScale() : 1.0f;
                 view.animate().cancel();
                 name.animate().cancel();
-                if (!iconAnimationsEnabled) {
+                if (!zoom) {
                     view.setScaleX(1f);
                     view.setScaleY(1f);
                     name.setAlpha(focused ? 1f : 0f);
