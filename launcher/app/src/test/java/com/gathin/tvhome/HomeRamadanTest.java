@@ -204,8 +204,16 @@ public class HomeRamadanTest {
         assertNotNull(app);
         Rect seen = new Rect();
         assertTrue("the app under the Dock is on screen", app.getGlobalVisibleRect(seen));
-        assertEquals("the app under the Dock is whole, not cut: " + seen, app.getWidth() * app.getHeight(),
-                seen.width() * seen.height());
+        // A focused app is drawn larger; whole means none of that drawn size is clipped away.
+        float scaleX = 1f, scaleY = 1f;
+        for (Object v = app; v instanceof View; v = ((View) v).getParent()) {
+            scaleX *= ((View) v).getScaleX();
+            scaleY *= ((View) v).getScaleY();
+        }
+        assertTrue("the app under the Dock is whole, not cut: " + seen + " for " + app.getWidth() + "x"
+                        + app.getHeight() + " at " + scaleX + "x",
+                seen.width() >= Math.round(app.getWidth() * scaleX) - 2
+                        && seen.height() >= Math.round(app.getHeight() * scaleY) - 2);
     }
 
     // ---- helpers ----
