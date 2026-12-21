@@ -57,6 +57,7 @@ public final class Fit {
                         fit[0], fit[1], fit[2]);
                 System.out.printf(Locale.ROOT, "%-40s %s lat %.4f lon %.4f alt %4.0f exact %d/%d max %d%n",
                         p.name, ok ? "OK  " : "FAIL", fit[0], fit[1], fit[2], s[0], s[1], s[2]);
+                if (!ok) explain(p, fit);
             }
         }
         System.out.println(places.size() + " kab/kota, " + failed + " failed");
@@ -158,6 +159,30 @@ public final class Fit {
         double altA = alt;
         alt = best(x -> cost(p, latF, lonF, x, HORIZON, 1), Math.max(0, altA - 50), altA + 50, 1);
         return new double[]{lat, lon, Math.round(alt)};
+    }
+
+    /** Where a failing kab/kota misses: per time, the smallest and largest error, and the worst days. */
+    static void explain(Place p, double[] fit) {
+        int[] lo = new int[6], hi = new int[6], worst = new int[6];
+        String[] when = new String[6];
+        for (int i = 0; i < p.y.length; i++) {
+            int[] t = KemenagHisab.minutes(p.y[i], p.m[i], p.d[i], fit[0], fit[1], p.zone, fit[2]);
+            for (int k = 0; k < 6; k++) {
+                int e = t[k] - p.official[i][k];
+                lo[k] = Math.min(lo[k], e);
+                hi[k] = Math.max(hi[k], e);
+                if (Math.abs(e) > worst[k]) {
+                    worst[k] = Math.abs(e);
+                    when[k] = String.format(Locale.ROOT, "%04d-%02d-%02d", p.y[i], p.m[i], p.d[i]);
+                }
+            }
+        }
+        StringBuilder b = new StringBuilder("    ").append(p.prov).append(" zone ").append(p.zone).append(':');
+        for (int k = 0; k < 6; k++) {
+            b.append(' ').append(NAMES[k]).append(" [").append(lo[k]).append(',').append(hi[k]).append(']');
+            if (when[k] != null) b.append('@').append(when[k]);
+        }
+        System.out.println(b);
     }
 
     /** exact, total, max |error|, prayer times early, then exact per time. */

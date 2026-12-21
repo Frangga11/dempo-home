@@ -58,9 +58,13 @@ jobs:
           mkdir -p build/fit
           javac -d build/fit/classes launcher/app/src/main/java/com/gathin/tvhome/KemenagHisab.java tools/kemenag/Fit.java
           java -cp build/fit/classes com.gathin.tvhome.Fit build/kemenag build/fit/kemenag-kabkota.tsv build/fit/report.tsv
+      - name: The table in the log
+        if: always()
+        run: |
+          [ -f build/fit/kemenag-kabkota.tsv ] && sed 's/^/TBL\t/' build/fit/kemenag-kabkota.tsv || true
       - name: Keep the results
         if: always()
-        run: tar -czf build/fit/schedule-${{ env.YEAR }}.tar.gz -C build kemenag
+        run: mkdir -p build/fit && tar -czf build/fit/schedule-${{ env.YEAR }}.tar.gz -C build kemenag
       - uses: actions/upload-artifact@v4
         if: always()
         with:
