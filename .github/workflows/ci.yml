@@ -72,6 +72,17 @@ jobs:
             launcher/app/build/reports/tests/testReleaseUnitTest/
           if-no-files-found: warn
           retention-days: 7
+      - name: Screen pictures in the log (integration branches)
+        if: always() && startsWith(github.ref, 'refs/heads/integration/')
+        run: |
+          # Artifacts can't always be fetched; small JPEGs in the log can. One line per picture.
+          for dir in launcher/app/build/test-results/testReleaseUnitTest/setup; do
+            [ -d "$dir" ] || continue
+            for f in "$dir"/*.png; do
+              convert "$f" -resize 1280x720 -quality 82 /tmp/pic.jpg
+              echo "PIC $(basename "$f" .png) $(base64 -w0 /tmp/pic.jpg)"
+            done
+          done
       - name: APK size diagnostics (read-only)
         run: |
           python3 - <<'PY'

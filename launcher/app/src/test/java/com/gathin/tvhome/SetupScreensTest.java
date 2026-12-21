@@ -294,8 +294,18 @@ public class SetupScreensTest {
     }
 
     private static void press(SetupActivity a, int key) {
-        a.dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, key));
+        boolean used = a.dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, key));
         a.dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_UP, key));
+        // What the TV's window does with an arrow nobody handled: the nearest control that way, or none.
+        int direction = key == KeyEvent.KEYCODE_DPAD_UP ? View.FOCUS_UP
+                : key == KeyEvent.KEYCODE_DPAD_DOWN ? View.FOCUS_DOWN
+                : key == KeyEvent.KEYCODE_DPAD_LEFT ? View.FOCUS_LEFT
+                : key == KeyEvent.KEYCODE_DPAD_RIGHT ? View.FOCUS_RIGHT : 0;
+        View focused = focus(a);
+        if (!used && direction != 0 && focused != null) {
+            View next = focused.focusSearch(direction);
+            if (next != null && next != focused) next.requestFocus(direction);
+        }
         idleFor(50);
     }
 

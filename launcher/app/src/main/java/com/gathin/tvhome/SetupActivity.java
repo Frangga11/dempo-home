@@ -700,7 +700,8 @@ public class SetupActivity extends Activity {
     private View choiceCard(int icon, String name, String summary, boolean lead, Runnable action) {
         LinearLayout card = new LinearLayout(this);
         card.setOrientation(LinearLayout.VERTICAL);
-        card.setPadding(dp(18), dp(18), dp(18), dp(18));
+        card.setPadding(dp(18), dp(18), dp(18), dp(20));
+        card.setMinimumHeight(dp(168));
         card.setBackground(lead ? card(0x2E4CA9C4, 0x804CA9C4) : card());
         card.setFocusable(true);
         card.setClickable(true);
@@ -715,7 +716,8 @@ public class SetupActivity extends Activity {
         s.setPadding(0, dp(5), 0, 0);
         s.setLineSpacing(0, 1.15f);
         card.addView(s);
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(220), dp(168));
+        // As tall as the tallest of the three, so the row stays even whatever the words.
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(220), ViewGroup.LayoutParams.MATCH_PARENT);
         if (choices.getChildCount() > 0) lp.setMarginStart(dp(14));
         choices.addView(card, lp);
         return card;
