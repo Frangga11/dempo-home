@@ -1204,6 +1204,9 @@ public final class ModernSettingsDialog {
                         activity.getString(R.string.app_language_title), activity.getString(R.string.app_language_summary),
                         () -> AppLanguage.LANG_EN.equals(AppLanguage.getLanguage(activity)) ? "English" : "Bahasa Indonesia",
                         activity::showLanguageDialog));
+                rightContent.addView(buildCardRow(activity, density, outfit, "general.setup",
+                        activity.getString(R.string.setup_settings_title), activity.getString(R.string.setup_settings_summary),
+                        null, activity::openSetupFromSettings));
                 boolean hasUpdate = AppUpdateManager.isUpdateAvailable(activity);
                 if (hasUpdate) AppUpdateManager.markSeen(activity);
                 rightContent.addView(buildCardRow(activity, density, outfit, "general.updates",
@@ -2065,6 +2068,8 @@ public final class ModernSettingsDialog {
         addSearchEntry(entries, "device.information", TAB_GENERAL,
                 activity.getString(R.string.device_specs_title), activity.getString(R.string.device_information_keywords));
 
+        addSearchEntry(entries, "general.setup", TAB_GENERAL,
+                activity.getString(R.string.setup_settings_title), activity.getString(R.string.setup_settings_summary));
         addSearchEntry(entries, "general.language", TAB_GENERAL,
                 activity.getString(R.string.app_language_title), activity.getString(R.string.app_language_summary));
         addSearchEntry(entries, "general.updates", TAB_GENERAL,

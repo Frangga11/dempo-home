@@ -193,6 +193,12 @@
             android:exported="false"
             android:excludeFromRecents="true"
             android:theme="@style/Theme.TvHome" />
+        <!-- The guided setup a new TV sees once (and Settings › General opens again) -->
+        <activity
+            android:name=".SetupActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:theme="@style/Theme.TvHome" />
         <!-- Home button for remotes that send KEYCODE_ALL_APPS (Xiaomi). Opt-in: HOME_KEY_SERVICE=1
              build-and-install.sh; see HomeKeyService. -->
         <service

@@ -2,4 +2,5 @@
 <resources>
     <!-- How far a popup reaches left of its usual edge, kept on its window (the wallpaper popup's collections). -->
     <item name="popup_left_shift" type="id" />
+    <item name="setup_end" type="id" />
 </resources>

@@ -293,6 +293,9 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
     private boolean wallpaperFullscreen = false;
     private View mainContent;
     private static final int REQUEST_STANDBY_PHOTOS = 6041;
+    private static final int REQUEST_SETUP = 6042;
+    /** The language when the guided setup opened: a change there remakes Home in the new one. */
+    private String languageAtSetup;
     private static final long DOUBLE_BACK_DELAY_MS = 350L;
     private Runnable singleBackRunnable = null;
     private boolean doubleBackPending = false;
@@ -1619,6 +1622,10 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == REQUEST_SETUP) {
+            onSetupClosed(resultCode);
+            return;
+        }
         if (requestCode != REQUEST_STANDBY_PHOTOS || resultCode != Activity.RESULT_OK || data == null) return;
 
         List<Uri> selected = new ArrayList<>();
@@ -1706,6 +1713,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
     @Override
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
+        // The guided setup asked for a Home press: it reached Dempo Home.
+        if (intent != null && intent.hasCategory(Intent.CATEGORY_HOME)) SetupActivity.homePressed(this);
         if (intent != null && intent.getBooleanExtra(EXTRA_OPEN_INPUTS, false)) {
             if (screensaverActive) dismissScreensaver();
             if (cardPrompt != null) cardPrompt.dismiss();
@@ -1803,6 +1812,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
         super.onResume();
         // Home is no way around the watch timer: when time is up, its screen comes back in front.
         WatchTimerReceiver.showIfTimeIsUp(this);
+        handler.postDelayed(this::openSetupIfDue, 600);
         activityResumed = true;
         // At most once a day, silent unless a new version appeared that has not been mentioned yet.
         AppUpdateManager.checkQuietlyIfDue(this);
@@ -6489,6 +6499,32 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
      * Settings → Umum → Cadangan & pulihkan: a QR to a page on the phone that saves this TV's settings as a file
      * and puts a saved file back. Behind the parent PIN once it is no longer the default.
      */
+    /** A new TV opens the guided setup once (SetupActivity.due); a Home press during its test lands here first. */
+    private void openSetupIfDue() {
+        if (!activityResumed || isFinishing() || isDestroyed() || SetupActivity.showing) return;
+        if (!SetupActivity.due(this)) return;
+        languageAtSetup = AppLanguage.getLanguage(this);
+        startActivityForResult(new Intent(this, SetupActivity.class), REQUEST_SETUP);
+    }
+
+    void openSetupFromSettings() {
+        languageAtSetup = AppLanguage.getLanguage(this);
+        startActivityForResult(new Intent(this, SetupActivity.class)
+                .putExtra(SetupActivity.EXTRA_FROM_SETTINGS, true), REQUEST_SETUP);
+    }
+
+    private void onSetupClosed(int resultCode) {
+        if (resultCode == SetupActivity.RESULT_RESTORE) handler.post(this::showSettingsBackupQrDialog);
+        String now = AppLanguage.getLanguage(this);
+        if (languageAtSetup != null && !now.equalsIgnoreCase(languageAtSetup)
+                && Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+            recreate();
+            return;
+        }
+        updatePrayerTimes();
+        updateWeatherAqi();
+    }
+
     void showSettingsBackupQrDialog() {
         if (isFinishing() || isDestroyed()) return;
         if (ChildModeManager.isDefaultPin(this)) {
