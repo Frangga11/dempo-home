@@ -290,6 +290,11 @@ public class SetupActivity extends Activity {
 
         choices = new LinearLayout(this);
         choices.setOrientation(LinearLayout.HORIZONTAL);
+        // Cards rise from below their place: nothing on the way clips them.
+        choices.setClipChildren(false);
+        choices.setClipToPadding(false);
+        column.setClipChildren(false);
+        welcomeView.setClipChildren(false);
         LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT);
         clp.topMargin = dp(30);
@@ -921,9 +926,9 @@ public class SetupActivity extends Activity {
         // 4. Optional: the music card.
         boolean listen = notificationsOn(this);
         if (listen) {
-            status(R.drawable.ic_play, getString(R.string.notification_access_title), getString(R.string.setup_optional_on), true);
+            status(R.drawable.ic_music, getString(R.string.notification_access_title), getString(R.string.setup_optional_on), true);
         } else {
-            row(R.drawable.ic_play, getString(R.string.notification_access_title), getString(R.string.setup_notification_summary),
+            row(R.drawable.ic_music, getString(R.string.notification_access_title), getString(R.string.setup_notification_summary),
                     End.OPTIONAL, () -> {
                         if (debug) {
                             runShell(ServiceSwitch.command(this, ServiceSwitch.Kind.NOTIFICATION, MediaNotificationListener.class));
@@ -994,7 +999,7 @@ public class SetupActivity extends Activity {
         status(R.drawable.ic_remote, getString(R.string.home_key_status_title),
                 getString(key ? R.string.setup_key_done : R.string.setup_later), key);
         boolean listen = notificationsOn(this);
-        status(R.drawable.ic_play, getString(R.string.notification_access_title),
+        status(R.drawable.ic_music, getString(R.string.notification_access_title),
                 getString(listen ? R.string.setup_optional_on : R.string.setup_later), listen ? End.DONE : End.OPTIONAL);
     }
 
