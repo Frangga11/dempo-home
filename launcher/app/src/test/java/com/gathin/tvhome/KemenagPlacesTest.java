@@ -97,6 +97,28 @@ public class KemenagPlacesTest {
     }
 
     @Test
+    public void aDesaNearABorderGetsItsOwnKabKotaFromItsAddress() {
+        java.util.List<KemenagPlaces.Point> two = java.util.Arrays.asList(
+                new KemenagPlaces.Point("KOTA PAGAR ALAM", "SUMATERA SELATAN", 7, -4.016, 103.255, 796),
+                new KemenagPlaces.Point("KAB. LAHAT", "SUMATERA SELATAN", 7, -3.786, 103.543, 120),
+                new KemenagPlaces.Point("KOTA BANDUNG", "JAWA BARAT", 7, -6.926, 107.608, 796),
+                new KemenagPlaces.Point("KAB. BANDUNG", "JAWA BARAT", 7, -7.025, 107.520, 700));
+        // A desa in Kab. Lahat that is closer to Pagar Alam's point: its address decides.
+        double lat = -3.98, lon = 103.31;
+        assertEquals("KOTA PAGAR ALAM", KemenagPlaces.nearest(two, lat, lon).name);
+        assertEquals("KAB. LAHAT", KemenagPlaces.forPlace(two, lat, lon,
+                "Desa Contoh, Kecamatan Jarai, Kabupaten Lahat, Sumatera Selatan").name);
+        assertEquals("KOTA PAGAR ALAM", KemenagPlaces.forPlace(two, lat, lon,
+                "Dempo Makmur, Pagar Alam Utara, Pagar Alam, Sumatera Selatan").name);
+        // A plain name that is both a kota and a kab takes the nearer.
+        assertEquals("KOTA BANDUNG", KemenagPlaces.forPlace(two, -6.92, 107.61, "Sukajadi, Bandung, Jawa Barat").name);
+        // No kab/kota in the address: the nearest point.
+        assertEquals("KAB. LAHAT", KemenagPlaces.forPlace(two, -3.79, 103.54, "Somewhere").name);
+        // A name far away is not taken.
+        assertEquals("KOTA PAGAR ALAM", KemenagPlaces.forPlace(two, -4.02, 103.25, "Bandung").name);
+    }
+
+    @Test
     public void namesReadNaturally() {
         assertEquals("Kota Pagar Alam", new KemenagPlaces.Point("KOTA PAGAR ALAM", "", 7, 0, 0, 0).title());
         assertEquals("Kab. Ogan Komering Ulu Selatan",

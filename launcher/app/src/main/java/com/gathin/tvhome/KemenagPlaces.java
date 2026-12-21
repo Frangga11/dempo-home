@@ -102,6 +102,54 @@ final class KemenagPlaces {
         return nearest(all(context), lat, lon);
     }
 
+    /**
+     * The kab/kota a place belongs to. A place typed down to its desa or kelurahan carries its address (desa,
+     * kecamatan, kab/kota, provinsi); the largest part that names a kab/kota in the table, near the place, decides,
+     * so a desa near a border still gets its own kab/kota's official times. Without such a name, the nearest point.
+     */
+    static Point forPlace(List<Point> list, double lat, double lon, String... names) {
+        for (String raw : names) {
+            if (raw == null) continue;
+            // Largest part first: the kab/kota comes before its kecamatan and desa, which may share a name with
+            // another kab/kota.
+            String[] parts = raw.split(",");
+            for (int i = parts.length - 1; i >= 0; i--) {
+                Point p = named(list, lat, lon, parts[i]);
+                if (p != null) return p;
+            }
+        }
+        return nearest(list, lat, lon);
+    }
+
+    /** The table's kab/kota called {@code part} ("Kabupaten Lahat", "Kota Pagar Alam", "Pagar Alam"), near the place. */
+    static Point named(List<Point> list, double lat, double lon, String part) {
+        String n = part.trim().toUpperCase(Locale.ROOT).replaceAll("\\s+", " ");
+        if (n.isEmpty()) return null;
+        String[] tries;
+        if (n.startsWith("KABUPATEN ")) tries = new String[]{"KAB. " + n.substring(10)};
+        else if (n.startsWith("KAB. ") || n.startsWith("KOTA ")) tries = new String[]{n};
+        else if (n.startsWith("KAB ")) tries = new String[]{"KAB. " + n.substring(4)};
+        else tries = new String[]{"KOTA " + n, "KAB. " + n};
+        // "Kota X" and "Kab. X" both exist for some names: a plain name takes whichever is nearer.
+        Point best = null;
+        double bestKm = MAX_KM;
+        for (String want : tries) {
+            for (Point p : list) {
+                if (!p.name.equals(want)) continue;
+                double km = km(lat, lon, p.lat, p.lon);
+                if (km <= bestKm) {
+                    bestKm = km;
+                    best = p;
+                }
+            }
+        }
+        return best;
+    }
+
+    static Point forPlace(Context context, double lat, double lon, String... names) {
+        return forPlace(all(context), lat, lon, names);
+    }
+
     static double km(double lat1, double lon1, double lat2, double lon2) {
         double p1 = Math.toRadians(lat1), p2 = Math.toRadians(lat2);
         double dp = p2 - p1, dl = Math.toRadians(lon2 - lon1);

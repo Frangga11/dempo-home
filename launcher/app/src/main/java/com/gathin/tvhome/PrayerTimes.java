@@ -109,10 +109,17 @@ final class PrayerTimes {
         return new double[]{latitude, longitude};
     }
 
-    /** The Kemenag kab/kota point for the TV's place, or null outside Indonesia. */
+    /**
+     * The Kemenag kab/kota point for the TV's place, or null outside Indonesia: the kab/kota named in the place's
+     * address (a desa or kelurahan typed on the Location screen carries it), else the nearest one.
+     */
     static KemenagPlaces.Point point(Context context) {
         double[] at = place(context);
-        return KemenagPlaces.nearest(context, at[0], at[1]);
+        Location.Zone chosen = Location.chosen(context);
+        // The towns on the list stand at their city's centre, so the nearest point is their own kab/kota.
+        return chosen != null && Location.CUSTOM.equals(chosen.code)
+                ? KemenagPlaces.forPlace(context, at[0], at[1], chosen.districts)
+                : KemenagPlaces.nearest(context, at[0], at[1]);
     }
 
     private static TimeZone getPrayerTimeZone(Context context) {
@@ -384,7 +391,7 @@ final class PrayerTimes {
      */
     private static long[] calculate(Context context, Calendar cal) {
         double[] at = place(context);
-        KemenagPlaces.Point point = KemenagPlaces.nearest(context, at[0], at[1]);
+        KemenagPlaces.Point point = point(context);
         TimeZone tz = getPrayerTimeZone(context);
         Calendar date = (Calendar) cal.clone();
         date.setTimeZone(tz);
