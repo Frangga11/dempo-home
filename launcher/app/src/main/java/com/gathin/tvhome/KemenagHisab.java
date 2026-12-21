@@ -28,7 +28,16 @@ final class KemenagHisab {
      * @param altitudeMetres the place's height above sea level, 0 when unknown
      */
     static int[] minutes(int year, int month, int day, double lat, double lon, double zoneHours, double altitudeMetres) {
-        double[] raw = rawMinutes(year, month, day, lat, lon, zoneHours, altitudeMetres);
+        return minutes(year, month, day, lat, lon, zoneHours, altitudeMetres, 0);
+    }
+
+    /**
+     * As above, for a place whose Kemenag schedule has a longer dawn and dusk: Subuh and Isya are worked out
+     * {@code twilightDegrees} further below the horizon (a few highland kab/kota in Papua; 0 everywhere else).
+     */
+    static int[] minutes(int year, int month, int day, double lat, double lon, double zoneHours, double altitudeMetres,
+                         double twilightDegrees) {
+        double[] raw = rawMinutes(year, month, day, lat, lon, zoneHours, altitudeMetres, twilightDegrees);
         int[] result = new int[6];
         for (int i = 0; i < 6; i++) {
             int m = (int) Math.floor(raw[i] + 1e-9);
@@ -40,6 +49,11 @@ final class KemenagHisab {
     /** As {@link #minutes}, before the cut to the whole minute (ihtiyat included): for fitting and tests. */
     static double[] rawMinutes(int year, int month, int day, double lat, double lon, double zoneHours,
                                double altitudeMetres) {
+        return rawMinutes(year, month, day, lat, lon, zoneHours, altitudeMetres, 0);
+    }
+
+    static double[] rawMinutes(int year, int month, int day, double lat, double lon, double zoneHours,
+                               double altitudeMetres, double twilightDegrees) {
         double noon = 12.0;
         for (int i = 0; i < 2; i++) noon = 12 + zoneHours - lon / 15 - equationOfTime(julian(year, month, day, noon - zoneHours)) / 60;
         double declinationAtNoon = declination(julian(year, month, day, noon - zoneHours));
@@ -47,12 +61,12 @@ final class KemenagHisab {
         double asrAltitude = Math.toDegrees(Math.atan(1.0 / (1.0 + Math.tan(Math.toRadians(Math.abs(lat - declinationAtNoon))))));
 
         double[] hours = new double[6];
-        hours[SUBUH] = event(year, month, day, lat, lon, zoneHours, noon, -20.0, -1);
+        hours[SUBUH] = event(year, month, day, lat, lon, zoneHours, noon, -20.0 - twilightDegrees, -1);
         hours[TERBIT] = event(year, month, day, lat, lon, zoneHours, noon, horizon, -1);
         hours[DZUHUR] = noon;
         hours[ASHAR] = event(year, month, day, lat, lon, zoneHours, noon, asrAltitude, 1);
         hours[MAGHRIB] = event(year, month, day, lat, lon, zoneHours, noon, horizon, 1);
-        hours[ISYA] = event(year, month, day, lat, lon, zoneHours, noon, -18.0, 1);
+        hours[ISYA] = event(year, month, day, lat, lon, zoneHours, noon, -18.0 - twilightDegrees, 1);
 
         double[] raw = new double[6];
         for (int i = 0; i < 6; i++) raw[i] = hours[i] * 60.0 + ADD[i];

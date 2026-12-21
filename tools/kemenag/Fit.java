@@ -39,24 +39,33 @@ public final class Fit {
         int failed = 0;
         try (PrintWriter table = new PrintWriter(Files.newBufferedWriter(Paths.get(args[1]), StandardCharsets.UTF_8));
              PrintWriter report = new PrintWriter(Files.newBufferedWriter(Paths.get(args[2]), StandardCharsets.UTF_8))) {
-            table.println("# Kab/kota\tprovinsi\tzona (jam dari UTC)\tlintang\tbujur\tketinggian (m)");
+            table.println("# Kab/kota\tprovinsi\tzona (jam dari UTC)\tlintang\tbujur\tketinggian (m)\t[senja (derajat), bila ada]");
             table.println("# The point Kemenag RI calculates each schedule for, worked out from its own times (tools/kemenag).");
-            report.println("kabkota\tprov\tzone\tlat\tlon\talt\texact\ttotal\tmaxErr\tearly\t"
+            report.println("kabkota\tprov\tzone\tlat\tlon\talt\ttwilight\texact\ttotal\tmaxErr\tearly\t"
                     + String.join("\t", NAMES));
             for (Place p : places) {
                 double[] fit = fit(p);
-                int[] s = score(p, fit[0], fit[1], fit[2], true);
+                int[] s = score(p, fit);
+                if (s[2] > 1) {
+                    System.out.printf(Locale.ROOT, "%-40s plain point misses by %d: trying a longer dawn and dusk%n",
+                            p.name, s[2]);
+                    fit = fitTwilight(p, fit);
+                    s = score(p, fit);
+                }
                 // s: exact, total, maxErr, early, then exact per time
                 boolean ok = s[2] <= 1;
                 if (!ok) failed++;
                 StringBuilder per = new StringBuilder();
                 for (int k = 0; k < 6; k++) per.append('\t').append(s[4 + k]);
-                report.printf(Locale.ROOT, "%s\t%s\t%.0f\t%.4f\t%.4f\t%.0f\t%d\t%d\t%d\t%d%s%n", p.name, p.prov, p.zone,
-                        fit[0], fit[1], fit[2], s[0], s[1], s[2], s[3], per);
-                if (ok) table.printf(Locale.ROOT, "%s\t%s\t%.0f\t%.4f\t%.4f\t%.0f%n", p.name, p.prov, p.zone,
-                        fit[0], fit[1], fit[2]);
-                System.out.printf(Locale.ROOT, "%-40s %s lat %.4f lon %.4f alt %4.0f exact %d/%d max %d%n",
-                        p.name, ok ? "OK  " : "FAIL", fit[0], fit[1], fit[2], s[0], s[1], s[2]);
+                report.printf(Locale.ROOT, "%s\t%s\t%.0f\t%.4f\t%.4f\t%.0f\t%.2f\t%d\t%d\t%d\t%d%s%n", p.name, p.prov,
+                        p.zone, fit[0], fit[1], fit[2], fit[3], s[0], s[1], s[2], s[3], per);
+                if (ok) {
+                    table.printf(Locale.ROOT, "%s\t%s\t%.0f\t%.4f\t%.4f\t%.0f", p.name, p.prov, p.zone, fit[0], fit[1], fit[2]);
+                    if (fit[3] > 0) table.printf(Locale.ROOT, "\t%.2f", fit[3]);
+                    table.println();
+                }
+                System.out.printf(Locale.ROOT, "%-40s %s lat %.4f lon %.4f alt %4.0f twilight %.2f exact %d/%d max %d%n",
+                        p.name, ok ? "OK  " : "FAIL", fit[0], fit[1], fit[2], fit[3], s[0], s[1], s[2]);
                 if (!ok) explain(p, fit);
             }
         }
@@ -103,9 +112,13 @@ public final class Fit {
 
     /** How far the unrounded times sit outside the minute Kemenag printed, summed over the chosen times. */
     static double cost(Place p, double lat, double lon, double alt, int[] which, int stride) {
+        return cost(p, lat, lon, alt, 0, which, stride);
+    }
+
+    static double cost(Place p, double lat, double lon, double alt, double tw, int[] which, int stride) {
         double c = 0;
         for (int i = 0; i < p.y.length; i += stride) {
-            double[] raw = KemenagHisab.rawMinutes(p.y[i], p.m[i], p.d[i], lat, lon, p.zone, alt);
+            double[] raw = KemenagHisab.rawMinutes(p.y[i], p.m[i], p.d[i], lat, lon, p.zone, alt, tw);
             for (int k : which) {
                 double lo = p.official[i][k], v = raw[k];
                 if (v < lo) c += lo - v;
@@ -158,7 +171,33 @@ public final class Fit {
         double alt = best(x -> cost(p, latF, lonF, x, HORIZON, stride), 0, 3500, 25);
         double altA = alt;
         alt = best(x -> cost(p, latF, lonF, x, HORIZON, 1), Math.max(0, altA - 50), altA + 50, 1);
-        return new double[]{lat, lon, Math.round(alt)};
+        return new double[]{lat, lon, Math.round(alt), 0};
+    }
+
+    /**
+     * For a kab/kota the plain point cannot match: a longer dawn and dusk, {@code tw} degrees further down for
+     * Subuh and Isya, fitted together with the latitude (both change only those two and Ashar).
+     */
+    static double[] fitTwilight(Place p, double[] plain) {
+        double[] best = plain;
+        int[] bestScore = score(p, plain);
+        for (double tw = 0.05; tw <= 4.0 + 1e-9; tw += 0.05) {
+            final double t = tw;
+            double lat = best(x -> cost(p, x, plain[1], plain[2], t, DARK, 3), plain[0] - 1.0, plain[0] + 1.0, 0.01);
+            final double latA = lat;
+            lat = best(x -> cost(p, x, plain[1], plain[2], t, DARK, 1), latA - 0.02, latA + 0.02, 0.0005);
+            double[] c = {lat, plain[1], plain[2], Math.round(tw * 100) / 100.0};
+            int[] sc = score(p, c);
+            if (sc[2] < bestScore[2] || (sc[2] == bestScore[2] && sc[0] > bestScore[0])) {
+                best = c;
+                bestScore = sc;
+            }
+        }
+        return best;
+    }
+
+    static int[] score(Place p, double[] f) {
+        return score(p, f[0], f[1], f[2], f[3]);
     }
 
     /** Where a failing kab/kota misses: per time, the smallest and largest error, and the worst days. */
@@ -166,7 +205,7 @@ public final class Fit {
         int[] lo = new int[6], hi = new int[6], worst = new int[6];
         String[] when = new String[6];
         for (int i = 0; i < p.y.length; i++) {
-            int[] t = KemenagHisab.minutes(p.y[i], p.m[i], p.d[i], fit[0], fit[1], p.zone, fit[2]);
+            int[] t = KemenagHisab.minutes(p.y[i], p.m[i], p.d[i], fit[0], fit[1], p.zone, fit[2], fit[3]);
             for (int k = 0; k < 6; k++) {
                 int e = t[k] - p.official[i][k];
                 lo[k] = Math.min(lo[k], e);
@@ -186,10 +225,10 @@ public final class Fit {
     }
 
     /** exact, total, max |error|, prayer times early, then exact per time. */
-    static int[] score(Place p, double lat, double lon, double alt, boolean all) {
+    static int[] score(Place p, double lat, double lon, double alt, double tw) {
         int[] s = new int[10];
         for (int i = 0; i < p.y.length; i++) {
-            int[] t = KemenagHisab.minutes(p.y[i], p.m[i], p.d[i], lat, lon, p.zone, alt);
+            int[] t = KemenagHisab.minutes(p.y[i], p.m[i], p.d[i], lat, lon, p.zone, alt, tw);
             for (int k = 0; k < 6; k++) {
                 int e = t[k] - p.official[i][k];
                 s[1]++;
