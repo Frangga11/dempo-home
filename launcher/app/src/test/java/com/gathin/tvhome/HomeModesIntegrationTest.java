@@ -71,6 +71,7 @@ public class HomeModesIntegrationTest {
         }
         ShadowChoreographer.setPaused(true);
         ShadowChoreographer.setFrameDelay(Duration.ofMillis(16));
+        android.util.Log.i("ZoomProbe", "before Home: iconZoom=" + AppAdapter.iconZoom);
         controller = Robolectric.buildActivity(FocusReportingHome.class).setup();
         home = controller.get();
         frames(4); // The window attaches on its first frame.
@@ -835,7 +836,9 @@ public class HomeModesIntegrationTest {
         assertTrue(at, this.<Glider>field("glider").copyVisualBounds(shape));
         View card = focusedCard();
         assertNotNull(at, card);
-        assertEquals(at + " cursor x", centerX(card), (shape[0] + shape[2]) / 2f, 3f);
+        assertEquals(at + " cursor x [zoom " + AppAdapter.iconZoom + " pref " + home.isIconAnimationsEnabled()
+                + " scale " + card.getScaleX() + " glider w " + (shape[2] - shape[0]) + " card w " + card.getWidth() + "]",
+                centerX(card), (shape[0] + shape[2]) / 2f, 3f);
         assertEquals(at + " cursor y", centerY(card), (shape[1] + shape[3]) / 2f, 3f);
     }
 

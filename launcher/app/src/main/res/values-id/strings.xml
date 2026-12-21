@@ -357,9 +357,9 @@
     <string name="device_service_enabled">Aktif</string>
     <string name="device_service_disabled">Nonaktif</string>
     <string name="screensaver_settings_title">Screensaver Android</string>
-    <string name="screensaver_settings_summary">Tekan OK: halaman screensaver Android terbuka langsung. Pilih screensaver, termasuk milik Dempo Home.</string>
+    <string name="screensaver_settings_summary">Membuka langsung halaman screensaver Android.</string>
     <string name="display_timeout_title">Waktu layar mati</string>
-    <string name="display_timeout_summary">Tekan OK: halaman Android untuk waktu layar mati atau tidur terbuka langsung.</string>
+    <string name="display_timeout_summary">Membuka langsung halaman waktu layar mati Android.</string>
     <string name="home_status_unknown">Belum dapat dipastikan</string>
     <string name="home_picker_unavailable">Pengaturan pemilih Home tidak tersedia pada firmware ini.</string>
     <string name="device_accessibility_section">Remote dan izin</string>
