@@ -34,6 +34,7 @@ class LocationBroadcastManifestSecurityTest(unittest.TestCase):
             {
                 "com.gathin.tvhome.SET_LOCATION",
                 "com.gathin.tvhome.SET_WEATHER",
+                "com.gathin.tvhome.RAMADAN_PREVIEW",
             },
             actions,
             "authorization must not silently remove supported actions",

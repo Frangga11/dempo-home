@@ -655,13 +655,43 @@
                 android:singleLine="true"
                 android:ellipsize="end" />
 
+            <!-- Ramadan: imsak and iftar countdown, only during Ramadan; the same capsule as the two above. -->
+            <com.gathin.tvhome.SplitPillTextView
+                android:id="@+id/ramadanPill"
+                android:layout_width="wrap_content"
+                android:layout_height="30dp"
+                android:layout_below="@id/weatherAirQuality"
+                android:layout_alignParentStart="true"
+                android:layout_marginTop="4dp"
+                android:visibility="gone"
+                android:focusable="true"
+                android:clickable="true"
+                android:contentDescription="@string/ramadan_pill_description"
+                android:background="@drawable/header_glass_pill_bg"
+                android:paddingStart="12dp"
+                android:paddingEnd="12dp"
+                android:gravity="center_vertical"
+                android:paddingTop="0dp"
+                android:paddingBottom="0dp"
+                android:includeFontPadding="false"
+                android:textColor="#FFFFFFFF"
+                android:textSize="14sp"
+                android:fontFamily="@font/inter"
+                android:fontVariationSettings="'wght' 600"
+                android:shadowColor="#99000000"
+                android:shadowDx="0"
+                android:shadowDy="1"
+                android:shadowRadius="3"
+                android:singleLine="true"
+                android:ellipsize="end" />
+
             <!-- Now Playing Widget Card -->
             <LinearLayout
                 android:id="@+id/nowPlayingCard"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:minHeight="64dp"
-                android:layout_below="@id/weatherAirQuality"
+                android:layout_below="@id/ramadanPill"
                 android:layout_alignParentStart="true"
                 android:layout_marginTop="12dp"
                 android:focusable="false"

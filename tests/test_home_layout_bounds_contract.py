@@ -378,7 +378,8 @@ class HomeLayoutBoundsContractTest(unittest.TestCase):
         end = MAIN.index("private void updatePrayerTimes()", start)
         sizing = MAIN[start:end]
         self.assertIn("int locationWidth = Math.round(width * 0.30f);", sizing)
-        self.assertEqual(sizing.count("params.width = locationWidth;"), 2)
+        # Location, Weather/AQI and the Ramadan capsule under them share one width.
+        self.assertEqual(sizing.count("params.width = locationWidth;"), 3)
         self.assertNotIn("0.44f", sizing)
 
         root = ET.parse(LAYOUT).getroot()
@@ -399,6 +400,12 @@ class HomeLayoutBoundsContractTest(unittest.TestCase):
         self.assertEqual(weather.get(ANDROID + "paddingTop"), "0dp")
         self.assertEqual(weather.get(ANDROID + "paddingBottom"), "0dp")
         self.assertEqual(weather.get(ANDROID + "gravity"), "center_vertical")
+        ramadan = by_id["@+id/ramadanPill"]
+        for attribute in ("layout_height", "paddingStart", "paddingEnd", "paddingTop", "paddingBottom",
+                          "gravity", "background", "textSize", "layout_marginTop", "layout_alignParentStart"):
+            self.assertEqual(ramadan.get(ANDROID + attribute), weather.get(ANDROID + attribute), attribute)
+        self.assertEqual(ramadan.get(ANDROID + "layout_below"), "@id/weatherAirQuality")
+        self.assertEqual(by_id["@+id/nowPlayingCard"].get(ANDROID + "layout_below"), "@id/ramadanPill")
         self.assertEqual(location.get(ANDROID + "gravity"), "center_vertical")
         self.assertEqual(weather.get(ANDROID + "singleLine"), "true")
         self.assertEqual(weather.get(ANDROID + "ellipsize"), "end")

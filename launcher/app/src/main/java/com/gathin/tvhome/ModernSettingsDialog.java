@@ -879,6 +879,9 @@ public final class ModernSettingsDialog {
                             activity.showAyah(WeeklyAyah.last(activity));
                             if (isChecked) activity.updateAyah();
                         }));
+                rightContent.addView(buildSwitchRow(activity, density, outfit, "prayer.ramadan",
+                        activity.getString(R.string.ramadan_switch_title), activity.getString(R.string.ramadan_switch_summary),
+                        activity.isRamadanModeEnabled(), activity::setRamadanModeEnabled));
                 rightContent.addView(buildCardRow(activity, density, outfit, "prayer.azan",
                         activity.getString(R.string.azan_settings_row_title),
                         activity.getString(R.string.azan_settings_row_summary), null,
@@ -1194,6 +1197,15 @@ public final class ModernSettingsDialog {
                                 }
                             });
                         }));
+
+                // The Hijri date follows the sidang isbat: a day either way, for the prayer heading and Ramadan.
+                rightContent.addView(buildCardRow(activity, density, outfit, "prayer.hijri-offset",
+                        activity.getString(R.string.hijri_offset_title),
+                        activity.getString(R.string.hijri_offset_summary), () -> {
+                            int offset = RamadanMode.hijriOffset(activity);
+                            return activity.getString(R.string.hijri_offset_value, (offset > 0 ? "+" : "") + offset);
+                        },
+                        activity::showHijriOffsetDialog));
 
                 addSectionHeader(rightContent, outfit, activity.getString(R.string.settings_section_app));
                 rightContent.addView(buildCardRow(activity, density, outfit, "general.language",
@@ -2018,6 +2030,10 @@ public final class ModernSettingsDialog {
                 activity.getString(R.string.prayer_panel_title), activity.getString(R.string.prayer_panel_summary));
         addSearchEntry(entries, "prayer.daily-ayah", TAB_HOME_SCREEN,
                 activity.getString(R.string.daily_ayah_switch_title), activity.getString(R.string.daily_ayah_switch_summary));
+        addSearchEntry(entries, "prayer.ramadan", TAB_HOME_SCREEN,
+                activity.getString(R.string.ramadan_switch_title), activity.getString(R.string.ramadan_switch_summary));
+        addSearchEntry(entries, "prayer.hijri-offset", TAB_GENERAL,
+                activity.getString(R.string.hijri_offset_title), activity.getString(R.string.hijri_offset_summary));
 
         addSearchEntry(entries, "standby.enabled", TAB_STANDBY, STANDBY_GENERAL,
                 activity.getString(R.string.standby_enable_title), activity.getString(R.string.standby_enable_summary));

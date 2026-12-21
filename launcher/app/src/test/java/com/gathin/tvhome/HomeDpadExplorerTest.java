@@ -75,8 +75,21 @@ public class HomeDpadExplorerTest {
         explore(DockPreferences.Orientation.HORIZONTAL, 6);
     }
 
+    /** During Ramadan a capsule joins the header under Weather/AQI: still one place per press, nothing doubled. */
+    @Test public void horizontalDockDuringRamadan() throws Exception {
+        ramadanPreview = true;
+        explore(DockPreferences.Orientation.HORIZONTAL, 4);
+    }
+
+    @Test public void verticalDockDuringRamadan() throws Exception {
+        ramadanPreview = true;
+        explore(DockPreferences.Orientation.VERTICAL, 4);
+    }
+
+    private boolean ramadanPreview;
+
     private void explore(DockPreferences.Orientation orientation, int capacity) throws Exception {
-        String mode = orientation + "/" + capacity;
+        String mode = orientation + "/" + capacity + (ramadanPreview ? "/ramadan" : "");
         List<String> problems = new ArrayList<>();
         Map<String, List<Integer>> pathTo = new LinkedHashMap<>();
         Map<String, String> edges = new LinkedHashMap<>();
@@ -129,6 +142,9 @@ public class HomeDpadExplorerTest {
             }
         }
 
+        if (ramadanPreview && !pathTo.containsKey("ramadanPill")) {
+            problems.add(mode + " the Ramadan capsule was never reached (shown=" + everShown.contains("ramadanPill") + ")");
+        }
         Set<String> unreachable = new LinkedHashSet<>(everShown);
         unreachable.removeAll(pathTo.keySet());
         for (String u : unreachable) problems.add(mode + " shown and focusable but never reached by the remote: " + u);
@@ -160,6 +176,7 @@ public class HomeDpadExplorerTest {
             Shadows.shadowOf(context.getPackageManager()).addIntentFilterForActivity(app, filter);
         }
         DockPreferences.save(context, orientation, capacity);
+        RamadanMode.setPreview(context, ramadanPreview, System.currentTimeMillis());
         ShadowChoreographer.setPaused(true);
         ShadowChoreographer.setFrameDelay(Duration.ofMillis(16));
         controller = Robolectric.buildActivity(HomeModesIntegrationTest.FocusReportingHome.class).setup();

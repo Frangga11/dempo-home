@@ -143,6 +143,7 @@
             <intent-filter>
                 <action android:name="com.gathin.tvhome.SET_LOCATION" />
                 <action android:name="com.gathin.tvhome.SET_WEATHER" />
+                <action android:name="com.gathin.tvhome.RAMADAN_PREVIEW" />
             </intent-filter>
         </receiver>
 

@@ -75,6 +75,8 @@ final class SettingsRows {
         ICONS.put("prayer.azan", R.drawable.ic_sound);
         ICONS.put("prayer.panel", R.drawable.ic_mosque);
         ICONS.put("prayer.daily-ayah", R.drawable.ic_book);
+        ICONS.put("prayer.ramadan", R.drawable.wx_moon);
+        ICONS.put("prayer.hijri-offset", R.drawable.ic_wx_calendar);
         ICONS.put("standby.enabled", R.drawable.ic_standby_clock);
         ICONS.put("standby.preview", R.drawable.ic_play);
         ICONS.put("standby.use-photos", R.drawable.ic_wallpaper);

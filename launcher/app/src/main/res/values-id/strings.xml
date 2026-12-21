@@ -1105,4 +1105,30 @@ adb shell pm disable-user --user 0 %1$s</string>
     <string name="backup_error_not_backup">Ini bukan berkas cadangan Dempo Home.</string>
     <string name="backup_error_restore">Pengaturan tidak bisa disimpan di TV.</string>
     <string name="backup_error_connection">Koneksi ke TV terputus. Pastikan HP di Wi-Fi yang sama.</string>
+    <!-- Ramadan mode -->
+    <string name="ramadan_pill_imsak">Imsak %1$s</string>
+    <string name="ramadan_pill_berbuka">Berbuka %1$s</string>
+    <string name="ramadan_pill_selamat">Selamat berbuka</string>
+    <string name="ramadan_pill_description">Mode Ramadan. Tekan OK untuk kartu lengkap.</string>
+    <string name="ramadan_card_title">Ramadhan %1$dH · Hari ke-%2$d</string>
+    <string name="ramadan_card_preview">Pratinjau: hari ini sebenarnya bukan Ramadan.</string>
+    <string name="ramadan_card_until_imsak">Imsak dalam</string>
+    <string name="ramadan_card_until_berbuka">Berbuka dalam</string>
+    <string name="ramadan_card_berbuka">Selamat berbuka puasa</string>
+    <string name="ramadan_card_imsak">Imsak</string>
+    <string name="ramadan_card_next_imsak">Imsak besok %1$s</string>
+    <string name="ramadan_card_hijri_section">Tanggal Hijriah</string>
+    <string name="ramadan_card_offset">Koreksi %1$s hari</string>
+    <string name="ramadan_card_minus">−1 hari</string>
+    <string name="ramadan_card_plus">+1 hari</string>
+    <string name="ramadan_card_outside">Dengan koreksi ini, hari ini bukan hari puasa Ramadan. Kapsul di Beranda disembunyikan.</string>
+    <string name="ramadan_card_settings">Pengaturan Mode Ramadan</string>
+    <string name="ramadan_switch_title">Mode Ramadan</string>
+    <string name="ramadan_switch_summary">Kapsul hitung mundur imsak dan berbuka, hanya selama Ramadan.</string>
+    <string name="hijri_offset_title">Koreksi tanggal Hijriah</string>
+    <string name="hijri_offset_summary">Samakan dengan hasil sidang isbat.</string>
+    <string name="hijri_offset_value">%1$s hari</string>
+    <string name="ramadan_preview_status">Pratinjau Mode Ramadan: %1$s</string>
+    <string name="ramadan_preview_on">nyala 24 jam</string>
+    <string name="ramadan_preview_off">mati</string>
 </resources>
