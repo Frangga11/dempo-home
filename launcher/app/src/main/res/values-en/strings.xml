@@ -1071,7 +1071,7 @@ adb shell pm disable-user --user 0 %1$s</string>
     <string name="weather_ticker_body">high %1$s / low %2$s · rain chance %3$s</string>
     <string name="weather_ticker_sun">Sunrise %1$s · sunset %2$s</string>
     <string name="prayer_source_title">Prayer times source</string>
-    <string name="prayer_source_summary">Worked out on the TV by the Kemenag RI method, no internet needed.</string>
+    <string name="prayer_source_summary">Kemenag RI method, worked out on the TV.</string>
     <string name="prayer_source_hisab">Kemenag RI method</string>
     <string name="prayer_source_detail">Fajr 20°, Isha 18°, with Kemenag\'s safety margin and rounding. For Kota Pagar Alam it is tested against Kemenag\'s official schedule: at most 1 minute apart.</string>
     <string name="update_default_changelog">Fixes and stability improvements.</string>
