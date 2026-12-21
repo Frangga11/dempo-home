@@ -203,12 +203,11 @@ keras, penyimpanan, jaringan, dan lama TV menyala, dibaca langsung dari TV saat 
 
 ## 8. Salat, azan, dan ayat harian
 
-- **Jadwal salat**: lima waktu ditambah terbit. Untuk Kota Pagar Alam, jadwal diambil dari jadwal resmi
-  **Kemenag RI**, per tahun; untuk daerah lain, jadwal dihitung di TV dari koordinat lokasinya.
-- **Sumber jadwal salat** (tab Umum): menunjukkan jadwal yang sedang dipakai, **Kemenag RI** dengan tahunnya,
-  atau **Dihitung di TV**. Di awal tahun, jadwal Kemenag tahun baru biasanya belum terbit; selama itu TV memakai
-  perhitungannya sendiri (sudut Subuh 20° dan Isya 18° seperti Kemenag), yang bisa berbeda beberapa menit. TV
-  memeriksa lagi sendiri, paling cepat setiap 6 jam; tekan baris ini untuk memeriksa saat itu juga.
+- **Jadwal salat**: lima waktu ditambah terbit, dihitung di TV dengan metode **Kemenag RI** (Subuh 20°, Isya
+  18°, ihtiyat dan pembulatan Kemenag) dari koordinat lokasi TV, tanpa internet. Untuk Kota Pagar Alam hasilnya
+  sudah dicocokkan dengan jadwal resmi Kemenag 2026 setiap hari: selisih paling banyak 1 menit. Untuk daerah
+  lain dipakai cara yang sama; ketinggian tempat ikut dihitung bila diketahui.
+- **Sumber jadwal salat** (tab Umum): menunjukkan **Hisab Kemenag RI**; tekan untuk penjelasan singkatnya.
 - **Azan dan pengingat** (tab Layar Utama → Azan dan pengingat): kartu azan muncul di atas aplikasi apa pun dan
   ditutup dengan OK atau Kembali. Pilih suaranya: Masjidil Haram (Makkah), Masjid Nabawi (Madinah), nada
   pendek, atau tanpa suara. Setiap waktu salat bisa dinyalakan atau dimatikan sendiri,

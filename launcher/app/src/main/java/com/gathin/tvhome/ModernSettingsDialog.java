@@ -1183,20 +1183,12 @@ public final class ModernSettingsDialog {
                             return place == null || place.town == null ? "" : place.town;
                         },
                         () -> activity.startActivity(new Intent(activity, LocationActivity.class))));
-                // Which schedule is on screen: Kemenag's own, or the TV's calculation when Kemenag's year is not out.
+                // Where the times come from: the Kemenag method worked out on the TV, the one source.
                 rightContent.addView(buildCardRow(activity, density, outfit, "prayer.source",
                         activity.getString(R.string.prayer_source_title),
                         activity.getString(R.string.prayer_source_summary),
                         () -> PrayerTimes.sourceLabel(activity),
-                        () -> {
-                            TvFeedback.show(activity, R.string.prayer_source_checking, Toast.LENGTH_SHORT);
-                            PrayerTimes.sync(activity, () -> {
-                                if (PrayerTimes.isUsingOfficialKemenagSchedule(activity)) {
-                                    TvFeedback.show(activity, activity.getString(R.string.prayer_source_loaded,
-                                            PrayerTimes.calendar(activity).get(java.util.Calendar.YEAR)), Toast.LENGTH_SHORT);
-                                }
-                            });
-                        }));
+                        () -> TvFeedback.show(activity, R.string.prayer_source_detail, Toast.LENGTH_LONG)));
 
                 // The Hijri date follows the sidang isbat: a day either way, for the prayer heading and Ramadan.
                 rightContent.addView(buildCardRow(activity, density, outfit, "prayer.hijri-offset",

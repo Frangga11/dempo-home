@@ -187,7 +187,7 @@
             android:launchMode="singleTask"
             android:theme="@style/Theme.TvHome.AzanCard" />
 
-        <!-- Where the TV is: prayer zone (Kemenag schedule for Pagar Alam, calculated elsewhere) and Open-Meteo place for weather -->
+        <!-- Where the TV is: prayer zone (Kemenag method, worked out on the TV) and Open-Meteo place for weather -->
         <activity
             android:name=".LocationActivity"
             android:exported="false"

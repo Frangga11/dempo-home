@@ -204,13 +204,12 @@ hardware, storage, network and uptime, read from the TV when opened.
 
 ## 8. Prayer times, azan and the daily verse
 
-- **Prayer times**: the five prayers plus sunrise. For Kota Pagar Alam they come from the official **Kemenag RI**
-  (Indonesian Ministry of Religious Affairs) schedule, a year at a time; elsewhere they are calculated on the TV
-  from the location.
-- **Sumber jadwal salat** (Prayer times source, General tab): shows which schedule is in use, **Kemenag RI** with
-  its year, or **Calculated on the TV**. Early in a year Kemenag's new schedule is often not out yet; until it is,
-  the TV uses its own calculation (Fajr 20° and Isha 18°, as Kemenag does), which can differ by a few minutes.
-  The TV checks again by itself, at most every 6 hours; press the row to check right away.
+- **Prayer times**: the five prayers plus sunrise, worked out on the TV by the **Kemenag RI** method (Indonesian
+  Ministry of Religious Affairs: Fajr 20°, Isha 18°, Kemenag's safety margin and rounding) from the TV's location,
+  with no internet needed. For Kota Pagar Alam they are checked against Kemenag's official 2026 schedule for every
+  day: at most 1 minute apart. Other places use the same method; the place's altitude counts when it is known.
+- **Sumber jadwal salat** (Prayer times source, General tab): shows **Kemenag RI method**; press it for a short
+  explanation.
 - **Azan and reminders** (Home screen tab → Azan dan pengingat): the azan card shows over any app and closes
   with OK or Back. Pick its sound: Masjidil Haram (Makkah), Masjid Nabawi (Madinah), a short tone,
   or silent. Each prayer can be switched on or off on its own, and **Coba pengingat** (Try the

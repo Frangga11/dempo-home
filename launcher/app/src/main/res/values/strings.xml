@@ -1069,11 +1069,9 @@ adb shell pm disable-user --user 0 %1$s</string>
     <string name="weather_ticker_body">tertinggi %1$s / terendah %2$s · peluang hujan %3$s</string>
     <string name="weather_ticker_sun">Terbit %1$s · terbenam %2$s</string>
     <string name="prayer_source_title">Sumber jadwal salat</string>
-    <string name="prayer_source_summary">Kemenag RI, atau dihitung di TV bila belum terbit.</string>
-    <string name="prayer_source_kemenag">Kemenag RI %1$d</string>
-    <string name="prayer_source_calculated">Dihitung di TV</string>
-    <string name="prayer_source_checking">Memeriksa jadwal Kemenag…</string>
-    <string name="prayer_source_loaded">Jadwal Kemenag RI %1$d dimuat.</string>
+    <string name="prayer_source_summary">Dihitung di TV dengan metode Kemenag RI, tanpa internet.</string>
+    <string name="prayer_source_hisab">Hisab Kemenag RI</string>
+    <string name="prayer_source_detail">Subuh 20°, Isya 18°, ihtiyat dan pembulatan Kemenag. Untuk Kota Pagar Alam diuji sama dengan jadwal resmi Kemenag, selisih paling banyak 1 menit.</string>
     <string name="update_default_changelog">Perbaikan dan peningkatan stabilitas.</string>
     <string name="update_quiet_notice">Dempo Home %1$s tersedia. Perbarui kapan saja di Pengaturan → Umum.</string>
     <string name="backup_row_title">Cadangan &amp; pulihkan</string>
