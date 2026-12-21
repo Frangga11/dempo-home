@@ -675,7 +675,8 @@ public class SetupActivity extends Activity {
         footer.addView(b, lp);
     }
 
-    private void focusFirst() {
+    /** Puts the focus on the chosen row, else the first; package-private for the tests. */
+    void focusFirst() {
         View first = null, chosen = null;
         for (int i = 0; i < list.getChildCount(); i++) {
             View c = list.getChildAt(i);

@@ -56,12 +56,12 @@ public class SetupActivityTest {
         SetupActivity.prefs(context).edit().putString(SetupActivity.KEY_STEP, "WELCOME").commit();
         ActivityController<SetupActivity> c = Robolectric.buildActivity(SetupActivity.class).setup();
         SetupActivity a = c.get();
-        idle();
+        tv(a);
         View focus = a.getCurrentFocus();
         assertNotNull("something holds the focus on the welcome", focus);
         assertNotNull(find(focus, a.getString(R.string.setup_start)));
         focus.performClick();
-        idle();
+        tv(a);
         String[] titles = {a.getString(R.string.setup_language_title), a.getString(R.string.setup_location_title),
                 a.getString(R.string.setup_prayer_title), a.getString(R.string.setup_ready_title),
                 a.getString(R.string.setup_summary_title)};
@@ -73,7 +73,7 @@ public class SetupActivityTest {
             View primary = find(root, a.getString(i == titles.length - 1 ? R.string.setup_done : R.string.setup_next));
             assertNotNull(primary);
             primary.performClick();
-            idle();
+            if (!a.isFinishing()) tv(a);
         }
         assertTrue(a.isFinishing());
         assertTrue(SetupActivity.prefs(context).getBoolean(SetupActivity.KEY_DONE, false));
@@ -84,7 +84,7 @@ public class SetupActivityTest {
     public void rightOnARowGoesStraightToNext() {
         SetupActivity.prefs(context).edit().putString(SetupActivity.KEY_STEP, "PRAYER").commit();
         SetupActivity a = Robolectric.buildActivity(SetupActivity.class).setup().get();
-        idle();
+        tv(a);
         View row = a.getCurrentFocus();
         assertNotNull(row);
         a.dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DPAD_RIGHT));
@@ -134,6 +134,20 @@ public class SetupActivityTest {
         assertEquals(key, find(root, a.getString(R.string.setup_key_done)) != null);
         assertTrue("the test is not passed before Home was pressed",
                 find(root, a.getString(R.string.setup_test_done)) == null);
+    }
+
+    /** As on a TV, which is never in touch mode: rows take the focus, and the step puts it where it belongs. */
+    private static void tv(SetupActivity a) {
+        allowFocus(a.getWindow().getDecorView());
+        a.focusFirst();
+        idle();
+    }
+
+    private static void allowFocus(View view) {
+        if (view.isFocusable() && !view.isFocusableInTouchMode()) view.setFocusableInTouchMode(true);
+        if (!(view instanceof ViewGroup)) return;
+        ViewGroup group = (ViewGroup) view;
+        for (int i = 0; i < group.getChildCount(); i++) allowFocus(group.getChildAt(i));
     }
 
     private static void idle() {
