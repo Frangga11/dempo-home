@@ -393,50 +393,99 @@ public class SetupActivity extends Activity {
         root.addView(stepView, match());
     }
 
-    /** The first look at a new TV: the mountain comes out of the dark, the mark settles, then the words and choices. */
+    /** How long the opening runs, in ms. */
+    static final int INTRO_MS = 2600;
+    /** How long a step takes to slide in, in ms. */
+    static final int SLIDE_MS = 360;
+    private static final DecelerateInterpolator EASE = new DecelerateInterpolator(1.8f);
+    private static final DecelerateInterpolator SOFT = new DecelerateInterpolator(1.6f);
+    private static final OvershootInterpolator SETTLE = new OvershootInterpolator(1.3f);
+    private ValueAnimator running;
+    private float slideFrom;
+
+    /**
+     * The first look at a new TV: the mountain comes out of the dark, the mark settles, then the words and the
+     * choices rise in. One animator drives it all through {@link #introAt}, which places everything for a moment.
+     */
     private void playIntro() {
-        blackout.setVisibility(View.VISIBLE);
-        blackout.setAlpha(1f);
-        blackout.animate().alpha(0f).setDuration(1100).setInterpolator(new DecelerateInterpolator())
-                .withEndAction(() -> blackout.setVisibility(View.GONE)).start();
-        backdrop.setScaleX(1.08f);
-        backdrop.setScaleY(1.08f);
-        backdrop.animate().scaleX(1f).scaleY(1f).setDuration(2600).setInterpolator(new DecelerateInterpolator(1.6f)).start();
-        welcomeGlow.setAlpha(0f);
-        welcomeGlow.setScaleX(0.5f);
-        welcomeGlow.setScaleY(0.5f);
-        welcomeGlow.animate().alpha(1f).scaleX(1f).scaleY(1f).setStartDelay(300).setDuration(1000)
-                .setInterpolator(new DecelerateInterpolator()).start();
-        welcomeLogo.setAlpha(0f);
-        welcomeLogo.setScaleX(0.6f);
-        welcomeLogo.setScaleY(0.6f);
-        welcomeLogo.animate().alpha(1f).scaleX(1f).scaleY(1f).setStartDelay(350).setDuration(750)
-                .setInterpolator(new OvershootInterpolator(1.3f)).start();
-        rise(welcomeTitle, 750);
-        rise(welcomeSubtitle, 880);
-        for (int i = 0; i < choices.getChildCount(); i++) rise(choices.getChildAt(i), 1020 + i * 90);
-        rise(hint, 1350);
+        introAt(0);
+        play(INTRO_MS, this::introAt);
     }
 
-    private void rise(View v, long delay) {
-        v.setAlpha(0f);
-        v.setTranslationY(dp(18));
-        v.animate().alpha(1f).translationY(0f).setStartDelay(delay).setDuration(560)
-                .setInterpolator(new DecelerateInterpolator(1.8f)).start();
+    /** Everything of the opening as it stands {@code ms} after it began. */
+    void introAt(long ms) {
+        float dark = part(ms, 0, 1100, SOFT);
+        blackout.setAlpha(1f - dark);
+        blackout.setVisibility(dark >= 1f ? View.GONE : View.VISIBLE);
+        float zoom = 1.08f - 0.08f * part(ms, 0, INTRO_MS, SOFT);
+        backdrop.setScaleX(zoom);
+        backdrop.setScaleY(zoom);
+        float glow = part(ms, 300, 1000, SOFT);
+        welcomeGlow.setAlpha(glow);
+        welcomeGlow.setScaleX(0.5f + 0.5f * glow);
+        welcomeGlow.setScaleY(0.5f + 0.5f * glow);
+        float mark = part(ms, 350, 750, SETTLE);
+        welcomeLogo.setAlpha(Math.min(1f, part(ms, 350, 400, SOFT)));
+        welcomeLogo.setScaleX(0.6f + 0.4f * mark);
+        welcomeLogo.setScaleY(0.6f + 0.4f * mark);
+        rise(welcomeTitle, ms, 750);
+        rise(welcomeSubtitle, ms, 880);
+        for (int i = 0; i < choices.getChildCount(); i++) rise(choices.getChildAt(i), ms, 1020 + i * 90);
+        rise(welcomeHint, ms, 1350);
+    }
+
+    private void rise(View v, long ms, long delay) {
+        float p = part(ms, delay, 560, EASE);
+        v.setAlpha(p);
+        v.setTranslationY(dp(18) * (1f - p));
+    }
+
+    /** Eased progress of a part that starts at {@code delay} and lasts {@code length}, from 0 to 1. */
+    private static float part(long ms, long delay, long length, android.view.animation.Interpolator ease) {
+        float t = Math.max(0f, Math.min(1f, (ms - delay) / (float) length));
+        return ease.getInterpolation(t);
     }
 
     /** A step comes in from the side it was reached from; the panel's rows follow a beat later. */
     private void slideIn() {
         if (!motion || direction == 0) return;
-        float from = dp(22) * direction;
-        titleBlock.setAlpha(0f);
-        titleBlock.setTranslationX(from);
-        titleBlock.animate().alpha(1f).translationX(0f).setStartDelay(0).setDuration(280)
-                .setInterpolator(new DecelerateInterpolator(1.6f)).start();
-        list.setAlpha(0f);
-        list.setTranslationX(from);
-        list.animate().alpha(1f).translationX(0f).setStartDelay(60).setDuration(300)
-                .setInterpolator(new DecelerateInterpolator(1.6f)).start();
+        slideFrom = dp(22) * direction;
+        slideAt(0);
+        play(SLIDE_MS, this::slideAt);
+    }
+
+    /** The step's words and rows as they stand {@code ms} into sliding in. */
+    void slideAt(long ms) {
+        float words = part(ms, 0, 280, SOFT), rows = part(ms, 60, 300, SOFT);
+        titleBlock.setAlpha(words);
+        titleBlock.setTranslationX(slideFrom * (1f - words));
+        list.setAlpha(rows);
+        list.setTranslationX(slideFrom * (1f - rows));
+        if (fadeSteps) stepView.setAlpha(part(ms, 0, 320, SOFT));
+    }
+
+    /** Leaving the welcome: the whole step screen fades in as it slides. */
+    private boolean fadeSteps;
+
+    interface At {
+        void at(long ms);
+    }
+
+    /** Runs {@code at} from 0 to {@code length} ms, ending exactly at the end even if frames are skipped. */
+    private void play(int length, At at) {
+        if (running != null) running.end();
+        ValueAnimator v = ValueAnimator.ofInt(0, length);
+        v.setDuration(length);
+        v.setInterpolator(new android.view.animation.LinearInterpolator());
+        v.addUpdateListener(x -> at.at((Integer) x.getAnimatedValue()));
+        v.addListener(new android.animation.AnimatorListenerAdapter() {
+            @Override public void onAnimationEnd(android.animation.Animator animation) {
+                at.at(length);
+                if (running == animation) running = null;
+            }
+        });
+        running = v;
+        v.start();
     }
 
     private LinearLayout hintRow() {
@@ -460,6 +509,7 @@ public class SetupActivity extends Activity {
     @Override
     protected void onDestroy() {
         showing = false;
+        if (running != null) running.cancel();
         backdrop.setImageDrawable(null);
         super.onDestroy();
     }
@@ -524,13 +574,13 @@ public class SetupActivity extends Activity {
         boolean welcome = step == Step.WELCOME;
         welcomeView.setVisibility(welcome ? View.VISIBLE : View.GONE);
         stepView.setVisibility(welcome ? View.GONE : View.VISIBLE);
-        if (!welcome && motion && !sameStep && previousWasWelcome && shownBefore) {
-            stepView.setAlpha(0f);
-            stepView.animate().alpha(1f).setDuration(320).start();
-        }
+        fadeSteps = !welcome && !sameStep && previousWasWelcome && shownBefore;
+        stepView.setAlpha(1f);
         if (welcome && motion && direction < 0) {
+            // Back to the welcome: it rises in again, quickly, without the dark opening.
+            for (int i = 0; i < choices.getChildCount(); i++) choices.getChildAt(i).setAlpha(1f);
             welcomeView.setAlpha(0f);
-            welcomeView.animate().alpha(1f).setDuration(320).start();
+            welcomeView.animate().alpha(1f).setDuration(280).start();
         }
         previousWasWelcome = welcome;
         shownBefore = true;

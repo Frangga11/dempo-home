@@ -72,29 +72,6 @@ public class SetupScreensTest {
     }
 
     @Test
-    public void diagnoseMotion() throws Exception {
-        motionOn();
-        StringBuilder b = new StringBuilder();
-        android.animation.ValueAnimator v = android.animation.ValueAnimator.ofFloat(0f, 1f);
-        v.setDuration(1000);
-        v.start();
-        idleFor(100);
-        b.append("plain@100=").append(v.getAnimatedFraction());
-        View probe = new View(context);
-        probe.setAlpha(0f);
-        probe.animate().alpha(1f).setStartDelay(500).setDuration(500).start();
-        idleFor(100);
-        b.append(" vpa@100=").append(probe.getAlpha());
-        SetupActivity.prefs(context).edit().putString(SetupActivity.KEY_STEP, "WELCOME").commit();
-        SetupActivity a = Robolectric.buildActivity(SetupActivity.class).setup().get();
-        View t = find(a.getWindow().getDecorView(), a.getString(R.string.setup_welcome_title));
-        b.append(" title@setup=").append(t.getAlpha()).append(" ty=").append(t.getTranslationY());
-        idleFor(100);
-        b.append(" title@100=").append(t.getAlpha());
-        throw new AssertionError("DIAG " + b);
-    }
-
-    @Test
     public void withTheTvsAnimationsOffItShowsAtOnce() throws Exception {
         SetupActivity a = open("WELCOME");
         View title = find(a.getWindow().getDecorView(), a.getString(R.string.setup_welcome_title));
@@ -106,22 +83,21 @@ public class SetupScreensTest {
     public void theOpeningPlaysThenSettlesOnStart() throws Exception {
         motionOn();
         SetupActivity a = open("WELCOME");
-        View logo = find(a.getWindow().getDecorView(), a.getString(R.string.setup_welcome_title));
-        picture(a, "00-intro-start");
-        assertTrue("the words wait for the mark: alpha " + logo.getAlpha() + ", scale "
-                + android.animation.ValueAnimator.getDurationScale() + ", on "
-                + android.animation.ValueAnimator.areAnimatorsEnabled(), logo.getAlpha() < 0.05f);
-        // The first frames: the mountain out of the dark, the mark, the words, the choices.
-        long[] at = {120, 450, 800, 1150, 1500};
-        long passed = 0;
+        View title = find(a.getWindow().getDecorView(), a.getString(R.string.setup_welcome_title));
+        // The opening, frame by frame, as the TV draws it.
+        long[] at = {0, 250, 500, 800, 1100, 1400, 1800};
         for (long t : at) {
-            idleFor(t - passed);
-            passed = t;
+            a.introAt(t);
             picture(a, String.format(java.util.Locale.ROOT, "00-intro-%04dms", t));
         }
-        idleFor(2500);
-        assertEquals("the words have settled", 1f, logo.getAlpha(), 0.001f);
-        assertEquals(0f, logo.getTranslationY(), 0.001f);
+        a.introAt(0);
+        assertEquals("the words wait for the mark", 0f, title.getAlpha(), 0.001f);
+        a.introAt(1000);
+        assertTrue("the words are on their way", title.getAlpha() > 0.3f && title.getAlpha() < 1f);
+        a.introAt(SetupActivity.INTRO_MS);
+        assertEquals("the words have settled", 1f, title.getAlpha(), 0.001f);
+        assertEquals(0f, title.getTranslationY(), 0.001f);
+        idleFor(100);
         View focus = focus(a);
         assertNotNull("the remote starts on a card", focus);
         assertTrue(text(focus).contains(a.getString(R.string.setup_start)));
@@ -196,9 +172,13 @@ public class SetupScreensTest {
         motionOn();
         SetupActivity a = open("WELCOME");
         idleFor(2500);
+        a.introAt(SetupActivity.INTRO_MS);
         press(a, KeyEvent.KEYCODE_DPAD_CENTER);
-        idleFor(120);
-        picture(a, "01b-into-language-120ms");
+        a.slideAt(0);
+        picture(a, "01b-into-language-0ms");
+        a.slideAt(140);
+        picture(a, "01b-into-language-140ms");
+        a.slideAt(SetupActivity.SLIDE_MS);
         idleFor(800);
         View root = a.getWindow().getDecorView();
         View heading = find(root, a.getString(R.string.setup_language_title));
