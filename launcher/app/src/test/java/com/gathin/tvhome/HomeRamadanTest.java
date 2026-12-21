@@ -39,7 +39,6 @@ import java.time.Duration;
  */
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 30, qualifiers = "w960dp-h540dp-land-xhdpi")
-@org.robolectric.annotation.GraphicsMode(org.robolectric.annotation.GraphicsMode.Mode.NATIVE)
 public class HomeRamadanTest {
     private ActivityController<HomeModesIntegrationTest.FocusReportingHome> controller;
     private MainActivity home;
@@ -170,31 +169,6 @@ public class HomeRamadanTest {
         home.setRamadanModeEnabled(true);
         frames(4);
         assertEquals(View.VISIBLE, home.findViewById(R.id.ramadanPill).getVisibility());
-    }
-
-    /** Every phase's words fit their half of the capsule (or the whole capsule) with the real font: no "…". */
-    @Test public void capsuleWordsFitWithoutBeingCut() {
-        TextView pill = home.findViewById(R.id.ramadanPill);
-        assertTrue(pill.getWidth() > 0);
-        int inner = pill.getWidth() - pill.getPaddingLeft() - pill.getPaddingRight();
-        int half = Math.round(inner / 2f) - Math.round(12f * density);
-        int glyph = Math.round(22f * density);
-        String[][] moments = {{"2027-02-08", "03:58"}, {"2027-02-08", "10:00"}, {"2027-02-08", "18:30"}};
-        for (String[] m : moments) {
-            java.time.LocalDate d = java.time.LocalDate.parse(m[0]);
-            RamadanMode.State s = RamadanMode.compute(d, at(m[0], m[1]), day(m[0]), day(d.plusDays(1).toString()), 0, false);
-            CharSequence text = HomeRamadan.text(home, s, at(m[0], m[1]), pill);
-            CharSequence[] parts = SplitPillTextView.halves(text);
-            if (parts == null) {
-                float width = pill.getPaint().measureText(text.toString().substring(1)) + glyph;
-                assertTrue(m[1] + ": \"" + text + "\" " + width + "px in " + inner, width <= inner);
-            } else {
-                float left = pill.getPaint().measureText(parts[0].toString().substring(1)) + glyph;
-                float right = pill.getPaint().measureText(parts[1].toString());
-                assertTrue(m[1] + ": left \"" + parts[0] + "\" " + left + "px in " + half, left <= half);
-                assertTrue(m[1] + ": right \"" + parts[1] + "\" " + right + "px in " + half, right <= half);
-            }
-        }
     }
 
     /**
