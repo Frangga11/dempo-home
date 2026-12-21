@@ -21,12 +21,12 @@ permissions:
 
 env:
   YEAR: ${{ inputs.year || '2026' }}
-  ONLY: ${{ inputs.only || 'KOTA PAGAR ALAM,KOTA PALEMBANG,KOTA BANDUNG,KOTA MAKASSAR,KOTA JAYAPURA,KOTA AMBON,KAB. JAYAWIJAYA' }}
+  ONLY: ${{ inputs.only || '' }}
 
 jobs:
   table:
     runs-on: ubuntu-latest
-    timeout-minutes: 340
+    timeout-minutes: 350
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -34,13 +34,22 @@ jobs:
           distribution: temurin
           java-version: "17"
       - name: Resume earlier downloads
-        uses: actions/cache@v4
+        uses: actions/cache/restore@v4
         with:
           path: build/kemenag
-          key: kemenag-${{ env.YEAR }}-${{ github.run_id }}
+          key: kemenag-${{ env.YEAR }}-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: kemenag-${{ env.YEAR }}-
+      # About 15 requests a minute are allowed, so all kab/kota take more than one run: each run stops after
+      # 5 hours, keeps what it has, and the next run (re-run or new push) carries on from there.
       - name: Fetch every kab/kota
-        run: python3 tools/kemenag/fetch.py --year "$YEAR" --out build/kemenag ${ONLY:+--only "$ONLY"}
+        id: fetch
+        run: python3 tools/kemenag/fetch.py --year "$YEAR" --out build/kemenag --minutes 300 ${ONLY:+--only "$ONLY"}
+      - name: Keep the downloads for the next run
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: build/kemenag
+          key: kemenag-${{ env.YEAR }}-${{ github.run_id }}-${{ github.run_attempt }}
       - name: Same as the official pages
         if: env.ONLY == ''
         run: python3 tools/kemenag/check_official.py build/kemenag launcher/app/src/test/resources/kemenag

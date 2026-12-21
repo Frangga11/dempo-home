@@ -45,7 +45,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--year", type=int, required=True)
     ap.add_argument("--out", required=True)
-    ap.add_argument("--pause", type=float, default=0.7, help="seconds between requests")
+    ap.add_argument("--pause", type=float, default=4.0, help="seconds between requests (the mirror allows ~15 a minute)")
+    ap.add_argument("--minutes", type=float, default=0, help="stop cleanly after this long; a later run resumes")
     ap.add_argument("--only", help="comma-separated names to fetch (for a quick check)")
     args = ap.parse_args()
     os.makedirs(args.out, exist_ok=True)
@@ -56,11 +57,16 @@ def main():
         places = [p for p in places if p["lokasi"].upper() in wanted]
     print("%d kab/kota" % len(places))
 
+    started = time.time()
     days_in_year = 366 if args.year % 4 == 0 else 365
     for n, p in enumerate(places, 1):
         path = os.path.join(args.out, p["id"] + ".txt")
         if os.path.exists(path) and sum(1 for l in open(path) if not l.startswith("#")) == days_in_year:
             continue
+        if args.minutes and time.time() - started > args.minutes * 60:
+            done = sum(1 for q in places if os.path.exists(os.path.join(args.out, q["id"] + ".txt")))
+            print("Stopping for time: %d of %d done; run again to continue." % (done, len(places)))
+            sys.exit(3)
         rows, prov, name = [], "", p["lokasi"]
         for month in range(1, 13):
             d = get("%s/jadwal/%s/%d-%02d" % (BASE, p["id"], args.year, month))
