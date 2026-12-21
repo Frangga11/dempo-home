@@ -110,8 +110,24 @@ alternatif tanpa menonaktifkan apa pun, nyalakan [layanan tombol Home](#13-layan
 
 ### 3.6 Pertama kali dibuka
 
-Tekan Home di remote. Dempo Home akan meminta lokasi TV: ketik nama kelurahan, desa, kecamatan, atau kota
-(paling sedikit 3 huruf), lalu pilih dari daftar. Lokasi menentukan jadwal salat, cuaca, dan kualitas udara.
+Saat pertama dibuka di TV yang baru dipasang, Dempo Home menampilkan **Panduan awal** lima langkah. Semua
+langkah dipandu dengan remote, dan setiap tombol membuka langsung halaman yang dimaksud:
+
+1. **Bahasa**: Indonesia atau English.
+2. **Lokasi TV**: ketik desa atau kelurahan, lalu pilih dari daftar. Jadwal salat mengikuti jadwal resmi
+   Kemenag untuk kab/kota tempat desa itu berada, dan namanya ditampilkan. Kalau zona jam TV berbeda dengan
+   zona daerah (WIB, WITA, WIT), ada tombol ke pengaturan Tanggal & waktu.
+3. **Salat**: azan, ayat harian, dan Mode Ramadan.
+4. **Dempo Home sebagai Home**: launcher utama, tombol Home, dan akses notifikasi (opsional), masing-masing
+   dengan tanda ✓ bila sudah aktif. Kalau TV tidak menawarkan pilihan launcher, panduan membuka halaman
+   **Tentang** (tekan *Build* 7 kali) lalu **Opsi pengembang** (nyalakan *Debugging USB*); setelah itu Dempo
+   Home mengatur dirinya sendiri, TV cukup ditanya sekali "Izinkan debugging USB?" (centang *Selalu
+   izinkan*). Launcher bawaan TV tidak dimatikan. Terakhir, uji dengan menekan tombol Home.
+5. **Ringkasan**, lalu **Selesai**.
+
+Di layar sambutan ada juga **Pulihkan dari cadangan** (salin pengaturan TV lain lewat QR) dan **Lewati**.
+TV yang hanya memperbarui Dempo Home tidak melihat panduan ini. Panduan bisa dibuka lagi di Pengaturan ›
+Umum › Panduan awal.
 
 ### 3.7 Memperbarui ke versi baru
 

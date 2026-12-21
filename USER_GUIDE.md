@@ -110,8 +110,23 @@ anything, turn on the [Home button service](#13-the-home-button-service) instead
 
 ### 3.6 First start
 
-Press Home on the remote. Dempo Home asks where the TV is: type a village, district or city name (at least 3
-letters) and pick it from the list. The location sets the prayer times, weather and air quality.
+On a newly installed TV, Dempo Home first shows a five-step **Guided setup**, all done with the remote; every
+button opens the right page directly:
+
+1. **Language**: Indonesian or English.
+2. **TV location**: type the village or kelurahan and pick it. Prayer times follow Kemenag's official schedule
+   for the kab/kota that village is in, and its name is shown. If the TV clock is on another zone than the area
+   (WIB, WITA, WIT), a button opens Date & time.
+3. **Prayer**: azan, the daily verse and Ramadan mode.
+4. **Dempo Home as Home**: main launcher, Home button and notification access (optional), each ticked ✓ once
+   on. If the TV offers no choice of launcher, the setup opens **About** (press *Build* 7 times) and then
+   **Developer options** (turn on *USB debugging*); Dempo Home then sets itself up, and the TV asks once
+   "Allow USB debugging?" (tick *Always allow*). The TV's own launcher is not turned off. Last, a test: press
+   Home.
+5. **Summary**, then **Done**.
+
+The welcome screen also offers **Restore from a backup** (copy another TV's settings by QR) and **Skip**. A TV
+that only updates Dempo Home never sees the setup. Settings › General › Guided setup opens it again.
 
 ### 3.7 Updating to a new version
 
