@@ -210,6 +210,9 @@ A theme is a folder with `config.json` (and optional `wallpaper.jpg` or `wallpap
 - **Location, weather and prayer times**: Ask the person where the TV is (village, district or city, e.g. Pagar Alam). Set it via:
   `adb shell am broadcast -a com.gathin.tvhome.SET_LOCATION -p id.dempo.home --es query "<LOCATION>"`
   This sets the weather and air quality (Open-Meteo) and the prayer times (the official Kemenag RI schedule for Kota Pagar Alam; other places are calculated on the TV).
+- **Ramadan mode** shows by itself during Ramadan. To show it to the person out of season, for 24 hours, ask first,
+  then: `adb shell am broadcast -a com.gathin.tvhome.RAMADAN_PREVIEW -p id.dempo.home --ez on true`
+  (`--ez on false` ends it). The card says it is a preview.
 - **Check**: Home restarts within a few seconds with the new settings.
 - **Cache cleaning**: Dempo Home clears the TV's app caches itself every 15 days ([docs/cache-clean.md](docs/cache-clean.md)).
   It needs the TV's permission once. With the person at the TV, run

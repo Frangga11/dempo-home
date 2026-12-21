@@ -132,6 +132,8 @@ A safe debloat guide per TV model is in [docs/CLEANYOURTV-README.md](docs/CLEANY
 - **Clock and date**, with the Hijri date.
 - **Location and altitude capsule** (for example Pagar Alam, in metres above sea level). Press it to change the location.
 - **Weather and air quality capsule**. Press it for the full weather screen.
+- **Ramadan capsule**, during Ramadan only, under the weather capsule: a countdown to imsak or iftar. Press it
+  for its full card (see section 8).
 - **Navigation capsule**: **Beranda** (Home), **Profil** (Profile: switch user and Kids Mode) and **Pengaturan**
   (Settings: opens Quick Settings).
 - **Wi-Fi and microphone capsule**: Wi-Fi shows the connected network; the microphone opens Google Assistant.
@@ -140,7 +142,8 @@ A safe debloat guide per TV model is in [docs/CLEANYOURTV-README.md](docs/CLEANY
 
 - **Today's prayer times**, with the next prayer marked.
 - **Daily verse and prayer** inside the prayer times panel. Press it to read it in full with its translation.
-- **Wallpaper title**: the name and description of the photo on screen.
+- **Wallpaper title**: the name and description of the photo on screen. While music or a video plays, the Now
+  Playing card takes its place.
 
 **Bottom**
 
@@ -184,11 +187,11 @@ above them.
 | Tab | What is in it |
 |---|---|
 | **Profil** (Profile) | Profile name and avatar, avatar photo from a phone, profile list, Kids Mode, locking and hiding apps, parent PIN, watch time limit |
-| **Layar Utama** (Home screen) | Dock (horizontal or vertical, 4/5/6 apps), app order, hiding apps from Home, removing apps, top capsules, prayer times panel, daily verse, azan and reminders |
+| **Layar Utama** (Home screen) | Dock (horizontal or vertical, 4/5/6 apps), app order, hiding apps from Home, removing apps, top capsules, prayer times panel, daily verse, Ramadan mode, azan and reminders |
 | **Tampilan** (Appearance) | Wallpaper collection, automatic change, own photos, glass effect, icon animation and glow, weather animation |
 | **Layar Siaga** (Standby) | Automatic standby screen, widget shape and position, family photos, Android screensaver and screen-off settings |
 | **Perangkat TV** (TV device) | Default launcher, Home button service, Input button service, notification access (music titles), launcher sounds and their volume, turning off and restarting the TV, clearing cache |
-| **Umum** (General) | TV location, prayer times source, language, updates, TV specifications, remote tips, Android settings |
+| **Umum** (General) | TV location, prayer times source, Hijri date correction, language, updates, TV specifications, remote tips, Android settings |
 
 **Glass effect** (Appearance tab): when off, the capsules, Dock and popups become plain dark panels, with more
 contrast and lighter on the TV. Useful for eyes that no longer see as sharply.
@@ -214,6 +217,14 @@ hardware, storage, network and uptime, read from the TV when opened.
   reminder) plays an example.
 - **Daily verse and prayer**: changes every day, with a translation. It shows inside the prayer times panel,
   so that panel has to be on.
+- **Mode Ramadan** (Ramadan mode; Home screen tab → Layar & Dock → Salat, on by default): during Ramadan a
+  capsule appears under the weather capsule. From night to imsak it counts down to imsak (10 minutes before
+  Fajr), through the day to iftar, and at Maghrib it says it is time to break the fast. Press OK for the full
+  card: the day of Ramadan, the countdown with today's progress, Imsak, Subuh and Maghrib, tomorrow's imsak, and
+  the Hijri date with **−1 day** and **+1 day**. The prayer timetable itself does not change.
+- **Koreksi tanggal Hijriah** (Hijri date correction; General tab → Lokasi TV, also on the Ramadan card): moves
+  the Hijri date a day either way to match the official moon sighting (sidang isbat). It also moves the Hijri
+  date in the prayer heading and decides the first day of Ramadan.
 
 ## 9. Weather and air quality
 
