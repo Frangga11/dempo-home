@@ -46,6 +46,7 @@ final class SettingsBackup {
         STORES.put("location", none());
         STORES.put("prayer_times_cache", none());                   // only its manual_ keys: see travels()
         STORES.put("azan", none());
+        STORES.put(RamadanMode.PREFS, keys(RamadanMode.KEY_PREVIEW_UNTIL)); // Ramadan switch and Hijri correction
         STORES.put("home_button", none());
         STORES.put("app_weather_prefs", none());
         STORES.put("profile_prefs", none());

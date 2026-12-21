@@ -73,7 +73,7 @@ final class PrayerTimes {
             c.setTimeInMillis(times[i]);
             minutes[i] = c.get(Calendar.HOUR_OF_DAY) * 60 + c.get(Calendar.MINUTE);
         }
-        return new Day(minutes, getHijriDate());
+        return new Day(minutes, getHijriDate(ctx));
     }
 
     static boolean due(Context ctx, String zone) {
@@ -521,6 +521,48 @@ final class PrayerTimes {
         return sb;
     }
 
+    /** A prayer time as Home's timetable writes it, 24-hour, in the prayer zone's time: 04:40. */
+    static String clock(Context context, long ms) {
+        return prayerTimeFormat(context, "HH:mm").format(new Date(ms));
+    }
+
+    /** The six times of a date, official where there is a timetable and calculated otherwise; null when neither works. */
+    static long[] timesFor(Context context, Calendar date) {
+        // Ramadan asks every minute for today and tomorrow; reading a downloaded year means parsing and checking
+        // the whole timetable, so the answer for a date is kept until the place or the timetable changes.
+        String key = timesKey(context, date);
+        synchronized (TIMES_CACHE) {
+            long[] known = TIMES_CACHE.get(key);
+            if (known != null) return known.clone();
+        }
+        long[] times = getTimesForDate(context, date);
+        if (times == null || times.length < 6) times = calculateFallback(context, date);
+        if (times == null || times.length < 6) return null;
+        synchronized (TIMES_CACHE) {
+            TIMES_CACHE.put(key, times.clone());
+        }
+        return times;
+    }
+
+    private static final java.util.Map<String, long[]> TIMES_CACHE =
+            new java.util.LinkedHashMap<String, long[]>(8, 0.75f, true) {
+                @Override protected boolean removeEldestEntry(java.util.Map.Entry<String, long[]> eldest) {
+                    return size() > 6;
+                }
+            };
+
+    /** Everything a date's times depend on: the date in the prayer zone, the place, and the timetable held. */
+    private static String timesKey(Context context, Calendar date) {
+        SharedPreferences prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+        SimpleDateFormat day = new SimpleDateFormat("yyyy-MM-dd", Locale.ROOT);
+        day.setTimeZone(getPrayerTimeZone(context));
+        String json = prefs.getString(KEY_JSON, null);
+        return day.format(date.getTime()) + "|" + getActiveZone(context)
+                + "|" + prefs.getString("manual_lat", "") + "," + prefs.getString("manual_lon", "")
+                + "|" + AppLocationManager.getLatitude(context) + "," + AppLocationManager.getLongitude(context)
+                + "|" + (json == null ? 0 : json.length() + ":" + json.hashCode());
+    }
+
     private static long[] getTimesForDate(Context context, Calendar requestedDate) {
         try {
             if (requestedDate == null) return null;
@@ -711,9 +753,16 @@ final class PrayerTimes {
 
     /** Returns Islamic Hijrah date localized according to active language (e.g. "11 Jamadilawal 1448H"). */
     static String getHijriDate(Context context) {
+        return getHijriDate(context, RamadanMode.hijriOffset(context));
+    }
+
+    /** As {@link #getHijriDate(Context)}, with the correction {@code offset} days in place of the saved one. */
+    static String getHijriDate(Context context, int offset) {
         try {
-            java.time.chrono.HijrahDate h = java.time.chrono.HijrahDate.now(
-                    java.time.Clock.system(getPrayerTimeZone(context).toZoneId()));
+            // The correction set to follow the sidang isbat moves the date a day either way.
+            java.time.ZoneId zoneId = context != null ? getPrayerTimeZone(context).toZoneId()
+                    : java.time.ZoneId.systemDefault();
+            java.time.chrono.HijrahDate h = RamadanMode.hijri(java.time.LocalDate.now(zoneId), offset);
             int day = h.get(java.time.temporal.ChronoField.DAY_OF_MONTH);
             int month = h.get(java.time.temporal.ChronoField.MONTH_OF_YEAR);
             int year = h.get(java.time.temporal.ChronoField.YEAR);

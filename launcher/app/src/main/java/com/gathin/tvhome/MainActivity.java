@@ -200,6 +200,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
     TextView prayerTimesView;
     private PrayerPopup prayerPopup;
     private TextView weatherAirQualityView;
+    /** The Ramadan capsule under Weather/AQI and its countdown; shown only on Ramadan fasting days. */
+    private HomeRamadan ramadan;
     private View nowPlayingCard;
     private ImageView cardAlbumArt;
     private View cardTrackInfo;
@@ -354,6 +356,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
             // Polling from the active Home minute tick keeps it fresh without starting duplicate fetches.
             updateHomeWeather();
             updateIslamicShelf();
+            if (ramadan != null) ramadan.refresh();
             refreshOnlineWallpapersIfDue();
             refreshManualNightstand();
             handler.postDelayed(this, MINUTE_MS);
@@ -386,7 +389,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
             navCapsule.setBackground(UniversalGlassMaterial.homeCapsule(this, density, 20f,
                     TvUiTokens.POPUP_SURFACE, TvUiTokens.BORDER));
         }
-        for (int id : new int[]{R.id.weatherAirQuality, R.id.locationPill, R.id.btnWifi, R.id.btnAssistant}) {
+        for (int id : new int[]{R.id.weatherAirQuality, R.id.ramadanPill, R.id.locationPill, R.id.btnWifi, R.id.btnAssistant}) {
             View pill = findViewById(id);
             if (pill == null) continue;
             Drawable glassBackground = UniversalGlassMaterial.homeCapsule(this, density, 20f,
@@ -634,16 +637,14 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
                     return false;
                 }
                 if (keyCode == KeyEvent.KEYCODE_DPAD_DOWN) {
-                    if (nowPlayingCard != null && nowPlayingCard.getVisibility() == View.VISIBLE) {
-                        if (cardTrackInfo != null && cardTrackInfo.isShown() && cardTrackInfo.requestFocus()) return true;
-                        if (nowPlayingCard.isShown() && nowPlayingCard.requestFocus()) return true;
-                    }
-                    focusDockFromHeader();
+                    if (ramadanPillShown() && ramadan.view().requestFocus()) return true;
+                    focusBelowLeftCapsules();
                     return true;
                 }
                 return false;
             });
         }
+        setUpRamadanPill();
         updateWeatherAqi();
         WeatherAirQuality.syncIfDue(this, this::updateWeatherAqi);
 
@@ -711,6 +712,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
                     return true;
                 }
                 if (keyCode == KeyEvent.KEYCODE_DPAD_UP) {
+                    if (ramadanPillShown() && ramadan.view().requestFocus()) return true;
                     if (weatherAirQualityView != null && weatherAirQualityView.getVisibility() == View.VISIBLE) {
                         weatherAirQualityView.requestFocus();
                         return true;
@@ -943,7 +945,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
                     islamicGlassPanel, 18f * density, density, null, 0.55f));
             Backdrop.watch(islamicGlassPanel);
         }
-        for (int id : new int[]{R.id.locationPill, R.id.weatherAirQuality, R.id.btnInputs,
+        for (int id : new int[]{R.id.locationPill, R.id.weatherAirQuality, R.id.ramadanPill, R.id.btnInputs,
                 R.id.btnWifi, R.id.btnAssistant, R.id.btnHome, R.id.btnCandyBox, R.id.btnSettings}) {
             View pill = findViewById(id);
             if (pill == null) continue;
@@ -956,7 +958,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
             } else {
                 // Compose the focus layer after the capsule glass and before the view's content.
                 boolean silverCyanTarget = id == R.id.locationPill
-                        || id == R.id.weatherAirQuality || id == R.id.btnWifi
+                        || id == R.id.weatherAirQuality || id == R.id.ramadanPill || id == R.id.btnWifi
                         || id == R.id.btnAssistant;
                 Drawable glassBackground = silverCyanTarget
                         ? UniversalGlassMaterial.homeCapsule(this, density, 20f,
@@ -1103,6 +1105,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
             if (keyCode == KeyEvent.KEYCODE_DPAD_DOWN) {
                 if (id == R.id.locationPill && weatherAirQualityView != null
                         && weatherAirQualityView.isShown() && weatherAirQualityView.requestFocus()) return true;
+                if (id == R.id.locationPill && ramadanPillShown() && ramadan.view().requestFocus()) return true;
                 if (id == R.id.btnAssistant) {
                     if (ayahOpenHint != null && ayahOpenHint.isShown() && ayahOpenHint.requestFocus()) return true;
                 }
@@ -1818,6 +1821,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
         updateShamsiDate();
         updatePrayerTimes();
         PrayerTimes.syncIfDue(this, this::updatePrayerTimes);
+        if (ramadan != null) ramadan.start();
         updateDateAndPeriod();
         updateWifiLabel();
         ModernSettingsDialog.onHostResumed(this);
@@ -2073,6 +2077,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
         handler.removeCallbacks(minuteTick);
         handler.removeCallbacks(wallTick);
         handler.removeCallbacks(nowPlayingPoll);
+        if (ramadan != null) ramadan.stop();
         if (weatherOverlayView != null) {
             weatherOverlayView.stopAnimation();
         }
@@ -2805,6 +2810,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
         int id = view.getId();
         if (id == R.id.locationPill) return "location";
         if (id == R.id.weatherAirQuality) return "weather";
+        if (id == R.id.ramadanPill) return "ramadan";
         if (id == R.id.btnHome) return "home";
         if (id == R.id.btnInputs) return "inputs";
         if (id == R.id.btnWifi) return "wifi";
@@ -2851,6 +2857,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
         switch (normalized) {
             case "location": id = R.id.locationPill; break;
             case "weather": id = R.id.weatherAirQuality; break;
+            case "ramadan": id = R.id.ramadanPill; break;
             case "home": id = R.id.btnHome; break;
             case "inputs": id = R.id.btnInputs; break;
             case "wifi": id = R.id.btnWifi; break;
@@ -2864,7 +2871,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
 
     private boolean isTopPill(View v) {
         int id = v.getId();
-        return id == R.id.locationPill || id == R.id.weatherAirQuality || id == R.id.btnHome
+        return id == R.id.locationPill || id == R.id.weatherAirQuality || id == R.id.ramadanPill || id == R.id.btnHome
                 || id == R.id.btnInputs || id == R.id.btnWifi || id == R.id.btnAssistant
                 || id == R.id.btnCandyBox || id == R.id.btnSettings;
     }
@@ -4944,6 +4951,111 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
         if (root != null) root.post(this::applyHeaderWidths);
     }
 
+    // ---- Ramadan ----
+
+    /** The Ramadan capsule: OK opens its card; ▲ Weather, ▼ Now Playing or the Dock, ► Beranda. */
+    private void setUpRamadanPill() {
+        View view = findViewById(R.id.ramadanPill);
+        if (!(view instanceof TextView)) return;
+        ramadan = new HomeRamadan(this, (TextView) view);
+        view.setOnClickListener(v -> {
+            SoundEffects.playOpen();
+            RamadanCard.show(this);
+        });
+        view.setOnKeyListener((v, keyCode, event) -> {
+            if (event.getAction() != KeyEvent.ACTION_DOWN) return false;
+            switch (keyCode) {
+                case KeyEvent.KEYCODE_DPAD_CENTER:
+                case KeyEvent.KEYCODE_ENTER:
+                case KeyEvent.KEYCODE_NUMPAD_ENTER:
+                    v.performClick();
+                    return true;
+                case KeyEvent.KEYCODE_DPAD_UP: {
+                    if (weatherAirQualityView != null && weatherAirQualityView.isShown()
+                            && weatherAirQualityView.requestFocus()) return true;
+                    View location = findViewById(R.id.locationPill);
+                    if (location != null && location.isShown()) location.requestFocus();
+                    return true;
+                }
+                case KeyEvent.KEYCODE_DPAD_DOWN:
+                    focusBelowLeftCapsules();
+                    return true;
+                case KeyEvent.KEYCODE_DPAD_LEFT:
+                    return true;
+                case KeyEvent.KEYCODE_DPAD_RIGHT:
+                    if (btnHome != null && btnHome.isShown()) btnHome.requestFocus();
+                    return true;
+                default:
+                    return false;
+            }
+        });
+        ramadan.refresh();
+    }
+
+    private boolean ramadanPillShown() {
+        return ramadan != null && ramadan.shown() && ramadan.view().isShown();
+    }
+
+    /** Below the left capsules: the Now Playing card when it shows, otherwise the Dock. */
+    private void focusBelowLeftCapsules() {
+        if (nowPlayingCard != null && nowPlayingCard.getVisibility() == View.VISIBLE) {
+            if (cardTrackInfo != null && cardTrackInfo.isShown() && cardTrackInfo.requestFocus()) return;
+            if (nowPlayingCard.isShown() && nowPlayingCard.requestFocus()) return;
+        }
+        focusDockFromHeader();
+    }
+
+    /** The capsule went away while focused (Ramadan ended, or the date was corrected): the one above takes it. */
+    void focusAfterRamadanPillLeft() {
+        if (weatherAirQualityView != null && weatherAirQualityView.isShown() && weatherAirQualityView.requestFocus()) return;
+        View location = findViewById(R.id.locationPill);
+        if (location != null && location.isShown() && location.requestFocus()) return;
+        if (btnHome != null) btnHome.requestFocus();
+    }
+
+    /** The card closed: back to its capsule, or to the one above if a correction took the capsule away. */
+    void focusRamadanPillAfterCard() {
+        if (ramadanPillShown() && ramadan.view().requestFocus()) return;
+        focusAfterRamadanPillLeft();
+    }
+
+    /** From the card: Settings on Layar Utama › Layar & Dock, where the Mode Ramadan switch is. */
+    void openRamadanSettings() {
+        getSharedPreferences(NavigationState.PREFS, MODE_PRIVATE).edit()
+                .putInt(NavigationState.SETTINGS_TAB, NavigationState.TAB_HOME_SCREEN)
+                .putInt("home_subtab", ModernSettingsDialog.HOME_SUBTAB_SCREEN).apply();
+        ModernSettingsDialog.show(this);
+    }
+
+    /** The switch or the Hijri correction changed: the prayer heading's date and the capsule follow at once. */
+    void onRamadanSettingsChanged() {
+        updateIslamicShelf();
+        if (ramadan != null) ramadan.refresh();
+    }
+
+    boolean isRamadanModeEnabled() {
+        return RamadanMode.enabled(this);
+    }
+
+    void setRamadanModeEnabled(boolean enabled) {
+        RamadanMode.setEnabled(this, enabled);
+        onRamadanSettingsChanged();
+    }
+
+    /** While the Now Playing card shows, it takes the wallpaper caption's place: the caption steps aside. */
+    private void applyHeroYieldToNowPlaying() {
+        if (!(heroShelf instanceof ViewGroup)) return;
+        ViewGroup caption = (ViewGroup) heroShelf;
+        boolean playing = nowPlayingCard != null && nowPlayingCard.getVisibility() == View.VISIBLE;
+        float alpha = playing ? 0f : 1f;
+        for (int i = 0; i < caption.getChildCount(); i++) {
+            View child = caption.getChildAt(i);
+            child.animate().cancel();
+            if (reducedMotion || !activityResumed) child.setAlpha(alpha);
+            else child.animate().alpha(alpha).setDuration(180).start();
+        }
+    }
+
     private void updateLocationPill() {
         TextView name = findViewById(R.id.locationName);
         TextView altitude = findViewById(R.id.locationAltitude);
@@ -5010,6 +5122,14 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
                 location.setLayoutParams(params);
             }
         }
+        View ramadanCapsule = findViewById(R.id.ramadanPill);
+        if (ramadanCapsule != null) {
+            ViewGroup.LayoutParams params = ramadanCapsule.getLayoutParams();
+            if (params.width != locationWidth) {
+                params.width = locationWidth;
+                ramadanCapsule.setLayoutParams(params);
+            }
+        }
         if (weather != null) {
             // Both information pills share the location pill's measured width. Their XML
             // anchors already share the same parent-start edge, so equal widths produce
@@ -5068,6 +5188,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
             prayerTimesView.setText(PrayerTimes.getFormatted(this));
         }
         updateIslamicShelf();
+        if (ramadan != null) ramadan.refresh();
         if (screensaverActive) {
             updateNightstandScreensaver();
         }
@@ -5618,6 +5739,23 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
         sheet.show(SettingsSheet.LIST_WIDTH_DP);
     }
 
+    /** Umum › Lokasi TV: move the Hijri date a day either way, each choice showing the date it gives. */
+    void showHijriOffsetDialog() {
+        int current = RamadanMode.hijriOffset(this);
+        SettingsSheet sheet = new SettingsSheet(this, R.drawable.ic_mosque, getString(R.string.hijri_offset_title),
+                getString(R.string.hijri_offset_summary));
+        for (int offset = RamadanMode.MIN_OFFSET; offset <= RamadanMode.MAX_OFFSET; offset++) {
+            final int chosen = offset;
+            sheet.choice("hijri.offset." + offset, 0,
+                    getString(R.string.hijri_offset_value, (offset > 0 ? "+" : "") + offset),
+                    PrayerTimes.getHijriDate(this, offset), current == offset, () -> {
+                        RamadanMode.setHijriOffset(this, chosen);
+                        onRamadanSettingsChanged();
+                    });
+        }
+        sheet.show(SettingsSheet.LIST_WIDTH_DP);
+    }
+
     void showDockCapacityDialog() {
         DockPreferences current = DockPreferences.load(this);
         SettingsSheet sheet = new SettingsSheet(this, R.drawable.ic_grid, getString(R.string.dock_capacity_title),
@@ -5880,6 +6018,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
         if (nowPlayingCard.getVisibility() != View.VISIBLE) {
             nowPlayingCard.setVisibility(View.VISIBLE);
             nowPlayingCard.setEnabled(true);
+            applyHeroYieldToNowPlaying();
             nowPlayingCard.setAlpha(0f);
             nowPlayingCard.setScaleX(0.9f);
             nowPlayingCard.setScaleY(0.9f);
@@ -5916,6 +6055,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
                     .withEndAction(() -> {
                         nowPlayingCard.setVisibility(View.GONE);
                         nowPlayingCard.setEnabled(false);
+                        applyHeroYieldToNowPlaying();
                         if (weatherAirQualityView != null) {
                             weatherAirQualityView.setNextFocusDownId(View.NO_ID);
                         }
@@ -5925,6 +6065,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
         } else {
             nowPlayingCard.setVisibility(View.GONE);
             nowPlayingCard.setEnabled(false);
+            applyHeroYieldToNowPlaying();
             if (weatherAirQualityView != null) {
                 weatherAirQualityView.setNextFocusDownId(View.NO_ID);
             }
@@ -7002,7 +7143,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
         if (screensaverView == null) return;
         updateNightstandPhoto();
         TextView hijri = screensaverView.findViewById(R.id.nightstandHijri);
-        if (hijri != null) hijri.setText("🌙 " + PrayerTimes.getHijriDate());
+        if (hijri != null) hijri.setText("🌙 " + PrayerTimes.getHijriDate(this));
 
         TextView prayer = screensaverView.findViewById(R.id.nightstandPrayer);
         if (prayer != null) prayer.setText("🕌 " + PrayerTimes.getNextPrayerSummary(this));

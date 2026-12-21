@@ -1109,4 +1109,31 @@ adb shell pm disable-user --user 0 %1$s</string>
     <string name="backup_error_not_backup">This is not a Dempo Home backup file.</string>
     <string name="backup_error_restore">The settings could not be saved on the TV.</string>
     <string name="backup_error_connection">Lost the connection to the TV. Make sure the phone is on the same Wi-Fi.</string>
+    <!-- Ramadan mode -->
+    <string name="ramadan_pill_imsak">Imsak %1$s</string>
+    <string name="ramadan_pill_berbuka">Iftar %1$s</string>
+    <string name="ramadan_pill_berbuka_word">Iftar</string>
+    <string name="ramadan_pill_selamat">Time to break the fast</string>
+    <string name="ramadan_pill_description">Ramadan mode. Press OK for the full card.</string>
+    <string name="ramadan_card_title">Ramadan %1$d AH · Day %2$d</string>
+    <string name="ramadan_card_preview">Preview: today is not really Ramadan.</string>
+    <string name="ramadan_card_until_imsak">Imsak in</string>
+    <string name="ramadan_card_until_berbuka">Iftar in</string>
+    <string name="ramadan_card_berbuka">Time to break the fast</string>
+    <string name="ramadan_card_imsak">Imsak</string>
+    <string name="ramadan_card_next_imsak">Imsak tomorrow %1$s</string>
+    <string name="ramadan_card_hijri_section">Hijri date</string>
+    <string name="ramadan_card_offset">Correction %1$s days</string>
+    <string name="ramadan_card_minus">−1 day</string>
+    <string name="ramadan_card_plus">+1 day</string>
+    <string name="ramadan_card_outside">With this correction, today is not a Ramadan fasting day. The Home capsule is hidden.</string>
+    <string name="ramadan_card_settings">Ramadan mode settings</string>
+    <string name="ramadan_switch_title">Ramadan mode</string>
+    <string name="ramadan_switch_summary">A capsule counting down to imsak and iftar, only during Ramadan.</string>
+    <string name="hijri_offset_title">Hijri date correction</string>
+    <string name="hijri_offset_summary">Match the official moon sighting.</string>
+    <string name="hijri_offset_value">%1$s days</string>
+    <string name="ramadan_preview_status">Ramadan mode preview: %1$s</string>
+    <string name="ramadan_preview_on">on for 24 hours</string>
+    <string name="ramadan_preview_off">off</string>
 </resources>

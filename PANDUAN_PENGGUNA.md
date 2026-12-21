@@ -132,6 +132,8 @@ memakai `pm disable-user`, jadi bisa dikembalikan.
 - **Jam dan tanggal**, dengan tanggal Hijriah.
 - **Kapsul lokasi dan ketinggian** (misalnya Pagar Alam, dalam mdpl). Tekan untuk mengganti lokasi.
 - **Kapsul cuaca dan kualitas udara**. Tekan untuk membuka layar cuaca lengkap.
+- **Kapsul Ramadan**, hanya selama Ramadan, di bawah kapsul cuaca: hitung mundur ke imsak atau berbuka. Tekan
+  untuk kartu lengkapnya (lihat bagian 8).
 - **Kapsul navigasi**: **Beranda**, **Profil** (ganti pengguna dan Mode Anak), dan **Pengaturan** (membuka
   Pengaturan Cepat).
 - **Kapsul Wi-Fi dan mikrofon**: Wi-Fi menampilkan jaringan yang tersambung; mikrofon membuka Google Assistant.
@@ -140,7 +142,8 @@ memakai `pm disable-user`, jadi bisa dikembalikan.
 
 - **Panel jadwal salat** hari ini, dengan salat berikutnya ditandai.
 - **Ayat dan doa harian** di dalam panel jadwal salat. Tekan untuk membaca utuh dengan terjemahannya.
-- **Judul wallpaper**: nama tempat dan keterangan foto yang sedang tampil.
+- **Judul wallpaper**: nama tempat dan keterangan foto yang sedang tampil. Saat musik atau video diputar, kartu
+  Now Playing mengambil tempatnya.
 
 **Bagian bawah**
 
@@ -183,11 +186,11 @@ Buka dari **Pengaturan Cepat → Pengaturan Launcher TV**. Ada enam tab di kiri 
 | Tab | Isinya |
 |---|---|
 | **Profil** | Nama dan avatar profil, foto avatar dari HP, daftar profil, Mode Anak, kunci dan sembunyikan aplikasi, PIN orang tua, batas waktu menonton |
-| **Layar Utama** | Dock (horizontal atau vertikal, 4/5/6 aplikasi), urutan aplikasi, sembunyikan aplikasi dari beranda, hapus aplikasi, kapsul atas, panel jadwal salat, ayat harian, azan dan pengingat |
+| **Layar Utama** | Dock (horizontal atau vertikal, 4/5/6 aplikasi), urutan aplikasi, sembunyikan aplikasi dari beranda, hapus aplikasi, kapsul atas, panel jadwal salat, ayat harian, Mode Ramadan, azan dan pengingat |
 | **Tampilan** | Koleksi wallpaper, ganti otomatis, foto sendiri, efek kaca, animasi dan cahaya ikon, animasi cuaca |
 | **Layar Siaga** | Layar Siaga otomatis, bentuk dan posisi widget, foto keluarga, pengaturan screensaver dan layar mati Android |
 | **Perangkat TV** | Launcher utama, layanan tombol Home, layanan tombol Input, akses notifikasi (judul musik), suara launcher dan volumenya, matikan dan mulai ulang TV, bersihkan cache |
-| **Umum** | Lokasi TV, sumber jadwal salat, bahasa, pembaruan, Spesifikasi TV, tips remote, pengaturan Android |
+| **Umum** | Lokasi TV, sumber jadwal salat, koreksi tanggal Hijriah, bahasa, pembaruan, Spesifikasi TV, tips remote, pengaturan Android |
 
 **Efek kaca** (tab Tampilan): saat dimatikan, kapsul, Dock, dan popup menjadi panel gelap polos yang lebih
 kontras dan lebih ringan. Berguna untuk mata yang sudah kurang awas.
@@ -212,6 +215,14 @@ keras, penyimpanan, jaringan, dan lama TV menyala, dibaca langsung dari TV saat 
   dan **Coba pengingat** memutar contohnya.
 - **Ayat dan doa harian**: berganti setiap hari, dengan terjemahan. Ayat tampil di dalam panel jadwal salat,
   jadi panel itu harus aktif.
+- **Mode Ramadan** (tab Layar Utama → Layar & Dock → Salat, menyala bawaan): selama Ramadan sebuah kapsul
+  muncul di bawah kapsul cuaca. Malam sampai imsak ia menghitung mundur ke imsak (10 menit sebelum Subuh),
+  siang hari ke berbuka, dan saat Maghrib menampilkan "Selamat berbuka". Tekan OK untuk kartu lengkap: hari ke
+  berapa, hitung mundur dengan kemajuan puasa hari ini, jam Imsak, Subuh dan Maghrib, imsak besok, dan tanggal
+  Hijriah dengan tombol **−1 hari** dan **+1 hari**. Susunan jadwal salat tidak berubah.
+- **Koreksi tanggal Hijriah** (tab Umum → Lokasi TV, juga di kartu Ramadan): geser tanggal Hijriah satu hari
+  agar sama dengan hasil sidang isbat. Koreksi ini juga mengubah tanggal Hijriah di judul jadwal salat dan
+  menentukan hari pertama Ramadan.
 
 ## 9. Cuaca dan kualitas udara
 

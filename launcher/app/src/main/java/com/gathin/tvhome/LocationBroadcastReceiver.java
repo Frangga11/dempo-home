@@ -13,16 +13,34 @@ import android.widget.Toast;
  * adb shell am broadcast -a com.gathin.tvhome.SET_LOCATION -p id.dempo.home --es query "Pagar Alam"
  * adb shell am broadcast -a com.gathin.tvhome.SET_LOCATION -p id.dempo.home --es station_id "CA17W"
  * adb shell am broadcast -a com.gathin.tvhome.SET_LOCATION -p id.dempo.home --ef lat 2.9158 --ef lon 101.6909
+ * Trying Ramadan mode out of season, for 24 hours (only adb can send it: the receiver needs DUMP):
+ * adb shell am broadcast -a com.gathin.tvhome.RAMADAN_PREVIEW -p id.dempo.home --ez on true
  */
 public class LocationBroadcastReceiver extends BroadcastReceiver {
     private static final String TAG = "TvHome.LocationReceiver";
     public static final String ACTION_SET_LOCATION = "com.gathin.tvhome.SET_LOCATION";
     public static final String ACTION_SET_WEATHER = "com.gathin.tvhome.SET_WEATHER";
+    public static final String ACTION_RAMADAN_PREVIEW = "com.gathin.tvhome.RAMADAN_PREVIEW";
 
     @Override
     public void onReceive(Context context, Intent intent) {
         if (intent == null) return;
         String action = intent.getAction();
+
+        if (ACTION_RAMADAN_PREVIEW.equals(action)) {
+            boolean on = intent.getBooleanExtra("on", true);
+            RamadanMode.setPreview(context, on, System.currentTimeMillis());
+            Log.i(TAG, "Received RAMADAN_PREVIEW: on=" + on);
+            final Context localizedContext = LocaleContext.wrap(context);
+            MainActivity main = MainActivity.getInstance();
+            new Handler(Looper.getMainLooper()).post(() -> {
+                if (main != null) main.onRamadanSettingsChanged();
+                TvFeedback.show(localizedContext, localizedContext.getString(R.string.ramadan_preview_status,
+                        localizedContext.getString(on ? R.string.ramadan_preview_on : R.string.ramadan_preview_off)),
+                        Toast.LENGTH_SHORT);
+            });
+            return;
+        }
 
         if (ACTION_SET_WEATHER.equals(action)) {
             String cond = intent.getStringExtra("condition");

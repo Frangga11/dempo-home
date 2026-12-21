@@ -197,7 +197,7 @@ public class ClockDream extends DreamService {
 
     private void updatePrayerData() {
         if (nextPrayer != null) nextPrayer.setText("🕌  " + PrayerTimes.getNextPrayerSummary(this));
-        if (hijri != null) hijri.setText(PrayerTimes.getHijriDate());
+        if (hijri != null) hijri.setText(PrayerTimes.getHijriDate(this));
     }
 
     private boolean isWindDown() {

@@ -24,7 +24,12 @@ class HomeTwoRowDpadWeatherListenerContractTest(unittest.TestCase):
         weather_keys = MAIN[start:end]
         self.assertIn("locationPill.requestFocus()", weather_keys)
         self.assertIn("btnHome.requestFocus()", weather_keys)
-        self.assertIn("focusDockFromHeader()", weather_keys)
+        # DOWN: the Ramadan capsule when it shows, then Now Playing or the Dock.
+        self.assertIn("ramadan.view().requestFocus()", weather_keys)
+        self.assertIn("focusBelowLeftCapsules()", weather_keys)
+        below = MAIN[MAIN.index("private void focusBelowLeftCapsules()"):]
+        below = below[:below.index("\n    }\n")]
+        self.assertIn("focusDockFromHeader()", below)
 
     def test_idle_dock_keeps_its_bottom_anchor(self):
         start = MAIN.index("private void applyDockLayout()")
