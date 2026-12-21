@@ -72,6 +72,29 @@ public class SetupScreensTest {
     }
 
     @Test
+    public void diagnoseMotion() throws Exception {
+        motionOn();
+        StringBuilder b = new StringBuilder();
+        android.animation.ValueAnimator v = android.animation.ValueAnimator.ofFloat(0f, 1f);
+        v.setDuration(1000);
+        v.start();
+        idleFor(100);
+        b.append("plain@100=").append(v.getAnimatedFraction());
+        View probe = new View(context);
+        probe.setAlpha(0f);
+        probe.animate().alpha(1f).setStartDelay(500).setDuration(500).start();
+        idleFor(100);
+        b.append(" vpa@100=").append(probe.getAlpha());
+        SetupActivity.prefs(context).edit().putString(SetupActivity.KEY_STEP, "WELCOME").commit();
+        SetupActivity a = Robolectric.buildActivity(SetupActivity.class).setup().get();
+        View t = find(a.getWindow().getDecorView(), a.getString(R.string.setup_welcome_title));
+        b.append(" title@setup=").append(t.getAlpha()).append(" ty=").append(t.getTranslationY());
+        idleFor(100);
+        b.append(" title@100=").append(t.getAlpha());
+        throw new AssertionError("DIAG " + b);
+    }
+
+    @Test
     public void withTheTvsAnimationsOffItShowsAtOnce() throws Exception {
         SetupActivity a = open("WELCOME");
         View title = find(a.getWindow().getDecorView(), a.getString(R.string.setup_welcome_title));
