@@ -28,6 +28,18 @@ final class KemenagHisab {
      * @param altitudeMetres the place's height above sea level, 0 when unknown
      */
     static int[] minutes(int year, int month, int day, double lat, double lon, double zoneHours, double altitudeMetres) {
+        double[] raw = rawMinutes(year, month, day, lat, lon, zoneHours, altitudeMetres);
+        int[] result = new int[6];
+        for (int i = 0; i < 6; i++) {
+            int m = (int) Math.floor(raw[i] + 1e-9);
+            result[i] = Math.max(0, Math.min(24 * 60 - 1, m));
+        }
+        return result;
+    }
+
+    /** As {@link #minutes}, before the cut to the whole minute (ihtiyat included): for fitting and tests. */
+    static double[] rawMinutes(int year, int month, int day, double lat, double lon, double zoneHours,
+                               double altitudeMetres) {
         double noon = 12.0;
         for (int i = 0; i < 2; i++) noon = 12 + zoneHours - lon / 15 - equationOfTime(julian(year, month, day, noon - zoneHours)) / 60;
         double declinationAtNoon = declination(julian(year, month, day, noon - zoneHours));
@@ -42,12 +54,9 @@ final class KemenagHisab {
         hours[MAGHRIB] = event(year, month, day, lat, lon, zoneHours, noon, horizon, 1);
         hours[ISYA] = event(year, month, day, lat, lon, zoneHours, noon, -18.0, 1);
 
-        int[] result = new int[6];
-        for (int i = 0; i < 6; i++) {
-            int m = (int) Math.floor(hours[i] * 60.0 + ADD[i] + 1e-9);
-            result[i] = Math.max(0, Math.min(24 * 60 - 1, m));
-        }
-        return result;
+        double[] raw = new double[6];
+        for (int i = 0; i < 6; i++) raw[i] = hours[i] * 60.0 + ADD[i];
+        return raw;
     }
 
     /** When the sun stands {@code altitude} degrees high, before noon ({@code side} -1) or after it (+1), in local hours. */
