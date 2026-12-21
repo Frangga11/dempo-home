@@ -9,7 +9,9 @@ import android.content.pm.PackageInfo;
 import android.content.pm.ResolveInfo;
 import android.content.res.ColorStateList;
 import android.graphics.Typeface;
+import android.animation.ValueAnimator;
 import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.LayerDrawable;
 import android.graphics.drawable.StateListDrawable;
 import android.net.ConnectivityManager;
 import android.net.NetworkCapabilities;
@@ -21,6 +23,8 @@ import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.animation.DecelerateInterpolator;
+import android.view.animation.OvershootInterpolator;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
@@ -57,8 +61,8 @@ public class SetupActivity extends Activity {
     private Step step = Step.WELCOME;
     private float density;
     private Typeface font;
-    private TextView stepLabel, title, subtitle, hint;
-    private LinearLayout progress, list, footer;
+    private TextView stepLabel, title, subtitle;
+    private LinearLayout list, footer;
     private ScrollView scroll;
     private boolean fromSettings;
     /** A command is running through the TV's debugging service; its row says so. */
@@ -150,6 +154,26 @@ public class SetupActivity extends Activity {
 
     // ---- Screen -----------------------------------------------------------------------------------------
 
+    /** The built-in photo behind the setup: Gunung Dempo at dawn, the same one Home ships with. */
+    static final String BACKDROP = "kabut-pagi-dempo.jpg";
+    /** Text on the bright focus of a button. */
+    private static final int INK = 0xFF14202A;
+    private static final int TEXT_SOFT = 0xB8FFFFFF;
+    private static final int TEXT_DIM = 0x80FFFFFF;
+
+    private FrameLayout root, welcomeView, stepView;
+    private ImageView backdrop;
+    private View blackout;
+    private LinearLayout rail, choices, hint;
+    private TextView welcomeTitle, welcomeSubtitle;
+    private ImageView welcomeLogo;
+    private View welcomeGlow;
+    private LinearLayout titleBlock;
+    private boolean motion;
+    /** +1 forward, -1 back, 0 first show: which way the next step slides in. */
+    private int direction;
+    private Thread decoder;
+
     @Override
     protected void attachBaseContext(Context newBase) {
         super.attachBaseContext(LocaleContext.wrap(newBase));
@@ -161,6 +185,7 @@ public class SetupActivity extends Activity {
         showing = true;
         density = getResources().getDisplayMetrics().density;
         font = getResources().getFont(R.font.inter);
+        motion = ValueAnimator.areAnimatorsEnabled() && !Config.isReducedMotion(this);
         fromSettings = getIntent().getBooleanExtra(EXTRA_FROM_SETTINGS, false);
         String saved = fromSettings && state == null ? null : prefs(this).getString(KEY_STEP, null);
         if (saved != null) {
@@ -173,75 +198,253 @@ public class SetupActivity extends Activity {
             step = Step.LANGUAGE;
         }
 
-        FrameLayout root = new FrameLayout(this);
-        root.setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                new int[]{TvUiTokens.SHELL, TvUiTokens.DOCK_SURFACE}));
+        root = new FrameLayout(this);
+        root.setBackgroundColor(0xFF0E141A);
+        backdrop = new ImageView(this);
+        backdrop.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        root.addView(backdrop, match());
+        View veil = new View(this);
+        veil.setBackground(new LayerDrawable(new android.graphics.drawable.Drawable[]{
+                new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
+                        new int[]{0xE60D131A, 0xC20D131A, 0xA60D131A}),
+                new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+                        new int[]{0x330D131A, 0x000D131A, 0xCC0D131A})}));
+        root.addView(veil, match());
 
-        LinearLayout left = new LinearLayout(this);
-        left.setOrientation(LinearLayout.VERTICAL);
-        progress = new LinearLayout(this);
-        progress.setOrientation(LinearLayout.HORIZONTAL);
-        left.addView(progress, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(4)));
-        stepLabel = text("", 12, TvUiTokens.ACCENT_BLUE, 600);
-        stepLabel.setLetterSpacing(0.1f);
-        stepLabel.setPadding(0, dp(14), 0, 0);
-        left.addView(stepLabel);
-        title = text("", 34, TvUiTokens.TEXT_PRIMARY, 600);
-        title.setPadding(0, dp(10), 0, 0);
-        left.addView(title);
-        subtitle = text("", 15, 0xB3FFFFFF, 400);
-        subtitle.setPadding(0, dp(12), 0, 0);
-        subtitle.setLineSpacing(0, 1.15f);
-        left.addView(subtitle);
-        FrameLayout.LayoutParams leftLp = new FrameLayout.LayoutParams(dp(330), ViewGroup.LayoutParams.WRAP_CONTENT);
-        leftLp.leftMargin = dp(56);
-        leftLp.topMargin = dp(72);
-        root.addView(left, leftLp);
+        buildWelcome();
+        buildSteps();
+        hint = new LinearLayout(this);
+        hint.setOrientation(LinearLayout.HORIZONTAL);
+        hint.setGravity(Gravity.CENTER_VERTICAL);
+        root.addView(hint, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM | Gravity.START));
 
-        LinearLayout right = new LinearLayout(this);
-        right.setOrientation(LinearLayout.VERTICAL);
-        scroll = new ScrollView(this);
-        scroll.setVerticalScrollBarEnabled(false);
-        scroll.setClipToPadding(false);
-        scroll.setPadding(dp(4), dp(4), dp(4), dp(4));
-        list = new LinearLayout(this);
-        list.setOrientation(LinearLayout.VERTICAL);
-        scroll.addView(list);
-        right.addView(scroll, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
-        footer = new LinearLayout(this);
-        footer.setOrientation(LinearLayout.HORIZONTAL);
-        footer.setGravity(Gravity.END);
-        footer.setPadding(0, dp(12), 0, 0);
-        right.addView(footer);
-        FrameLayout.LayoutParams rightLp = new FrameLayout.LayoutParams(dp(470), ViewGroup.LayoutParams.MATCH_PARENT);
-        rightLp.gravity = Gravity.END;
-        rightLp.rightMargin = dp(48);
-        rightLp.topMargin = dp(56);
-        rightLp.bottomMargin = dp(40);
-        root.addView(right, rightLp);
-
-        hint = text(getString(R.string.setup_keys_hint), 12, 0x80FFFFFF, 400);
-        FrameLayout.LayoutParams hintLp = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM | Gravity.START);
-        hintLp.leftMargin = dp(56);
-        hintLp.bottomMargin = dp(36);
-        root.addView(hint, hintLp);
+        blackout = new View(this);
+        blackout.setBackgroundColor(0xFF000000);
+        blackout.setVisibility(View.GONE);
+        root.addView(blackout, match());
 
         setContentView(root);
         SoundEffects.watch(this);
+        loadBackdrop();
+        boolean intro = motion && state == null && step == Step.WELCOME;
         render();
+        if (intro) playIntro();
+    }
+
+    /** The photo, decoded off the main thread at the size a TV screen needs, as RGB_565 (no alpha to keep). */
+    private void loadBackdrop() {
+        final int wide = getResources().getDisplayMetrics().widthPixels;
+        decoder = new Thread(() -> {
+            android.graphics.Bitmap bitmap = null;
+            try (java.io.InputStream in = getAssets().open(BACKDROP)) {
+                android.graphics.BitmapFactory.Options o = new android.graphics.BitmapFactory.Options();
+                o.inPreferredConfig = android.graphics.Bitmap.Config.RGB_565;
+                o.inSampleSize = wide > 0 && wide <= 960 ? 2 : 1;
+                bitmap = android.graphics.BitmapFactory.decodeStream(in, null, o);
+            } catch (java.io.IOException | OutOfMemoryError ignored) {
+                // The dark shell alone still reads well.
+            }
+            final android.graphics.Bitmap photo = bitmap;
+            if (photo != null) runOnUiThread(() -> {
+                if (isDestroyed()) return;
+                backdrop.setImageBitmap(photo);
+                if (motion && blackout.getVisibility() != View.VISIBLE) {
+                    backdrop.setAlpha(0f);
+                    backdrop.animate().alpha(1f).setDuration(500).start();
+                }
+            });
+        }, "setup-backdrop");
+        decoder.start();
+    }
+
+    /** Whether the photo is on screen; for the tests. */
+    boolean backdropReady() {
+        return backdrop.getDrawable() != null;
+    }
+
+    private void buildWelcome() {
+        welcomeView = new FrameLayout(this);
+        LinearLayout column = new LinearLayout(this);
+        column.setOrientation(LinearLayout.VERTICAL);
+        column.setGravity(Gravity.CENTER_HORIZONTAL);
+
+        FrameLayout mark = new FrameLayout(this);
+        welcomeGlow = new View(this);
+        GradientDrawable glow = new GradientDrawable();
+        glow.setGradientType(GradientDrawable.RADIAL_GRADIENT);
+        glow.setGradientRadius(dp(84));
+        glow.setColors(new int[]{0x704CA9C4, 0x224CA9C4, 0x004CA9C4});
+        welcomeGlow.setBackground(glow);
+        mark.addView(welcomeGlow, new FrameLayout.LayoutParams(dp(176), dp(176), Gravity.CENTER));
+        welcomeLogo = new ImageView(this);
+        welcomeLogo.setImageDrawable(getResources().getDrawableForDensity(R.mipmap.ic_launcher,
+                android.util.DisplayMetrics.DENSITY_XXXHIGH, getTheme()));
+        mark.addView(welcomeLogo, new FrameLayout.LayoutParams(dp(92), dp(92), Gravity.CENTER));
+        column.addView(mark, new LinearLayout.LayoutParams(dp(176), dp(150)));
+
+        welcomeTitle = text("", 34, TvUiTokens.TEXT_PRIMARY, 650);
+        welcomeTitle.setGravity(Gravity.CENTER);
+        column.addView(welcomeTitle);
+        welcomeSubtitle = text("", 16, TEXT_SOFT, 400);
+        welcomeSubtitle.setGravity(Gravity.CENTER);
+        welcomeSubtitle.setLineSpacing(0, 1.2f);
+        welcomeSubtitle.setPadding(0, dp(10), 0, 0);
+        column.addView(welcomeSubtitle, new LinearLayout.LayoutParams(dp(560), ViewGroup.LayoutParams.WRAP_CONTENT));
+
+        choices = new LinearLayout(this);
+        choices.setOrientation(LinearLayout.HORIZONTAL);
+        LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT);
+        clp.topMargin = dp(30);
+        column.addView(choices, clp);
+
+        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER);
+        lp.bottomMargin = dp(20);
+        welcomeView.addView(column, lp);
+        root.addView(welcomeView, match());
+    }
+
+    private void buildSteps() {
+        stepView = new FrameLayout(this);
+
+        LinearLayout left = new LinearLayout(this);
+        left.setOrientation(LinearLayout.VERTICAL);
+        LinearLayout brand = new LinearLayout(this);
+        brand.setOrientation(LinearLayout.HORIZONTAL);
+        brand.setGravity(Gravity.CENTER_VERTICAL);
+        ImageView logo = new ImageView(this);
+        logo.setImageDrawable(getResources().getDrawableForDensity(R.mipmap.ic_launcher,
+                android.util.DisplayMetrics.DENSITY_XXHIGH, getTheme()));
+        brand.addView(logo, new LinearLayout.LayoutParams(dp(26), dp(26)));
+        TextView name = text(getString(R.string.app_name), 14, 0xE6FFFFFF, 600);
+        name.setPadding(dp(10), 0, 0, 0);
+        brand.addView(name);
+        left.addView(brand);
+
+        titleBlock = new LinearLayout(this);
+        titleBlock.setOrientation(LinearLayout.VERTICAL);
+        stepLabel = text("", 12, 0xFF7FD0E6, 650);
+        stepLabel.setLetterSpacing(0.12f);
+        stepLabel.setPadding(0, dp(30), 0, 0);
+        titleBlock.addView(stepLabel);
+        title = text("", 30, TvUiTokens.TEXT_PRIMARY, 650);
+        title.setPadding(0, dp(8), 0, 0);
+        title.setLineSpacing(0, 1.05f);
+        titleBlock.addView(title);
+        subtitle = text("", 14, TEXT_SOFT, 400);
+        subtitle.setPadding(0, dp(10), 0, 0);
+        subtitle.setLineSpacing(0, 1.2f);
+        titleBlock.addView(subtitle);
+        left.addView(titleBlock);
+
+        rail = new LinearLayout(this);
+        rail.setOrientation(LinearLayout.VERTICAL);
+        LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT);
+        rlp.topMargin = dp(26);
+        left.addView(rail, rlp);
+
+        FrameLayout.LayoutParams leftLp = new FrameLayout.LayoutParams(dp(300), ViewGroup.LayoutParams.WRAP_CONTENT);
+        leftLp.leftMargin = dp(56);
+        leftLp.topMargin = dp(40);
+        stepView.addView(left, leftLp);
+
+        LinearLayout panel = new LinearLayout(this);
+        panel.setOrientation(LinearLayout.VERTICAL);
+        panel.setBackgroundResource(R.drawable.bg_glass_dialog);
+        panel.setPadding(dp(18), dp(18), dp(18), dp(16));
+        scroll = new ScrollView(this);
+        scroll.setVerticalScrollBarEnabled(false);
+        scroll.setVerticalFadingEdgeEnabled(true);
+        scroll.setFadingEdgeLength(dp(22));
+        scroll.setClipToPadding(false);
+        scroll.setPadding(dp(2), dp(2), dp(2), dp(2));
+        list = new LinearLayout(this);
+        list.setOrientation(LinearLayout.VERTICAL);
+        scroll.addView(list);
+        panel.addView(scroll, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
+        View line = new View(this);
+        line.setBackgroundColor(0x24FFFFFF);
+        LinearLayout.LayoutParams line_lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(1));
+        line_lp.topMargin = dp(10);
+        panel.addView(line, line_lp);
+        footer = new LinearLayout(this);
+        footer.setOrientation(LinearLayout.HORIZONTAL);
+        footer.setGravity(Gravity.CENTER_VERTICAL);
+        footer.setPadding(dp(2), dp(14), dp(2), dp(2));
+        panel.addView(footer);
+        FrameLayout.LayoutParams panelLp = new FrameLayout.LayoutParams(dp(520), ViewGroup.LayoutParams.MATCH_PARENT);
+        panelLp.gravity = Gravity.END;
+        panelLp.rightMargin = dp(44);
+        panelLp.topMargin = dp(36);
+        panelLp.bottomMargin = dp(36);
+        stepView.addView(panel, panelLp);
+        root.addView(stepView, match());
+    }
+
+    /** The first look at a new TV: the mountain comes out of the dark, the mark settles, then the words and choices. */
+    private void playIntro() {
+        blackout.setVisibility(View.VISIBLE);
+        blackout.setAlpha(1f);
+        blackout.animate().alpha(0f).setDuration(1100).setInterpolator(new DecelerateInterpolator())
+                .withEndAction(() -> blackout.setVisibility(View.GONE)).start();
+        backdrop.setScaleX(1.08f);
+        backdrop.setScaleY(1.08f);
+        backdrop.animate().scaleX(1f).scaleY(1f).setDuration(2600).setInterpolator(new DecelerateInterpolator(1.6f)).start();
+        welcomeGlow.setAlpha(0f);
+        welcomeGlow.setScaleX(0.5f);
+        welcomeGlow.setScaleY(0.5f);
+        welcomeGlow.animate().alpha(1f).scaleX(1f).scaleY(1f).setStartDelay(300).setDuration(1000)
+                .setInterpolator(new DecelerateInterpolator()).start();
+        welcomeLogo.setAlpha(0f);
+        welcomeLogo.setScaleX(0.6f);
+        welcomeLogo.setScaleY(0.6f);
+        welcomeLogo.animate().alpha(1f).scaleX(1f).scaleY(1f).setStartDelay(350).setDuration(750)
+                .setInterpolator(new OvershootInterpolator(1.3f)).start();
+        rise(welcomeTitle, 750);
+        rise(welcomeSubtitle, 880);
+        for (int i = 0; i < choices.getChildCount(); i++) rise(choices.getChildAt(i), 1020 + i * 90);
+        rise(hint, 1350);
+    }
+
+    private void rise(View v, long delay) {
+        v.setAlpha(0f);
+        v.setTranslationY(dp(18));
+        v.animate().alpha(1f).translationY(0f).setStartDelay(delay).setDuration(560)
+                .setInterpolator(new DecelerateInterpolator(1.8f)).start();
+    }
+
+    /** A step comes in from the side it was reached from; the panel's rows follow a beat later. */
+    private void slideIn() {
+        if (!motion || direction == 0) return;
+        float from = dp(22) * direction;
+        titleBlock.setAlpha(0f);
+        titleBlock.setTranslationX(from);
+        titleBlock.animate().alpha(1f).translationX(0f).setStartDelay(0).setDuration(280)
+                .setInterpolator(new DecelerateInterpolator(1.6f)).start();
+        list.setAlpha(0f);
+        list.setTranslationX(from);
+        list.animate().alpha(1f).translationX(0f).setStartDelay(60).setDuration(300)
+                .setInterpolator(new DecelerateInterpolator(1.6f)).start();
+    }
+
+    private FrameLayout.LayoutParams match() {
+        return new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
     }
 
     @Override
     protected void onResume() {
         super.onResume();
-        // Back from Android's pages or the Location screen: show what changed.
+        // Back from Android's pages or the Location screen: show what changed, the cursor where it was.
         if (step == Step.LOCATION || step == Step.READY || step == Step.SUMMARY) render();
     }
 
     @Override
     protected void onDestroy() {
         showing = false;
+        backdrop.setImageDrawable(null);
         super.onDestroy();
     }
 
@@ -258,10 +461,10 @@ public class SetupActivity extends Activity {
     public boolean dispatchKeyEvent(KeyEvent e) {
         // Right on a row goes straight to Next, so a long list need not be walked to the end.
         if (e.getAction() == KeyEvent.ACTION_DOWN && e.getKeyCode() == KeyEvent.KEYCODE_DPAD_RIGHT
-                && footer.getChildCount() > 0) {
+                && footer.getChildCount() > 0 && step != Step.WELCOME) {
             View f = getWindow().getDecorView().findFocus();
             if (f != null && f.getParent() == list) {
-                footer.getChildAt(footer.getChildCount() - 1).requestFocus();
+                primary().requestFocus();
                 return true;
             }
         }
@@ -276,9 +479,11 @@ public class SetupActivity extends Activity {
 
     private void go(int by) {
         int next = Math.max(0, Math.min(Step.values().length - 1, step.ordinal() + by));
+        direction = Integer.signum(by);
         step = Step.values()[next];
         prefs(this).edit().putString(KEY_STEP, step.name()).apply();
         render();
+        direction = 0;
     }
 
     private void finishSetup() {
@@ -290,24 +495,33 @@ public class SetupActivity extends Activity {
     // ---- Steps ------------------------------------------------------------------------------------------
 
     private void render() {
+        // A redraw of the same step keeps the cursor on the row it was on.
+        View had = getWindow().getDecorView().findFocus();
+        String keep = had == null ? null : (String) had.getTag(R.id.setup_key);
+        boolean sameStep = step == shown;
+        shown = step;
+
         list.removeAllViews();
         footer.removeAllViews();
-        scroll.scrollTo(0, 0);
-        progress.removeAllViews();
-        int count = Step.values().length - 1; // the welcome is not counted
-        for (int i = 1; i <= count; i++) {
-            View seg = new View(this);
-            GradientDrawable g = new GradientDrawable();
-            g.setCornerRadius(dp(2));
-            g.setColor(i < step.ordinal() ? 0xB34CA9C4 : i == step.ordinal() ? TvUiTokens.ACCENT_BLUE : 0x33FFFFFF);
-            seg.setBackground(g);
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT,
-                    i == step.ordinal() ? 2.5f : 1f);
-            if (i > 1) lp.leftMargin = dp(6);
-            progress.addView(seg, lp);
+        choices.removeAllViews();
+        if (!sameStep) scroll.scrollTo(0, 0);
+        boolean welcome = step == Step.WELCOME;
+        welcomeView.setVisibility(welcome ? View.VISIBLE : View.GONE);
+        stepView.setVisibility(welcome ? View.GONE : View.VISIBLE);
+        if (!welcome && motion && !sameStep && previousWasWelcome && shownBefore) {
+            stepView.setAlpha(0f);
+            stepView.animate().alpha(1f).setDuration(320).start();
         }
-        progress.setVisibility(step == Step.WELCOME ? View.INVISIBLE : View.VISIBLE);
-        stepLabel.setText(step == Step.WELCOME ? "" : getString(R.string.setup_step_of, step.ordinal(), count));
+        if (welcome && motion && direction < 0) {
+            welcomeView.setAlpha(0f);
+            welcomeView.animate().alpha(1f).setDuration(320).start();
+        }
+        previousWasWelcome = welcome;
+        shownBefore = true;
+        int count = Step.values().length - 1; // the welcome is not counted
+        stepLabel.setText(welcome ? "" : getString(R.string.setup_step_of, step.ordinal(), count));
+        buildRail(count);
+        buildHint(welcome);
 
         switch (step) {
             case WELCOME: welcome(); break;
@@ -317,32 +531,194 @@ public class SetupActivity extends Activity {
             case READY: ready(); break;
             default: summary(); break;
         }
-        if (step != Step.WELCOME) {
+        if (!welcome) {
             button(getString(R.string.setup_back), false, () -> go(-1));
+            View gap = new View(this);
+            footer.addView(gap, new LinearLayout.LayoutParams(0, 1, 1f));
             if (step == Step.SUMMARY) button(getString(R.string.setup_done), true, this::finishSetup);
             else button(getString(R.string.setup_next), true, () -> go(1));
+            wireFocus();
+            if (!sameStep) slideIn();
         }
-        focusFirst();
+        View back = keep == null || !sameStep ? null : findKey(keep);
+        if (back != null) back.post(back::requestFocus);
+        else focusFirst();
+    }
+
+    private Step shown;
+    private boolean previousWasWelcome, shownBefore;
+
+    private View findKey(String key) {
+        ViewGroup[] places = {list, footer, choices};
+        for (ViewGroup g : places) {
+            for (int i = 0; i < g.getChildCount(); i++) {
+                View c = g.getChildAt(i);
+                if (key.equals(c.getTag(R.id.setup_key)) && c.isFocusable()) return c;
+            }
+        }
+        return null;
+    }
+
+    /** The five steps down the left: done ones ticked, the current one lit, the rest waiting. */
+    private void buildRail(int count) {
+        rail.removeAllViews();
+        int[] names = {R.string.setup_rail_language, R.string.setup_rail_location, R.string.setup_rail_prayer,
+                R.string.setup_rail_home, R.string.setup_rail_summary};
+        for (int i = 1; i <= count; i++) {
+            boolean done = i < step.ordinal(), now = i == step.ordinal();
+            LinearLayout item = new LinearLayout(this);
+            item.setOrientation(LinearLayout.HORIZONTAL);
+            item.setGravity(Gravity.CENTER_VERTICAL);
+            item.setPadding(dp(6), dp(5), dp(14), dp(5));
+            if (now) item.setBackground(rounded(0x1FFFFFFF, dp(19), 0, 0));
+
+            FrameLayout dot = new FrameLayout(this);
+            dot.setBackground(now ? rounded(TvUiTokens.TEXT_PRIMARY, dp(14), 0, 0)
+                    : done ? rounded(0xFF3E93AC, dp(14), 0, 0) : rounded(0, dp(14), dp(1.5f), 0x66FFFFFF));
+            if (done) {
+                ImageView tick = new ImageView(this);
+                tick.setImageResource(R.drawable.ic_check);
+                tick.setImageTintList(ColorStateList.valueOf(TvUiTokens.TEXT_PRIMARY));
+                dot.addView(tick, new FrameLayout.LayoutParams(dp(14), dp(14), Gravity.CENTER));
+            } else {
+                TextView n = text(String.valueOf(i), 12, now ? INK : TEXT_DIM, 700);
+                dot.addView(n, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
+                        ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER));
+            }
+            item.addView(dot, new LinearLayout.LayoutParams(dp(26), dp(26)));
+            TextView label = text(getString(names[i - 1]), 14, now ? TvUiTokens.TEXT_PRIMARY : done ? TEXT_SOFT : TEXT_DIM,
+                    now ? 650 : 500);
+            label.setPadding(dp(12), 0, 0, 0);
+            item.addView(label);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT);
+            rail.addView(item, lp);
+            if (i < count) {
+                View link = new View(this);
+                link.setBackgroundColor(done ? 0xAA3E93AC : 0x26FFFFFF);
+                LinearLayout.LayoutParams llp = new LinearLayout.LayoutParams(dp(2), dp(8));
+                llp.leftMargin = dp(18);
+                rail.addView(link, llp);
+            }
+        }
+    }
+
+    /** The remote's keys as small caps along the bottom; Back only where it does something. */
+    private void buildHint(boolean welcome) {
+        hint.removeAllViews();
+        keycap("OK", getString(R.string.setup_hint_ok));
+        keycap("◀ ▶ ▲ ▼", getString(R.string.setup_hint_move));
+        if (!welcome) keycap(getString(R.string.setup_hint_back_key), getString(R.string.setup_hint_back));
+        FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) hint.getLayoutParams();
+        lp.gravity = welcome ? Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL : Gravity.BOTTOM | Gravity.START;
+        lp.leftMargin = welcome ? 0 : dp(56);
+        lp.bottomMargin = dp(welcome ? 34 : 40);
+        hint.setLayoutParams(lp);
+    }
+
+    private void keycap(String key, String what) {
+        TextView cap = text(key, 11, 0xE6FFFFFF, 650);
+        cap.setPadding(dp(8), dp(3), dp(8), dp(3));
+        cap.setBackground(rounded(0x1FFFFFFF, dp(6), dp(1), 0x40FFFFFF));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT);
+        if (hint.getChildCount() > 0) lp.setMarginStart(dp(18));
+        hint.addView(cap, lp);
+        TextView w = text(what, 12, TEXT_DIM, 450);
+        w.setPadding(dp(7), 0, 0, 0);
+        hint.addView(w);
+    }
+
+    /** Up and down stay inside the panel, the last row leads down to Next, and nothing steps off the edges. */
+    private void wireFocus() {
+        View last = null, first = null;
+        for (int i = 0; i < list.getChildCount(); i++) {
+            View c = list.getChildAt(i);
+            if (!c.isFocusable()) continue;
+            if (first == null) first = c;
+            last = c;
+            c.setNextFocusLeftId(c.getId());
+        }
+        View next = primary(), back = footer.getChildAt(0);
+        if (first != null) first.setNextFocusUpId(first.getId());
+        if (last != null) {
+            last.setNextFocusDownId(next.getId());
+            next.setNextFocusUpId(last.getId());
+            back.setNextFocusUpId(last.getId());
+        } else {
+            next.setNextFocusUpId(next.getId());
+            back.setNextFocusUpId(back.getId());
+        }
+        back.setNextFocusLeftId(back.getId());
+        back.setNextFocusDownId(back.getId());
+        next.setNextFocusRightId(next.getId());
+        next.setNextFocusDownId(next.getId());
+        back.setNextFocusRightId(next.getId());
+        next.setNextFocusLeftId(back.getId());
+        // A note below the last row is read too: reaching that row shows the end of the list, the first its top.
+        final View top = first, end = last;
+        for (int i = 0; i < list.getChildCount(); i++) {
+            View c = list.getChildAt(i);
+            if (!c.isFocusable()) continue;
+            c.setOnFocusChangeListener((v, has) -> {
+                if (!has) return;
+                if (v == end) scroll.post(() -> scroll.smoothScrollTo(0, list.getHeight()));
+                else if (v == top) scroll.post(() -> scroll.smoothScrollTo(0, 0));
+            });
+        }
+    }
+
+    /** Next, or Done on the last step. */
+    private View primary() {
+        return footer.getChildAt(footer.getChildCount() - 1);
     }
 
     private void welcome() {
-        title.setText(R.string.setup_welcome_title);
-        subtitle.setText(R.string.setup_welcome_summary);
-        ImageView logo = new ImageView(this);
-        logo.setImageResource(R.mipmap.ic_launcher);
-        LinearLayout.LayoutParams logoLp = new LinearLayout.LayoutParams(dp(72), dp(72));
-        logoLp.bottomMargin = dp(16);
-        list.addView(logo, logoLp);
-        note(getString(R.string.setup_welcome_keys));
-        row(R.drawable.ic_sparkle, getString(R.string.setup_start), getString(R.string.setup_start_summary), null,
-                () -> go(1));
-        row(R.drawable.ic_upload, getString(R.string.setup_restore), getString(R.string.setup_restore_summary), null,
-                () -> {
+        welcomeTitle.setText(R.string.setup_welcome_title);
+        welcomeSubtitle.setText(R.string.setup_welcome_summary);
+        View start = choiceCard(R.drawable.ic_sparkle, getString(R.string.setup_start),
+                getString(R.string.setup_start_summary), true, () -> go(1));
+        View restore = choiceCard(R.drawable.ic_upload, getString(R.string.setup_restore),
+                getString(R.string.setup_restore_summary), false, () -> {
                     markDone(this);
                     setResult(RESULT_RESTORE);
                     finish();
                 });
-        row(0, getString(R.string.setup_skip), getString(R.string.setup_skip_summary), null, this::finishSetup);
+        View skip = choiceCard(R.drawable.ic_skip_next, getString(R.string.setup_skip),
+                getString(R.string.setup_skip_summary), false, this::finishSetup);
+        View[] row = {start, restore, skip};
+        for (int i = 0; i < row.length; i++) {
+            View c = row[i];
+            c.setNextFocusLeftId(row[Math.max(0, i - 1)].getId());
+            c.setNextFocusRightId(row[Math.min(row.length - 1, i + 1)].getId());
+            c.setNextFocusUpId(c.getId());
+            c.setNextFocusDownId(c.getId());
+        }
+    }
+
+    /** One of the three ways in: a tall card with its icon, name and what it does. */
+    private View choiceCard(int icon, String name, String summary, boolean lead, Runnable action) {
+        LinearLayout card = new LinearLayout(this);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setPadding(dp(18), dp(18), dp(18), dp(18));
+        card.setBackground(lead ? card(0x2E4CA9C4, 0x804CA9C4) : card());
+        card.setFocusable(true);
+        card.setClickable(true);
+        card.setId(View.generateViewId());
+        card.setTag(R.id.setup_key, "welcome:" + name);
+        card.setOnClickListener(v -> action.run());
+        card.addView(iconTile(icon, lead ? 0x404CA9C4 : 0x1AFFFFFF, dp(42)));
+        TextView t = text(name, 17, TvUiTokens.TEXT_PRIMARY, 650);
+        t.setPadding(0, dp(14), 0, 0);
+        card.addView(t);
+        TextView s = text(summary, 13, TEXT_SOFT, 400);
+        s.setPadding(0, dp(5), 0, 0);
+        s.setLineSpacing(0, 1.15f);
+        card.addView(s);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(220), dp(168));
+        if (choices.getChildCount() > 0) lp.setMarginStart(dp(14));
+        choices.addView(card, lp);
+        return card;
     }
 
     private void language() {
@@ -372,20 +748,20 @@ public class SetupActivity extends Activity {
         subtitle.setText(R.string.setup_location_summary);
         Location.Zone z = Location.chosen(this);
         String place = z == null ? "—" : (z.districts == null || z.districts.isEmpty() ? z.town : z.town + ", " + z.districts);
-        row(R.drawable.ic_location, getString(R.string.setup_location_choose), place, null, () ->
+        row(R.drawable.ic_location, getString(R.string.setup_location_choose), place, End.OPEN, () ->
                 startActivityForResult(new Intent(this, LocationActivity.class), REQUEST_LOCATION));
         KemenagPlaces.Point point = PrayerTimes.point(this);
         if (point != null) {
-            note(getString(R.string.setup_location_prayer, point.title()));
+            note(R.drawable.ic_mosque, getString(R.string.setup_location_prayer, point.title()));
             long now = System.currentTimeMillis();
             int tvHours = TimeZone.getDefault().getOffset(now) / 3_600_000;
             if (tvHours != (int) point.zoneHours) {
-                row(R.drawable.ic_info, getString(R.string.setup_clock_title, zoneName(point.zoneHours)),
-                        getString(R.string.setup_clock_summary, zoneName(tvHours)), null,
+                row(R.drawable.ic_wx_clock, TvUiTokens.WARNING, getString(R.string.setup_clock_title, zoneName(point.zoneHours)),
+                        getString(R.string.setup_clock_summary, zoneName(tvHours)), End.OPEN,
                         () -> open(new Intent(Settings.ACTION_DATE_SETTINGS)));
             }
         }
-        if (!online()) note(getString(R.string.setup_offline));
+        if (!online()) note(R.drawable.ic_wifi, getString(R.string.setup_offline));
     }
 
     private static String zoneName(double hours) {
@@ -398,15 +774,15 @@ public class SetupActivity extends Activity {
     private void prayer() {
         title.setText(R.string.setup_prayer_title);
         subtitle.setText(R.string.setup_prayer_summary);
-        toggle(getString(R.string.azan_master_title), getString(R.string.azan_master_summary),
+        toggle(R.drawable.ic_azan, getString(R.string.azan_master_title), getString(R.string.azan_master_summary),
                 Azan.isMasterEnabled(this), on -> {
                     Azan.setMasterEnabled(this, on);
                     Location.Zone z = Location.chosen(this);
                     Azan.schedule(this, z == null ? "ID_PGA" : z.code);
                 });
-        toggle(getString(R.string.daily_ayah_switch_title), getString(R.string.daily_ayah_switch_summary),
+        toggle(R.drawable.ic_book, getString(R.string.daily_ayah_switch_title), getString(R.string.daily_ayah_switch_summary),
                 WeeklyAyah.shown(this), on -> WeeklyAyah.setShown(this, on));
-        toggle(getString(R.string.ramadan_switch_title), getString(R.string.ramadan_switch_summary),
+        toggle(R.drawable.wx_moon, getString(R.string.ramadan_switch_title), getString(R.string.ramadan_switch_summary),
                 RamadanMode.enabled(this), on -> RamadanMode.setEnabled(this, on));
     }
 
@@ -426,18 +802,18 @@ public class SetupActivity extends Activity {
             status(R.drawable.ic_header_home, getString(R.string.setup_home_title), getString(R.string.setup_home_done), true);
         } else if (debug) {
             row(R.drawable.ic_header_home, getString(R.string.setup_home_title),
-                    getString(working ? R.string.setup_working : R.string.setup_auto_summary), mark(false), this::autoSetup);
+                    getString(working ? R.string.setup_working : R.string.setup_auto_summary), End.TODO, this::autoSetup);
         } else {
             row(R.drawable.ic_header_home, getString(R.string.setup_home_title), getString(R.string.setup_home_ask),
-                    mark(false), () -> startActivity(HomeSettingsActivity.intent(this, true)));
-            note(getString(R.string.setup_auto_intro));
+                    End.TODO, () -> startActivity(HomeSettingsActivity.intent(this, true)));
+            note(R.drawable.ic_info, getString(R.string.setup_auto_intro));
             if (!developerOptionsOn(this)) {
                 row(R.drawable.ic_info, getString(R.string.setup_dev_title),
                         getString(googleTv(this) ? R.string.setup_dev_steps_google : R.string.setup_dev_steps),
-                        null, () -> open(new Intent(Settings.ACTION_DEVICE_INFO_SETTINGS)));
+                        End.OPEN, () -> open(new Intent(Settings.ACTION_DEVICE_INFO_SETTINGS)));
             } else {
                 row(R.drawable.ic_settings, getString(R.string.setup_debug_title), getString(R.string.setup_debug_steps),
-                        null, () -> open(new Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS)));
+                        End.OPEN, () -> open(new Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS)));
             }
         }
 
@@ -446,13 +822,13 @@ public class SetupActivity extends Activity {
             status(R.drawable.ic_remote, getString(R.string.home_key_status_title), getString(R.string.setup_key_done), true);
         } else if (debug) {
             row(R.drawable.ic_remote, getString(R.string.home_key_status_title),
-                    getString(working ? R.string.setup_working : R.string.setup_auto_summary), mark(false), this::autoSetup);
+                    getString(working ? R.string.setup_working : R.string.setup_auto_summary), End.TODO, this::autoSetup);
         } else {
             row(R.drawable.ic_remote, getString(R.string.home_key_status_title), getString(R.string.setup_key_steps),
-                    mark(false), this::openHomeKeyPage);
+                    End.TODO, this::openHomeKeyPage);
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                 row(R.drawable.ic_info, getString(R.string.setup_restricted_title), getString(R.string.setup_restricted_steps),
-                        null, () -> open(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                        End.OPEN, () -> open(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
                                 android.net.Uri.fromParts("package", getPackageName(), null))));
             }
         }
@@ -462,7 +838,7 @@ public class SetupActivity extends Activity {
         if (passed) {
             status(R.drawable.ic_check, getString(R.string.setup_test_title), getString(R.string.setup_test_done), true);
         } else {
-            row(R.drawable.ic_play, getString(R.string.setup_test_title), getString(R.string.setup_test_steps), mark(false), () -> {
+            row(R.drawable.ic_play, getString(R.string.setup_test_title), getString(R.string.setup_test_steps), End.TODO, () -> {
                 prefs(this).edit().putLong(KEY_HOME_TEST, SystemClock.elapsedRealtime()).apply();
                 TvFeedback.show(this, R.string.setup_test_now, Toast.LENGTH_LONG);
             });
@@ -474,7 +850,7 @@ public class SetupActivity extends Activity {
             status(R.drawable.ic_play, getString(R.string.notification_access_title), getString(R.string.setup_optional_on), true);
         } else {
             row(R.drawable.ic_play, getString(R.string.notification_access_title), getString(R.string.setup_notification_summary),
-                    getString(R.string.setup_optional), () -> {
+                    End.OPTIONAL, () -> {
                         if (debug) {
                             runShell(ServiceSwitch.command(this, ServiceSwitch.Kind.NOTIFICATION, MediaNotificationListener.class));
                         } else {
@@ -529,14 +905,15 @@ public class SetupActivity extends Activity {
         title.setText(R.string.setup_summary_title);
         subtitle.setText(R.string.setup_summary_summary);
         boolean en = AppLanguage.LANG_EN.equals(AppLanguage.getLanguage(this));
-        status(R.drawable.ic_language, getString(R.string.app_language_title), en ? "English" : "Bahasa Indonesia", true);
+        status(R.drawable.ic_language, getString(R.string.app_language_title), en ? "English" : "Bahasa Indonesia", End.DONE);
         KemenagPlaces.Point point = PrayerTimes.point(this);
         Location.Zone z = Location.chosen(this);
         status(R.drawable.ic_location, getString(R.string.setup_location_title),
-                (z == null ? "—" : z.town) + (point == null ? "" : "  ·  " + getString(R.string.setup_location_prayer, point.title())), true);
-        status(R.drawable.ic_mosque, getString(R.string.azan_master_title), onOff(Azan.isMasterEnabled(this)), true);
-        status(R.drawable.ic_mosque, getString(R.string.daily_ayah_switch_title), onOff(WeeklyAyah.shown(this)), true);
-        status(R.drawable.ic_mosque, getString(R.string.ramadan_switch_title), onOff(RamadanMode.enabled(this)), true);
+                (z == null ? "—" : z.town) + (point == null ? "" : "\n" + getString(R.string.setup_location_prayer, point.title())),
+                z == null ? End.TODO : End.DONE);
+        status(R.drawable.ic_azan, getString(R.string.azan_master_title), onOff(Azan.isMasterEnabled(this)), Azan.isMasterEnabled(this) ? End.DONE : End.NONE);
+        status(R.drawable.ic_book, getString(R.string.daily_ayah_switch_title), onOff(WeeklyAyah.shown(this)), WeeklyAyah.shown(this) ? End.DONE : End.NONE);
+        status(R.drawable.wx_moon, getString(R.string.ramadan_switch_title), onOff(RamadanMode.enabled(this)), RamadanMode.enabled(this) ? End.DONE : End.NONE);
         boolean home = isHome(this), key = homeKeyOn(this);
         status(R.drawable.ic_header_home, getString(R.string.setup_home_title),
                 getString(home ? R.string.setup_home_done : R.string.setup_later), home);
@@ -544,7 +921,7 @@ public class SetupActivity extends Activity {
                 getString(key ? R.string.setup_key_done : R.string.setup_later), key);
         boolean listen = notificationsOn(this);
         status(R.drawable.ic_play, getString(R.string.notification_access_title),
-                getString(listen ? R.string.setup_optional_on : R.string.setup_later), listen);
+                getString(listen ? R.string.setup_optional_on : R.string.setup_later), listen ? End.DONE : End.OPTIONAL);
     }
 
     private String onOff(boolean on) {
@@ -572,27 +949,36 @@ public class SetupActivity extends Activity {
 
     // ---- Rows -------------------------------------------------------------------------------------------
 
-    private String mark(boolean done) {
-        return done ? "✓" : "○";
-    }
+    /** What a row shows at its end. */
+    enum End { NONE, OPEN, DONE, TODO, OPTIONAL, RADIO_ON, RADIO_OFF }
 
     private void status(int icon, String name, String value, boolean done) {
-        LinearLayout r = rowView(icon, name, value, mark(done));
+        status(icon, name, value, done ? End.DONE : End.TODO);
+    }
+
+    private void status(int icon, String name, String value, End end) {
+        LinearLayout r = rowView(icon, 0, name, value, end);
         r.setFocusable(true);
         r.setClickable(false);
+        r.setTag(R.id.setup_key, name);
         list.addView(r, rowLp());
     }
 
-    private void row(int icon, String name, String summary, String end, Runnable action) {
-        LinearLayout r = rowView(icon, name, summary, end);
+    private void row(int icon, String name, String summary, End end, Runnable action) {
+        row(icon, 0, name, summary, end, action);
+    }
+
+    private void row(int icon, int tint, String name, String summary, End end, Runnable action) {
+        LinearLayout r = rowView(icon, tint, name, summary, end);
         r.setFocusable(true);
         r.setClickable(true);
+        r.setTag(R.id.setup_key, name);
         r.setOnClickListener(v -> action.run());
         list.addView(r, rowLp());
     }
 
     private void choice(String name, boolean chosen, Runnable action) {
-        row(0, name, null, chosen ? "●" : "○", action);
+        row(R.drawable.ic_language, name, null, chosen ? End.RADIO_ON : End.RADIO_OFF, action);
         if (chosen) list.getChildAt(list.getChildCount() - 1).setTag(Boolean.TRUE);
     }
 
@@ -600,16 +986,26 @@ public class SetupActivity extends Activity {
         void to(boolean on);
     }
 
-    private void toggle(String name, String summary, boolean on, Flip flip) {
+    private void toggle(int icon, String name, String summary, boolean on, Flip flip) {
         boolean[] state = {on};
-        LinearLayout r = rowView(R.drawable.ic_mosque, name, summary, onOff(on));
+        LinearLayout r = rowView(icon, 0, name, summary, End.NONE);
+        Switch sw = new Switch(this, on);
+        TextView word = text(onOff(on), 13, on ? TvUiTokens.TEXT_PRIMARY : TEXT_DIM, 600);
+        word.setPadding(dp(10), 0, dp(10), 0);
+        r.addView(word);
+        r.addView(sw, new LinearLayout.LayoutParams(dp(40), dp(22)));
         r.setFocusable(true);
         r.setClickable(true);
-        TextView end = (TextView) r.getTag(R.id.setup_end);
+        r.setTag(R.id.setup_key, name);
+        r.setTag(R.id.setup_end, word);
+        r.setContentDescription(name + ", " + onOff(on));
         r.setOnClickListener(v -> {
             state[0] = !state[0];
             flip.to(state[0]);
-            end.setText(onOff(state[0]));
+            sw.set(state[0], motion);
+            word.setText(onOff(state[0]));
+            word.setTextColor(state[0] ? TvUiTokens.TEXT_PRIMARY : TEXT_DIM);
+            r.setContentDescription(name + ", " + onOff(state[0]));
         });
         list.addView(r, rowLp());
     }
@@ -621,71 +1017,169 @@ public class SetupActivity extends Activity {
         return lp;
     }
 
-    private LinearLayout rowView(int icon, String name, String summary, String end) {
+    private LinearLayout rowView(int icon, int tint, String name, String summary, End end) {
         LinearLayout r = new LinearLayout(this);
         r.setOrientation(LinearLayout.HORIZONTAL);
         r.setGravity(Gravity.CENTER_VERTICAL);
-        r.setPadding(dp(16), dp(11), dp(16), dp(11));
+        r.setPadding(dp(12), dp(11), dp(14), dp(11));
+        r.setMinimumHeight(dp(TvUiTokens.MIN_DPAD_TARGET_DP));
         r.setBackground(card());
         r.setId(View.generateViewId());
         if (icon != 0) {
-            ImageView i = new ImageView(this);
-            i.setImageResource(icon);
-            i.setImageTintList(ColorStateList.valueOf(TvUiTokens.TEXT_PRIMARY));
-            LinearLayout.LayoutParams ilp = new LinearLayout.LayoutParams(dp(22), dp(22));
+            View tile = iconTile(icon, tint == 0 ? 0x1AFFFFFF : (tint & 0x00FFFFFF) | 0x33000000, dp(36));
+            if (tint != 0) ((ImageView) ((ViewGroup) tile).getChildAt(0)).setImageTintList(ColorStateList.valueOf(tint));
+            LinearLayout.LayoutParams ilp = new LinearLayout.LayoutParams(dp(36), dp(36));
             ilp.setMarginEnd(dp(14));
-            r.addView(i, ilp);
+            r.addView(tile, ilp);
         }
         LinearLayout words = new LinearLayout(this);
         words.setOrientation(LinearLayout.VERTICAL);
-        words.addView(text(name, 16, TvUiTokens.TEXT_PRIMARY, 500));
+        words.addView(text(name, 16, TvUiTokens.TEXT_PRIMARY, 600));
         if (summary != null && !summary.isEmpty()) {
-            TextView s = text(summary, 13, 0xB3FFFFFF, 400);
+            TextView s = text(summary, 13, TEXT_SOFT, 400);
             s.setPadding(0, dp(3), 0, 0);
-            s.setLineSpacing(0, 1.1f);
+            s.setLineSpacing(0, 1.15f);
             words.addView(s);
         }
         r.addView(words, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        TextView e = text(end == null ? "" : end, 15, "✓".equals(end) ? TvUiTokens.SUCCESS : TvUiTokens.TEXT_SECONDARY, 600);
-        e.setPadding(dp(12), 0, 0, 0);
-        r.addView(e);
+        View e = endView(end);
+        if (e != null) {
+            LinearLayout.LayoutParams elp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT);
+            elp.setMarginStart(dp(12));
+            r.addView(e, elp);
+        }
         r.setTag(R.id.setup_end, e);
         return r;
     }
 
-    private void note(String words) {
-        TextView t = text(words, 13, 0xCCFFFFFF, 400);
-        t.setLineSpacing(0, 1.15f);
-        t.setPadding(dp(4), dp(2), dp(4), dp(10));
-        list.addView(t);
+    private View endView(End end) {
+        switch (end) {
+            case DONE: {
+                FrameLayout dot = new FrameLayout(this);
+                dot.setBackground(rounded(TvUiTokens.SUCCESS, dp(12), 0, 0));
+                ImageView tick = new ImageView(this);
+                tick.setImageResource(R.drawable.ic_check);
+                tick.setImageTintList(ColorStateList.valueOf(TvUiTokens.TEXT_PRIMARY));
+                dot.addView(tick, new FrameLayout.LayoutParams(dp(14), dp(14), Gravity.CENTER));
+                dot.setLayoutParams(new LinearLayout.LayoutParams(dp(24), dp(24)));
+                dot.setMinimumWidth(dp(24));
+                dot.setMinimumHeight(dp(24));
+                dot.setContentDescription(getString(R.string.setup_badge_done));
+                return dot;
+            }
+            case TODO: return pill(getString(R.string.setup_badge_todo), TvUiTokens.WARNING, 0x2EF59E0B);
+            case OPTIONAL: return pill(getString(R.string.setup_optional), TEXT_SOFT, 0x1AFFFFFF);
+            case OPEN: {
+                ImageView go = new ImageView(this);
+                go.setImageResource(R.drawable.ic_chevron_right);
+                go.setImageTintList(ColorStateList.valueOf(TEXT_SOFT));
+                go.setMinimumWidth(dp(18));
+                go.setMinimumHeight(dp(18));
+                return go;
+            }
+            case RADIO_ON:
+            case RADIO_OFF: {
+                FrameLayout ring = new FrameLayout(this);
+                boolean on = end == End.RADIO_ON;
+                ring.setBackground(rounded(0, dp(11), dp(2), on ? TvUiTokens.TEXT_PRIMARY : 0x80FFFFFF));
+                if (on) {
+                    View in = new View(this);
+                    in.setBackground(rounded(TvUiTokens.TEXT_PRIMARY, dp(5), 0, 0));
+                    ring.addView(in, new FrameLayout.LayoutParams(dp(10), dp(10), Gravity.CENTER));
+                }
+                ring.setMinimumWidth(dp(22));
+                ring.setMinimumHeight(dp(22));
+                return ring;
+            }
+            default: return null;
+        }
     }
 
-    private void button(String words, boolean primary, Runnable action) {
-        TextView b = text(words, 15, TvUiTokens.TEXT_PRIMARY, primary ? 600 : 500);
+    private TextView pill(String words, int color, int fill) {
+        TextView p = text(words, 12, color, 650);
+        p.setPadding(dp(10), dp(4), dp(10), dp(4));
+        p.setBackground(rounded(fill, dp(11), 0, 0));
+        return p;
+    }
+
+    /** An icon on a soft rounded tile, as in Settings. */
+    private FrameLayout iconTile(int icon, int fill, int size) {
+        FrameLayout tile = new FrameLayout(this);
+        tile.setBackground(rounded(fill, size * 0.3f, 0, 0));
+        ImageView i = new ImageView(this);
+        i.setImageResource(icon);
+        i.setImageTintList(ColorStateList.valueOf(TvUiTokens.TEXT_PRIMARY));
+        int glyph = Math.round(size * 0.52f);
+        tile.addView(i, new FrameLayout.LayoutParams(glyph, glyph, Gravity.CENTER));
+        tile.setLayoutParams(new LinearLayout.LayoutParams(size, size));
+        return tile;
+    }
+
+    /** A short explanation in the panel, on a quiet tile so it reads as information, not as a choice. */
+    private void note(int icon, String words) {
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.HORIZONTAL);
+        box.setPadding(dp(12), dp(10), dp(14), dp(10));
+        box.setBackground(rounded(0x12FFFFFF, dp(12), 0, 0));
+        ImageView i = new ImageView(this);
+        i.setImageResource(icon);
+        i.setImageTintList(ColorStateList.valueOf(0xFF7FD0E6));
+        LinearLayout.LayoutParams ilp = new LinearLayout.LayoutParams(dp(16), dp(16));
+        ilp.topMargin = dp(2);
+        ilp.setMarginEnd(dp(10));
+        box.addView(i, ilp);
+        TextView t = text(words, 13, 0xD9FFFFFF, 400);
+        t.setLineSpacing(0, 1.18f);
+        box.addView(t, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        LinearLayout.LayoutParams lp = rowLp();
+        lp.bottomMargin = dp(10);
+        list.addView(box, lp);
+    }
+
+    private void button(String words, boolean lead, Runnable action) {
+        TextView b = text(words, 15, 0, 650);
+        b.setTextColor(new ColorStateList(new int[][]{{android.R.attr.state_focused}, {}},
+                new int[]{INK, TvUiTokens.TEXT_PRIMARY}));
         b.setGravity(Gravity.CENTER);
-        b.setPadding(dp(22), dp(10), dp(22), dp(10));
+        b.setPadding(dp(lead ? 24 : 18), dp(10), dp(lead ? 20 : 22), dp(10));
+        b.setMinWidth(dp(lead ? 150 : 120));
         b.setFocusable(true);
         b.setClickable(true);
-        b.setBackground(card());
+        android.graphics.drawable.Drawable arrow = getDrawable(lead ? R.drawable.ic_chevron_right : R.drawable.ic_chevron_left);
+        if (arrow != null) {
+            arrow.setBounds(0, 0, dp(16), dp(16));
+            if (lead) b.setCompoundDrawablesRelative(null, null, arrow, null);
+            else b.setCompoundDrawablesRelative(arrow, null, null, null);
+            b.setCompoundDrawablePadding(dp(6));
+            b.setCompoundDrawableTintList(b.getTextColors());
+        }
+        StateListDrawable bg = new StateListDrawable();
+        bg.setEnterFadeDuration(TvUiTokens.FOCUS_ANIMATION_MS);
+        bg.setExitFadeDuration(TvUiTokens.FOCUS_ANIMATION_MS);
+        bg.addState(new int[]{android.R.attr.state_focused},
+                rounded(0xFFF4F8FB, dp(22), dp(2), TvUiTokens.SETTINGS_CURSOR));
+        bg.addState(new int[]{}, lead ? rounded(0x334CA9C4, dp(22), dp(1.5f), 0xAA7FD0E6)
+                : rounded(0x14FFFFFF, dp(22), dp(1), 0x40FFFFFF));
+        b.setBackground(bg);
         b.setId(View.generateViewId());
+        b.setTag(R.id.setup_key, "footer:" + lead);
         b.setOnClickListener(v -> action.run());
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT);
-        lp.setMarginStart(dp(10));
-        footer.addView(b, lp);
+        footer.addView(b, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(44)));
     }
 
     /** Puts the focus on the chosen row, else the first; package-private for the tests. */
     void focusFirst() {
+        ViewGroup in = step == Step.WELCOME ? choices : list;
         View first = null, chosen = null;
-        for (int i = 0; i < list.getChildCount(); i++) {
-            View c = list.getChildAt(i);
+        for (int i = 0; i < in.getChildCount(); i++) {
+            View c = in.getChildAt(i);
             if (!c.isFocusable()) continue;
             if (first == null) first = c;
             if (chosen == null && Boolean.TRUE.equals(c.getTag())) chosen = c;
         }
         View target = chosen != null ? chosen : first != null ? first
-                : footer.getChildCount() > 0 ? footer.getChildAt(footer.getChildCount() - 1) : null;
+                : footer.getChildCount() > 0 ? primary() : null;
         if (target != null) target.post(target::requestFocus);
     }
 
@@ -696,25 +1190,78 @@ public class SetupActivity extends Activity {
         t.setTextColor(color);
         t.setTypeface(font);
         t.setFontVariationSettings("'wght' " + weight);
+        t.setIncludeFontPadding(false);
         return t;
     }
 
+    private GradientDrawable rounded(int fill, float radius, int stroke, int strokeColor) {
+        GradientDrawable g = new GradientDrawable();
+        g.setColor(fill);
+        g.setCornerRadius(radius);
+        if (stroke > 0) g.setStroke(stroke, strokeColor);
+        return g;
+    }
+
     private StateListDrawable card() {
-        GradientDrawable on = new GradientDrawable();
-        on.setColor(TvUiTokens.FOCUS_HALO);
-        on.setCornerRadius(dp(14));
-        on.setStroke(dp(2), TvUiTokens.SETTINGS_CURSOR);
-        GradientDrawable off = new GradientDrawable();
-        off.setColor(0x223F4B56);
-        off.setCornerRadius(dp(14));
-        off.setStroke(dp(1), 0x55DCE5ED);
+        return card(0x1FFFFFFF, 0x33DCE5ED);
+    }
+
+    /** A row or card: quiet glass at rest, the Settings cursor when the remote is on it. */
+    private StateListDrawable card(int fill, int edge) {
         StateListDrawable s = new StateListDrawable();
-        s.addState(new int[]{android.R.attr.state_focused}, on);
-        s.addState(new int[]{}, off);
+        s.setEnterFadeDuration(TvUiTokens.FOCUS_ANIMATION_MS);
+        s.setExitFadeDuration(TvUiTokens.FOCUS_ANIMATION_MS);
+        s.addState(new int[]{android.R.attr.state_focused},
+                rounded(0x40DCE5ED, dp(TvUiTokens.ROW_RADIUS_DP), dp(2), TvUiTokens.SETTINGS_CURSOR));
+        s.addState(new int[]{}, rounded(fill, dp(TvUiTokens.ROW_RADIUS_DP), dp(1), edge));
         return s;
     }
 
     private int dp(float v) {
         return Math.round(v * density);
+    }
+
+    /** A small on/off switch drawn in place; the knob slides when the row is pressed. */
+    private final class Switch extends View {
+        private final android.graphics.Paint paint = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+        private float at;
+
+        Switch(Context c, boolean on) {
+            super(c);
+            at = on ? 1f : 0f;
+        }
+
+        void set(boolean on, boolean animate) {
+            float to = on ? 1f : 0f;
+            if (!animate) {
+                at = to;
+                invalidate();
+                return;
+            }
+            ValueAnimator a = ValueAnimator.ofFloat(at, to);
+            a.setDuration(160);
+            a.addUpdateListener(v -> {
+                at = (float) v.getAnimatedValue();
+                invalidate();
+            });
+            a.start();
+        }
+
+        @Override
+        protected void onDraw(android.graphics.Canvas canvas) {
+            float w = getWidth(), h = getHeight(), r = h / 2f;
+            paint.setColor(blend(0x40FFFFFF, TvUiTokens.SUCCESS, at));
+            canvas.drawRoundRect(0, 0, w, h, r, r, paint);
+            paint.setColor(TvUiTokens.TEXT_PRIMARY);
+            float knob = r - dp(3);
+            canvas.drawCircle(r + (w - 2 * r) * at, r, knob, paint);
+        }
+
+        private int blend(int a, int b, float t) {
+            int aa = a >>> 24, ar = (a >> 16) & 255, ag = (a >> 8) & 255, ab = a & 255;
+            int ba = b >>> 24, br = (b >> 16) & 255, bg = (b >> 8) & 255, bb = b & 255;
+            return ((int) (aa + (ba - aa) * t) << 24) | ((int) (ar + (br - ar) * t) << 16)
+                    | ((int) (ag + (bg - ag) * t) << 8) | (int) (ab + (bb - ab) * t);
+        }
     }
 }

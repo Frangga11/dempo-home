@@ -1135,14 +1135,23 @@ adb shell pm disable-user --user 0 %1$s</string>
     <string name="ramadan_preview_on">on for 24 hours</string>
     <string name="ramadan_preview_off">off</string>
     <!-- Guided setup (SetupActivity) -->
-    <string name="setup_keys_hint">▲ ▼ ◀ ▶ move  ·  OK choose  ·  Back: previous step</string>
+    <string name="setup_rail_language">Language</string>
+    <string name="setup_rail_location">Location</string>
+    <string name="setup_rail_prayer">Prayer</string>
+    <string name="setup_rail_home">Home screen</string>
+    <string name="setup_rail_summary">Summary</string>
+    <string name="setup_hint_ok">choose</string>
+    <string name="setup_hint_move">move</string>
+    <string name="setup_hint_back_key">Back</string>
+    <string name="setup_hint_back">previous step</string>
+    <string name="setup_badge_done">Done</string>
+    <string name="setup_badge_todo">Not yet</string>
     <string name="setup_step_of">STEP %1$d OF %2$d</string>
     <string name="setup_back">Back</string>
     <string name="setup_next">Next</string>
     <string name="setup_done">Done</string>
     <string name="setup_welcome_title">Welcome to Dempo Home</string>
     <string name="setup_welcome_summary">A few short steps to get this TV ready: language, location, prayer, and Dempo Home as the home screen.</string>
-    <string name="setup_welcome_keys">Use the arrows to move, OK to choose, and Back to go one step back.</string>
     <string name="setup_start">Start</string>
     <string name="setup_start_summary">About two minutes.</string>
     <string name="setup_restore">Restore from a backup</string>

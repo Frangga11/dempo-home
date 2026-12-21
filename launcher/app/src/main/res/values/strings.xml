@@ -1133,14 +1133,23 @@ adb shell pm disable-user --user 0 %1$s</string>
     <string name="ramadan_preview_on">nyala 24 jam</string>
     <string name="ramadan_preview_off">mati</string>
     <!-- Guided setup (SetupActivity) -->
-    <string name="setup_keys_hint">▲ ▼ ◀ ▶ pindah  ·  OK pilih  ·  Kembali: langkah sebelumnya</string>
+    <string name="setup_rail_language">Bahasa</string>
+    <string name="setup_rail_location">Lokasi</string>
+    <string name="setup_rail_prayer">Salat</string>
+    <string name="setup_rail_home">Layar utama</string>
+    <string name="setup_rail_summary">Ringkasan</string>
+    <string name="setup_hint_ok">pilih</string>
+    <string name="setup_hint_move">pindah</string>
+    <string name="setup_hint_back_key">Kembali</string>
+    <string name="setup_hint_back">langkah sebelumnya</string>
+    <string name="setup_badge_done">Sudah</string>
+    <string name="setup_badge_todo">Belum</string>
     <string name="setup_step_of">LANGKAH %1$d DARI %2$d</string>
     <string name="setup_back">Kembali</string>
     <string name="setup_next">Lanjut</string>
     <string name="setup_done">Selesai</string>
     <string name="setup_welcome_title">Selamat datang di Dempo Home</string>
     <string name="setup_welcome_summary">Beberapa langkah singkat agar TV ini siap: bahasa, lokasi, salat, dan Dempo Home sebagai layar utama.</string>
-    <string name="setup_welcome_keys">Pakai tombol panah untuk pindah, OK untuk memilih, dan Kembali untuk mundur satu langkah.</string>
     <string name="setup_start">Mulai</string>
     <string name="setup_start_summary">Sekitar dua menit.</string>
     <string name="setup_restore">Pulihkan dari cadangan</string>
