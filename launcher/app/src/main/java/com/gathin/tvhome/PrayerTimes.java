@@ -402,12 +402,12 @@ final class PrayerTimes {
                         altitude(context, at[0], at[1]));
         long[] res = new long[6];
         for (int i = 0; i < 6; i++) {
-            Calendar at = (Calendar) date.clone();
-            at.set(Calendar.HOUR_OF_DAY, minutes[i] / 60);
-            at.set(Calendar.MINUTE, minutes[i] % 60);
-            at.set(Calendar.SECOND, 0);
-            at.set(Calendar.MILLISECOND, 0);
-            res[i] = at.getTimeInMillis();
+            Calendar time = (Calendar) date.clone();
+            time.set(Calendar.HOUR_OF_DAY, minutes[i] / 60);
+            time.set(Calendar.MINUTE, minutes[i] % 60);
+            time.set(Calendar.SECOND, 0);
+            time.set(Calendar.MILLISECOND, 0);
+            res[i] = time.getTimeInMillis();
         }
         return res;
     }
