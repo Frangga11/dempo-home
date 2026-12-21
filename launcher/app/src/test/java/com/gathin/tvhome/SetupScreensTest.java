@@ -84,7 +84,10 @@ public class SetupScreensTest {
         motionOn();
         SetupActivity a = open("WELCOME");
         View logo = find(a.getWindow().getDecorView(), a.getString(R.string.setup_welcome_title));
-        assertTrue("the words wait for the mark", logo.getAlpha() < 0.05f);
+        picture(a, "00-intro-start");
+        assertTrue("the words wait for the mark: alpha " + logo.getAlpha() + ", scale "
+                + android.animation.ValueAnimator.getDurationScale() + ", on "
+                + android.animation.ValueAnimator.areAnimatorsEnabled(), logo.getAlpha() < 0.05f);
         // The first frames: the mountain out of the dark, the mark, the words, the choices.
         long[] at = {120, 450, 800, 1150, 1500};
         long passed = 0;
