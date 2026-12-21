@@ -528,9 +528,39 @@ final class PrayerTimes {
 
     /** The six times of a date, official where there is a timetable and calculated otherwise; null when neither works. */
     static long[] timesFor(Context context, Calendar date) {
+        // Ramadan asks every minute for today and tomorrow; reading a downloaded year means parsing and checking
+        // the whole timetable, so the answer for a date is kept until the place or the timetable changes.
+        String key = timesKey(context, date);
+        synchronized (TIMES_CACHE) {
+            long[] known = TIMES_CACHE.get(key);
+            if (known != null) return known.clone();
+        }
         long[] times = getTimesForDate(context, date);
         if (times == null || times.length < 6) times = calculateFallback(context, date);
-        return times != null && times.length >= 6 ? times : null;
+        if (times == null || times.length < 6) return null;
+        synchronized (TIMES_CACHE) {
+            TIMES_CACHE.put(key, times.clone());
+        }
+        return times;
+    }
+
+    private static final java.util.Map<String, long[]> TIMES_CACHE =
+            new java.util.LinkedHashMap<String, long[]>(8, 0.75f, true) {
+                @Override protected boolean removeEldestEntry(java.util.Map.Entry<String, long[]> eldest) {
+                    return size() > 6;
+                }
+            };
+
+    /** Everything a date's times depend on: the date in the prayer zone, the place, and the timetable held. */
+    private static String timesKey(Context context, Calendar date) {
+        SharedPreferences prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+        SimpleDateFormat day = new SimpleDateFormat("yyyy-MM-dd", Locale.ROOT);
+        day.setTimeZone(getPrayerTimeZone(context));
+        String json = prefs.getString(KEY_JSON, null);
+        return day.format(date.getTime()) + "|" + getActiveZone(context)
+                + "|" + prefs.getString("manual_lat", "") + "," + prefs.getString("manual_lon", "")
+                + "|" + AppLocationManager.getLatitude(context) + "," + AppLocationManager.getLongitude(context)
+                + "|" + (json == null ? 0 : json.length() + ":" + json.hashCode());
     }
 
     private static long[] getTimesForDate(Context context, Calendar requestedDate) {

@@ -75,6 +75,14 @@ public class PopupDpadExplorerTest {
         explore("Jadwal salat", R.id.prayerHeader);
     }
 
+    /** The Ramadan card from its capsule: −1 day, +1 day and Settings, nothing doubled, focus kept inside. */
+    @Test public void ramadanCard() throws Exception {
+        ramadanPreview = true;
+        explore("Kartu Ramadan", R.id.ramadanPill);
+    }
+
+    private boolean ramadanPreview;
+
     private void explore(String popup, int opener) throws Exception {
         List<String> problems = new ArrayList<>();
         Map<String, List<Integer>> pathTo = new LinkedHashMap<>();
@@ -154,6 +162,7 @@ public class PopupDpadExplorerTest {
         }
         Context context = RuntimeEnvironment.getApplication();
         context.getSharedPreferences(NavigationState.PREFS, Context.MODE_PRIVATE).edit().clear().commit();
+        RamadanMode.setPreview(context, ramadanPreview, System.currentTimeMillis());
         for (int i = 0; i < APPS; i++) {
             ComponentName app = new ComponentName("com.example.app" + (char) ('a' + i), "com.example.Main");
             Shadows.shadowOf(context.getPackageManager()).addActivityIfNotPresent(app);

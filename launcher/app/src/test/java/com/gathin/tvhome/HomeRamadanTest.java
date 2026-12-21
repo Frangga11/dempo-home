@@ -28,6 +28,7 @@ import org.robolectric.android.controller.ActivityController;
 import org.robolectric.annotation.Config;
 import org.robolectric.shadows.ShadowDialog;
 
+import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.time.Duration;
 
@@ -38,6 +39,7 @@ import java.time.Duration;
  */
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 30, qualifiers = "w960dp-h540dp-land-xhdpi")
+@org.robolectric.annotation.GraphicsMode(org.robolectric.annotation.GraphicsMode.Mode.NATIVE)
 public class HomeRamadanTest {
     private ActivityController<HomeModesIntegrationTest.FocusReportingHome> controller;
     private MainActivity home;
@@ -170,7 +172,88 @@ public class HomeRamadanTest {
         assertEquals(View.VISIBLE, home.findViewById(R.id.ramadanPill).getVisibility());
     }
 
+    /** Every phase's words fit their half of the capsule (or the whole capsule) with the real font: no "…". */
+    @Test public void capsuleWordsFitWithoutBeingCut() {
+        TextView pill = home.findViewById(R.id.ramadanPill);
+        assertTrue(pill.getWidth() > 0);
+        int inner = pill.getWidth() - pill.getPaddingLeft() - pill.getPaddingRight();
+        int half = Math.round(inner / 2f) - Math.round(12f * density);
+        int glyph = Math.round(22f * density);
+        String[][] moments = {{"2027-02-08", "03:58"}, {"2027-02-08", "10:00"}, {"2027-02-08", "18:30"}};
+        for (String[] m : moments) {
+            java.time.LocalDate d = java.time.LocalDate.parse(m[0]);
+            RamadanMode.State s = RamadanMode.compute(d, at(m[0], m[1]), day(m[0]), day(d.plusDays(1).toString()), 0, false);
+            CharSequence text = HomeRamadan.text(home, s, at(m[0], m[1]), pill);
+            CharSequence[] parts = SplitPillTextView.halves(text);
+            if (parts == null) {
+                float width = pill.getPaint().measureText(text.toString().substring(1)) + glyph;
+                assertTrue(m[1] + ": \"" + text + "\" " + width + "px in " + inner, width <= inner);
+            } else {
+                float left = pill.getPaint().measureText(parts[0].toString().substring(1)) + glyph;
+                float right = pill.getPaint().measureText(parts[1].toString());
+                assertTrue(m[1] + ": left \"" + parts[0] + "\" " + left + "px in " + half, left <= half);
+                assertTrue(m[1] + ": right \"" + parts[1] + "\" " + right + "px in " + half, right <= half);
+            }
+        }
+    }
+
+    /**
+     * The tallest the left column gets: Ramadan and Now Playing together. Nothing overlaps, the apps' tray keeps
+     * its place, and the row of apps that opens under the Dock is still whole on screen.
+     */
+    @Test public void tallestStackStillLeavesTheAppsWhole() throws Exception {
+        View dockCard = firstDockCard();
+        int trayBefore = rect(dockCard).top;
+        Field poll = MainActivity.class.getDeclaredField("nowPlayingPoll");
+        poll.setAccessible(true);
+        Field handlerField = MainActivity.class.getDeclaredField("handler");
+        handlerField.setAccessible(true);
+        ((android.os.Handler) handlerField.get(home)).removeCallbacks((Runnable) poll.get(home));
+        View card = home.findViewById(R.id.nowPlayingCard);
+        ((TextView) home.findViewById(R.id.cardTitle)).setText("Judul lagu yang cukup panjang");
+        ((TextView) home.findViewById(R.id.cardSubtitle)).setText("Penyanyi");
+        card.setVisibility(View.VISIBLE);
+        card.setAlpha(1f);
+        frames(20);
+        Rect pill = rect(home.findViewById(R.id.ramadanPill));
+        Rect playing = rect(card);
+        assertTrue("Now Playing " + playing + " sits under the capsule " + pill, playing.top >= pill.bottom);
+        assertEquals("the apps' tray does not move", trayBefore, rect(firstDockCard()).top);
+        assertTrue("Now Playing " + playing + " ends above the apps " + rect(firstDockCard()),
+                playing.bottom + Math.round(16 * density) <= rect(firstDockCard()).top);
+
+        // Into the Dock, then down into the row under it: every focused app fully visible.
+        assertTrue(home.findViewById(R.id.btnHome).requestFocus());
+        press(KeyEvent.KEYCODE_DPAD_DOWN);
+        press(KeyEvent.KEYCODE_DPAD_DOWN);
+        View app = focused();
+        assertNotNull(app);
+        Rect seen = new Rect();
+        assertTrue("the app under the Dock is on screen", app.getGlobalVisibleRect(seen));
+        assertEquals("the app under the Dock is whole, not cut: " + seen, app.getWidth() * app.getHeight(),
+                seen.width() * seen.height());
+    }
+
     // ---- helpers ----
+
+    private static long at(String date, String time) {
+        return java.time.LocalDateTime.parse(date + "T" + time).atZone(java.time.ZoneId.of("Asia/Jakarta"))
+                .toInstant().toEpochMilli();
+    }
+
+    private static long[] day(String date) {
+        return new long[]{at(date, "04:50"), at(date, "06:05"), at(date, "12:14"), at(date, "15:24"),
+                at(date, "18:21"), at(date, "19:31")};
+    }
+
+    private View firstDockCard() throws Exception {
+        Field f = MainActivity.class.getDeclaredField("dockRecycler");
+        f.setAccessible(true);
+        ViewGroup dock = (ViewGroup) f.get(home);
+        assertTrue("the Dock has apps", dock.getChildCount() > 0);
+        View card = dock.getChildAt(0).findViewById(R.id.card);
+        return card != null ? card : dock.getChildAt(0);
+    }
 
     private View focused() {
         return home.getWindow().getDecorView().findFocus();

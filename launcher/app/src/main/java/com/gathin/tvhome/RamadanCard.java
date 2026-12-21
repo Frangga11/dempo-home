@@ -88,11 +88,20 @@ final class RamadanCard {
         root.addView(settings, HomePopupStyle.below(density));
 
         AlertDialog[] dialog = new AlertDialog[1];
+        // The day is worked out when the card opens, after a correction, when a phase ends and once a minute;
+        // in between each second only redraws the countdown.
+        RamadanMode.State[] held = new RamadanMode.State[1];
+        long[] heldAt = {0L};
+        float[] shownProgress = {-2f};
         Runnable update = () -> {
             long now = System.currentTimeMillis();
-            RamadanMode.State s = RamadanMode.current(activity);
+            if (heldAt[0] == 0L || now - heldAt[0] >= 60_000L || (held[0] != null && now >= held[0].phaseEndMs)) {
+                held[0] = RamadanMode.current(activity);
+                heldAt[0] = now;
+            }
+            RamadanMode.State s = held[0];
             int offset = RamadanMode.hijriOffset(activity);
-            hijri.setText(PrayerTimes.getHijriDate(activity) + "  ·  " + activity.getString(R.string.ramadan_card_offset,
+            set(hijri, PrayerTimes.getHijriDate(activity) + "  ·  " + activity.getString(R.string.ramadan_card_offset,
                     (offset > 0 ? "+" : "") + offset));
             minus.setEnabled(offset > RamadanMode.MIN_OFFSET);
             minus.setAlpha(offset > RamadanMode.MIN_OFFSET ? 1f : 0.45f);
@@ -102,45 +111,54 @@ final class RamadanCard {
             outside.setVisibility(on ? View.GONE : View.VISIBLE);
             for (View v : new View[]{label, big, times}) v.setVisibility(on ? View.VISIBLE : View.GONE);
             if (!on) {
-                title.setText(activity.getString(R.string.ramadan_switch_title));
+                set(title, activity.getString(R.string.ramadan_switch_title));
                 preview.setVisibility(View.GONE);
                 bar.setVisibility(View.GONE);
                 next.setVisibility(View.GONE);
                 return;
             }
-            title.setText(activity.getString(R.string.ramadan_card_title, s.hijriYear, s.day));
+            set(title, activity.getString(R.string.ramadan_card_title, s.hijriYear, s.day));
             preview.setVisibility(s.preview ? View.VISIBLE : View.GONE);
             switch (s.phase) {
                 case SAHUR:
-                    label.setText(activity.getString(R.string.ramadan_card_until_imsak));
-                    big.setText(RamadanMode.countdown(now, s.targetMs));
+                    if (big.getTextSize() != 30f * activity.getResources().getDisplayMetrics().scaledDensity) big.setTextSize(30f);
+                    set(label, activity.getString(R.string.ramadan_card_until_imsak));
+                    set(big, RamadanMode.countdown(now, s.targetMs));
                     break;
                 case FASTING:
-                    label.setText(activity.getString(R.string.ramadan_card_until_berbuka));
-                    big.setText(RamadanMode.countdown(now, s.targetMs));
+                    if (big.getTextSize() != 30f * activity.getResources().getDisplayMetrics().scaledDensity) big.setTextSize(30f);
+                    set(label, activity.getString(R.string.ramadan_card_until_berbuka));
+                    set(big, RamadanMode.countdown(now, s.targetMs));
                     break;
                 default:
-                    label.setText(activity.getString(R.string.prayer_maghrib) + " " + PrayerTimes.clock(activity, s.maghribMs));
-                    big.setText(activity.getString(R.string.ramadan_card_berbuka));
+                    set(label, activity.getString(R.string.prayer_maghrib) + " " + PrayerTimes.clock(activity, s.maghribMs));
+                    set(big, activity.getString(R.string.ramadan_card_berbuka));
+                    if (big.getTextSize() != 20f * activity.getResources().getDisplayMetrics().scaledDensity) big.setTextSize(20f);
                     break;
             }
-            float progress = s.fastProgress(now);
+            // The bar moves a hair every few minutes: lay it out again only when it does.
+            float progress = Math.round(s.fastProgress(now) * 400f) / 400f;
             bar.setVisibility(progress < 0f ? View.GONE : View.VISIBLE);
-            if (progress >= 0f) {
+            if (progress >= 0f && progress != shownProgress[0]) {
+                shownProgress[0] = progress;
                 ((LinearLayout.LayoutParams) filled.getLayoutParams()).weight = progress;
                 ((LinearLayout.LayoutParams) rest.getLayoutParams()).weight = 1f - progress;
                 bar.requestLayout();
             }
-            imsak.setText(activity.getString(R.string.ramadan_card_imsak) + "\n" + PrayerTimes.clock(activity, s.imsakMs));
-            subuh.setText(activity.getString(R.string.prayer_subuh) + "\n" + PrayerTimes.clock(activity, s.subuhMs));
-            maghrib.setText(activity.getString(R.string.prayer_maghrib) + "\n" + PrayerTimes.clock(activity, s.maghribMs));
+            set(imsak, activity.getString(R.string.ramadan_card_imsak) + "\n" + PrayerTimes.clock(activity, s.imsakMs));
+            set(subuh, activity.getString(R.string.prayer_subuh) + "\n" + PrayerTimes.clock(activity, s.subuhMs));
+            set(maghrib, activity.getString(R.string.prayer_maghrib) + "\n" + PrayerTimes.clock(activity, s.maghribMs));
             boolean showNext = s.phase != RamadanMode.Phase.SAHUR;
             next.setVisibility(showNext ? View.VISIBLE : View.GONE);
-            if (showNext) next.setText(activity.getString(R.string.ramadan_card_next_imsak,
+            if (showNext) set(next, activity.getString(R.string.ramadan_card_next_imsak,
                     PrayerTimes.clock(activity, s.nextImsakMs)));
         };
-        minus.setOnClickListener(v -> shift(activity, -1, update));
-        plus.setOnClickListener(v -> shift(activity, 1, update));
+        Runnable recompute = () -> {
+            heldAt[0] = 0L;
+            update.run();
+        };
+        minus.setOnClickListener(v -> shift(activity, -1, recompute));
+        plus.setOnClickListener(v -> shift(activity, 1, recompute));
         settings.setOnClickListener(v -> {
             SoundEffects.playSelect();
             if (dialog[0] != null) dialog[0].dismiss();
@@ -170,6 +188,11 @@ final class RamadanCard {
         RamadanMode.setHijriOffset(activity, after);
         update.run();
         activity.onRamadanSettingsChanged();
+    }
+
+    /** Writes only what changed, so the card's second-by-second redraw lays nothing out again. */
+    private static void set(TextView view, CharSequence text) {
+        if (!text.toString().contentEquals(view.getText())) view.setText(text);
     }
 
     private static TextView cell(MainActivity activity, LinearLayout row) {

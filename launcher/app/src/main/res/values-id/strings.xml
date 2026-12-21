@@ -1108,6 +1108,7 @@ adb shell pm disable-user --user 0 %1$s</string>
     <!-- Ramadan mode -->
     <string name="ramadan_pill_imsak">Imsak %1$s</string>
     <string name="ramadan_pill_berbuka">Berbuka %1$s</string>
+    <string name="ramadan_pill_berbuka_word">Berbuka</string>
     <string name="ramadan_pill_selamat">Selamat berbuka</string>
     <string name="ramadan_pill_description">Mode Ramadan. Tekan OK untuk kartu lengkap.</string>
     <string name="ramadan_card_title">Ramadhan %1$dH · Hari ke-%2$d</string>
