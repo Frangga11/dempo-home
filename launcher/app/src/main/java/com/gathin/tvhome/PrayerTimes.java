@@ -21,7 +21,8 @@ import java.util.TimeZone;
 
 /**
  * The prayer times Home shows, from one source: {@link KemenagHisab}, the Kemenag RI method worked out on the TV for
- * the chosen place. Nothing is downloaded or stored; older versions' downloaded timetables are removed once.
+ * the point Kemenag uses for the kab/kota the TV is in ({@link KemenagPlaces}). Nothing is downloaded or stored;
+ * older versions' downloaded timetables are removed once.
  */
 final class PrayerTimes {
     private static final String PREFS_NAME = "prayer_times_cache";
@@ -91,23 +92,36 @@ final class PrayerTimes {
         if (onUpdated != null) new Handler(Looper.getMainLooper()).post(onUpdated);
     }
 
-    /** Where the times on screen come from, for the settings row. */
+    /** Where the times on screen come from, for the settings row: the kab/kota whose official times they are. */
     static String sourceLabel(Context context) {
-        return context.getString(R.string.prayer_source_hisab);
+        KemenagPlaces.Point point = point(context);
+        return point == null ? context.getString(R.string.prayer_source_hisab) : point.title();
+    }
+
+    /** The TV's place: the chosen location's latitude and longitude. */
+    private static double[] place(Context context) {
+        SharedPreferences prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+        String zone = getActiveZone(context);
+        double latitude = coordinate(prefs, "manual_lat",
+                "ID_PGA".equals(zone) ? LATITUDE : AppLocationManager.getLatitude(context));
+        double longitude = coordinate(prefs, "manual_lon",
+                "ID_PGA".equals(zone) ? LONGITUDE : AppLocationManager.getLongitude(context));
+        return new double[]{latitude, longitude};
+    }
+
+    /** The Kemenag kab/kota point for the TV's place, or null outside Indonesia. */
+    static KemenagPlaces.Point point(Context context) {
+        double[] at = place(context);
+        return KemenagPlaces.nearest(context, at[0], at[1]);
     }
 
     private static TimeZone getPrayerTimeZone(Context context) {
-        String zone = getActiveZone(context);
-        if (zone != null && zone.startsWith("ID_")) {
-            double longitude = AppLocationManager.getLongitude(context);
-            SharedPreferences prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
-            if (prefs.contains("manual_lon")) {
-                try { longitude = Double.parseDouble(prefs.getString("manual_lon", String.valueOf(longitude))); }
-                catch (NumberFormatException ignored) { }
-            }
-            if (longitude < 114.0) return TimeZone.getTimeZone("Asia/Jakarta");
-            if (longitude < 125.0) return TimeZone.getTimeZone("Asia/Makassar");
-            return TimeZone.getTimeZone("Asia/Jayapura");
+        KemenagPlaces.Point point = point(context);
+        if (point != null) {
+            // The kab/kota's own zone, as Kemenag prints its times: WIB, WITA or WIT.
+            if (point.zoneHours >= 9) return TimeZone.getTimeZone("Asia/Jayapura");
+            if (point.zoneHours >= 8) return TimeZone.getTimeZone("Asia/Makassar");
+            return TimeZone.getTimeZone("Asia/Jakarta");
         }
         return TimeZone.getDefault();
     }
@@ -357,26 +371,28 @@ final class PrayerTimes {
         SimpleDateFormat day = new SimpleDateFormat("yyyy-MM-dd", Locale.ROOT);
         day.setTimeZone(getPrayerTimeZone(context));
         Location.Zone place = Location.chosen(context);
+        KemenagPlaces.Point point = point(context);
         return day.format(date.getTime()) + "|" + getActiveZone(context)
                 + "|" + prefs.getString("manual_lat", "") + "," + prefs.getString("manual_lon", "")
                 + "|" + AppLocationManager.getLatitude(context) + "," + AppLocationManager.getLongitude(context)
-                + "|" + (place == null ? "" : place.altitudeMeters);
+                + "|" + (place == null ? "" : place.altitudeMeters) + "|" + KemenagPlaces.key(point);
     }
 
-    /** The six times of {@code cal}'s date, by the Kemenag method, for the place chosen on the TV. */
+    /**
+     * The six times of {@code cal}'s date, by the Kemenag method: in Indonesia for the Kemenag point of the TV's
+     * kab/kota, so they are that kab/kota's official times; elsewhere for the place itself.
+     */
     private static long[] calculate(Context context, Calendar cal) {
-        SharedPreferences prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
-        String zone = getActiveZone(context);
-        double latitude = coordinate(prefs, "manual_lat",
-                "ID_PGA".equals(zone) ? LATITUDE : AppLocationManager.getLatitude(context));
-        double longitude = coordinate(prefs, "manual_lon",
-                "ID_PGA".equals(zone) ? LONGITUDE : AppLocationManager.getLongitude(context));
+        double[] at = place(context);
+        KemenagPlaces.Point point = KemenagPlaces.nearest(context, at[0], at[1]);
         TimeZone tz = getPrayerTimeZone(context);
         Calendar date = (Calendar) cal.clone();
         date.setTimeZone(tz);
-        int[] minutes = KemenagHisab.minutes(date.get(Calendar.YEAR), date.get(Calendar.MONTH) + 1,
-                date.get(Calendar.DAY_OF_MONTH), latitude, longitude, tz.getRawOffset() / 3_600_000.0,
-                altitude(context, latitude, longitude));
+        int y = date.get(Calendar.YEAR), m = date.get(Calendar.MONTH) + 1, d = date.get(Calendar.DAY_OF_MONTH);
+        int[] minutes = point != null
+                ? KemenagHisab.minutes(y, m, d, point.lat, point.lon, point.zoneHours, point.altitude)
+                : KemenagHisab.minutes(y, m, d, at[0], at[1], tz.getOffset(date.getTimeInMillis()) / 3_600_000.0,
+                        altitude(context, at[0], at[1]));
         long[] res = new long[6];
         for (int i = 0; i < 6; i++) {
             Calendar at = (Calendar) date.clone();
@@ -398,7 +414,7 @@ final class PrayerTimes {
         }
     }
 
-    /** The chosen place's height, which moves sunrise and Maghrib, when it is the place being calculated; else 0. */
+    /** Outside Indonesia only: the chosen place's height, which moves sunrise and Maghrib; else 0. */
     private static double altitude(Context context, double latitude, double longitude) {
         Location.Zone place = Location.chosen(context);
         if (place == null || place.altitudeMeters == null) return 0;

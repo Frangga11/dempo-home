@@ -1073,7 +1073,7 @@ adb shell pm disable-user --user 0 %1$s</string>
     <string name="prayer_source_title">Prayer times source</string>
     <string name="prayer_source_summary">Kemenag RI method, worked out on the TV.</string>
     <string name="prayer_source_hisab">Kemenag RI method</string>
-    <string name="prayer_source_detail">Fajr 20°, Isha 18°, with Kemenag\'s safety margin and rounding. For Kota Pagar Alam it is tested against Kemenag\'s official schedule: at most 1 minute apart.</string>
+    <string name="prayer_source_detail">Prayer times follow Kemenag RI\'s official schedule for the kab/kota nearest the TV, worked out on the TV with no internet (Fajr 20°, Isha 18°, Kemenag\'s margin and rounding). Tested for every kab/kota in Indonesia, every day: at most 1 minute apart.</string>
     <string name="update_default_changelog">Fixes and stability improvements.</string>
     <string name="update_quiet_notice">Dempo Home %1$s is available. Update any time in Settings → General.</string>
     <string name="backup_row_title">Backup &amp; restore</string>
