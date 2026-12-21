@@ -83,7 +83,7 @@ public class KemenagPlacesTest {
                     String[] row = line.trim().split("\\s+");
                     String[] dmy = row[0].split("/");
                     int[] t = KemenagHisab.minutes(2026, month, Integer.parseInt(dmy[0]), p.lat, p.lon,
-                            p.zoneHours, p.altitude);
+                            p.zoneHours, p.altitude, p.twilight);
                     for (int k = 0; k < 6; k++) {
                         int official = Integer.parseInt(row[column[k]].substring(0, 2)) * 60
                                 + Integer.parseInt(row[column[k]].substring(3, 5));
@@ -116,6 +116,21 @@ public class KemenagPlacesTest {
         assertEquals("KAB. LAHAT", KemenagPlaces.forPlace(two, -3.79, 103.54, "Somewhere").name);
         // A name far away is not taken.
         assertEquals("KOTA PAGAR ALAM", KemenagPlaces.forPlace(two, -4.02, 103.25, "Bandung").name);
+    }
+
+    /** All 517 are in; a longer dawn and dusk only where Kemenag's own schedule has one (Papua's highlands). */
+    @Test
+    public void theWholeTableAndItsLongerTwilightsAreRead() {
+        assertEquals(517, points.size());
+        int longer = 0;
+        for (KemenagPlaces.Point p : points) {
+            if (p.twilight == 0) continue;
+            longer++;
+            assertEquals(p.name, 1.0, p.twilight, 1e-9);
+            assertEquals(p.name + " is in Papua", 9.0, p.zoneHours, 0);
+        }
+        assertEquals(6, longer);
+        assertEquals(0, KemenagPlaces.nearest(points, -4.0212, 103.2517).twilight, 0);
     }
 
     @Test

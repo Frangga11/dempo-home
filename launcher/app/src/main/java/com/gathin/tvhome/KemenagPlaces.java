@@ -25,8 +25,15 @@ final class KemenagPlaces {
     static final class Point {
         final String name, province;
         final double zoneHours, lat, lon, altitude;
+        /** Degrees added below the horizon for Subuh and Isya where Kemenag's schedule has a longer dawn; usually 0. */
+        final double twilight;
 
         Point(String name, String province, double zoneHours, double lat, double lon, double altitude) {
+            this(name, province, zoneHours, lat, lon, altitude, 0);
+        }
+
+        Point(String name, String province, double zoneHours, double lat, double lon, double altitude, double twilight) {
+            this.twilight = twilight;
             this.name = name;
             this.province = province;
             this.zoneHours = zoneHours;
@@ -76,7 +83,8 @@ final class KemenagPlaces {
             if (f.length < 6) continue;
             try {
                 list.add(new Point(f[0], f[1], Double.parseDouble(f[2]), Double.parseDouble(f[3]),
-                        Double.parseDouble(f[4]), Double.parseDouble(f[5])));
+                        Double.parseDouble(f[4]), Double.parseDouble(f[5]),
+                        f.length > 6 ? Double.parseDouble(f[6]) : 0));
             } catch (NumberFormatException ignored) {
                 // A damaged line is skipped; the tests keep the file whole.
             }
@@ -158,6 +166,7 @@ final class KemenagPlaces {
     }
 
     static String key(Point p) {
-        return p == null ? "" : String.format(Locale.ROOT, "%s|%.4f|%.4f|%.0f", p.name, p.lat, p.lon, p.altitude);
+        return p == null ? "" : String.format(Locale.ROOT, "%s|%.4f|%.4f|%.0f|%.2f", p.name, p.lat, p.lon, p.altitude,
+                p.twilight);
     }
 }

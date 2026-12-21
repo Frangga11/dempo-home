@@ -397,7 +397,7 @@ final class PrayerTimes {
         date.setTimeZone(tz);
         int y = date.get(Calendar.YEAR), m = date.get(Calendar.MONTH) + 1, d = date.get(Calendar.DAY_OF_MONTH);
         int[] minutes = point != null
-                ? KemenagHisab.minutes(y, m, d, point.lat, point.lon, point.zoneHours, point.altitude)
+                ? KemenagHisab.minutes(y, m, d, point.lat, point.lon, point.zoneHours, point.altitude, point.twilight)
                 : KemenagHisab.minutes(y, m, d, at[0], at[1], tz.getOffset(date.getTimeInMillis()) / 3_600_000.0,
                         altitude(context, at[0], at[1]));
         long[] res = new long[6];
