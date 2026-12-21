@@ -82,8 +82,12 @@ public class HomeChoiceTest {
     @Test public void withoutADoublePressHomeAnswersAtOnce() {
         HomeKeyService service = Robolectric.buildService(HomeKeyService.class).create().get();
         HomeChoice.setLauncher(context, OTHER);
+        assertEquals("a new TV: a double press does nothing until the person picks an action",
+                HomeChoice.NOTHING, HomeChoice.doublePress(context));
+        HomeChoice.setDoublePress(context, HomeChoice.RECENT_APPS);
         pressHome(service);
-        assertNull("it waits for a second press", Shadows.shadowOf(service).getNextStartedActivity());
+        assertNull("with a double-press action, it waits for a second press",
+                Shadows.shadowOf(service).getNextStartedActivity());
         Shadows.shadowOf(android.os.Looper.getMainLooper()).idleFor(java.time.Duration.ofSeconds(1));
         assertEquals(OTHER, Shadows.shadowOf(service).getNextStartedActivity().getPackage());
 

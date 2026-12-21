@@ -345,9 +345,25 @@ public class SetupScreensTest {
 
     // ---- Helpers ---------------------------------------------------------------------------------------------
 
+    /** Every screen this test opened, closed afterwards so their photos and pictures are freed. */
+    private final List<ActivityController<SetupActivity>> opened = new ArrayList<>();
+
+    @After
+    public void closeAll() {
+        for (ActivityController<SetupActivity> c : opened) {
+            try {
+                c.pause().stop().destroy();
+            } catch (RuntimeException alreadyGone) {
+                // Finished by the test itself.
+            }
+        }
+        opened.clear();
+    }
+
     private SetupActivity open(String step) throws Exception {
         SetupActivity.prefs(context).edit().putString(SetupActivity.KEY_STEP, step).commit();
         ActivityController<SetupActivity> c = Robolectric.buildActivity(SetupActivity.class).setup();
+        opened.add(c);
         SetupActivity a = c.get();
         // The photo is decoded off the main thread.
         for (int i = 0; i < 100 && !a.backdropReady(); i++) {
@@ -422,5 +438,6 @@ public class SetupScreensTest {
         try (FileOutputStream out = new FileOutputStream(new File(PICTURES, name + ".png"))) {
             screen.compress(Bitmap.CompressFormat.PNG, 100, out);
         }
+        screen.recycle();
     }
 }

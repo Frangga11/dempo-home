@@ -28,6 +28,27 @@ import org.robolectric.annotation.Config;
 public class SetupActivityTest {
     private Context context;
 
+    private final java.util.List<ActivityController<SetupActivity>> opened = new java.util.ArrayList<>();
+
+    @org.junit.After
+    public void closeAll() {
+        for (ActivityController<SetupActivity> c : opened) {
+            try {
+                c.pause().stop().destroy();
+            } catch (RuntimeException alreadyGone) {
+                // Finished by the test itself.
+            }
+        }
+        opened.clear();
+    }
+
+    private SetupActivity start(Intent intent) {
+        ActivityController<SetupActivity> c = intent == null ? Robolectric.buildActivity(SetupActivity.class)
+                : Robolectric.buildActivity(SetupActivity.class, intent);
+        opened.add(c.setup());
+        return c.get();
+    }
+
     @Before
     public void clean() {
         context = RuntimeEnvironment.getApplication();
@@ -47,15 +68,14 @@ public class SetupActivityTest {
     public void aSetupLeftHalfwayComesBackWhereItWas() {
         SetupActivity.prefs(context).edit().putString(SetupActivity.KEY_STEP, "PRAYER").commit();
         assertTrue(SetupActivity.due(context));
-        SetupActivity a = Robolectric.buildActivity(SetupActivity.class).setup().get();
+        SetupActivity a = start(null);
         assertNotNull(find(a.getWindow().getDecorView(), a.getString(R.string.setup_prayer_title)));
     }
 
     @Test
     public void theWholeSetupWalksWithOkAndNextAndEndsDone() {
         SetupActivity.prefs(context).edit().putString(SetupActivity.KEY_STEP, "WELCOME").commit();
-        ActivityController<SetupActivity> c = Robolectric.buildActivity(SetupActivity.class).setup();
-        SetupActivity a = c.get();
+        SetupActivity a = start(null);
         tv(a);
         View focus = focus(a);
         assertNotNull("something holds the focus on the welcome", focus);
@@ -83,7 +103,7 @@ public class SetupActivityTest {
     @Test
     public void rightOnARowGoesStraightToNext() {
         SetupActivity.prefs(context).edit().putString(SetupActivity.KEY_STEP, "PRAYER").commit();
-        SetupActivity a = Robolectric.buildActivity(SetupActivity.class).setup().get();
+        SetupActivity a = start(null);
         tv(a);
         View row = focus(a);
         assertNotNull(row);
@@ -97,7 +117,7 @@ public class SetupActivityTest {
     @Test
     public void backOnTheWelcomeKeepsANewTvInTheSetup() {
         SetupActivity.prefs(context).edit().putString(SetupActivity.KEY_STEP, "WELCOME").commit();
-        SetupActivity a = Robolectric.buildActivity(SetupActivity.class).setup().get();
+        SetupActivity a = start(null);
         a.onBackPressed();
         assertFalse(a.isFinishing());
     }
@@ -106,7 +126,7 @@ public class SetupActivityTest {
     public void fromSettingsItStartsAtTheLanguageAndBackLeaves() {
         SetupActivity.prefs(context).edit().putBoolean(SetupActivity.KEY_DONE, true).commit();
         Intent open = new Intent(context, SetupActivity.class).putExtra(SetupActivity.EXTRA_FROM_SETTINGS, true);
-        SetupActivity a = Robolectric.buildActivity(SetupActivity.class, open).setup().get();
+        SetupActivity a = start(open);
         assertNotNull(find(a.getWindow().getDecorView(), a.getString(R.string.setup_language_title)));
         a.onBackPressed();
         assertTrue(a.isFinishing());
@@ -126,7 +146,7 @@ public class SetupActivityTest {
     @Test
     public void theReadyStepNeverClaimsWhatTheTvHasNotDone() {
         SetupActivity.prefs(context).edit().putString(SetupActivity.KEY_STEP, "READY").commit();
-        SetupActivity a = Robolectric.buildActivity(SetupActivity.class).setup().get();
+        SetupActivity a = start(null);
         View root = a.getWindow().getDecorView();
         boolean home = SetupActivity.isHome(a);
         boolean key = SetupActivity.homeKeyOn(a);

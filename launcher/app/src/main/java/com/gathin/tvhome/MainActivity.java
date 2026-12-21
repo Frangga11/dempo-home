@@ -343,6 +343,11 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
             if (Intent.ACTION_PACKAGE_REMOVED.equals(intent.getAction())
                     && intent.getBooleanExtra(Intent.EXTRA_REPLACING, false)) return;
             reloadApps(false);
+            // An app removed while its tile had the cursor (adb, Bugjaeger, Play) can leave the cursor on
+            // nothing, or on the grid itself: the remote then does nothing until Home. Check once the tiles
+            // are laid out, and if so do what Home does.
+            handler.removeCallbacks(focusGuard);
+            handler.postDelayed(focusGuard, FOCUS_GUARD_MS);
         }
     };
     private final Runnable minuteTick = new Runnable() {
@@ -1910,13 +1915,6 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
         if (animate && !reducedMotion && !tilesAnimatedOnce) grid.scheduleLayoutAnimation();
         if (animate) tilesAnimatedOnce = true;
 
-        if (rebuilt) {
-            // An app removed while its tile had the cursor (adb, Bugjaeger, Play) can leave the cursor on
-            // nothing, or on the grid itself: the remote then does nothing until Home. Check once the tiles
-            // are laid out, and if so do what Home does.
-            handler.removeCallbacks(focusGuard);
-            handler.postDelayed(focusGuard, FOCUS_GUARD_MS);
-        }
         if (restoreFocus) {
             // Follow the same app, or the nearest remaining slot when it was removed.
             restoreFocus();

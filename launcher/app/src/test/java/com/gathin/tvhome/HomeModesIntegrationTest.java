@@ -176,7 +176,10 @@ public class HomeModesIntegrationTest {
         String key = gridAdapter.keyAt(at);
         String pkg = key.contains("/") ? key.substring(0, key.indexOf('/')) : key;
         Context context = RuntimeEnvironment.getApplication();
-        Shadows.shadowOf(context.getPackageManager()).removePackage(pkg);
+        // As adb uninstall leaves it: the app's launcher entry gone.
+        ComponentName gone = new ComponentName(pkg, "com.example.Main");
+        Shadows.shadowOf(context.getPackageManager()).clearIntentFilterForActivity(gone);
+        Shadows.shadowOf(context.getPackageManager()).removeActivity(gone);
         home.sendBroadcast(new Intent(Intent.ACTION_PACKAGE_REMOVED, android.net.Uri.fromParts("package", pkg, null)));
         frames(Math.round(MainActivity.FOCUS_GUARD_MS / 16f) + 40);
         assertTrue(state() + "the app is gone", gridAdapter.positionOf(key) < 0);
