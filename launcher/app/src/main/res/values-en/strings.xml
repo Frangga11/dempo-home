@@ -357,9 +357,9 @@
     <string name="device_service_enabled">On</string>
     <string name="device_service_disabled">Off</string>
     <string name="screensaver_settings_title">Android screensaver</string>
-    <string name="screensaver_settings_summary">Choose the screensaver Android runs, including the one from Dempo Home.</string>
+    <string name="screensaver_settings_summary">Press OK: Android\'s screen saver page opens directly. Choose one, including Dempo Home\'s.</string>
     <string name="display_timeout_title">Screen-off time</string>
-    <string name="display_timeout_summary">Set by Android. The menu name differs between TVs.</string>
+    <string name="display_timeout_summary">Press OK: Android\'s page for when the screen turns off or the TV sleeps opens directly.</string>
     <string name="home_status_unknown">Could not determine</string>
     <string name="home_picker_unavailable">Home picker settings are not available on this firmware.</string>
     <string name="device_accessibility_section">Remote and permissions</string>

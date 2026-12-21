@@ -381,7 +381,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
     }
 
     boolean isIconAnimationsEnabled() {
-        return getSharedPreferences("wallpaper_prefs", MODE_PRIVATE).getBoolean("icon_animations_enabled", true);
+        return AppAdapter.iconZoom(this);
     }
 
     /** The header capsules' surfaces, glass or plain, as the Glass effect switch now says. */
@@ -406,6 +406,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
 
     void setIconAnimationsEnabled(boolean enabled) {
         getSharedPreferences("wallpaper_prefs", MODE_PRIVATE).edit().putBoolean("icon_animations_enabled", enabled).apply();
+        AppAdapter.iconZoom = enabled;
         if (adapter != null && grid != null) {
             adapter.setIconAnimationsEnabled(enabled, grid);
             if (dockAdapter != null && dockRecycler != null) dockAdapter.setIconAnimationsEnabled(enabled, dockRecycler);
@@ -1867,6 +1868,23 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
     }
 
     /** Rebuilds the tiles (and the module cards), then puts focus back where it was. */
+    static final long FOCUS_GUARD_MS = 450;
+
+    /** After the app list changed: the cursor must sit on a live control, or it goes where Home puts it. */
+    private final Runnable focusGuard = () -> {
+        if (isFinishing() || isDestroyed() || !hasWindowFocus()) return;
+        if (screensaverActive || isInternalMoveOverlayShowing() || movingPos >= 0) return;
+        if (!cursorIsLost(getCurrentFocus())) return;
+        android.util.Log.i("TvHome.Focus", "cursor lost after an app change; back to the last tile");
+        focusLastTile();
+    };
+
+    /** No cursor, one on a view that left the screen, or one on a list instead of a tile in it. */
+    boolean cursorIsLost(View focus) {
+        if (focus == null || !focus.isAttachedToWindow() || !focus.isShown()) return true;
+        return focus == grid || (dockRecycler != null && focus == dockRecycler);
+    }
+
     private void reloadApps(boolean animate) {
         // Capture the app before rebinding can move focus and overwrite its key.
         final String returnKey = lastFocusedKey;
@@ -1892,6 +1910,13 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
         if (animate && !reducedMotion && !tilesAnimatedOnce) grid.scheduleLayoutAnimation();
         if (animate) tilesAnimatedOnce = true;
 
+        if (rebuilt) {
+            // An app removed while its tile had the cursor (adb, Bugjaeger, Play) can leave the cursor on
+            // nothing, or on the grid itself: the remote then does nothing until Home. Check once the tiles
+            // are laid out, and if so do what Home does.
+            handler.removeCallbacks(focusGuard);
+            handler.postDelayed(focusGuard, FOCUS_GUARD_MS);
+        }
         if (restoreFocus) {
             // Follow the same app, or the nearest remaining slot when it was removed.
             restoreFocus();
@@ -5291,7 +5316,15 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
         }
 
         WeatherBackgroundView.ConditionType cond = WeatherBackgroundView.ConditionType.NONE;
-        if (wText.contains("thunder") || wText.contains("storm") || wText.contains("ribut") || wText.contains("petir")) {
+        if (testWeatherOverride == null && line != null && line.code >= 0) {
+            // The weather code, not the words: the same sky animates in Indonesian and in English.
+            int rain = HomeWeather.rain(line.code);
+            cond = rain == 3 ? WeatherBackgroundView.ConditionType.THUNDERSTORM
+                    : rain == 2 ? WeatherBackgroundView.ConditionType.RAIN
+                    : rain == 1 ? WeatherBackgroundView.ConditionType.DRIZZLE : WeatherBackgroundView.ConditionType.NONE;
+        } else if (wText.contains("gerimis")) {
+            cond = WeatherBackgroundView.ConditionType.DRIZZLE;
+        } else if (wText.contains("thunder") || wText.contains("storm") || wText.contains("ribut") || wText.contains("petir")) {
             cond = WeatherBackgroundView.ConditionType.THUNDERSTORM;
         } else if (wText.contains("heavy rain") || wText.contains("lebat") || wText.contains("showers")) {
             cond = WeatherBackgroundView.ConditionType.RAIN;

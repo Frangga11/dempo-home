@@ -126,6 +126,71 @@ public class HomeModesIntegrationTest {
         }
     }
 
+    /** Icon animation off: no tile grows, including tiles that were waiting off screen when it was switched off. */
+    @Test public void iconAnimationOffMeansNoTileGrowsAnywhere() throws Exception {
+        try {
+            choose(DockPreferences.Orientation.HORIZONTAL, 5);
+            CarouselRecyclerView dock = field("dockRecycler");
+            focusHeader("zoom: ");
+            press(KeyEvent.KEYCODE_DPAD_DOWN, 30);
+            assertTrue(state(), focusedIn(dock) >= 0);
+            press(KeyEvent.KEYCODE_DPAD_RIGHT, 40);
+            assertTrue("with the switch on, the tile grows", focusedCard().getScaleX() > 1.01f);
+            home.setIconAnimationsEnabled(false);
+            frames(20);
+            for (int i = 0; i < APPS; i++) {
+                press(KeyEvent.KEYCODE_DPAD_RIGHT, 30);
+                assertEquals(state() + "dock tile " + focusedIn(dock) + " stays its size", 1f, focusedCard().getScaleX(), 0.001f);
+            }
+            for (int i = 0; i < APPS; i++) {
+                press(KeyEvent.KEYCODE_DPAD_LEFT, 30);
+                assertEquals(state() + "dock tile " + focusedIn(dock) + " stays its size", 1f, focusedCard().getScaleX(), 0.001f);
+            }
+            choose(DockPreferences.Orientation.VERTICAL, 4);
+            RecyclerView grid = field("grid");
+            focusHeader("zoom grid: ");
+            press(KeyEvent.KEYCODE_DPAD_DOWN, 30);
+            press(KeyEvent.KEYCODE_DPAD_DOWN, 30);
+            for (int i = 0; i < APPS; i++) {
+                View card = focusedCard();
+                if (card != null) assertEquals(state() + "grid tile stays its size", 1f, card.getScaleX(), 0.001f);
+                press(i % 4 == 3 ? KeyEvent.KEYCODE_DPAD_DOWN : KeyEvent.KEYCODE_DPAD_RIGHT, 30);
+            }
+            assertTrue(state(), focusedIn(grid) >= 0 || focusedCard() != null);
+        } finally {
+            home.setIconAnimationsEnabled(true);
+        }
+    }
+
+    /** An app removed (adb, Bugjaeger) while its Grid tile has the cursor: the remote keeps working at once. */
+    @Test public void removingTheAppUnderTheCursorLeavesTheRemoteWorking() throws Exception {
+        choose(DockPreferences.Orientation.VERTICAL, 4);
+        RecyclerView grid = field("grid");
+        AppAdapter gridAdapter = field("adapter");
+        focusHeader("remove: ");
+        press(KeyEvent.KEYCODE_DPAD_DOWN, 40);
+        press(KeyEvent.KEYCODE_DPAD_DOWN, 40);
+        press(KeyEvent.KEYCODE_DPAD_RIGHT, 30);
+        int at = focusedIn(grid);
+        assertTrue(state() + "the cursor is in the Grid", at >= 0);
+        String key = gridAdapter.keyAt(at);
+        String pkg = key.contains("/") ? key.substring(0, key.indexOf('/')) : key;
+        Context context = RuntimeEnvironment.getApplication();
+        Shadows.shadowOf(context.getPackageManager()).removePackage(pkg);
+        home.sendBroadcast(new Intent(Intent.ACTION_PACKAGE_REMOVED, android.net.Uri.fromParts("package", pkg, null)));
+        frames(Math.round(MainActivity.FOCUS_GUARD_MS / 16f) + 40);
+        assertTrue(state() + "the app is gone", gridAdapter.positionOf(key) < 0);
+        View focus = home.getCurrentFocus();
+        assertFalse(state() + "the cursor is on a live control, not lost", home.cursorIsLost(focus));
+        assertTrue(state() + "the cursor is on a tile", focusedCard() != null);
+        View before = home.getCurrentFocus();
+        press(KeyEvent.KEYCODE_DPAD_LEFT, 30);
+        press(KeyEvent.KEYCODE_DPAD_RIGHT, 30);
+        press(KeyEvent.KEYCODE_DPAD_RIGHT, 30);
+        assertTrue(state() + "the remote still moves the cursor", focusedCard() != null);
+        assertTrue(state() + "the cursor moved", before != home.getCurrentFocus() || focusedIn(grid) >= 0);
+    }
+
     @Test public void verticalModeAppliesEveryCapacityToTheDockAndItsFocusPath() throws Exception {
         for (int capacity : new int[] {4, 6, 5}) {
             String at = "capacity " + capacity + ": ";

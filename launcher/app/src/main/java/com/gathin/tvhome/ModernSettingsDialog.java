@@ -1085,16 +1085,11 @@ public final class ModernSettingsDialog {
                     rightContent.addView(buildCardRow(activity, density, outfit, "standby.android-screensaver",
                             activity.getString(R.string.screensaver_settings_title),
                             activity.getString(R.string.screensaver_settings_summary), null,
-                            () -> openDeviceSettingsOrFeedback(activity,
-                                    new Intent(Settings.ACTION_DREAM_SETTINGS),
-                                    new Intent(Settings.ACTION_DISPLAY_SETTINGS),
-                                    new Intent(Settings.ACTION_SETTINGS))));
+                            () -> openDeviceSettingsOrFeedback(activity, SettingsPages.screensaver(activity))));
                     rightContent.addView(buildCardRow(activity, density, outfit, "standby.screen-off",
                             activity.getString(R.string.display_timeout_title),
                             activity.getString(R.string.display_timeout_summary), null,
-                            () -> openDeviceSettingsOrFeedback(activity,
-                                    new Intent(Settings.ACTION_DISPLAY_SETTINGS),
-                                    new Intent(Settings.ACTION_SETTINGS))));
+                            () -> openDeviceSettingsOrFeedback(activity, SettingsPages.screenOff(activity))));
                     addSectionHeader(rightContent, outfit, activity.getString(R.string.android_screensaver_status_title));
                     rightContent.addView(buildStandbyDiagnosticsCard(activity, density, outfit));
                 }

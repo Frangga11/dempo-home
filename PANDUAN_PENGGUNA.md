@@ -309,7 +309,7 @@ aplikasi lain.
 - **Manual**: buka pengaturan Aksesibilitas Android, pilih **Tombol Home**, lalu aktifkan.
 - **Aksi tombol Home**: atur apa yang terjadi saat Home ditekan sekali, dua kali, atau ditahan (pengaturan
   launcher, aplikasi terakhir, atau tidak ada), dan apakah Dempo Home menggantikan launcher bawaan yang muncul
-  sendiri.
+  sendiri. Tekan dua kali awalnya **Tidak ada**; pilih sendiri bila ingin aksi lain.
 
 ## 14. Kembali ke layar bawaan TV
 

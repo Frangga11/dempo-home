@@ -57,6 +57,23 @@
         <intent>
             <action android:name="android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS" />
         </intent>
+        <!-- Standby › Android: the TV's own screen saver and screen-off pages, found on any TV (SettingsPages). -->
+        <package android:name="com.android.tv.settings" />
+        <intent>
+            <action android:name="android.settings.SETTINGS" />
+        </intent>
+        <intent>
+            <action android:name="android.settings.DREAM_SETTINGS" />
+        </intent>
+        <intent>
+            <action android:name="android.settings.DISPLAY_SETTINGS" />
+        </intent>
+        <intent>
+            <action android:name="com.google.android.tv.settings.ambient" />
+        </intent>
+        <intent>
+            <action android:name="com.google.android.tv.settings.energymodes" />
+        </intent>
         <!-- China-market MIUI TV firmware: the Settings and Wi-Fi pills fall back to Xiaomi's settings app. -->
         <package android:name="com.xiaomi.mitv.settings" />
         <!-- The mic capsule finds the TV's voice search: Google TV / Android TV (Katniss) or the Google app. -->

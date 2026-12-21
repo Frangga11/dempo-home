@@ -309,7 +309,8 @@ other apps.
   **Allow**.
 - **By hand**: open Android's Accessibility settings, choose **Tombol Home** (Home button) and turn it on.
 - **Home button actions**: what pressing Home once, twice or holding it does (launcher settings, recent apps or
-  nothing), and whether Dempo Home replaces the stock launcher when it appears by itself.
+  nothing), and whether Dempo Home replaces the stock launcher when it appears by itself. A double press starts as
+  **Nothing**; choose another action if you want one.
 
 ## 14. Going back to the TV's own home screen
 
