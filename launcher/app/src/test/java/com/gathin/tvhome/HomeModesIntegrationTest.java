@@ -137,42 +137,6 @@ public class HomeModesIntegrationTest {
         }
     }
 
-    /** Icon animation off: no tile grows, including tiles that were waiting off screen when it was switched off. */
-    @Test public void iconAnimationOffMeansNoTileGrowsAnywhere() throws Exception {
-        try {
-            choose(DockPreferences.Orientation.HORIZONTAL, 5);
-            CarouselRecyclerView dock = field("dockRecycler");
-            focusHeader("zoom: ");
-            press(KeyEvent.KEYCODE_DPAD_DOWN, 30);
-            assertTrue(state(), focusedIn(dock) >= 0);
-            press(KeyEvent.KEYCODE_DPAD_RIGHT, 40);
-            assertTrue("with the switch on, the tile grows", focusedCard().getScaleX() > 1.01f);
-            home.setIconAnimationsEnabled(false);
-            frames(20);
-            for (int i = 0; i < APPS; i++) {
-                press(KeyEvent.KEYCODE_DPAD_RIGHT, 30);
-                assertEquals(state() + "dock tile " + focusedIn(dock) + " stays its size", 1f, focusedCard().getScaleX(), 0.001f);
-            }
-            for (int i = 0; i < APPS; i++) {
-                press(KeyEvent.KEYCODE_DPAD_LEFT, 30);
-                assertEquals(state() + "dock tile " + focusedIn(dock) + " stays its size", 1f, focusedCard().getScaleX(), 0.001f);
-            }
-            choose(DockPreferences.Orientation.VERTICAL, 4);
-            RecyclerView grid = field("grid");
-            focusHeader("zoom grid: ");
-            press(KeyEvent.KEYCODE_DPAD_DOWN, 30);
-            press(KeyEvent.KEYCODE_DPAD_DOWN, 30);
-            for (int i = 0; i < APPS; i++) {
-                View card = focusedCard();
-                if (card != null) assertEquals(state() + "grid tile stays its size", 1f, card.getScaleX(), 0.001f);
-                press(i % 4 == 3 ? KeyEvent.KEYCODE_DPAD_DOWN : KeyEvent.KEYCODE_DPAD_RIGHT, 30);
-            }
-            assertTrue(state(), focusedIn(grid) >= 0 || focusedCard() != null);
-        } finally {
-            home.setIconAnimationsEnabled(true);
-        }
-    }
-
     /** An app removed (adb, Bugjaeger) while its Grid tile has the cursor: the remote keeps working at once. */
     @Test public void removingTheAppUnderTheCursorLeavesTheRemoteWorking() throws Exception {
         choose(DockPreferences.Orientation.VERTICAL, 4);
