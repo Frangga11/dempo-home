@@ -75,8 +75,9 @@ points at an APK that is not there yet.
 
 ### Prayer times
 
-Nothing about prayer times is bundled or downloaded: the TV works them out by the Kemenag RI method
-(`KemenagHisab.java`). `KemenagHisabTest` checks them against every day of Kemenag's published 2026 schedule for
+No prayer timetable is bundled or downloaded: the TV works the times out by the Kemenag RI method
+(`KemenagHisab.java`) for the point Kemenag uses for its kab/kota (`assets/kemenag-kabkota.tsv`, 517 kab/kota, built
+and checked against every day of their 2026 schedules by `tools/kemenag`). `KemenagHisabTest` checks them against every day of Kemenag's published 2026 schedule for
 Kota Pagar Alam (`launcher/app/src/test/resources/kemenag/`): never more than one minute apart. When Kemenag
 publishes a new year, its months can be added there the same way to keep checking.
 
