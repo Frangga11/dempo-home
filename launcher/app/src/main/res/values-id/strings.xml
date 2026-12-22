@@ -1210,8 +1210,8 @@ adb shell pm disable-user --user 0 %1$s</string>
     <string name="setup_overlay_on">Diizinkan</string>
     <string name="family_title">Anggota keluarga</string>
     <string name="family_page_summary">Untuk ucapan ulang tahun. Tersimpan hanya di TV ini.</string>
-    <string name="family_add_title">Tambah anggota</string>
-    <string name="family_add_summary">Isi lewat HP: pindai kode QR.</string>
+    <string name="family_add_title">Tambah anggota keluarga</string>
+    <string name="family_add_summary">Untuk ucapan ulang tahun: isi lewat HP, pindai kode QR.</string>
     <string name="family_full">Daftar penuh: hapus satu dulu.</string>
     <string name="family_members_section">Keluarga</string>
     <string name="family_today">Hari ini</string>

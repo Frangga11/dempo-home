@@ -4462,13 +4462,6 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
     public boolean dispatchKeyEvent(KeyEvent event) {
         SoundEffects.keyDown(event, getWindow().getDecorView());
         if (event.getAction() == KeyEvent.ACTION_DOWN) holdBerandaFocus = false;  // the owner is driving now
-        // No cursor at all (the tile it was on went away): an arrow brings it back to the apps instead of letting
-        // Android pick the nearest view across the screen.
-        if (event.getAction() == KeyEvent.ACTION_DOWN && isDpadArrow(event.getKeyCode()) && getCurrentFocus() == null
-                && openMenu == null && !screensaverActive && hasWindowFocus()) {
-            focusLastTile();
-            return true;
-        }
         // A popup or a panel (weather, the full verse) that closes on the press leaves its release to Home. Home
         // acts on Back and OK at release, so it would act a second time: Back emptied the screen down to the
         // wallpaper. A release whose press Home never had is swallowed.
@@ -7670,11 +7663,6 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
     }
 
     /** The cursor left a tile only because the tile itself went (detached or hidden), for a view outside the apps. */
-    private static boolean isDpadArrow(int code) {
-        return code == KeyEvent.KEYCODE_DPAD_UP || code == KeyEvent.KEYCODE_DPAD_DOWN
-                || code == KeyEvent.KEYCODE_DPAD_LEFT || code == KeyEvent.KEYCODE_DPAD_RIGHT;
-    }
-
     private boolean cursorLostFromTile(View oldF, View newF) {
         if (oldF == null || oldF.getId() != R.id.card || newF == null || newF.getId() == R.id.card) return false;
         // A list taking the cursor back to itself is its own focus recovery: it hands it on to a tile.

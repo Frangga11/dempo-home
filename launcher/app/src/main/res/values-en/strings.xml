@@ -1214,8 +1214,8 @@ adb shell pm disable-user --user 0 %1$s</string>
     <string name="setup_overlay_on">Allowed</string>
     <string name="family_title">Family members</string>
     <string name="family_page_summary">For birthday wishes. Kept on this TV only.</string>
-    <string name="family_add_title">Add a member</string>
-    <string name="family_add_summary">Fill it in on a phone: scan the QR code.</string>
+    <string name="family_add_title">Add a family member</string>
+    <string name="family_add_summary">For birthday wishes: fill it in on a phone, scan the QR code.</string>
     <string name="family_full">The list is full: remove one first.</string>
     <string name="family_members_section">Family</string>
     <string name="family_today">Today</string>

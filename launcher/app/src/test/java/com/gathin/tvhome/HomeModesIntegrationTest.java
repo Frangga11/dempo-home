@@ -635,10 +635,11 @@ public class HomeModesIntegrationTest {
         // From a held key's repeat (about 3 frames) to unhurried presses.
         for (int gap : new int[]{2, 3, 4, 6, 10}) {
             for (int round = 0; round < 3; round++) {
-                for (int i = 0; i < 3; i++) press(KeyEvent.KEYCODE_DPAD_DOWN, gap);
+                // Fourteen apps, five in the Dock: two Grid rows below it.
+                for (int i = 0; i < 2; i++) press(KeyEvent.KEYCODE_DPAD_DOWN, gap);
                 frames(40);
-                assertTrue(state() + "gap " + gap + ": three downs reach the Grid", focusedIn(grid) >= 0);
-                for (int i = 0; i < 3; i++) {
+                assertTrue(state() + "gap " + gap + ": two downs reach the second Grid row", focusedIn(grid) >= 5);
+                for (int i = 0; i < 2; i++) {
                     press(KeyEvent.KEYCODE_DPAD_UP, gap);
                     // Up from a Grid row lands on a row above or on the Dock: never across the screen.
                     for (int f = 0; f < 12; f++) {
@@ -647,7 +648,7 @@ public class HomeModesIntegrationTest {
                     }
                 }
                 frames(60);
-                assertTrue(state() + "gap " + gap + ": three downs and three ups end on the Dock",
+                assertTrue(state() + "gap " + gap + ": two downs and two ups end on the Dock",
                         focusedIn(dock) >= 0);
             }
         }

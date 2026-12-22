@@ -1991,8 +1991,6 @@ public final class ModernSettingsDialog {
                 activity.getString(R.string.parent_controls_section), activity.getString(R.string.child_mode_switch_description));
         addSearchEntry(entries, PROFILE_PAGE_ROWS[PROFILE_TIMER], TAB_PROFILE,
                 activity.getString(R.string.watch_timer_title), activity.getString(R.string.watch_timer_page_summary));
-        addSearchEntry(entries, "profile.family", TAB_PROFILE, PROFILE_FAMILY,
-                activity.getString(R.string.family_title), activity.getString(R.string.family_page_summary));
         addSearchEntry(entries, "family.add", TAB_PROFILE, PROFILE_FAMILY,
                 activity.getString(R.string.family_add_title), activity.getString(R.string.family_add_summary));
         addSearchEntry(entries, "timer.start", TAB_PROFILE, PROFILE_TIMER,
