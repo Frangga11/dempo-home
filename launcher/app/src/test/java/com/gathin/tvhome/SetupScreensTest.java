@@ -140,10 +140,10 @@ public class SetupScreensTest {
             SetupActivity a = open("READY");
             idleFor(800);
             picture(a, "05-ready-auto");
-            checkWords(a);
-            walk(a, "READY", "05-ready-auto");
             assertTrue("the cursor starts on the one button",
                     text(focus(a)).contains(a.getString(R.string.setup_all_title)));
+            checkWords(a);
+            walk(a, "READY", "05-ready-auto");
         } finally {
             android.provider.Settings.Global.putInt(context.getContentResolver(), android.provider.Settings.Global.ADB_ENABLED, 0);
         }

@@ -927,7 +927,7 @@ public class SetupActivity extends Activity {
         if (debug) {
             if (!all) {
                 row(R.drawable.ic_check, getString(R.string.setup_all_title),
-                        getString(working ? R.string.setup_working : R.string.setup_all_summary), End.TODO,
+                        getString(working ? R.string.setup_working : R.string.setup_all_summary), End.NONE,
                         this::autoSetup);
             }
             String pending = getString(R.string.setup_check_pending);
