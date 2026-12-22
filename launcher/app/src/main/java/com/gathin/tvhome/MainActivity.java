@@ -7677,6 +7677,9 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
 
     private boolean cursorLostFromTile(View oldF, View newF) {
         if (oldF == null || oldF.getId() != R.id.card || newF == null || newF.getId() == R.id.card) return false;
+        // A list taking the cursor back to itself is its own focus recovery: it hands it on to a tile.
+        if (newF == grid || newF == dockRecycler || newF == gridWrap
+                || isDescendantOf(newF, grid) || (dockRecycler != null && isDescendantOf(newF, dockRecycler))) return false;
         if (oldF.isAttachedToWindow() && oldF.isShown()) return false;
         if (openMenu != null || movingPos >= 0 || inMenu(newF)) return false;
         return true;

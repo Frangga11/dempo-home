@@ -107,7 +107,7 @@ public class FamilyCardsScreensTest {
         View ok = card.findFocus();
         assertNotNull("the remote starts on OK", ok);
         assertEquals("birthday_ok", ok.getTag());
-        assertEquals(context.getString(R.string.birthday_next), ((TextView) ok).getText().toString());
+        assertEquals(LocaleContext.wrap(context).getString(R.string.birthday_next), ((TextView) ok).getText().toString());
         press(card, KeyEvent.KEYCODE_DPAD_LEFT);
         press(card, KeyEvent.KEYCODE_DPAD_UP);
         assertEquals("nothing else takes the cursor", "birthday_ok", card.findFocus().getTag());
@@ -116,7 +116,8 @@ public class FamilyCardsScreensTest {
         layOut(card);
         assertEquals("one OK shows the next one", "Bapak Ahmad", name(card));
         TextView words = card.findViewWithTag("birthday_message");
-        assertEquals("no words written: the default wish", context.getString(R.string.birthday_default_message),
+        assertEquals("no words written: the default wish",
+                LocaleContext.wrap(context).getString(R.string.birthday_default_message),
                 words.getText().toString());
         picture(card, "family-02-birthday-man");
         checkWords(card);

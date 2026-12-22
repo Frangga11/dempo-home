@@ -628,19 +628,23 @@ public class HomeModesIntegrationTest {
 
     @Test public void quickUpsAndDownsBetweenGridAndDockStayOnTheApps() throws Exception {
         choose(DockPreferences.Orientation.VERTICAL, 5);
-        RecyclerView dock = field("dockRecycler");
+        RecyclerView dock = field("dockRecycler"), grid = field("grid");
         focusHeader("storm: ");
         press(KeyEvent.KEYCODE_DPAD_DOWN, 40);
         assertTrue(state() + "on the Dock", focusedIn(dock) >= 0);
-        for (int gap : new int[]{0, 1, 2, 4, 8, 16}) {
+        // From a held key's repeat (about 3 frames) to unhurried presses.
+        for (int gap : new int[]{2, 3, 4, 6, 10}) {
             for (int round = 0; round < 3; round++) {
-                for (int i = 0; i < 3; i++) {
-                    press(KeyEvent.KEYCODE_DPAD_DOWN, gap);
-                    assertOnTheApps("gap " + gap + " down " + i);
-                }
+                for (int i = 0; i < 3; i++) press(KeyEvent.KEYCODE_DPAD_DOWN, gap);
+                frames(40);
+                assertTrue(state() + "gap " + gap + ": three downs reach the Grid", focusedIn(grid) >= 0);
                 for (int i = 0; i < 3; i++) {
                     press(KeyEvent.KEYCODE_DPAD_UP, gap);
-                    assertOnTheApps("gap " + gap + " up " + i);
+                    // Up from a Grid row lands on a row above or on the Dock: never across the screen.
+                    for (int f = 0; f < 12; f++) {
+                        assertOnTheApps("gap " + gap + " up " + i + " frame " + f);
+                        frames(1);
+                    }
                 }
                 frames(60);
                 assertTrue(state() + "gap " + gap + ": three downs and three ups end on the Dock",

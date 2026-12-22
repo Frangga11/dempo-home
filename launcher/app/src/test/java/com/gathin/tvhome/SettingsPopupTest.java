@@ -756,10 +756,18 @@ public class SettingsPopupTest {
         settle();
         View decor = ShadowAlertDialog.getLatestAlertDialog().getWindow().getDecorView();
         if (tab == NavigationState.TAB_PROFILE && page > 0) {
-            View row = decor.findViewWithTag(ModernSettingsDialog.PROFILE_PAGE_ROWS[page]);
+            // The family is Daftar profil's second subtab, not a page of its own.
+            boolean family = page >= ModernSettingsDialog.PROFILE_PAGE_ROWS.length;
+            View row = decor.findViewWithTag(ModernSettingsDialog.PROFILE_PAGE_ROWS[family ? 2 : page]);
             row.requestFocus();
             row.performClick();
             settle();
+            if (family) {
+                View subtab = findText(decor, home.getString(R.string.family_title));
+                assertNotNull("the family subtab", subtab);
+                subtab.performClick();
+                settle();
+            }
         }
         decor.measure(View.MeasureSpec.makeMeasureSpec(TvDialogStyle.resolveWidthPx(1920, 2f, TvUiTokens.SETTINGS_POPUP_WIDTH_DP), View.MeasureSpec.EXACTLY),
                 View.MeasureSpec.makeMeasureSpec(TvDialogStyle.resolveHeightPx(1080, 2f, TvUiTokens.SETTINGS_POPUP_HEIGHT_DP), View.MeasureSpec.EXACTLY));
@@ -787,5 +795,17 @@ public class SettingsPopupTest {
         try (FileOutputStream out = new FileOutputStream(file)) {
             bitmap.compress(Bitmap.CompressFormat.PNG, 100, out);
         }
+    }
+
+    private static View findText(View v, String text) {
+        if (v instanceof android.widget.TextView && text.contentEquals(((android.widget.TextView) v).getText())) return v;
+        if (v instanceof android.view.ViewGroup) {
+            android.view.ViewGroup g = (android.view.ViewGroup) v;
+            for (int i = 0; i < g.getChildCount(); i++) {
+                View found = findText(g.getChildAt(i), text);
+                if (found != null) return found;
+            }
+        }
+        return null;
     }
 }

@@ -183,16 +183,22 @@ final class Family {
     static synchronized void screenOn(Context c) {
         SharedPreferences p = prefs(c);
         int boot = bootCount(c);
-        if (p.getBoolean(KEY_OFF_SEEN, false) || p.getInt(KEY_ON_BOOT, -1) != boot) {
-            int serial = p.getInt(KEY_ON_BOOT, -1) == boot ? p.getInt(KEY_ON_SERIAL, 0) + 1 : 1;
-            p.edit().putInt(KEY_ON_BOOT, boot).putInt(KEY_ON_SERIAL, serial).putBoolean(KEY_OFF_SEEN, false).commit();
+        if (p.getInt(KEY_ON_BOOT, -1) != boot) {
+            // The first screen-on heard since the TV started is the start itself, not a second turn-on.
+            p.edit().putInt(KEY_ON_BOOT, boot).putInt(KEY_ON_SERIAL, 0).putBoolean(KEY_OFF_SEEN, false).commit();
+        } else if (p.getBoolean(KEY_OFF_SEEN, false)) {
+            p.edit().putInt(KEY_ON_SERIAL, p.getInt(KEY_ON_SERIAL, 0) + 1).putBoolean(KEY_OFF_SEEN, false).commit();
         }
         showIfDue(c);
     }
 
     /** The screen went off: a card still showing goes, with its tune; the next screen-on is a new turn-on. */
-    static void screenOff(Context c) {
-        prefs(c).edit().putBoolean(KEY_OFF_SEEN, true).apply();
+    static synchronized void screenOff(Context c) {
+        SharedPreferences p = prefs(c);
+        SharedPreferences.Editor e = p.edit().putBoolean(KEY_OFF_SEEN, true);
+        int boot = bootCount(c);
+        if (p.getInt(KEY_ON_BOOT, -1) != boot) e.putInt(KEY_ON_BOOT, boot).putInt(KEY_ON_SERIAL, 0);
+        e.commit();
         BirthdayCard.dismiss();
     }
 
