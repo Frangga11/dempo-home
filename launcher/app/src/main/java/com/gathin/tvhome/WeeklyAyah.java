@@ -18,7 +18,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * The daily selected Quran verse above the prayer times: one of 52 short verses, selected by the
- * Western Indonesian (WIB) calendar day, with Uthmani text and the Indonesian (Kemenag) and English
+ * local calendar day, with Uthmani text and the Indonesian (Kemenag) and English
  * translations from Quran.com. The last valid verse is retained for offline display.
  */
 final class WeeklyAyah {
@@ -88,9 +88,9 @@ final class WeeklyAyah {
 
     private WeeklyAyah() {}
 
-    /** Days since 1970 in Western Indonesian time (WIB): the verse changes at local midnight. */
+    /** Days since 1970 on the TV's own clock: the verse changes at local midnight, in WIB, WITA or WIT alike. */
     static int day() {
-        Calendar c = Calendar.getInstance(TimeZone.getTimeZone("Asia/Jakarta"));
+        Calendar c = Calendar.getInstance(TimeZone.getDefault());
         return (int) ((c.getTimeInMillis() + c.getTimeZone().getOffset(c.getTimeInMillis())) / 86_400_000L);
     }
 

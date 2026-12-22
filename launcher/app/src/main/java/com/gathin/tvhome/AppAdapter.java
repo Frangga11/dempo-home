@@ -87,6 +87,18 @@ public class AppAdapter extends RecyclerView.Adapter<AppAdapter.Holder> {
         }
     }
 
+    /**
+     * The "Icon animation" switch, one value for every tile in the Grid and the Dock. Each tile reads it when it
+     * takes the cursor, so tiles waiting off screen or in a list's cache follow the switch too.
+     */
+    static volatile boolean iconZoom = true;
+
+    static boolean iconZoom(Context ctx) {
+        iconZoom = ctx.getSharedPreferences("wallpaper_prefs", Context.MODE_PRIVATE)
+                .getBoolean("icon_animations_enabled", true);
+        return iconZoom;
+    }
+
     /** Classic Home Universal focus zoom: Dock 1.12x, Grid 1.10x. */
     static final float DOCK_FOCUS_SCALE = 1.12f;
     static final float GRID_FOCUS_SCALE = 1.10f;
@@ -167,8 +179,7 @@ public class AppAdapter extends RecyclerView.Adapter<AppAdapter.Holder> {
         this.hidden = new HashSet<>(cfg.hiddenApps);
         this.showHomeSettings = cfg.showHomeSettingsShortcut;
         this.reducedMotion = cfg.reducedMotion;
-        this.iconAnimationsEnabled = ctx.getSharedPreferences("wallpaper_prefs", Context.MODE_PRIVATE)
-                .getBoolean("icon_animations_enabled", true);
+        this.iconAnimationsEnabled = iconZoom(ctx);
         // Tiles keep their identity across reload(), so a focused tile stays on its app instead of
         // its view being rebound to whatever app now sits in that slot.
         setHasStableIds(true);
@@ -853,6 +864,7 @@ public class AppAdapter extends RecyclerView.Adapter<AppAdapter.Holder> {
 
     void setIconAnimationsEnabled(boolean enabled, RecyclerView recyclerView) {
         iconAnimationsEnabled = enabled;
+        iconZoom = enabled;
         for (int i = 0; i < recyclerView.getChildCount(); i++) {
             RecyclerView.ViewHolder holder = recyclerView.getChildViewHolder(recyclerView.getChildAt(i));
             if (holder instanceof Holder) ((Holder) holder).setIconAnimationsEnabled(enabled);
@@ -990,10 +1002,12 @@ public class AppAdapter extends RecyclerView.Adapter<AppAdapter.Holder> {
 
             card.setOnFocusChangeListener((view, focused) -> {
                 setBreathingRimFocused(focused);
-                float s = focused && iconAnimationsEnabled ? focusScale() : 1.0f;
+                Holder.this.iconAnimationsEnabled = iconZoom;
+                boolean zoom = iconZoom;
+                float s = focused && zoom ? focusScale() : 1.0f;
                 view.animate().cancel();
                 name.animate().cancel();
-                if (!iconAnimationsEnabled) {
+                if (!zoom) {
                     view.setScaleX(1f);
                     view.setScaleY(1f);
                     name.setAlpha(focused ? 1f : 0f);

@@ -110,8 +110,23 @@ anything, turn on the [Home button service](#13-the-home-button-service) instead
 
 ### 3.6 First start
 
-Press Home on the remote. Dempo Home asks where the TV is: type a village, district or city name (at least 3
-letters) and pick it from the list. The location sets the prayer times, weather and air quality.
+On a newly installed TV, Dempo Home first shows a five-step **Guided setup**, all done with the remote; every
+button opens the right page directly:
+
+1. **Language**: Indonesian or English.
+2. **TV location**: type the village or kelurahan and pick it. Prayer times follow Kemenag's official schedule
+   for the kab/kota that village is in, and its name is shown. If the TV clock is on another zone than the area
+   (WIB, WITA, WIT), a button opens Date & time.
+3. **Prayer**: azan, the daily verse and Ramadan mode.
+4. **Set as home screen**: main launcher, Home button and notification access (optional), each ticked ✓ once
+   on. If the TV offers no choice of launcher, the setup opens **About** (press *Build* 7 times) and then
+   **Developer options** (turn on *USB debugging*); Dempo Home then sets itself up, and the TV asks once
+   "Allow USB debugging?" (tick *Always allow*). The TV's own launcher is not turned off. Last, a test: press
+   Home.
+5. **Summary**, then **Done**.
+
+The welcome screen also offers **Restore from a backup** (copy another TV's settings by QR) and **Skip**. A TV
+that only updates Dempo Home never sees the setup. Settings › General › Guided setup opens it again.
 
 ### 3.7 Updating to a new version
 
@@ -186,15 +201,16 @@ above them.
 
 | Tab | What is in it |
 |---|---|
-| **Profil** (Profile) | Profile name and avatar, avatar photo from a phone, profile list, Kids Mode, locking and hiding apps, parent PIN, watch time limit |
+| **Profil** (Profile) | Profile name and avatar, avatar photo from a phone, profile list, Kids Mode, locking and hiding apps, parent PIN, watch time limit, family members (birthdays) |
 | **Layar Utama** (Home screen) | Dock (horizontal or vertical, 4/5/6 apps), app order, hiding apps from Home, removing apps, top capsules, prayer times panel, daily verse, Ramadan mode, azan and reminders |
 | **Tampilan** (Appearance) | Wallpaper collection, automatic change, own photos, glass effect, icon animation and glow, weather animation |
 | **Layar Siaga** (Standby) | Automatic standby screen, widget shape and position, family photos, Android screensaver and screen-off settings |
 | **Perangkat TV** (TV device) | Default launcher, Home button service, Input button service, notification access (music titles), launcher sounds and their volume, turning off and restarting the TV, clearing cache |
 | **Umum** (General) | TV location, prayer times source, Hijri date correction, language, updates, TV specifications, remote tips, Android settings |
 
-**Glass effect** (Appearance tab): when off, the capsules, Dock and popups become plain dark panels, with more
-contrast and lighter on the TV. Useful for eyes that no longer see as sharply.
+**Glass effect** (Appearance tab): when off, the capsules and Dock on the home screen become **dark glass**: a
+denser see-through tint with a thin edge and no blur, so text has more contrast and the TV does less work.
+Popups and settings become plain dark panels. Useful for eyes that no longer see as sharply.
 
 **Launcher sounds** (TV device tab): three navigation sound packs, PS5 (soft and short, the default), Switch (a
 firm click) and PS2 (a deep PS2-menu chime), or no sound, with their own volume.
@@ -204,17 +220,24 @@ hardware, storage, network and uptime, read from the TV when opened.
 
 ## 8. Prayer times, azan and the daily verse
 
-- **Prayer times**: the five prayers plus sunrise. For Kota Pagar Alam they come from the official **Kemenag RI**
-  (Indonesian Ministry of Religious Affairs) schedule, a year at a time; elsewhere they are calculated on the TV
-  from the location.
-- **Sumber jadwal salat** (Prayer times source, General tab): shows which schedule is in use, **Kemenag RI** with
-  its year, or **Calculated on the TV**. Early in a year Kemenag's new schedule is often not out yet; until it is,
-  the TV uses its own calculation (Fajr 20° and Isha 18°, as Kemenag does), which can differ by a few minutes.
-  The TV checks again by itself, at most every 6 hours; press the row to check right away.
+- **Prayer times**: the five prayers plus sunrise, worked out on the TV by the **Kemenag RI** method (Indonesian
+  Ministry of Religious Affairs: Fajr 20°, Isha 18°, Kemenag's safety margin and rounding) from the TV's location,
+  with no internet needed. For Kota Pagar Alam they are checked against Kemenag's official 2026 schedule for every
+  day: at most 1 minute apart. Other places use the same method; the place's altitude counts when it is known.
+- **Sumber jadwal salat** (Prayer times source, General tab): shows **Kemenag RI method**; press it for a short
+  explanation.
 - **Azan and reminders** (Home screen tab → Azan dan pengingat): the azan card shows over any app and closes
   with OK or Back. Pick its sound: Masjidil Haram (Makkah), Masjid Nabawi (Madinah), a short tone,
   or silent. Each prayer can be switched on or off on its own, and **Coba pengingat** (Try the
   reminder) plays an example.
+- **5 minutes before the azan** (same page, on by default): a small card shows in the top-right corner, for
+  example "Maghrib 5 menit lagi", and goes by itself after 10 seconds. It does not take the remote, so the show
+  carries on. If the watch time warning shows at the same time, the earlier card slides to the left. **Coba kartu
+  5 menit** (Try the 5-minute card) shows an example.
+- **Show over other apps**: the Android permission the corner cards need to be seen over YouTube, Netflix and
+  the rest. First-run setup grants it through the built-in debugging; the **Izin tampil di atas aplikasi** row on
+  the azan page can do it too. Without it, the 5-minute card shows only on the home screen, and the watch time
+  warning uses its older card.
 - **Daily verse and prayer**: changes every day, with a translation. It shows inside the prayer times panel,
   so that panel has to be on.
 - **Mode Ramadan** (Ramadan mode; Home screen tab → Layar & Dock → Salat, on by default): during Ramadan a
@@ -253,13 +276,23 @@ on or off needs the PIN. A profile marked as a child profile restricts apps, and
 - **One-off timer**: the time's-up screen shows after the chosen time; it can be extended or stopped.
 - **Daily limit**: counted only while the TV is on, starting again at midnight.
 - **Bedtime**: between two times you choose, watch time is up, also if the TV is turned on again.
-- **Warning**: a small card in the corner before time runs out.
+- **Warning**: a small card in the top-right corner 5 minutes before time runs out; it goes by itself after 10
+  seconds and does not take the remote.
 - **When time is up**, the TV is not switched off by force. It offers **Lanjutkan menonton** (Keep watching: with
   the PIN, then choose how much longer, or carry on without a timer until the TV is turned off) or **Matikan TV**
   (Turn off TV). The Turn off button can be set to standby (like the remote's power button) or a full power-off.
 - **If nobody chooses**: the screen keeps waiting, or goes to standby after a time you set.
 
 For the time's-up screen to show over other apps, turn on the [Home button service](#13-the-home-button-service).
+
+**Family members and birthdays** (Profil tab → Anggota keluarga): kept apart from the TV profiles. Press **Tambah
+anggota** (Add member), scan the QR code with a phone on the same Wi-Fi, and fill in the name, man or woman,
+place of birth, date of birth (the year may be left out) and a message. On their birthday, each time the TV is
+turned on a greeting card shows in the middle of the screen before Home, with a man or woman icon, their age and
+your message, and a short melody (it can be turned off). OK or Back closes it; when two people share the day, OK
+shows the next. Someone born on 29 February is greeted on 28 February in ordinary years. Family data **stays on
+this TV only**: it is not in the settings backup and is not sent anywhere. **Pratinjau** (Preview) shows
+someone's card at any time.
 
 ## 11. Standby screen
 
@@ -295,7 +328,8 @@ other apps.
   **Allow**.
 - **By hand**: open Android's Accessibility settings, choose **Tombol Home** (Home button) and turn it on.
 - **Home button actions**: what pressing Home once, twice or holding it does (launcher settings, recent apps or
-  nothing), and whether Dempo Home replaces the stock launcher when it appears by itself.
+  nothing), and whether Dempo Home replaces the stock launcher when it appears by itself. A double press starts as
+  **Nothing**; choose another action if you want one.
 
 ## 14. Going back to the TV's own home screen
 

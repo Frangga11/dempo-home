@@ -11,11 +11,15 @@ class PrayerTimesRefreshAndNextSubuhContract(unittest.TestCase):
         cls.prayer = PRAYER.read_text(encoding="utf-8")
         cls.main = MAIN.read_text(encoding="utf-8")
 
-    def test_sync_has_single_flight_and_retry_cooldown(self):
-        self.assertIn("SYNC_RUNNING.compareAndSet(false, true)", self.prayer)
-        self.assertIn("SYNC_RUNNING.set(false)", self.prayer)
-        self.assertIn("SYNC_RETRY_COOLDOWN_MS", self.prayer)
-        self.assertIn("KEY_LAST_SYNC_ATTEMPT", self.prayer)
+    def test_one_source_nothing_downloaded_or_stored(self):
+        # Prayer times come only from the Kemenag method worked out on the TV: no network, no stored timetable.
+        self.assertIn("KemenagHisab.minutes(", self.prayer)
+        for gone in ("HttpURLConnection", "openConnection", "sajadah", "getAssets()", "JSONObject",
+                     "putString(KEY_JSON"):
+            self.assertNotIn(gone, self.prayer)
+        # What older versions downloaded is removed once, to free the space.
+        self.assertIn('"takwim_indonesia_annual"', self.prayer)
+        self.assertIn("edit.remove(key)", self.prayer)
 
     def test_active_home_checks_for_monthly_or_annual_refresh(self):
         self.assertIn("PrayerTimes.syncIfDue(MainActivity.this, MainActivity.this::updatePrayerTimes);", self.main)

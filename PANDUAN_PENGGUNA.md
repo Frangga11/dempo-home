@@ -110,8 +110,24 @@ alternatif tanpa menonaktifkan apa pun, nyalakan [layanan tombol Home](#13-layan
 
 ### 3.6 Pertama kali dibuka
 
-Tekan Home di remote. Dempo Home akan meminta lokasi TV: ketik nama kelurahan, desa, kecamatan, atau kota
-(paling sedikit 3 huruf), lalu pilih dari daftar. Lokasi menentukan jadwal salat, cuaca, dan kualitas udara.
+Saat pertama dibuka di TV yang baru dipasang, Dempo Home menampilkan **Panduan awal** lima langkah. Semua
+langkah dipandu dengan remote, dan setiap tombol membuka langsung halaman yang dimaksud:
+
+1. **Bahasa**: Indonesia atau English.
+2. **Lokasi TV**: ketik desa atau kelurahan, lalu pilih dari daftar. Jadwal salat mengikuti jadwal resmi
+   Kemenag untuk kab/kota tempat desa itu berada, dan namanya ditampilkan. Kalau zona jam TV berbeda dengan
+   zona daerah (WIB, WITA, WIT), ada tombol ke pengaturan Tanggal & waktu.
+3. **Salat**: azan, ayat harian, dan Mode Ramadan.
+4. **Jadikan layar utama**: launcher utama, tombol Home, dan akses notifikasi (opsional), masing-masing
+   dengan tanda ✓ bila sudah aktif. Kalau TV tidak menawarkan pilihan launcher, panduan membuka halaman
+   **Tentang** (tekan *Build* 7 kali) lalu **Opsi pengembang** (nyalakan *Debugging USB*); setelah itu Dempo
+   Home mengatur dirinya sendiri, TV cukup ditanya sekali "Izinkan debugging USB?" (centang *Selalu
+   izinkan*). Launcher bawaan TV tidak dimatikan. Terakhir, uji dengan menekan tombol Home.
+5. **Ringkasan**, lalu **Selesai**.
+
+Di layar sambutan ada juga **Pulihkan dari cadangan** (salin pengaturan TV lain lewat QR) dan **Lewati**.
+TV yang hanya memperbarui Dempo Home tidak melihat panduan ini. Panduan bisa dibuka lagi di Pengaturan ›
+Umum › Panduan awal.
 
 ### 3.7 Memperbarui ke versi baru
 
@@ -185,15 +201,16 @@ Buka dari **Pengaturan Cepat → Pengaturan Launcher TV**. Ada enam tab di kiri 
 
 | Tab | Isinya |
 |---|---|
-| **Profil** | Nama dan avatar profil, foto avatar dari HP, daftar profil, Mode Anak, kunci dan sembunyikan aplikasi, PIN orang tua, batas waktu menonton |
+| **Profil** | Nama dan avatar profil, foto avatar dari HP, daftar profil, Mode Anak, kunci dan sembunyikan aplikasi, PIN orang tua, batas waktu menonton, anggota keluarga (ulang tahun) |
 | **Layar Utama** | Dock (horizontal atau vertikal, 4/5/6 aplikasi), urutan aplikasi, sembunyikan aplikasi dari beranda, hapus aplikasi, kapsul atas, panel jadwal salat, ayat harian, Mode Ramadan, azan dan pengingat |
 | **Tampilan** | Koleksi wallpaper, ganti otomatis, foto sendiri, efek kaca, animasi dan cahaya ikon, animasi cuaca |
 | **Layar Siaga** | Layar Siaga otomatis, bentuk dan posisi widget, foto keluarga, pengaturan screensaver dan layar mati Android |
 | **Perangkat TV** | Launcher utama, layanan tombol Home, layanan tombol Input, akses notifikasi (judul musik), suara launcher dan volumenya, matikan dan mulai ulang TV, bersihkan cache |
 | **Umum** | Lokasi TV, sumber jadwal salat, koreksi tanggal Hijriah, bahasa, pembaruan, Spesifikasi TV, tips remote, pengaturan Android |
 
-**Efek kaca** (tab Tampilan): saat dimatikan, kapsul, Dock, dan popup menjadi panel gelap polos yang lebih
-kontras dan lebih ringan. Berguna untuk mata yang sudah kurang awas.
+**Efek kaca** (tab Tampilan): saat dimatikan, kapsul dan Dock di layar utama menjadi **kaca gelap**: tembus
+pandang yang lebih pekat, dengan tepi tipis dan tanpa blur, sehingga tulisan lebih kontras dan TV lebih
+ringan. Popup dan pengaturan menjadi panel gelap polos. Berguna untuk mata yang sudah kurang awas.
 
 **Suara launcher** (tab Perangkat TV): tiga paket suara navigasi, yaitu PS5 (lembut dan pendek, pilihan
 bawaan), Switch (klik yang tegas), dan PS2 (dentang ala menu PS2), atau tanpa suara, dengan volume sendiri.
@@ -203,16 +220,23 @@ keras, penyimpanan, jaringan, dan lama TV menyala, dibaca langsung dari TV saat 
 
 ## 8. Salat, azan, dan ayat harian
 
-- **Jadwal salat**: lima waktu ditambah terbit. Untuk Kota Pagar Alam, jadwal diambil dari jadwal resmi
-  **Kemenag RI**, per tahun; untuk daerah lain, jadwal dihitung di TV dari koordinat lokasinya.
-- **Sumber jadwal salat** (tab Umum): menunjukkan jadwal yang sedang dipakai, **Kemenag RI** dengan tahunnya,
-  atau **Dihitung di TV**. Di awal tahun, jadwal Kemenag tahun baru biasanya belum terbit; selama itu TV memakai
-  perhitungannya sendiri (sudut Subuh 20° dan Isya 18° seperti Kemenag), yang bisa berbeda beberapa menit. TV
-  memeriksa lagi sendiri, paling cepat setiap 6 jam; tekan baris ini untuk memeriksa saat itu juga.
+- **Jadwal salat**: lima waktu ditambah terbit, dihitung di TV dengan metode **Kemenag RI** (Subuh 20°, Isya
+  18°, ihtiyat dan pembulatan Kemenag) dari koordinat lokasi TV, tanpa internet. Untuk Kota Pagar Alam hasilnya
+  sudah dicocokkan dengan jadwal resmi Kemenag 2026 setiap hari: selisih paling banyak 1 menit. Untuk daerah
+  lain dipakai cara yang sama; ketinggian tempat ikut dihitung bila diketahui.
+- **Sumber jadwal salat** (tab Umum): menunjukkan **Hisab Kemenag RI**; tekan untuk penjelasan singkatnya.
 - **Azan dan pengingat** (tab Layar Utama → Azan dan pengingat): kartu azan muncul di atas aplikasi apa pun dan
   ditutup dengan OK atau Kembali. Pilih suaranya: Masjidil Haram (Makkah), Masjid Nabawi (Madinah), nada
   pendek, atau tanpa suara. Setiap waktu salat bisa dinyalakan atau dimatikan sendiri,
   dan **Coba pengingat** memutar contohnya.
+- **5 menit sebelum azan** (di halaman yang sama, menyala bawaan): kartu kecil muncul di pojok kanan atas,
+  misalnya "Maghrib 5 menit lagi", lalu hilang sendiri setelah 10 detik. Kartu ini tidak mengambil remote, jadi
+  tontonan tidak terganggu. Kalau peringatan batas waktu menonton muncul bersamaan, kartu yang lebih dulu
+  bergeser ke kiri. **Coba kartu 5 menit** menampilkan contohnya.
+- **Tampil di atas aplikasi lain**: izin Android yang dibutuhkan kartu pojok agar terlihat di atas YouTube,
+  Netflix, dan lainnya. Setup awal memberikannya lewat debugging bawaan; bisa juga dari baris **Izin tampil di
+  atas aplikasi** di halaman Azan dan pengingat. Tanpa izin ini, kartu 5 menit hanya tampil di layar utama, dan
+  peringatan batas waktu memakai kartu lamanya.
 - **Ayat dan doa harian**: berganti setiap hari, dengan terjemahan. Ayat tampil di dalam panel jadwal salat,
   jadi panel itu harus aktif.
 - **Mode Ramadan** (tab Layar Utama → Layar & Dock → Salat, menyala bawaan): selama Ramadan sebuah kapsul
@@ -252,13 +276,23 @@ keluar dari profil itu perlu PIN.
 - **Timer sekali**: layar waktu habis muncul setelah waktu yang dipilih; bisa diperpanjang atau dihentikan.
 - **Batas harian**: dihitung hanya saat TV menyala, mulai lagi setiap pukul 00.00.
 - **Jam tidur**: di antara dua jam yang Anda tentukan, waktu menonton habis, juga bila TV dinyalakan lagi.
-- **Peringatan**: kartu kecil di pojok layar sebelum waktu habis.
+- **Peringatan**: kartu kecil di pojok kanan atas 5 menit sebelum waktu habis, hilang sendiri setelah 10 detik
+  dan tidak mengambil remote.
 - **Saat waktu habis**, TV tidak dimatikan paksa. Muncul pilihan **Lanjutkan menonton** (dengan PIN, lalu pilih
   berapa lama lagi, atau lanjut tanpa timer sampai TV dimatikan) atau **Matikan TV**. Tombol Matikan TV bisa
   diatur menjadi siaga (seperti tombol daya di remote) atau mati total.
 - **Jika tidak ada pilihan**: layar menunggu, atau masuk siaga setelah waktu yang Anda tentukan.
 
 Agar layar waktu habis tampil di atas aplikasi lain, nyalakan [layanan tombol Home](#13-layanan-tombol-home).
+
+**Anggota keluarga dan ulang tahun** (tab Profil → Anggota keluarga): terpisah dari profil TV. Tekan **Tambah
+anggota** lalu pindai kode QR dengan HP di Wi-Fi yang sama, dan isi nama, laki-laki atau perempuan, tempat lahir,
+tanggal lahir (tahun boleh dikosongkan), dan pesan ucapan. Pada hari ulang tahunnya, setiap kali TV dinyalakan
+muncul kartu ucapan di tengah layar sebelum layar utama, dengan ikon laki-laki atau perempuan, umur, dan pesan
+Anda, diiringi melodi pendek (bisa dimatikan). Tekan OK atau Kembali untuk menutup; bila dua orang berulang
+tahun di hari yang sama, OK menampilkan orang berikutnya. Yang lahir 29 Februari diberi ucapan pada 28 Februari
+di tahun biasa. Data keluarga **hanya disimpan di TV ini**: tidak ikut cadangan pengaturan dan tidak dikirim ke
+mana pun. **Pratinjau** menampilkan kartu seseorang kapan saja.
 
 ## 11. Layar Siaga
 
@@ -294,7 +328,7 @@ aplikasi lain.
 - **Manual**: buka pengaturan Aksesibilitas Android, pilih **Tombol Home**, lalu aktifkan.
 - **Aksi tombol Home**: atur apa yang terjadi saat Home ditekan sekali, dua kali, atau ditahan (pengaturan
   launcher, aplikasi terakhir, atau tidak ada), dan apakah Dempo Home menggantikan launcher bawaan yang muncul
-  sendiri.
+  sendiri. Tekan dua kali awalnya **Tidak ada**; pilih sendiri bila ingin aksi lain.
 
 ## 14. Kembali ke layar bawaan TV
 

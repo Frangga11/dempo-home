@@ -21,8 +21,6 @@ public class DockDecoration extends RecyclerView.ItemDecoration {
     /** Non-visual scroll extent after the last horizontal carousel card. */
     private int horizontalTailInsetPx;
     private final Paint trayShadowPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final Paint solidTrayPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final Paint solidTrayBorder = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final UniversalGlassDrawable universalGlass;
     private Glider glider;
     private final int[] at = new int[2], gliderAt = new int[2];
@@ -39,17 +37,16 @@ public class DockDecoration extends RecyclerView.ItemDecoration {
         this(dockSize, density, false);
     }
 
+    private DarkGlass darkGlass;
+
     DockDecoration(int dockSize, float density, boolean vertical) {
         this.dockSize = dockSize;
         this.density = density;
         this.vertical = vertical;
         // Ported Universal Home surface material; focus remains owned by the existing Glider.
         universalGlass = new UniversalGlassDrawable(density, 26f, true);
+        darkGlass = new DarkGlass(density, 26f);
         trayShadowPaint.setColor(0x38000000);
-        solidTrayPaint.setColor(TvUiTokens.DOCK_SURFACE);
-        solidTrayBorder.setColor(TvUiTokens.BORDER);
-        solidTrayBorder.setStyle(Paint.Style.STROKE);
-        solidTrayBorder.setStrokeWidth(1.5f * density);
         trayShadowPaint.setMaskFilter(new android.graphics.BlurMaskFilter(14f * density, android.graphics.BlurMaskFilter.Blur.NORMAL));
 
     }
@@ -135,8 +132,8 @@ public class DockDecoration extends RecyclerView.ItemDecoration {
             RectF solidShadow = new RectF(rect);
             solidShadow.offset(0, 4f * density);
             c.drawRoundRect(solidShadow, radius, radius, trayShadowPaint);
-            c.drawRoundRect(rect, radius, radius, solidTrayPaint);
-            c.drawRoundRect(rect, radius, radius, solidTrayBorder);
+            // Dark glass, not a slab: the wallpaper stays in view behind the tray.
+            darkGlass.draw(c, rect, radius, 1f);
             // Keep D-pad focus feedback.
             if (glider != null && glider.isShowing()) {
                 parent.getLocationInWindow(at);

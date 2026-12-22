@@ -70,8 +70,10 @@ public final class ModernSettingsDialog {
     private static final int PROFILE_LIST = 2;
     private static final int PROFILE_PARENTAL = 3;
     private static final int PROFILE_TIMER = 4;
+    private static final int PROFILE_FAMILY = 5;
     /** The front-page row that leads to each page. */
-    static final String[] PROFILE_PAGE_ROWS = {null, "profile.avatars", "profile.list", "profile.parental", "profile.timer"};
+    static final String[] PROFILE_PAGE_ROWS = {null, "profile.avatars", "profile.list", "profile.parental", "profile.timer",
+            "profile.family"};
     /** The Home screen tab's two subtabs. */
     static final int HOME_SUBTAB_SCREEN = 0, HOME_SUBTAB_APPS = 1;
 
@@ -753,6 +755,10 @@ public final class ModernSettingsDialog {
                             activity.getString(R.string.change_pin_summary),
                             () -> ChildModeManager.isDefaultPin(activity) ? activity.getString(R.string.default_pin_label) : "••••",
                             () -> showChangePinDialog(activity, density, outfit)));
+                } else if (page == PROFILE_FAMILY) {
+                    FamilySettings.addPage(activity, rightContent, density, outfit, back, () -> {
+                        if (renderRightPane[0] != null) renderRightPane[0].run();
+                    });
                 } else if (page == PROFILE_TIMER) {
                     WatchTimerSettings.addPage(activity, rightContent, density, outfit, back, () -> {
                         if (renderRightPane[0] != null) renderRightPane[0].run();
@@ -769,7 +775,7 @@ public final class ModernSettingsDialog {
                     LinearLayout.LayoutParams heroLp = new LinearLayout.LayoutParams(
                             (int) (176 * density), ViewGroup.LayoutParams.MATCH_PARENT);
                     heroLp.setMarginEnd((int) (12 * density));
-                    heroLp.bottomMargin = (int) (TvUiTokens.SETTINGS_ROW_GAP_DP * density);
+                    heroLp.bottomMargin = (int) (TvUiTokens.SETTINGS_FRONT_ROW_GAP_DP * density);
                     front.addView(profileHero(activity, density, outfit, activeP, activeChildMode), heroLp);
 
                     LinearLayout frontRows = new LinearLayout(activity);
@@ -808,6 +814,11 @@ public final class ModernSettingsDialog {
                             activity.getString(R.string.watch_timer_title),
                             valueLabel(activity, outfit, () -> WatchTimerSettings.summary(activity)),
                             () -> openProfilePage.accept(PROFILE_TIMER)));
+                    // The family, for birthdays: apart from the TV profiles above.
+                    frontRows.addView(frontRow(activity, density, outfit, PROFILE_PAGE_ROWS[PROFILE_FAMILY],
+                            activity.getString(R.string.family_title),
+                            valueLabel(activity, outfit, () -> FamilySettings.summary(activity)),
+                            () -> openProfilePage.accept(PROFILE_FAMILY)));
                     rightContent.addView(front);
                 }
 
@@ -1085,16 +1096,11 @@ public final class ModernSettingsDialog {
                     rightContent.addView(buildCardRow(activity, density, outfit, "standby.android-screensaver",
                             activity.getString(R.string.screensaver_settings_title),
                             activity.getString(R.string.screensaver_settings_summary), null,
-                            () -> openDeviceSettingsOrFeedback(activity,
-                                    new Intent(Settings.ACTION_DREAM_SETTINGS),
-                                    new Intent(Settings.ACTION_DISPLAY_SETTINGS),
-                                    new Intent(Settings.ACTION_SETTINGS))));
+                            () -> openDeviceSettingsOrFeedback(activity, SettingsPages.screensaver(activity))));
                     rightContent.addView(buildCardRow(activity, density, outfit, "standby.screen-off",
                             activity.getString(R.string.display_timeout_title),
                             activity.getString(R.string.display_timeout_summary), null,
-                            () -> openDeviceSettingsOrFeedback(activity,
-                                    new Intent(Settings.ACTION_DISPLAY_SETTINGS),
-                                    new Intent(Settings.ACTION_SETTINGS))));
+                            () -> openDeviceSettingsOrFeedback(activity, SettingsPages.screenOff(activity))));
                     addSectionHeader(rightContent, outfit, activity.getString(R.string.android_screensaver_status_title));
                     rightContent.addView(buildStandbyDiagnosticsCard(activity, density, outfit));
                 }
@@ -1183,20 +1189,12 @@ public final class ModernSettingsDialog {
                             return place == null || place.town == null ? "" : place.town;
                         },
                         () -> activity.startActivity(new Intent(activity, LocationActivity.class))));
-                // Which schedule is on screen: Kemenag's own, or the TV's calculation when Kemenag's year is not out.
+                // Where the times come from: the Kemenag method worked out on the TV, the one source.
                 rightContent.addView(buildCardRow(activity, density, outfit, "prayer.source",
                         activity.getString(R.string.prayer_source_title),
                         activity.getString(R.string.prayer_source_summary),
                         () -> PrayerTimes.sourceLabel(activity),
-                        () -> {
-                            TvFeedback.show(activity, R.string.prayer_source_checking, Toast.LENGTH_SHORT);
-                            PrayerTimes.sync(activity, () -> {
-                                if (PrayerTimes.isUsingOfficialKemenagSchedule(activity)) {
-                                    TvFeedback.show(activity, activity.getString(R.string.prayer_source_loaded,
-                                            PrayerTimes.calendar(activity).get(java.util.Calendar.YEAR)), Toast.LENGTH_SHORT);
-                                }
-                            });
-                        }));
+                        () -> TvFeedback.show(activity, R.string.prayer_source_detail, Toast.LENGTH_LONG)));
 
                 // The Hijri date follows the sidang isbat: a day either way, for the prayer heading and Ramadan.
                 rightContent.addView(buildCardRow(activity, density, outfit, "prayer.hijri-offset",
@@ -1212,6 +1210,9 @@ public final class ModernSettingsDialog {
                         activity.getString(R.string.app_language_title), activity.getString(R.string.app_language_summary),
                         () -> AppLanguage.LANG_EN.equals(AppLanguage.getLanguage(activity)) ? "English" : "Bahasa Indonesia",
                         activity::showLanguageDialog));
+                rightContent.addView(buildCardRow(activity, density, outfit, "general.setup",
+                        activity.getString(R.string.setup_settings_title), activity.getString(R.string.setup_settings_summary),
+                        null, activity::openSetupFromSettings));
                 boolean hasUpdate = AppUpdateManager.isUpdateAvailable(activity);
                 if (hasUpdate) AppUpdateManager.markSeen(activity);
                 rightContent.addView(buildCardRow(activity, density, outfit, "general.updates",
@@ -1316,7 +1317,8 @@ public final class ModernSettingsDialog {
         brandBlock.setGravity(Gravity.CENTER_VERTICAL);
         brandBlock.setPadding((int) (4 * density), 0, 0, 0);
         ImageView brandIcon = new ImageView(activity);
-        brandIcon.setImageResource(R.mipmap.ic_launcher);
+        // The round mark alone, no square behind it, so it sits on the glass like the wordmark beside it.
+        brandIcon.setImageResource(R.drawable.logo_dempo);
         brandIcon.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         LinearLayout.LayoutParams brandIconLp = new LinearLayout.LayoutParams((int) (38 * density), (int) (38 * density));
         brandIconLp.setMarginEnd((int) (10 * density));
@@ -1894,6 +1896,8 @@ public final class ModernSettingsDialog {
                                          String title, View value, Runnable action) {
         LinearLayout row = buildRow(ctx, density, font, id, title, null, withArrow(ctx, density, value));
         row.setMinimumHeight((int) (TvUiTokens.SETTINGS_FRONT_ROW_HEIGHT_DP * density));
+        ((LinearLayout.LayoutParams) row.getLayoutParams()).bottomMargin =
+                (int) (TvUiTokens.SETTINGS_FRONT_ROW_GAP_DP * density);
         row.setOnClickListener(v -> {
             SoundEffects.playSelect();
             action.run();
@@ -1957,6 +1961,10 @@ public final class ModernSettingsDialog {
                 activity.getString(R.string.parent_controls_section), activity.getString(R.string.child_mode_switch_description));
         addSearchEntry(entries, PROFILE_PAGE_ROWS[PROFILE_TIMER], TAB_PROFILE,
                 activity.getString(R.string.watch_timer_title), activity.getString(R.string.watch_timer_page_summary));
+        addSearchEntry(entries, PROFILE_PAGE_ROWS[PROFILE_FAMILY], TAB_PROFILE,
+                activity.getString(R.string.family_title), activity.getString(R.string.family_page_summary));
+        addSearchEntry(entries, "family.add", TAB_PROFILE, PROFILE_FAMILY,
+                activity.getString(R.string.family_add_title), activity.getString(R.string.family_add_summary));
         addSearchEntry(entries, "timer.start", TAB_PROFILE, PROFILE_TIMER,
                 activity.getString(R.string.watch_timer_start_title), activity.getString(R.string.watch_timer_start_summary));
         addSearchEntry(entries, "timer.daily", TAB_PROFILE, PROFILE_TIMER,
@@ -2073,6 +2081,8 @@ public final class ModernSettingsDialog {
         addSearchEntry(entries, "device.information", TAB_GENERAL,
                 activity.getString(R.string.device_specs_title), activity.getString(R.string.device_information_keywords));
 
+        addSearchEntry(entries, "general.setup", TAB_GENERAL,
+                activity.getString(R.string.setup_settings_title), activity.getString(R.string.setup_settings_summary));
         addSearchEntry(entries, "general.language", TAB_GENERAL,
                 activity.getString(R.string.app_language_title), activity.getString(R.string.app_language_summary));
         addSearchEntry(entries, "general.updates", TAB_GENERAL,

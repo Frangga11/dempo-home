@@ -71,6 +71,17 @@ public class HomeModesIntegrationTest {
         }
         ShadowChoreographer.setPaused(true);
         ShadowChoreographer.setFrameDelay(Duration.ofMillis(16));
+        // Home remembers the last app across restarts in statics; every test starts as a TV just switched on.
+        for (String remembered : new String[]{"lastFocusedKey", "lastFocusedTopPillKey"}) {
+            try {
+                Field f = MainActivity.class.getDeclaredField(remembered);
+                f.setAccessible(true);
+                f.set(null, null);
+            } catch (ReflectiveOperationException e) {
+                throw new AssertionError(e);
+            }
+        }
+        NavigationState.startAtHome = true;
         controller = Robolectric.buildActivity(FocusReportingHome.class).setup();
         home = controller.get();
         frames(4); // The window attaches on its first frame.
@@ -124,6 +135,38 @@ public class HomeModesIntegrationTest {
             press(KeyEvent.KEYCODE_DPAD_DOWN, 30);
             assertEquals(at + "DOWN returns to the app last used", 2, focusedIn(dock));
         }
+    }
+
+    /** An app removed (adb, Bugjaeger) while its Grid tile has the cursor: the remote keeps working at once. */
+    @Test public void removingTheAppUnderTheCursorLeavesTheRemoteWorking() throws Exception {
+        choose(DockPreferences.Orientation.VERTICAL, 4);
+        RecyclerView grid = field("grid");
+        AppAdapter gridAdapter = field("adapter");
+        focusHeader("remove: ");
+        press(KeyEvent.KEYCODE_DPAD_DOWN, 40);
+        press(KeyEvent.KEYCODE_DPAD_DOWN, 40);
+        press(KeyEvent.KEYCODE_DPAD_RIGHT, 30);
+        int at = focusedIn(grid);
+        assertTrue(state() + "the cursor is in the Grid", at >= 0);
+        String key = gridAdapter.keyAt(at);
+        String pkg = key.contains("/") ? key.substring(0, key.indexOf('/')) : key;
+        Context context = RuntimeEnvironment.getApplication();
+        // As adb uninstall leaves it: the app's launcher entry gone.
+        ComponentName gone = new ComponentName(pkg, "com.example.Main");
+        Shadows.shadowOf(context.getPackageManager()).clearIntentFilterForActivity(gone);
+        Shadows.shadowOf(context.getPackageManager()).removeActivity(gone);
+        home.sendBroadcast(new Intent(Intent.ACTION_PACKAGE_REMOVED, android.net.Uri.fromParts("package", pkg, null)));
+        frames(Math.round(MainActivity.FOCUS_GUARD_MS / 16f) + 40);
+        assertTrue(state() + "the app is gone", gridAdapter.positionOf(key) < 0);
+        View focus = home.getCurrentFocus();
+        assertFalse(state() + "the cursor is on a live control, not lost", home.cursorIsLost(focus));
+        assertTrue(state() + "the cursor is on a tile", focusedCard() != null);
+        View before = home.getCurrentFocus();
+        press(KeyEvent.KEYCODE_DPAD_LEFT, 30);
+        press(KeyEvent.KEYCODE_DPAD_RIGHT, 30);
+        press(KeyEvent.KEYCODE_DPAD_RIGHT, 30);
+        assertTrue(state() + "the remote still moves the cursor", focusedCard() != null);
+        assertTrue(state() + "the cursor moved", before != home.getCurrentFocus() || focusedIn(grid) >= 0);
     }
 
     @Test public void verticalModeAppliesEveryCapacityToTheDockAndItsFocusPath() throws Exception {
@@ -767,7 +810,9 @@ public class HomeModesIntegrationTest {
         assertTrue(at, this.<Glider>field("glider").copyVisualBounds(shape));
         View card = focusedCard();
         assertNotNull(at, card);
-        assertEquals(at + " cursor x", centerX(card), (shape[0] + shape[2]) / 2f, 3f);
+        assertEquals(at + " cursor x [zoom " + AppAdapter.iconZoom + " pref " + home.isIconAnimationsEnabled()
+                + " scale " + card.getScaleX() + " glider w " + (shape[2] - shape[0]) + " card w " + card.getWidth() + "]",
+                centerX(card), (shape[0] + shape[2]) / 2f, 3f);
         assertEquals(at + " cursor y", centerY(card), (shape[1] + shape[3]) / 2f, 3f);
     }
 

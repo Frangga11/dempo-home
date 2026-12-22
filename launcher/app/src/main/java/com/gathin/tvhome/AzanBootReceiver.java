@@ -14,5 +14,7 @@ public final class AzanBootReceiver extends BroadcastReceiver {
         String zoneCode = zone != null ? zone.code : null;
         AzanBootRecoveryPolicy.restore(intent.getAction(), zoneCode,
                 selectedZone -> Azan.schedule(context, selectedZone));
+        // The TV has just started: on a family birthday its card comes before Home.
+        if (Intent.ACTION_BOOT_COMPLETED.equals(intent.getAction())) Family.screenOn(context);
     }
 }

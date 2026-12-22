@@ -35,7 +35,7 @@ public class WatchTimerReceiver extends BroadcastReceiver {
             WatchTimer.markTimeUp(ctx, now);
             show(ctx, WatchTimerActivity.MODE_TIME_UP);
         } else if (stage == WatchTimer.STAGE_WARN) {
-            show(ctx, WatchTimerActivity.MODE_WARN);
+            warn(ctx, plan, now);
         }
         WatchTimer.reschedule(ctx);
     }
@@ -47,6 +47,21 @@ public class WatchTimerReceiver extends BroadcastReceiver {
         WatchTimer.markTimeUp(ctx, now);
         WatchTimer.reschedule(ctx);
         show(ctx, WatchTimerActivity.MODE_TIME_UP);
+    }
+
+    /**
+     * "Almost time": a corner card that leaves the remote with the show and goes after ten seconds. Without the
+     * permission to show over other apps, and Home not in front, the warning card of old takes its place.
+     */
+    static void warn(Context context, WatchTimer.Plan plan, long now) {
+        Context ctx = LocaleContext.wrap(context);
+        long minutes = Math.max(1L, (plan.deadline - now + 59_999) / 60_000);
+        String detail = ctx.getResources().getQuantityString(R.plurals.watch_timer_minutes_left, (int) minutes,
+                (int) minutes) + " · " + WatchTimerActivity.reason(ctx, plan.reason);
+        if (!CornerNotice.show(ctx, CornerNotice.WATCH_TIMER, R.drawable.ic_timer,
+                ctx.getString(R.string.watch_timer_soon), detail)) {
+            show(context, WatchTimerActivity.MODE_WARN);
+        }
     }
 
     /** The card over whatever is on screen. Without it, the end still comes at its time. */

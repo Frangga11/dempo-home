@@ -58,9 +58,6 @@ jobs:
           printf '%s' "$KEY" | base64 --decode > "$RUNNER_TEMP/dempo-release.p12"
           test -s "$RUNNER_TEMP/dempo-release.p12"
 
-      - name: Bundle the official Kemenag timetable (this year and next, when published)
-        run: python3 tools/kemenag_timetable.py --out launcher/app/src/main/assets/prayer
-
       - name: Unit tests and signed release build
         working-directory: launcher
         env:

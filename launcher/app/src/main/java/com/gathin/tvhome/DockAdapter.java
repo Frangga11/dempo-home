@@ -41,8 +41,7 @@ final class DockAdapter extends RecyclerView.Adapter<AppAdapter.Holder> {
         this.listener = listener;
         this.binder = new TileBinder(context);
         this.reducedMotion = reducedMotion;
-        this.iconAnimationsEnabled = context.getSharedPreferences("wallpaper_prefs", Context.MODE_PRIVATE)
-                .getBoolean("icon_animations_enabled", true);
+        this.iconAnimationsEnabled = AppAdapter.iconZoom(context);
         setHasStableIds(true);
         refresh();
     }
@@ -264,6 +263,7 @@ final class DockAdapter extends RecyclerView.Adapter<AppAdapter.Holder> {
 
     void setIconAnimationsEnabled(boolean enabled, RecyclerView recyclerView) {
         iconAnimationsEnabled = enabled;
+        AppAdapter.iconZoom = enabled;
         for (int i = 0; i < recyclerView.getChildCount(); i++) {
             RecyclerView.ViewHolder holder = recyclerView.getChildViewHolder(recyclerView.getChildAt(i));
             if (holder instanceof AppAdapter.Holder) ((AppAdapter.Holder) holder).setIconAnimationsEnabled(enabled);

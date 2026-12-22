@@ -23,8 +23,9 @@ final class TileBinder {
         boolean focused = holder.card.isFocused();
         holder.setBreathingRimFocused(focused);
         holder.name.setAlpha(focused ? 1f : 0f);
-        holder.card.setScaleX(focused && iconAnimationsEnabled ? holder.focusScale() : 1f);
-        holder.card.setScaleY(focused && iconAnimationsEnabled ? holder.focusScale() : 1f);
+        boolean zoom = iconAnimationsEnabled && AppAdapter.iconZoom;
+        holder.card.setScaleX(focused && zoom ? holder.focusScale() : 1f);
+        holder.card.setScaleY(focused && zoom ? holder.focusScale() : 1f);
         holder.name.setTranslationY(0f);
         if (entry.banner != null) {
             holder.banner.setImageDrawable(entry.banner);

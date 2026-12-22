@@ -53,11 +53,12 @@ class GlobalSettingsSourceContractTest(unittest.TestCase):
             with self.subTest(control_id=control_id):
                 self.assertIn('"' + control_id + '"', source)
 
-    def test_profile_front_page_has_five_rows_and_four_pages_behind_it(self):
+    def test_profile_front_page_has_six_rows_and_five_pages_behind_it(self):
         source = (ROOT / "launcher/app/src/main/java/com/gathin/tvhome/ModernSettingsDialog.java").read_text()
         profile = source[source.index("if (tab == TAB_PROFILE)"):source.index("// === TAB 1: HOME SCREEN ===")]
-        self.assertEqual(profile.count("frontRows.addView(frontRow("), 5)
-        self.assertEqual(profile.count("openProfilePage.accept(PROFILE_"), 5)
+        # Avatars, name, profiles, parental controls, watch timer, and the family (birthdays).
+        self.assertEqual(profile.count("frontRows.addView(frontRow("), 6)
+        self.assertEqual(profile.count("openProfilePage.accept(PROFILE_"), 6)
         self.assertIn("profileHero(activity, density, outfit, activeP, activeChildMode)", profile)
 
     def test_external_android_settings_return_refreshes_without_new_network_owner(self):

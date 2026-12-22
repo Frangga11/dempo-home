@@ -209,7 +209,7 @@ A theme is a folder with `config.json` (and optional `wallpaper.jpg` or `wallpap
   `settings put secure screensaver_components id.dempo.home/com.gathin.tvhome.ClockDream`.
 - **Location, weather and prayer times**: Ask the person where the TV is (village, district or city, e.g. Pagar Alam). Set it via:
   `adb shell am broadcast -a com.gathin.tvhome.SET_LOCATION -p id.dempo.home --es query "<LOCATION>"`
-  This sets the weather and air quality (Open-Meteo) and the prayer times (the official Kemenag RI schedule for Kota Pagar Alam; other places are calculated on the TV).
+  This sets the weather and air quality (Open-Meteo) and the prayer times (worked out on the TV by the Kemenag RI method; for Kota Pagar Alam tested against every day of Kemenag's official schedule).
 - **Ramadan mode** shows by itself during Ramadan. To show it to the person out of season, for 24 hours, ask first,
   then: `adb shell am broadcast -a com.gathin.tvhome.RAMADAN_PREVIEW -p id.dempo.home --ez on true`
   (`--ez on false` ends it). The card says it is a preview.

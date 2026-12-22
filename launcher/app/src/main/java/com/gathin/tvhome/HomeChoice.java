@@ -22,7 +22,8 @@ final class HomeChoice {
     static final String LAUNCHER_SETTINGS = "launcher_settings";
     static final String ANDROID_SETTINGS = "android_settings";
     static final String SLEEP = "sleep";
-    static final String[] ACTIONS = {LAUNCHER_SETTINGS, RECENT_APPS, ANDROID_SETTINGS, SLEEP, NOTHING};
+    /** In the order the choice lists them: "Nothing" first, as it is what a new TV starts with for a double press. */
+    static final String[] ACTIONS = {NOTHING, LAUNCHER_SETTINGS, RECENT_APPS, ANDROID_SETTINGS, SLEEP};
 
     private static final String KEY_LAUNCHER = "launcher";
     private static final String KEY_DOUBLE = "double_press";
@@ -49,7 +50,9 @@ final class HomeChoice {
     }
 
     static String doublePress(Context context) {
-        return prefs(context).getString(KEY_DOUBLE, RECENT_APPS);
+        // Nothing until the person picks something: a second press that opens recent apps, Android's settings or
+        // sleep surprises someone who only pressed Home twice to be sure.
+        return prefs(context).getString(KEY_DOUBLE, NOTHING);
     }
 
     static void setDoublePress(Context context, String action) {

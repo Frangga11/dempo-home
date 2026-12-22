@@ -39,6 +39,9 @@ final class SettingsRows {
         ICONS.put("profile.hide-apps", R.drawable.ic_eye_off);
         ICONS.put("profile.pin", R.drawable.ic_key);
         ICONS.put("profile.timer", R.drawable.ic_timer);
+        ICONS.put("profile.family", R.drawable.ic_cake);
+        ICONS.put("family.add", R.drawable.ic_upload);
+        ICONS.put("family.music", R.drawable.ic_music);
         ICONS.put("profile.watch-timer", R.drawable.ic_timer);
         ICONS.put("timer.status", R.drawable.ic_timer);
         ICONS.put("timer.service", R.drawable.ic_remote);
@@ -95,6 +98,7 @@ final class SettingsRows {
         ICONS.put("device.clear-cache", R.drawable.ic_clean);
         ICONS.put("device.information", R.drawable.ic_info);
         ICONS.put("general.language", R.drawable.ic_language);
+        ICONS.put("general.setup", R.drawable.ic_sparkle);
         ICONS.put("general.updates", R.drawable.ic_update);
         ICONS.put("general.info-actions", R.drawable.ic_info);
         ICONS.put("general.android-settings", R.drawable.ic_settings);

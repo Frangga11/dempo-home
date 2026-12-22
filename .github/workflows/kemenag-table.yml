@@ -1,0 +1,72 @@
+# Builds the kab/kota table the TV calculates prayer times from (run by hand, about once, not on every push).
+# Reads Kemenag's 2026 schedule for every kab/kota, checks it against official pages in the test resources,
+# works out each kab/kota's point with the app's own formula, and keeps only points that match every day.
+name: Kemenag kab/kota table
+
+on:
+  # A push to a data/kemenag-* branch runs it too (workflow_dispatch only works once the file is on main).
+  push:
+    branches: ["data/kemenag-*"]
+  workflow_dispatch:
+    inputs:
+      year:
+        description: Year of Kemenag's schedule to read
+        default: "2026"
+      only:
+        description: Optional comma-separated kab/kota names, for a quick trial
+        default: ""
+
+permissions:
+  contents: read
+
+env:
+  YEAR: ${{ inputs.year || '2026' }}
+  ONLY: ${{ inputs.only || '' }}
+
+jobs:
+  table:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Resume earlier downloads
+        uses: actions/cache/restore@v4
+        with:
+          path: build/kemenag
+          key: kemenag-${{ env.YEAR }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: kemenag-${{ env.YEAR }}-
+      # About 15 requests a minute are allowed, so all kab/kota take more than one run: each run stops after
+      # 5 hours, keeps what it has, and the next run (re-run or new push) carries on from there.
+      - name: Fetch every kab/kota
+        id: fetch
+        run: python3 tools/kemenag/fetch.py --year "$YEAR" --out build/kemenag --minutes 300 ${ONLY:+--only "$ONLY"}
+      - name: Keep the downloads for the next run
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: build/kemenag
+          key: kemenag-${{ env.YEAR }}-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Same as the official pages
+        if: env.ONLY == ''
+        run: python3 tools/kemenag/check_official.py build/kemenag launcher/app/src/test/resources/kemenag
+      - name: Work out each point and check every day
+        run: |
+          mkdir -p build/fit
+          javac -d build/fit/classes launcher/app/src/main/java/com/gathin/tvhome/KemenagHisab.java tools/kemenag/Fit.java
+          java -cp build/fit/classes com.gathin.tvhome.Fit build/kemenag build/fit/kemenag-kabkota.tsv build/fit/report.tsv
+      - name: The table in the log
+        if: always()
+        run: |
+          [ -f build/fit/kemenag-kabkota.tsv ] && sed 's/^/TBL\t/' build/fit/kemenag-kabkota.tsv || true
+      - name: Keep the results
+        if: always()
+        run: mkdir -p build/fit && tar -czf build/fit/schedule-${{ env.YEAR }}.tar.gz -C build kemenag
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: kemenag-table-${{ env.YEAR }}
+          path: build/fit/

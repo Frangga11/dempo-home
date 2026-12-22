@@ -73,13 +73,13 @@ Indonesian `changelog`. TVs read that file: each checks quietly at most once a d
 and installs it only when someone presses Update. Publish the release soon after merging, so the file never
 points at an APK that is not there yet.
 
-### Prayer times bundled in the APK
+### Prayer times
 
-Before building, the release workflow runs `tools/kemenag_timetable.py`, which bundles the official Kemenag RI
-timetable for Kota Pagar Alam for this year and next, each only when it is published and passes every check
-the app makes. The app then uses one timetable per year, in a fixed order: the bundled one, else one downloaded
-and checked on the TV, else its own calculation. A year that is not out yet at release time is simply left out;
-a later release picks it up. To check a file by hand: `python3 tools/kemenag_timetable.py --check <file>`.
+No prayer timetable is bundled or downloaded: the TV works the times out by the Kemenag RI method
+(`KemenagHisab.java`) for the point Kemenag uses for its kab/kota (`assets/kemenag-kabkota.tsv`, 517 kab/kota, built
+and checked against every day of their 2026 schedules by `tools/kemenag`). `KemenagHisabTest` checks them against every day of Kemenag's published 2026 schedule for
+Kota Pagar Alam (`launcher/app/src/test/resources/kemenag/`): never more than one minute apart. When Kemenag
+publishes a new year, its months can be added there the same way to keep checking.
 
 ## Moving a TV from a test build to the release
 

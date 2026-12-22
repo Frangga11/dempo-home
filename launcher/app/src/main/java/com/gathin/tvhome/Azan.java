@@ -51,6 +51,15 @@ final class Azan {
         prefs(ctx).edit().putBoolean("master_enabled", enabled).apply();
     }
 
+    /** The card five minutes before each prayer that is on. */
+    static boolean soonEnabled(Context ctx) {
+        return prefs(ctx).getBoolean("soon_enabled", true);
+    }
+
+    static void setSoonEnabled(Context ctx, boolean enabled) {
+        prefs(ctx).edit().putBoolean("soon_enabled", enabled).apply();
+    }
+
     static boolean on(Context ctx, int prayer) {
         return prefs(ctx).getBoolean("on_" + prayer, true);
     }
@@ -87,6 +96,8 @@ final class Azan {
         AlarmManager am = ctx.getSystemService(AlarmManager.class);
         PendingIntent old = pending(ctx, -1, 0, PendingIntent.FLAG_NO_CREATE);
         if (old != null) am.cancel(old);
+        PendingIntent oldSoon = soonPending(ctx, -1, 0, PendingIntent.FLAG_NO_CREATE);
+        if (oldSoon != null) am.cancel(oldSoon);
         if (!isMasterEnabled(ctx)) {
             note(ctx, "azan disabled (master off)");
             return;
@@ -124,6 +135,10 @@ final class Azan {
                 try {
                     // RTC, not RTC_WAKEUP: a TV in standby stays asleep; the receiver drops a late alarm.
                     am.setExact(AlarmManager.RTC, when, pending(ctx, p, when, PendingIntent.FLAG_UPDATE_CURRENT));
+                    long soon = when - PrayerSoonReceiver.MINUTES * 60_000L;
+                    if (soonEnabled(ctx) && soon > now + 5000) {
+                        am.setExact(AlarmManager.RTC, soon, soonPending(ctx, p, when, PendingIntent.FLAG_UPDATE_CURRENT));
+                    }
                     note(ctx, "next azan: " + PrayerTimes.NAMES[p] + " at " + String.format(java.util.Locale.ROOT, "%02d:%02d",
                             times.minutes[p] / 60, times.minutes[p] % 60) + (d == 1 ? " tomorrow" : ""));
                 } catch (SecurityException e) {
@@ -132,6 +147,12 @@ final class Azan {
                 return;
             }
         }
+    }
+
+    /** The five-minute card's alarm, apart from the azan's own. */
+    private static PendingIntent soonPending(Context ctx, int prayer, long when, int flags) {
+        Intent i = new Intent(ctx, PrayerSoonReceiver.class).putExtra("prayer", prayer).putExtra("at", when);
+        return PendingIntent.getBroadcast(ctx, 1, i, flags | PendingIntent.FLAG_IMMUTABLE);
     }
 
     private static PendingIntent pending(Context ctx, int prayer, long when, int flags) {

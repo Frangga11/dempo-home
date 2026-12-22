@@ -29,12 +29,19 @@ final class HomeWeather {
     static final class Line {
         final String weather, aqi;
         final int aqiColor, icon;
+        /** Open-Meteo's weather code (WMO), -1 when unknown: what the rain animation follows, in any language. */
+        final int code;
 
         Line(String weather, String aqi, int aqiColor, int icon) {
+            this(weather, aqi, aqiColor, icon, -1);
+        }
+
+        Line(String weather, String aqi, int aqiColor, int icon, int code) {
             this.weather = weather;
             this.aqi = aqi;
             this.aqiColor = aqiColor;
             this.icon = icon;
+            this.code = code;
         }
     }
 
@@ -83,7 +90,8 @@ final class HomeWeather {
             aqi = "";
         }
         return w == null && aqi.isEmpty() ? null : new Line(w == null ? "" : w, aqi, p.getInt("api_color", 0),
-                p.getInt("icon_code", -1) < 0 ? 0 : icon(p.getInt("icon_code", 3), p.getBoolean("icon_day", true)));
+                p.getInt("icon_code", -1) < 0 ? 0 : icon(p.getInt("icon_code", 3), p.getBoolean("icon_day", true)),
+                p.getInt("icon_code", -1));
     }
 
     /** Fetches both parts. Network; never on the UI thread. Returns null when neither could be read. */
@@ -140,7 +148,7 @@ final class HomeWeather {
             ed.putString("weather", weather).putString("api", aqi).putInt("api_color", color)
                     .putInt("icon_code", code).putBoolean("icon_day", day).apply();
         }
-        return new Line(weather, aqi, color, code < 0 ? 0 : icon(code, day));
+        return new Line(weather, aqi, color, code < 0 ? 0 : icon(code, day), code);
     }
 
     static String describe(int code, boolean isEnglish) {
@@ -154,6 +162,14 @@ final class HomeWeather {
         if (code >= 80 && code <= 82) return isEnglish ? "Rain showers" : "Hujan lokal";
         if (code >= 95) return isEnglish ? "Thunderstorm" : "Badai petir";
         return "";
+    }
+
+    /** What falls on Home's wallpaper for a weather code: 0 nothing, 1 drizzle, 2 rain, 3 thunderstorm. */
+    static int rain(int code) {
+        if (code >= 95) return 3;
+        if (code == 63 || code == 65 || code == 66 || code == 67 || code == 81 || code == 82) return 2;
+        if ((code >= 51 && code <= 57) || code == 61 || code == 80) return 1;
+        return 0;
     }
 
     static String aqiName(int band, boolean isEnglish) {

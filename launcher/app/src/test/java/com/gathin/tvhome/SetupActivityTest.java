@@ -1,0 +1,199 @@
+package com.gathin.tvhome;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertTrue;
+
+import android.content.Context;
+import android.content.Intent;
+import android.os.SystemClock;
+import android.view.KeyEvent;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.TextView;
+
+import org.junit.Before;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.robolectric.Robolectric;
+import org.robolectric.RobolectricTestRunner;
+import org.robolectric.RuntimeEnvironment;
+import org.robolectric.android.controller.ActivityController;
+import org.robolectric.annotation.Config;
+
+/** The guided setup: who sees it, walking it with the remote, and the Home button test. */
+@RunWith(RobolectricTestRunner.class)
+@Config(sdk = 30, qualifiers = "w960dp-h540dp-land-xhdpi")
+public class SetupActivityTest {
+    private Context context;
+
+    private final java.util.List<ActivityController<SetupActivity>> opened = new java.util.ArrayList<>();
+
+    @org.junit.After
+    public void closeAll() {
+        for (ActivityController<SetupActivity> c : opened) {
+            try {
+                c.pause().stop().destroy();
+            } catch (RuntimeException alreadyGone) {
+                // Finished by the test itself.
+            }
+        }
+        opened.clear();
+    }
+
+    private SetupActivity start(Intent intent) {
+        ActivityController<SetupActivity> c = intent == null ? Robolectric.buildActivity(SetupActivity.class)
+                : Robolectric.buildActivity(SetupActivity.class, intent);
+        opened.add(c.setup());
+        return c.get();
+    }
+
+    @Before
+    public void clean() {
+        context = RuntimeEnvironment.getApplication();
+        SetupActivity.prefs(context).edit().clear().commit();
+        AppLanguage.setLanguage(context, AppLanguage.LANG_ID);
+    }
+
+    @Test
+    public void aTvUpdatedFromAnEarlierVersionNeverSeesIt() {
+        // Robolectric's package has no install time: it stands for a TV that updated.
+        assertFalse(SetupActivity.due(context));
+        assertTrue(SetupActivity.prefs(context).getBoolean(SetupActivity.KEY_DONE, false));
+        assertFalse("asked once, settled for good", SetupActivity.due(context));
+    }
+
+    @Test
+    public void aSetupLeftHalfwayComesBackWhereItWas() {
+        SetupActivity.prefs(context).edit().putString(SetupActivity.KEY_STEP, "PRAYER").commit();
+        assertTrue(SetupActivity.due(context));
+        SetupActivity a = start(null);
+        assertNotNull(find(a.getWindow().getDecorView(), a.getString(R.string.setup_prayer_title)));
+    }
+
+    @Test
+    public void theWholeSetupWalksWithOkAndNextAndEndsDone() {
+        SetupActivity.prefs(context).edit().putString(SetupActivity.KEY_STEP, "WELCOME").commit();
+        SetupActivity a = start(null);
+        tv(a);
+        View focus = focus(a);
+        assertNotNull("something holds the focus on the welcome", focus);
+        assertNotNull(find(focus, a.getString(R.string.setup_start)));
+        focus.performClick();
+        tv(a);
+        String[] titles = {a.getString(R.string.setup_language_title), a.getString(R.string.setup_location_title),
+                a.getString(R.string.setup_prayer_title), a.getString(R.string.setup_ready_title),
+                a.getString(R.string.setup_summary_title)};
+        for (int i = 0; i < titles.length; i++) {
+            View root = a.getWindow().getDecorView();
+            assertNotNull("step " + (i + 1) + " shows " + titles[i], find(root, titles[i]));
+            assertNotNull(find(root, a.getString(R.string.setup_step_of, i + 1, 5)));
+            assertNotNull("a row or button holds the focus on step " + (i + 1), focus(a));
+            View primary = find(root, a.getString(i == titles.length - 1 ? R.string.setup_done : R.string.setup_next));
+            assertNotNull(primary);
+            primary.performClick();
+            if (!a.isFinishing()) tv(a);
+        }
+        assertTrue(a.isFinishing());
+        assertTrue(SetupActivity.prefs(context).getBoolean(SetupActivity.KEY_DONE, false));
+        assertFalse(SetupActivity.due(context));
+    }
+
+    @Test
+    public void rightOnARowGoesStraightToNext() {
+        SetupActivity.prefs(context).edit().putString(SetupActivity.KEY_STEP, "PRAYER").commit();
+        SetupActivity a = start(null);
+        tv(a);
+        View row = focus(a);
+        assertNotNull(row);
+        a.dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DPAD_RIGHT));
+        idle();
+        View now = focus(a);
+        assertTrue(now instanceof TextView);
+        assertEquals(a.getString(R.string.setup_next), ((TextView) now).getText().toString());
+    }
+
+    @Test
+    public void backOnTheWelcomeKeepsANewTvInTheSetup() {
+        SetupActivity.prefs(context).edit().putString(SetupActivity.KEY_STEP, "WELCOME").commit();
+        SetupActivity a = start(null);
+        a.onBackPressed();
+        assertFalse(a.isFinishing());
+    }
+
+    @Test
+    public void fromSettingsItStartsAtTheLanguageAndBackLeaves() {
+        SetupActivity.prefs(context).edit().putBoolean(SetupActivity.KEY_DONE, true).commit();
+        Intent open = new Intent(context, SetupActivity.class).putExtra(SetupActivity.EXTRA_FROM_SETTINGS, true);
+        SetupActivity a = start(open);
+        assertNotNull(find(a.getWindow().getDecorView(), a.getString(R.string.setup_language_title)));
+        a.onBackPressed();
+        assertTrue(a.isFinishing());
+        assertFalse(SetupActivity.due(context));
+    }
+
+    @Test
+    public void theHomeTestPassesOnlyForAHomePressItAskedFor() {
+        SetupActivity.homePressed(context);
+        assertFalse("a Home press nobody asked for proves nothing",
+                SetupActivity.prefs(context).getBoolean(SetupActivity.KEY_HOME_PASSED, false));
+        SetupActivity.prefs(context).edit().putLong(SetupActivity.KEY_HOME_TEST, SystemClock.elapsedRealtime()).commit();
+        SetupActivity.homePressed(context);
+        assertTrue(SetupActivity.prefs(context).getBoolean(SetupActivity.KEY_HOME_PASSED, false));
+    }
+
+    @Test
+    public void theReadyStepNeverClaimsWhatTheTvHasNotDone() {
+        SetupActivity.prefs(context).edit().putString(SetupActivity.KEY_STEP, "READY").commit();
+        SetupActivity a = start(null);
+        View root = a.getWindow().getDecorView();
+        boolean home = SetupActivity.isHome(a);
+        boolean key = SetupActivity.homeKeyOn(a);
+        assertEquals(home, find(root, a.getString(R.string.setup_home_done)) != null);
+        assertEquals(key, find(root, a.getString(R.string.setup_key_done)) != null);
+        assertTrue("the test is not passed before Home was pressed",
+                find(root, a.getString(R.string.setup_test_done)) == null);
+    }
+
+    /** As on a TV, which is never in touch mode: rows take the focus, and the step puts it where it belongs. */
+    private static void tv(SetupActivity a) {
+        allowFocus(a.getWindow().getDecorView());
+        a.focusFirst();
+        idle();
+    }
+
+    private static void allowFocus(View view) {
+        if (view.isFocusable() && !view.isFocusableInTouchMode()) view.setFocusableInTouchMode(true);
+        if (!(view instanceof ViewGroup)) return;
+        ViewGroup group = (ViewGroup) view;
+        for (int i = 0; i < group.getChildCount(); i++) allowFocus(group.getChildAt(i));
+    }
+
+    private static View focus(SetupActivity a) {
+        return a.getWindow().getDecorView().findFocus();
+    }
+
+    private static void idle() {
+        org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();
+    }
+
+    private static View find(View v, String text) {
+        if (v instanceof TextView && text.contentEquals(((TextView) v).getText())) return v.isFocusable() ? v : climb(v);
+        if (v instanceof ViewGroup) {
+            ViewGroup g = (ViewGroup) v;
+            for (int i = 0; i < g.getChildCount(); i++) {
+                View f = find(g.getChildAt(i), text);
+                if (f != null) return f;
+            }
+        }
+        return null;
+    }
+
+    /** The focusable row a text sits in, or the text itself. */
+    private static View climb(View v) {
+        View at = v;
+        while (at != null && !at.isFocusable() && at.getParent() instanceof View) at = (View) at.getParent();
+        return at != null && at.isFocusable() ? at : v;
+    }
+}

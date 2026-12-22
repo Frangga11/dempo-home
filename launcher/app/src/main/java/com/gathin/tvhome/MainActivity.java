@@ -293,6 +293,9 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
     private boolean wallpaperFullscreen = false;
     private View mainContent;
     private static final int REQUEST_STANDBY_PHOTOS = 6041;
+    private static final int REQUEST_SETUP = 6042;
+    /** The language when the guided setup opened: a change there remakes Home in the new one. */
+    private String languageAtSetup;
     private static final long DOUBLE_BACK_DELAY_MS = 350L;
     private Runnable singleBackRunnable = null;
     private boolean doubleBackPending = false;
@@ -339,7 +342,14 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
             // Updates send REMOVED followed by ADDED; keep the tile until the new APK is ready.
             if (Intent.ACTION_PACKAGE_REMOVED.equals(intent.getAction())
                     && intent.getBooleanExtra(Intent.EXTRA_REPLACING, false)) return;
+            View before = getCurrentFocus();
+            tileHadCursor = before != null && before.getId() == R.id.card;
             reloadApps(false);
+            // An app removed while its tile had the cursor (adb, Bugjaeger, Play) can leave the cursor on
+            // nothing, or on the grid itself: the remote then does nothing until Home. Check once the tiles
+            // are laid out, and if so do what Home does.
+            handler.removeCallbacks(focusGuard);
+            handler.postDelayed(focusGuard, FOCUS_GUARD_MS);
         }
     };
     private final Runnable minuteTick = new Runnable() {
@@ -378,7 +388,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
     }
 
     boolean isIconAnimationsEnabled() {
-        return getSharedPreferences("wallpaper_prefs", MODE_PRIVATE).getBoolean("icon_animations_enabled", true);
+        return AppAdapter.iconZoom(this);
     }
 
     /** The header capsules' surfaces, glass or plain, as the Glass effect switch now says. */
@@ -403,6 +413,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
 
     void setIconAnimationsEnabled(boolean enabled) {
         getSharedPreferences("wallpaper_prefs", MODE_PRIVATE).edit().putBoolean("icon_animations_enabled", enabled).apply();
+        AppAdapter.iconZoom = enabled;
         if (adapter != null && grid != null) {
             adapter.setIconAnimationsEnabled(enabled, grid);
             if (dockAdapter != null && dockRecycler != null) dockAdapter.setIconAnimationsEnabled(enabled, dockRecycler);
@@ -942,7 +953,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
         View islamicGlassPanel = findViewById(R.id.islamicShelf);
         if (islamicGlassPanel != null) {
             islamicGlassPanel.setBackground(new GlassDrawable(
-                    islamicGlassPanel, 18f * density, density, null, 0.55f));
+                    islamicGlassPanel, 18f * density, density, null, 0.55f).onHome(density));
             Backdrop.watch(islamicGlassPanel);
         }
         for (int id : new int[]{R.id.locationPill, R.id.weatherAirQuality, R.id.ramadanPill, R.id.btnInputs,
@@ -1619,6 +1630,10 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == REQUEST_SETUP) {
+            onSetupClosed(resultCode);
+            return;
+        }
         if (requestCode != REQUEST_STANDBY_PHOTOS || resultCode != Activity.RESULT_OK || data == null) return;
 
         List<Uri> selected = new ArrayList<>();
@@ -1706,6 +1721,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
     @Override
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
+        // The guided setup asked for a Home press: it reached Dempo Home.
+        if (intent != null && intent.hasCategory(Intent.CATEGORY_HOME)) SetupActivity.homePressed(this);
         if (intent != null && intent.getBooleanExtra(EXTRA_OPEN_INPUTS, false)) {
             if (screensaverActive) dismissScreensaver();
             if (cardPrompt != null) cardPrompt.dismiss();
@@ -1803,6 +1820,9 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
         super.onResume();
         // Home is no way around the watch timer: when time is up, its screen comes back in front.
         WatchTimerReceiver.showIfTimeIsUp(this);
+        // A family birthday not yet shown since the TV was turned on (or today): its card first.
+        Family.showIfDue(this);
+        handler.postDelayed(this::openSetupIfDue, 600);
         activityResumed = true;
         // At most once a day, silent unless a new version appeared that has not been mentioned yet.
         AppUpdateManager.checkQuietlyIfDue(this);
@@ -1857,6 +1877,28 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
     }
 
     /** Rebuilds the tiles (and the module cards), then puts focus back where it was. */
+    static final long FOCUS_GUARD_MS = 450;
+    /** A tile had the cursor when the app list changed: it must land on a tile again, not on some hint. */
+    private boolean tileHadCursor;
+
+    /** After the app list changed: the cursor must sit on a live control, or it goes where Home puts it. */
+    private final Runnable focusGuard = () -> {
+        if (isFinishing() || isDestroyed() || !hasWindowFocus()) return;
+        if (MainActivity.this.screensaverActive || isInternalMoveOverlayShowing() || MainActivity.this.movingPos >= 0) return;
+        View now = getCurrentFocus();
+        boolean leftTheTiles = tileHadCursor && (now == null || now.getId() != R.id.card);
+        tileHadCursor = false;
+        if (!leftTheTiles && !cursorIsLost(now)) return;
+        android.util.Log.i("TvHome.Focus", "cursor lost after an app change; back to the last tile");
+        focusLastTile();
+    };
+
+    /** No cursor, one on a view that left the screen, or one on a list instead of a tile in it. */
+    boolean cursorIsLost(View focus) {
+        if (focus == null || !focus.isAttachedToWindow() || !focus.isShown()) return true;
+        return focus == grid || (dockRecycler != null && focus == dockRecycler);
+    }
+
     private void reloadApps(boolean animate) {
         // Capture the app before rebinding can move focus and overwrite its key.
         final String returnKey = lastFocusedKey;
@@ -2062,6 +2104,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
 
     @Override
     protected void onPause() {
+        // Corner cards drawn in Home's own window (no permission to show over apps) leave with it.
+        CornerNotice.homeHidden(this);
         boolean classicMoveActive = adapter != null && adapter.isClassicVerticalMode()
                 && adapter.isMoveTransactionActive();
         boolean internalMoveOverlayShowing = isInternalMoveOverlayShowing();
@@ -5281,7 +5325,15 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
         }
 
         WeatherBackgroundView.ConditionType cond = WeatherBackgroundView.ConditionType.NONE;
-        if (wText.contains("thunder") || wText.contains("storm") || wText.contains("ribut") || wText.contains("petir")) {
+        if (testWeatherOverride == null && line != null && line.code >= 0) {
+            // The weather code, not the words: the same sky animates in Indonesian and in English.
+            int rain = HomeWeather.rain(line.code);
+            cond = rain == 3 ? WeatherBackgroundView.ConditionType.THUNDERSTORM
+                    : rain == 2 ? WeatherBackgroundView.ConditionType.RAIN
+                    : rain == 1 ? WeatherBackgroundView.ConditionType.DRIZZLE : WeatherBackgroundView.ConditionType.NONE;
+        } else if (wText.contains("gerimis")) {
+            cond = WeatherBackgroundView.ConditionType.DRIZZLE;
+        } else if (wText.contains("thunder") || wText.contains("storm") || wText.contains("ribut") || wText.contains("petir")) {
             cond = WeatherBackgroundView.ConditionType.THUNDERSTORM;
         } else if (wText.contains("heavy rain") || wText.contains("lebat") || wText.contains("showers")) {
             cond = WeatherBackgroundView.ConditionType.RAIN;
@@ -6082,6 +6134,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
     private WallpaperUploadServer uploadServer;
     private AvatarUploadServer avatarUploadServer;
     private SettingsBackupServer settingsBackupServer;
+    private FamilyFormServer familyFormServer;
     private ImageView qrImageView;
     private TextView qrStatusText;
     private TextView qrUrlText;
@@ -6099,6 +6152,10 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
         if (settingsBackupServer != null) {
             settingsBackupServer.stop();
             settingsBackupServer = null;
+        }
+        if (familyFormServer != null) {
+            familyFormServer.stop();
+            familyFormServer = null;
         }
     }
 
@@ -6489,6 +6546,32 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
      * Settings → Umum → Cadangan & pulihkan: a QR to a page on the phone that saves this TV's settings as a file
      * and puts a saved file back. Behind the parent PIN once it is no longer the default.
      */
+    /** A new TV opens the guided setup once (SetupActivity.due); a Home press during its test lands here first. */
+    private void openSetupIfDue() {
+        if (!activityResumed || isFinishing() || isDestroyed() || SetupActivity.showing) return;
+        if (!SetupActivity.due(this)) return;
+        languageAtSetup = AppLanguage.getLanguage(this);
+        startActivityForResult(new Intent(this, SetupActivity.class), REQUEST_SETUP);
+    }
+
+    void openSetupFromSettings() {
+        languageAtSetup = AppLanguage.getLanguage(this);
+        startActivityForResult(new Intent(this, SetupActivity.class)
+                .putExtra(SetupActivity.EXTRA_FROM_SETTINGS, true), REQUEST_SETUP);
+    }
+
+    private void onSetupClosed(int resultCode) {
+        if (resultCode == SetupActivity.RESULT_RESTORE) handler.post(this::showSettingsBackupQrDialog);
+        String now = AppLanguage.getLanguage(this);
+        if (languageAtSetup != null && !now.equalsIgnoreCase(languageAtSetup)
+                && Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+            recreate();
+            return;
+        }
+        updatePrayerTimes();
+        updateWeatherAqi();
+    }
+
     void showSettingsBackupQrDialog() {
         if (isFinishing() || isDestroyed()) return;
         if (ChildModeManager.isDefaultPin(this)) {
@@ -6532,6 +6615,37 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
         }
         showPhoneUploadQrDialog(getString(R.string.backup_qr_title), getString(R.string.backup_qr_instructions),
                 settingsBackupServer.getUrl());
+    }
+
+    /**
+     * The phone's page for a family member, on the home network: a new one ({@code memberId} null) or one to
+     * change. {@code onSaved} runs on the main thread after each save.
+     */
+    void showFamilyQrDialog(String memberId, Runnable onSaved) {
+        if (isFinishing() || isDestroyed()) return;
+        if (qrUploadDialog != null && qrUploadDialog.isShowing()) qrUploadDialog.dismiss();
+        stopPhoneServers();
+        String ip = LocalNetworkAddress.getActiveLanIpv4(this);
+        if (ip == null || "127.0.0.1".equals(ip)) {
+            TvFeedback.show(this, R.string.tv_network_required, Toast.LENGTH_LONG);
+            return;
+        }
+        familyFormServer = new FamilyFormServer(this, memberId, member -> runOnUiThread(() -> {
+            if (isFinishing() || isDestroyed()) return;
+            if (qrStatusText != null) {
+                qrStatusText.setText(getString(R.string.family_saved_tv, member.name));
+                qrStatusText.setTextColor(0xFF4ADE80);
+            }
+            TvFeedback.show(this, getString(R.string.family_saved_tv, member.name), Toast.LENGTH_LONG);
+            if (onSaved != null) onSaved.run();
+        }));
+        if (!familyFormServer.start()) {
+            familyFormServer = null;
+            TvFeedback.show(this, R.string.local_upload_server_start_failed, Toast.LENGTH_LONG);
+            return;
+        }
+        showPhoneUploadQrDialog(getString(memberId == null ? R.string.family_qr_title_add : R.string.family_qr_title_edit),
+                getString(R.string.family_qr_instructions), familyFormServer.getUrl());
     }
 
     /** Starts a short-lived, profile-scoped QR upload session for exactly one avatar photo. */

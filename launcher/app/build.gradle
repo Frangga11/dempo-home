@@ -53,6 +53,9 @@ android {
         unitTests.all {
             // Name the failing assertion in the CI log, not only its line.
             testLogging { exceptionFormat 'full' }
+            // Robolectric draws whole 1080p screens (Home, settings, the setup's pictures): 512 MB, Gradle's
+            // default, ran out once the suite grew. The CI runner has room to spare.
+            maxHeapSize = '2g'
             // Robolectric downloads android-all at test runtime outside Gradle's dependency resolver.
             // Use Google's Maven Central mirror to avoid intermittent Maven Central 429/network failures in CI.
             systemProperty 'robolectric.dependency.repo.url', 'https://maven-central.storage-download.googleapis.com/maven2'

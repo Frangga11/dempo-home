@@ -120,6 +120,27 @@ final class HomePrayerSettings {
                     home.startActivity(azanIntent);
                 });
 
+        sheet.toggle("azan.soon", R.drawable.ic_timer, home.getString(R.string.azan_soon_title),
+                home.getString(R.string.azan_soon_summary), Azan.soonEnabled(home), on -> {
+                    Azan.setSoonEnabled(home, on);
+                    Azan.schedule(home, zoneCode);
+                });
+        sheet.row("azan.soon.test", R.drawable.ic_play, home.getString(R.string.azan_soon_test_title), null, null,
+                () -> PrayerSoonReceiver.show(home, 4, System.currentTimeMillis() + PrayerSoonReceiver.MINUTES * 60_000L));
+        // Over other apps, which Android TV seldom has a page for: through the TV's debugging service.
+        sheet.row("azan.overlay", R.drawable.ic_layers, home.getString(R.string.overlay_title),
+                home.getString(R.string.overlay_summary),
+                () -> home.getString(CornerNotice.overApps(home) ? R.string.overlay_allowed : R.string.overlay_not_yet),
+                () -> {
+                    if (CornerNotice.overApps(home)) return;
+                    String grant = CacheCleaner.overlayCommand(home.getPackageName());
+                    if (grant == null) return;
+                    TvFeedback.show(home, R.string.setup_allow_debugging, android.widget.Toast.LENGTH_LONG);
+                    CacheCleaner.run(home, grant, result -> TvFeedback.show(home,
+                            CornerNotice.overApps(home) ? R.string.overlay_allowed : R.string.service_unreachable,
+                            android.widget.Toast.LENGTH_LONG));
+                });
+
         sheet.section(home.getString(R.string.azan_prayers_section));
         String[] names = AppLanguage.getPrayerNames(home);
         for (int i = 0; i < prayers.length; i++) {

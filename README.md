@@ -2,6 +2,10 @@
   <img src="docs/dempo/sampul.jpg" alt="Kabut pagi di kaki Gunung Dempo, Pagar Alam" width="100%">
 </p>
 
+<p align="center">
+  <img src="docs/dempo/logo/dempo-home-logo.png" alt="Logo Dempo Home" width="140">
+</p>
+
 <h1 align="center">Dempo Home</h1>
 
 <p align="center">
@@ -60,8 +64,8 @@ dan pemandangan yang menenangkan di belakangnya.
 - Efek kaca bisa dimatikan untuk tampilan yang lebih polos dan kontras.
 
 ### Salat dan ibadah
-- Jadwal salat lima waktu plus terbit, dari jadwal resmi **Kemenag RI** untuk Kota Pagar Alam; daerah lain
-  dihitung di perangkat.
+- Jadwal salat lima waktu plus terbit, dihitung di TV dengan metode **Kemenag RI**, tanpa internet. Untuk Kota
+  Pagar Alam sudah diuji terhadap jadwal resmi Kemenag 2026, setiap hari: selisih paling banyak 1 menit.
 - Azan pada setiap waktu salat, bisa dinyalakan atau dimatikan per waktu, dengan tes azan.
 - Ayat pilihan dan doa yang berganti, lengkap dengan terjemahan; tekan untuk membaca utuh.
 - Tanggal Hijriah di layar utama dan layar siaga.
@@ -148,13 +152,12 @@ internet hanya dipakai untuk mengambil:
 |---|---|
 | Cuaca dan kualitas udara | [Open-Meteo](https://open-meteo.com) |
 | Pencarian lokasi | [OpenStreetMap Nominatim](https://nominatim.openstreetmap.org) |
-| Jadwal salat Kemenag RI | sajadah.org (cermin jadwal Kemenag) |
 | Ayat pilihan | [Quran.com](https://quran.com) |
 | Rekaman azan | archive.org |
 | Wallpaper koleksi daring | Unsplash, Pexels, dan gambar harian Bing |
 
-Foto profil dan foto layar siaga dikirim dari HP langsung ke TV melalui jaringan rumah, dan tidak pernah
-keluar dari rumah.
+Foto profil, foto layar siaga, dan data ulang tahun keluarga dikirim dari HP langsung ke TV melalui jaringan
+rumah, dan tidak pernah keluar dari rumah. Data keluarga hanya tersimpan di TV, tidak ikut cadangan pengaturan.
 
 ## Untuk pengembang
 

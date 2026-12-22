@@ -290,9 +290,9 @@ public class LocationActivity extends Activity {
                 new Thread(() -> {
                     Integer metres = PlaceSearch.altitude(z.lat, z.lon);
                     Location.Zone chosen = Location.custom(z.town, z.state, z.districts, z.lat, z.lon, metres);
-                    // Inside Kota Pagar Alam the verified Kemenag timetable stays; elsewhere times are worked out
-                    // for the place itself.
-                    String prayer = z.districts.contains("Pagar Alam") ? "ID_PGA" : Location.CUSTOM;
+                    // Prayer times follow the kab/kota named in the place's address (PrayerTimes.point), the same
+                    // way for every place, Pagar Alam included.
+                    String prayer = Location.CUSTOM;
                     runOnUiThread(() -> {
                         if (!isFinishing() && !isDestroyed()) apply(chosen, prayer);
                     });
