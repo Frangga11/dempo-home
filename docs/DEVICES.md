@@ -11,7 +11,7 @@ azan, weather, standby screen, profiles, watch timer, Quick Settings and the TV 
 
 | Device | System | Notes |
 |---|---|---|
-| Xiaomi TV Box S (MiTV-AYFR0) on an LG TV | Android TV 11, 2 GB RAM | Used every day; installed from a phone with an ADB app |
+| Xiaomi TV Stick 4K (MiTV-AYFR0) on an LG TV | Android TV 11, 2 GB RAM | Used every day; installed from a phone with an ADB app; tested list in [`xiaomi-mitv-ayfr0`](../examples/xiaomi-mitv-ayfr0/) |
 | Polytron 2K Google TV (POLYTRON2K) | Google TV, Android 11 | Dempo Home is Home; the stock launcher and the setup wizard (`setupwraith`) disabled with `pm disable-user` |
 
 ## 1b. Tested with Glass TV Home, the app Dempo Home grew from
@@ -82,6 +82,7 @@ Dempo Home on one, add a line to its `debloat.txt` and it moves to section 1.
 | Xiaomi MiTV-MOSR4 (irobot, MediaTek) | Google TV 11 | [`xiaomi-mitv-mosr4`](../examples/xiaomi-mitv-mosr4/) |
 | Xiaomi MiTV-MSSP3 (machuca, MediaTek) | Android TV 11 | [`xiaomi-mitv-mssp3`](../examples/xiaomi-mitv-mssp3/) |
 | Xiaomi TV A Pro 75" 2026 (MiTV-MZTU0, river, MediaTek) | Google TV 14 | [`xiaomi-tv-a-pro-2026`](../examples/xiaomi-tv-a-pro-2026/) |
+| Xiaomi TV Stick 4K (MiTV-AYFR0, soul, Amlogic), streaming stick | Android TV 11 | [`xiaomi-mitv-ayfr0`](../examples/xiaomi-mitv-ayfr0/) |
 | Xiaomi TV Box S 3rd gen (MiTV-AFMU0, twilight, Amlogic), streaming box | Google TV 14 | [`xiaomi-mitv-afmu0`](../examples/xiaomi-mitv-afmu0/) |
 
 ## 3. Debloat only
