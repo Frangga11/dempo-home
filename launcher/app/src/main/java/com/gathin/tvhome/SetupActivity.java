@@ -48,6 +48,8 @@ public class SetupActivity extends Activity {
     static final String KEY_HOME_PASSED = "home_passed";
     /** From Settings: starts at the language, and leaving changes nothing about whether it was done. */
     static final String EXTRA_FROM_SETTINGS = "from_settings";
+    /** Back after the Home test: open on the Home step, wherever the setup was opened from. */
+    static final String EXTRA_AT_HOME_STEP = "at_home_step";
     /** The person chose to restore a backup: Home opens the QR backup page. */
     static final int RESULT_RESTORE = RESULT_FIRST_USER + 1;
     /** How long after "press Home now" a Home press counts as the test. */
@@ -99,12 +101,43 @@ public class SetupActivity extends Activity {
         prefs(c).edit().putBoolean(KEY_DONE, true).remove(KEY_STEP).remove(KEY_HOME_TEST).apply();
     }
 
+    /** Set when the Home test took the setup off screen: Home brings it straight back, on the same step. */
+    static final String KEY_REOPEN = "reopen_at_home";
+    /** The setup on screen, if any: a Home press caught by the Home button service ticks its row in place. */
+    private static java.lang.ref.WeakReference<SetupActivity> front;
+
     /** Home was pressed and reached Dempo Home: if the setup asked for it, the test passed. */
     static void homePressed(Context c) {
+        if (!homeTestArmed(c)) return;
+        prefs(c).edit().putBoolean(KEY_HOME_PASSED, true).remove(KEY_HOME_TEST).putBoolean(KEY_REOPEN, true).commit();
+    }
+
+    static boolean homeTestArmed(Context c) {
         long asked = prefs(c).getLong(KEY_HOME_TEST, 0);
-        if (asked > 0 && SystemClock.elapsedRealtime() - asked < HOME_TEST_WINDOW_MS) {
-            prefs(c).edit().putBoolean(KEY_HOME_PASSED, true).remove(KEY_HOME_TEST).apply();
-        }
+        return asked > 0 && SystemClock.elapsedRealtime() - asked < HOME_TEST_WINDOW_MS;
+    }
+
+    /**
+     * The Home button service caught a Home press while the setup is on screen and waiting for it: the test
+     * passed, and the setup stays where it is. Returns whether the press was the test's.
+     */
+    static boolean catchHomeTest(Context c) {
+        SetupActivity shown = front == null ? null : front.get();
+        if (shown == null || shown.isFinishing() || !homeTestArmed(c)) return false;
+        prefs(c).edit().putBoolean(KEY_HOME_PASSED, true).remove(KEY_HOME_TEST).commit();
+        shown.runOnUiThread(() -> {
+            if (shown.isFinishing() || shown.isDestroyed()) return;
+            TvFeedback.show(shown, R.string.setup_test_done, Toast.LENGTH_SHORT);
+            shown.render();
+        });
+        return true;
+    }
+
+    /** Whether Home should bring the setup back now, after the Home test took it off screen. */
+    static boolean reopenAfterHomeTest(Context c) {
+        if (!prefs(c).getBoolean(KEY_REOPEN, false)) return false;
+        prefs(c).edit().remove(KEY_REOPEN).apply();
+        return true;
     }
 
     // ---- What the TV says about itself ------------------------------------------------------------------
@@ -198,6 +231,7 @@ public class SetupActivity extends Activity {
         } else if (fromSettings) {
             step = Step.LANGUAGE;
         }
+        if (getIntent().getBooleanExtra(EXTRA_AT_HOME_STEP, false)) step = Step.READY;
 
         root = new FrameLayout(this);
         root.setBackgroundColor(0xFF0E141A);
@@ -504,8 +538,18 @@ public class SetupActivity extends Activity {
     }
 
     @Override
+    protected void onPause() {
+        super.onPause();
+        if (front != null && front.get() == this) front = null;
+        // Android destroys a finished screen only when Home is idle, which on a busy TV is seconds later: Home
+        // must not wait for that to know the setup has gone.
+        if (isFinishing()) showing = false;
+    }
+
+    @Override
     protected void onResume() {
         super.onResume();
+        front = new java.lang.ref.WeakReference<>(this);
         // Back from Android's pages or the Location screen: show what changed, the cursor where it was.
         if (step == Step.LOCATION || step == Step.READY || step == Step.SUMMARY) render();
     }
@@ -865,53 +909,44 @@ public class SetupActivity extends Activity {
     }
 
     /**
-     * Dempo Home as the TV's Home, nothing disabled: Android's choice of Home, the Home button service, and the
-     * service bringing Dempo Home back in front when the TV's own launcher shows itself. Each row goes straight
-     * to the one page that does its part, and says in one sentence what to press there.
+     * Dempo Home as the TV's Home, nothing disabled, in words anyone can follow. With the TV's debugging on, one
+     * row does all of it at once (one question on the TV): Android's choice of Home, the Home button, the Input
+     * button on a TV with HDMI, showing over other apps, and song titles. Below it, what each part means, ticked
+     * when done. Without debugging, the same parts are steps on Android's own pages. Last, the proof: pressing
+     * Home on the remote, which ticks its row here without leaving the setup.
      */
     private void ready() {
         title.setText(R.string.setup_ready_title);
         subtitle.setText(R.string.setup_ready_summary);
         HomeChoice.setReplacesStock(this, true);
         boolean home = isHome(this), key = homeKeyOn(this), debug = debuggingOn(this);
+        boolean inputs = hasTvInputs(this), input = !inputs || inputKeyOn(this);
+        boolean overlay = CornerNotice.overApps(this), music = notificationsOn(this);
+        boolean all = home && key && input && overlay && music;
 
-        // 1. Android's Home.
-        if (home) {
-            status(R.drawable.ic_header_home, getString(R.string.setup_home_title), getString(R.string.setup_home_done), true);
-        } else if (debug) {
-            row(R.drawable.ic_header_home, getString(R.string.setup_home_title),
-                    getString(working ? R.string.setup_working : R.string.setup_auto_summary), End.TODO, this::autoSetup);
-        } else {
-            row(R.drawable.ic_header_home, getString(R.string.setup_home_title), getString(R.string.setup_home_ask),
-                    End.TODO, () -> startActivity(HomeSettingsActivity.intent(this, true)));
-            note(R.drawable.ic_info, getString(R.string.setup_auto_intro));
-            if (!developerOptionsOn(this)) {
-                row(R.drawable.ic_info, getString(R.string.setup_dev_title),
-                        getString(googleTv(this) ? R.string.setup_dev_steps_google : R.string.setup_dev_steps),
-                        End.OPEN, () -> open(new Intent(Settings.ACTION_DEVICE_INFO_SETTINGS)));
-            } else {
-                row(R.drawable.ic_settings, getString(R.string.setup_debug_title), getString(R.string.setup_debug_steps),
-                        End.OPEN, () -> open(new Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS)));
+        if (debug) {
+            if (!all) {
+                row(R.drawable.ic_check, getString(R.string.setup_all_title),
+                        getString(working ? R.string.setup_working : R.string.setup_all_summary), End.TODO,
+                        this::autoSetup);
             }
+            String pending = getString(R.string.setup_check_pending);
+            status(R.drawable.ic_header_home, getString(R.string.setup_check_home_title),
+                    home && key ? getString(R.string.setup_check_home_done) : pending, home && key);
+            if (inputs) {
+                status(R.drawable.ic_remote, getString(R.string.setup_check_input_title),
+                        input ? getString(R.string.setup_check_input_done) : pending, input);
+            }
+            status(R.drawable.ic_layers, getString(R.string.setup_check_overlay_title),
+                    overlay ? getString(R.string.setup_check_overlay_done) : pending, overlay);
+            status(R.drawable.ic_music, getString(R.string.setup_check_music_title),
+                    music ? getString(R.string.setup_check_music_done) : pending,
+                    music ? End.DONE : End.OPTIONAL);
+        } else {
+            manualSteps(home, key, overlay, music);
         }
 
-        // 2. The Home button.
-        if (key) {
-            status(R.drawable.ic_remote, getString(R.string.home_key_status_title), getString(R.string.setup_key_done), true);
-        } else if (debug) {
-            row(R.drawable.ic_remote, getString(R.string.home_key_status_title),
-                    getString(working ? R.string.setup_working : R.string.setup_auto_summary), End.TODO, this::autoSetup);
-        } else {
-            row(R.drawable.ic_remote, getString(R.string.home_key_status_title), getString(R.string.setup_key_steps),
-                    End.TODO, this::openHomeKeyPage);
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                row(R.drawable.ic_info, getString(R.string.setup_restricted_title), getString(R.string.setup_restricted_steps),
-                        End.OPEN, () -> open(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
-                                android.net.Uri.fromParts("package", getPackageName(), null))));
-            }
-        }
-
-        // 3. The proof: pressing Home must land here.
+        // The proof: pressing Home must land on Dempo Home. With the Home button on, the press is caught here.
         boolean passed = prefs(this).getBoolean(KEY_HOME_PASSED, false);
         if (passed) {
             status(R.drawable.ic_check, getString(R.string.setup_test_title), getString(R.string.setup_test_done), true);
@@ -921,67 +956,121 @@ public class SetupActivity extends Activity {
                 TvFeedback.show(this, R.string.setup_test_now, Toast.LENGTH_LONG);
             });
         }
+    }
 
-        // 4. Optional: the music card.
-        boolean listen = notificationsOn(this);
-        if (listen) {
-            status(R.drawable.ic_music, getString(R.string.notification_access_title), getString(R.string.setup_optional_on), true);
+    /** No debugging: each part is a step on one of Android's pages, said in one sentence. */
+    private void manualSteps(boolean home, boolean key, boolean overlay, boolean music) {
+        if (home) {
+            status(R.drawable.ic_header_home, getString(R.string.setup_home_title), getString(R.string.setup_home_done), true);
         } else {
-            notificationRow(debug);
+            row(R.drawable.ic_header_home, getString(R.string.setup_home_title), getString(R.string.setup_home_ask),
+                    End.TODO, () -> startActivity(HomeSettingsActivity.intent(this, true)));
         }
-        // Over other apps: the five-minute prayer card, the watch timer card and birthdays reach the show too.
-        if (CornerNotice.overApps(this)) {
-            status(R.drawable.ic_layers, getString(R.string.overlay_title), getString(R.string.setup_overlay_on), true);
+        if (key) {
+            status(R.drawable.ic_remote, getString(R.string.setup_key_title), getString(R.string.setup_key_done), true);
         } else {
-            row(R.drawable.ic_layers, getString(R.string.overlay_title), getString(R.string.setup_overlay_summary),
-                    End.TODO, () -> {
-                        if (debug) runShell(CacheCleaner.overlayCommand(getPackageName()));
-                        else open(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
-                                        android.net.Uri.parse("package:" + getPackageName())),
-                                new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
-                                        android.net.Uri.parse("package:" + getPackageName())));
-                    });
+            row(R.drawable.ic_remote, getString(R.string.setup_key_title), getString(R.string.setup_key_steps),
+                    End.TODO, this::openHomeKeyPage);
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                row(R.drawable.ic_info, getString(R.string.setup_restricted_title), getString(R.string.setup_restricted_steps),
+                        End.OPEN, () -> open(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                                android.net.Uri.fromParts("package", getPackageName(), null))));
+            }
+        }
+        if (overlay) {
+            status(R.drawable.ic_layers, getString(R.string.setup_check_overlay_title),
+                    getString(R.string.setup_check_overlay_done), true);
+        } else {
+            row(R.drawable.ic_layers, getString(R.string.setup_check_overlay_title), getString(R.string.setup_overlay_summary),
+                    End.TODO, () -> open(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                                    android.net.Uri.parse("package:" + getPackageName())),
+                            new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                                    android.net.Uri.parse("package:" + getPackageName()))));
+        }
+        if (music) {
+            status(R.drawable.ic_music, getString(R.string.setup_check_music_title),
+                    getString(R.string.setup_check_music_done), true);
+        } else {
+            row(R.drawable.ic_music, getString(R.string.setup_check_music_title), getString(R.string.setup_notification_summary),
+                    End.OPTIONAL, () -> open(SystemSettingsAccess.page(this, Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)));
+        }
+        // The faster way: turning on the TV's debugging lets one row here do all of the above.
+        note(R.drawable.ic_info, getString(R.string.setup_auto_intro));
+        if (!developerOptionsOn(this)) {
+            row(R.drawable.ic_info, getString(R.string.setup_dev_title),
+                    getString(googleTv(this) ? R.string.setup_dev_steps_google : R.string.setup_dev_steps),
+                    End.OPEN, () -> open(new Intent(Settings.ACTION_DEVICE_INFO_SETTINGS)));
+        } else {
+            row(R.drawable.ic_settings, getString(R.string.setup_debug_title), getString(R.string.setup_debug_steps),
+                    End.OPEN, () -> open(new Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS)));
         }
     }
 
-    private void notificationRow(boolean debug) {
-        row(R.drawable.ic_music, getString(R.string.notification_access_title), getString(R.string.setup_notification_summary),
-                End.OPTIONAL, () -> {
-                    if (debug) {
-                        runShell(ServiceSwitch.command(this, ServiceSwitch.Kind.NOTIFICATION, MediaNotificationListener.class));
-                    } else {
-                        open(SystemSettingsAccess.page(this, Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS));
-                    }
-                });
+    static boolean inputKeyOn(Context c) {
+        return DeviceSettingsStatus.isAccessibilityServiceEnabled(c, InputKeyService.class);
     }
 
-    /** Through the TV's own debugging service: Dempo Home as Android's Home, and the Home button service on. */
+    /** A TV with HDMI inputs, where the remote's Input button means something; sticks and boxes have none. */
+    static boolean hasTvInputs(Context c) {
+        try {
+            android.media.tv.TvInputManager tim = c.getSystemService(android.media.tv.TvInputManager.class);
+            if (tim == null) return false;
+            for (android.media.tv.TvInputInfo info : tim.getTvInputList()) {
+                if (info.getType() == android.media.tv.TvInputInfo.TYPE_HDMI) return true;
+            }
+        } catch (RuntimeException unavailable) {
+            // No TV input service: a stick or a box.
+        }
+        return false;
+    }
+
+    /**
+     * Everything at once through the TV's own debugging service, one part after the other: Home, the Home
+     * button, the Input button (TVs with HDMI), showing over other apps, song titles. Each service command is
+     * written when its turn comes, so it adds to the list the one before it left.
+     */
     private void autoSetup() {
         if (working) return;
         working = true;
         TvFeedback.show(this, R.string.setup_allow_debugging, Toast.LENGTH_LONG);
         render();
-        ComponentName home = new ComponentName(this, MainActivity.class);
-        CacheCleaner.setHome(this, home, first -> {
-            String service = ServiceSwitch.command(this, ServiceSwitch.Kind.ACCESSIBILITY, HomeKeyService.class);
-            Runnable after = () -> {
+        java.util.ArrayDeque<java.util.function.Supplier<String>> parts = new java.util.ArrayDeque<>();
+        if (!homeKeyOn(this)) parts.add(() -> homeKeyOn(this) ? null
+                : ServiceSwitch.command(this, ServiceSwitch.Kind.ACCESSIBILITY, HomeKeyService.class));
+        if (hasTvInputs(this) && !inputKeyOn(this)) parts.add(() -> inputKeyOn(this) ? null
+                : ServiceSwitch.command(this, ServiceSwitch.Kind.ACCESSIBILITY, InputKeyService.class));
+        if (!CornerNotice.overApps(this)) parts.add(() -> CacheCleaner.overlayCommand(getPackageName()));
+        if (!notificationsOn(this)) parts.add(() ->
+                ServiceSwitch.command(this, ServiceSwitch.Kind.NOTIFICATION, MediaNotificationListener.class));
+        CacheCleaner.HomeResult[] first = new CacheCleaner.HomeResult[1];
+        Runnable[] nextPart = new Runnable[1];
+        nextPart[0] = () -> {
+            if (isFinishing() || isDestroyed()) {
                 working = false;
-                if (isFinishing() || isDestroyed()) return;
-                if (!isHome(this) && !homeKeyOn(this)) {
-                    TvFeedback.show(this, first == CacheCleaner.HomeResult.NOT_ALLOWED
+                return;
+            }
+            java.util.function.Supplier<String> part = parts.poll();
+            if (part == null) {
+                working = false;
+                if (!isHome(this) && !homeKeyOn(this) && first[0] != null) {
+                    TvFeedback.show(this, first[0] == CacheCleaner.HomeResult.NOT_ALLOWED
                             ? R.string.service_refused : R.string.service_unreachable, Toast.LENGTH_LONG);
                 }
                 render();
-            };
-            // While the TV allows it anyway: the corner cards and birthday card may show over other apps.
-            Runnable overlay = () -> {
-                String grant = CacheCleaner.overlayCommand(getPackageName());
-                if (CornerNotice.overApps(this) || grant == null) after.run();
-                else CacheCleaner.run(this, grant, third -> after.run());
-            };
-            if (homeKeyOn(this) || service == null) overlay.run();
-            else CacheCleaner.run(this, service, second -> overlay.run());
-        });
+                return;
+            }
+            String command = part.get();
+            if (command == null) nextPart[0].run();
+            else CacheCleaner.run(this, command, result -> nextPart[0].run());
+        };
+        if (isHome(this)) {
+            nextPart[0].run();
+        } else {
+            CacheCleaner.setHome(this, new ComponentName(this, MainActivity.class), result -> {
+                first[0] = result;
+                nextPart[0].run();
+            });
+        }
     }
 
     private void runShell(String command) {

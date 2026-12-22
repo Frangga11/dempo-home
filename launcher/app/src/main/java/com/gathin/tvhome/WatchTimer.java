@@ -326,8 +326,11 @@ final class WatchTimer {
             @Override public void onReceive(Context c, Intent i) {
                 if (Intent.ACTION_SCREEN_OFF.equals(i.getAction())) {
                     onScreenOff(c);
+                    Family.screenOff(c);
                 } else {
                     onScreenOn(c);
+                    // Home starts over at Beranda, not wherever Android puts the cursor back.
+                    MainActivity.screenCameOn();
                     // The same moment a family birthday card is due: the TV was just turned on.
                     Family.screenOn(c);
                 }

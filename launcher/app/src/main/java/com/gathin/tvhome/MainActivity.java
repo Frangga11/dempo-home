@@ -836,15 +836,9 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
             prayerTimesView.setOnClickListener(v -> prayerPopup.showPrayerPopup());
             prayerTimesView.setOnKeyListener((v, keyCode, event) -> {
                 if (event.getAction() != KeyEvent.ACTION_DOWN) return false;
-                if (keyCode == KeyEvent.KEYCODE_DPAD_RIGHT) {
-                    View inputs = findViewById(R.id.btnInputs);
-                    View wifi = findViewById(R.id.btnWifi);
-                    View settings = findViewById(R.id.btnSettings);
-                    if (inputs != null && inputs.getVisibility() == View.VISIBLE) inputs.requestFocus();
-                    else if (wifi != null && wifi.getVisibility() == View.VISIBLE) wifi.requestFocus();
-                    else if (settings != null) settings.requestFocus();
-                    return true;
-                }
+                // On the screen's right edge, like Baca ayat lengkap above it: Left and Right stay. The top
+                // capsules are reached going Up, through the verse, never by a jump across the screen.
+                if (keyCode == KeyEvent.KEYCODE_DPAD_RIGHT || keyCode == KeyEvent.KEYCODE_DPAD_LEFT) return true;
                 if (keyCode == KeyEvent.KEYCODE_DPAD_DOWN) {
                     focusLastTile();
                     return true;
@@ -867,15 +861,9 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
             prayerHeaderView.setOnClickListener(v -> prayerPopup.showPrayerPopup());
             prayerHeaderView.setOnKeyListener((v, keyCode, event) -> {
                 if (event.getAction() != KeyEvent.ACTION_DOWN) return false;
-                if (keyCode == KeyEvent.KEYCODE_DPAD_RIGHT) {
-                    View inputs = findViewById(R.id.btnInputs);
-                    View wifi = findViewById(R.id.btnWifi);
-                    View settings = findViewById(R.id.btnSettings);
-                    if (inputs != null && inputs.getVisibility() == View.VISIBLE) inputs.requestFocus();
-                    else if (wifi != null && wifi.getVisibility() == View.VISIBLE) wifi.requestFocus();
-                    else if (settings != null) settings.requestFocus();
-                    return true;
-                }
+                // On the screen's right edge, like Baca ayat lengkap above it: Left and Right stay. The top
+                // capsules are reached going Up, through the verse, never by a jump across the screen.
+                if (keyCode == KeyEvent.KEYCODE_DPAD_RIGHT || keyCode == KeyEvent.KEYCODE_DPAD_LEFT) return true;
                 if (keyCode == KeyEvent.KEYCODE_DPAD_DOWN) {
                     // The prayer heading is the final upper-shelf stop; enter the primary Dock row.
                     focusDockFromHeader();
@@ -1184,6 +1172,16 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
         // Hide the glass when focus leaves the tiles.
         getWindow().getDecorView().getViewTreeObserver().addOnGlobalFocusChangeListener((oldF, newF) -> {
             if (newF != null && newF == gridWrap) return; // Move Mode is holding focus between two tiles.
+            if (cursorLostFromTile(oldF, newF)) {
+                // The tile went from under the cursor (the grid scrolled it away or rebuilt it) and Android put
+                // the cursor on a view of its own choosing, the verse or the prayer heading. It was not moved
+                // there: it goes back among the apps, and a Dock move still on its way is not cancelled.
+                handler.post(() -> {
+                    View now = getCurrentFocus();
+                    if (now == null || now.getId() != R.id.card) focusLastTile();
+                });
+                return;
+            }
             boolean onTile = newF != null && newF.getId() == R.id.card;
             // Any non-Grid focus destination supersedes queued Grid/resume restoration work.
             if (newF != null && !onTile) gridFocusRequestGeneration++;
@@ -1777,21 +1775,53 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
             dismissScreensaver();
             return;
         }
-        // Home pressed on Home: every popup closes (Settings included) and the cursor goes to Beranda, the place
-        // Home always starts from.
+        returnToStart();
+    }
+
+    /**
+     * Home pressed on Home, or the TV turned back on: every popup closes (Settings included), an open grid goes
+     * down with the header back above the Dock, and the cursor goes to Beranda, the place Home always starts
+     * from.
+     */
+    private void returnToStart() {
         if (cardPrompt != null) cardPrompt.dismiss();
         if (openPopup != null) openPopup.dismiss();
         if (quickSettingsDialog != null && quickSettingsDialog.isShowing()) quickSettingsDialog.dismiss();
         SoundEffects.closeAllPopups();
         closeMenu(false);
         if (movingPos >= 0) finishMove();
-        if (btnHome != null && btnHome.isShown() && btnHome.isFocusable() && btnHome.requestFocus()) {
+        boolean gridOpen = classicGridChromeHidden
+                || (classicHomeHostActive && classicHomeScroll != null && classicHomeScroll.getScrollY() > 0);
+        // The grid closes the way Up closes it: through the Dock, which brings the header back.
+        if (gridOpen) focusDockTile(0);
+        if (!gridOpen && btnHome != null && btnHome.isShown() && btnHome.isFocusable() && btnHome.requestFocus()) {
             lastFocusWasTopPill = true;
             lastFocusedTopPillKey = "home";
-        } else {
-            focusTile(0);
+            return;
         }
+        if (btnHome == null || (btnHome.getVisibility() != View.VISIBLE && !gridOpen)) {
+            focusTile(0);
+            return;
+        }
+        // Beranda as soon as the header is back on screen; a key pressed meanwhile wins.
+        holdBerandaFocus = true;
+        holdBerandaUntil = android.os.SystemClock.uptimeMillis() + 2500;
+        keepBerandaFocus();
     }
+
+    /** The TV was turned back on: Home starts over, at Beranda, now or when it next comes to the front. */
+    static void screenCameOn() {
+        MainActivity home = getInstance();
+        if (home == null) return;
+        home.handler.post(() -> {
+            if (home.isFinishing() || home.isDestroyed()) return;
+            if (home.activityResumed) home.returnToStart();
+            else home.startOverOnResume = true;
+        });
+    }
+
+    /** Set when the TV woke with another app in front: Home starts at Beranda when it comes back. */
+    private boolean startOverOnResume;
 
     /**
      * Home went behind another app since it was last resumed. A Home press that brings it back
@@ -1824,6 +1854,10 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
         Family.showIfDue(this);
         handler.postDelayed(this::openSetupIfDue, 600);
         activityResumed = true;
+        if (startOverOnResume) {
+            startOverOnResume = false;
+            handler.post(this::returnToStart);
+        }
         // At most once a day, silent unless a new version appeared that has not been mentioned yet.
         AppUpdateManager.checkQuietlyIfDue(this);
         standbyCoordinator = StandbyCoordinator.get(this);
@@ -2106,6 +2140,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
     protected void onPause() {
         // Corner cards drawn in Home's own window (no permission to show over apps) leave with it.
         CornerNotice.homeHidden(this);
+        BirthdayCard.homeHidden(this);
         boolean classicMoveActive = adapter != null && adapter.isClassicVerticalMode()
                 && adapter.isMoveTransactionActive();
         boolean internalMoveOverlayShowing = isInternalMoveOverlayShowing();
@@ -2144,6 +2179,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
         if (hasFocus) DeviceSpecs.markFirstFrame();  // how long Dempo Home took to open, for TV specifications
         updateHomeTabIndicator();
         if (hasFocus) showCardPrompt();
+        // Home's window is up: a birthday card waiting for it (no permission to show over apps) can show now.
+        if (hasFocus) Family.showIfDue(this);
     }
 
     /**
@@ -4425,6 +4462,13 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
     public boolean dispatchKeyEvent(KeyEvent event) {
         SoundEffects.keyDown(event, getWindow().getDecorView());
         if (event.getAction() == KeyEvent.ACTION_DOWN) holdBerandaFocus = false;  // the owner is driving now
+        // No cursor at all (the tile it was on went away): an arrow brings it back to the apps instead of letting
+        // Android pick the nearest view across the screen.
+        if (event.getAction() == KeyEvent.ACTION_DOWN && isDpadArrow(event.getKeyCode()) && getCurrentFocus() == null
+                && openMenu == null && !screensaverActive && hasWindowFocus()) {
+            focusLastTile();
+            return true;
+        }
         // A popup or a panel (weather, the full verse) that closes on the press leaves its release to Home. Home
         // acts on Back and OK at release, so it would act a second time: Back emptied the screen down to the
         // wallpaper. A release whose press Home never had is swallowed.
@@ -6549,6 +6593,14 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
     /** A new TV opens the guided setup once (SetupActivity.due); a Home press during its test lands here first. */
     private void openSetupIfDue() {
         if (!activityResumed || isFinishing() || isDestroyed() || SetupActivity.showing) return;
+        // The Home test took the setup off screen (Android's own Home, no Home button service): straight back.
+        if (SetupActivity.reopenAfterHomeTest(this)) {
+            languageAtSetup = AppLanguage.getLanguage(this);
+            startActivityForResult(new Intent(this, SetupActivity.class)
+                    .putExtra(SetupActivity.EXTRA_AT_HOME_STEP, true)
+                    .putExtra(SetupActivity.EXTRA_FROM_SETTINGS, !SetupActivity.due(this)), REQUEST_SETUP);
+            return;
+        }
         if (!SetupActivity.due(this)) return;
         languageAtSetup = AppLanguage.getLanguage(this);
         startActivityForResult(new Intent(this, SetupActivity.class), REQUEST_SETUP);
@@ -7615,6 +7667,19 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
             root.removeView(panel);
             if (returnAction != null && !isFinishing() && !isDestroyed()) returnAction.run();
         }).start();
+    }
+
+    /** The cursor left a tile only because the tile itself went (detached or hidden), for a view outside the apps. */
+    private static boolean isDpadArrow(int code) {
+        return code == KeyEvent.KEYCODE_DPAD_UP || code == KeyEvent.KEYCODE_DPAD_DOWN
+                || code == KeyEvent.KEYCODE_DPAD_LEFT || code == KeyEvent.KEYCODE_DPAD_RIGHT;
+    }
+
+    private boolean cursorLostFromTile(View oldF, View newF) {
+        if (oldF == null || oldF.getId() != R.id.card || newF == null || newF.getId() == R.id.card) return false;
+        if (oldF.isAttachedToWindow() && oldF.isShown()) return false;
+        if (openMenu != null || movingPos >= 0 || inMenu(newF)) return false;
+        return true;
     }
 
     private boolean inMenu(View v) {

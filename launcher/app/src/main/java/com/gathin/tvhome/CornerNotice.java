@@ -24,15 +24,17 @@ import java.util.List;
 /**
  * Small cards in the top-right corner over whatever is on screen: "Maghrib in 5 minutes", "Watch time is almost
  * up". They never take the remote (the show goes on being controlled as before) and leave by themselves after
- * {@link #SHOWN_MS}. When a second card comes while one is showing, the first slides left by its width and the
- * same gap as from the screen's edge, so both read in full; when one leaves, the other slides back to the corner.
+ * {@link #SHOWN_MS}. They sit just under Home's Wi-Fi and mic capsules, their right edge on Home's own margin, so
+ * neither capsule is covered. When a second card comes while one is showing, the first slides left by its width
+ * and a gap, so both read in full; when one leaves, the other slides back to the corner.
  * <p>
  * Over other apps this needs Android's "display over other apps" permission, which Dempo Home turns on through
  * the TV's debugging service (Android TV seldom has a page for it). Without it the cards show only over Home.
  */
 final class CornerNotice {
     static final long SHOWN_MS = 10_000L;
-    static final int CARD_DP = 330, EDGE_DP = 32;
+    /** Card width, the gap between two cards, Home's right margin, and the top: under the Wi-Fi and mic row. */
+    static final int CARD_DP = 260, GAP_DP = 12, RIGHT_DP = 30, TOP_DP = 82;
     /** One card per kind: the watch timer and the prayer reminder. */
     static final String WATCH_TIMER = "watch_timer", PRAYER_SOON = "prayer_soon";
     private static final String TAG = "TvHome.Corner";
@@ -134,9 +136,9 @@ final class CornerNotice {
         frame.setClipChildren(false);
         frame.setClipToPadding(false);
         // Room for two cards side by side and the gap between them.
-        p.width = px(ui, CARD_DP * 2 + EDGE_DP);
-        p.x = px(ui, EDGE_DP);
-        p.y = px(ui, EDGE_DP);
+        p.width = px(ui, CARD_DP * 2 + GAP_DP);
+        p.x = px(ui, RIGHT_DP);
+        p.y = px(ui, TOP_DP);
         try {
             wm.addView(frame, p);
         } catch (RuntimeException refused) {
@@ -179,7 +181,7 @@ final class CornerNotice {
     /** The newest card in the corner, each older one a card's width and a gap further left. */
     private static void arrange(boolean animate) {
         if (window == null) return;
-        int step = px(window.getContext(), CARD_DP + EDGE_DP);
+        int step = px(window.getContext(), CARD_DP + GAP_DP);
         for (int i = 0; i < cards.size(); i++) {
             View c = cards.get(i);
             float x = -(cards.size() - 1 - i) * step;
@@ -212,27 +214,27 @@ final class CornerNotice {
         card.setOrientation(LinearLayout.HORIZONTAL);
         card.setGravity(Gravity.CENTER_VERTICAL);
         card.setTag(kind);
-        card.setPadding(px(ctx, 14), px(ctx, 12), px(ctx, 16), px(ctx, 12));
+        card.setPadding(px(ctx, 11), px(ctx, 8), px(ctx, 12), px(ctx, 8));
         // The watch timer's card, as it was: the popup glass, or its solid surface with glass off.
-        card.setBackground(UniversalGlassMaterial.panel(ctx, card, density, 18f,
+        card.setBackground(UniversalGlassMaterial.panel(ctx, card, density, 14f,
                 TvUiTokens.POPUP_SURFACE, TvUiTokens.BORDER));
         card.setClipToOutline(true);
-        card.addView(SettingsRows.glyph(ctx, icon), new LinearLayout.LayoutParams(px(ctx, 22), px(ctx, 22)));
+        card.addView(SettingsRows.glyph(ctx, icon), new LinearLayout.LayoutParams(px(ctx, 18), px(ctx, 18)));
         LinearLayout words = new LinearLayout(ctx);
         words.setOrientation(LinearLayout.VERTICAL);
-        words.setPadding(px(ctx, 12), 0, 0, 0);
+        words.setPadding(px(ctx, 9), 0, 0, 0);
         Typeface font = ctx.getResources().getFont(R.font.inter);
         TextView t = new TextView(ctx);
         t.setTypeface(font, Typeface.BOLD);
-        t.setTextSize(14f);
+        t.setTextSize(12.5f);
         t.setTextColor(TvUiTokens.TEXT_PRIMARY);
         t.setTag("corner_title");
         words.addView(t);
         TextView d = new TextView(ctx);
         d.setTypeface(font);
-        d.setTextSize(12f);
+        d.setTextSize(11f);
         d.setTextColor(TvUiTokens.TEXT_SECONDARY);
-        d.setPadding(0, px(ctx, 3), 0, 0);
+        d.setPadding(0, px(ctx, 1), 0, 0);
         d.setTag("corner_detail");
         words.addView(d);
         card.addView(words, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));

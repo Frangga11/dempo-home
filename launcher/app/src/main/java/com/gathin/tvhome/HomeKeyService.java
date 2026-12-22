@@ -397,6 +397,8 @@ public class HomeKeyService extends AccessibilityService {
     }
 
     private void performSingleHomeAction() {
+        // The guided setup is waiting for this press to prove the Home button works: it stays on screen.
+        if (SetupActivity.catchHomeTest(this)) return;
         if (RecentAppsActivity.isForeground()) {
             RecentAppsActivity.dismissFromGlobal();
             return;

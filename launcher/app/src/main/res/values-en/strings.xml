@@ -676,7 +676,7 @@ adb shell pm disable-user --user 0 %1$s</string>
     <string name="profile_page_summary">Avatar, name, profiles and parental controls.</string>
     <string name="profile_avatars_title">Profile avatar</string>
     <string name="profile_list_title">Profiles</string>
-    <string name="profile_list_summary">Switch, add or delete profiles.</string>
+    <string name="profile_list_summary">TV profiles to switch users, and family members for birthday wishes.</string>
     <plurals name="profile_count_value">
         <item quantity="one">%1$d profile</item>
         <item quantity="other">%1$d profiles</item>
@@ -1170,11 +1170,11 @@ adb shell pm disable-user --user 0 %1$s</string>
     <string name="setup_prayer_title">Prayer</string>
     <string name="setup_prayer_summary">You can change these at any time in Settings.</string>
     <string name="setup_ready_title">Set as home screen</string>
-    <string name="setup_ready_summary">So the Home button always opens Dempo Home. The TV\'s own launcher is not changed or turned off.</string>
-    <string name="setup_home_title">Main launcher</string>
+    <string name="setup_ready_summary">So the remote\'s Home button always opens Dempo Home and reminders show over what you watch. The TV\'s own launcher is not turned off.</string>
+    <string name="setup_home_title">Choose Dempo Home as the home screen</string>
     <string name="setup_home_done">Android opens Dempo Home as Home.</string>
     <string name="setup_home_ask">Press OK, then choose Dempo Home in the window that appears.</string>
-    <string name="setup_auto_intro">If no window appears, this TV needs the automatic way. Follow the steps below one by one; after each, press Back on the remote.</string>
+    <string name="setup_auto_intro">The easier way: turn on the TV\'s debugging once (the two steps below), then come back here. One button will set everything up.</string>
     <string name="setup_dev_title">Step A: turn on Developer options</string>
     <string name="setup_dev_steps">Press OK: the About page opens. Go down to Build and press OK 7 times until it says you are a developer. Press Back.</string>
     <string name="setup_dev_steps_google">Press OK: the About page opens. Go down to Android TV OS build and press OK 7 times until it says you are a developer. Press Back.</string>
@@ -1188,10 +1188,10 @@ adb shell pm disable-user --user 0 %1$s</string>
     <string name="setup_restricted_title">The switch will not turn on?</string>
     <string name="setup_restricted_steps">Android 13 and later lock apps installed from an APK. Press OK: Dempo Home\'s App info opens. Open the ⋮ menu, choose Allow restricted settings, then repeat the step above.</string>
     <string name="setup_test_title">Test the Home button</string>
-    <string name="setup_test_steps">Press OK, then press Home on the remote. Dempo Home should come back here.</string>
+    <string name="setup_test_steps">Press OK, then press Home on the remote. This row gets a tick when it works.</string>
     <string name="setup_test_now">Now press Home on the remote.</string>
-    <string name="setup_test_done">The Home button is proven to open Dempo Home.</string>
-    <string name="setup_notification_summary">For the now-playing music card. Press OK and turn Dempo Home on in the page that opens.</string>
+    <string name="setup_test_done">The remote\'s Home button works.</string>
+    <string name="setup_notification_summary">Optional: the title of the song playing shows on Home. Press OK, then turn on Dempo Home on the page that opens.</string>
     <string name="setup_optional">optional</string>
     <string name="setup_optional_on">On.</string>
     <string name="setup_summary_title">Summary</string>
@@ -1214,7 +1214,6 @@ adb shell pm disable-user --user 0 %1$s</string>
     <string name="setup_overlay_on">Allowed</string>
     <string name="family_title">Family members</string>
     <string name="family_page_summary">For birthday wishes. Kept on this TV only.</string>
-    <string name="family_none">None yet</string>
     <string name="family_add_title">Add a member</string>
     <string name="family_add_summary">Fill it in on a phone: scan the QR code.</string>
     <string name="family_full">The list is full: remove one first.</string>
@@ -1269,8 +1268,21 @@ adb shell pm disable-user --user 0 %1$s</string>
     <string name="birthday_default_message">Wishing you a long, healthy and happy life with your family.</string>
     <string name="birthday_next">Next</string>
     <string name="birthday_count">%1$d of %2$d</string>
-    <plurals name="family_count">
-        <item quantity="one">%d person</item>
-        <item quantity="other">%d people</item>
+    <string name="profile_subtab_tv">TV profiles</string>
+    <plurals name="family_count_short">
+        <item quantity="one">%d family</item>
+        <item quantity="other">%d family</item>
     </plurals>
+    <string name="setup_all_title">Set everything up automatically</string>
+    <string name="setup_all_summary">One button for everything below. Press OK; if the TV asks Allow USB debugging?, tick Always allow and press OK.</string>
+    <string name="setup_check_pending">Not yet. Press Set everything up automatically above.</string>
+    <string name="setup_check_home_title">The Home button opens Dempo Home</string>
+    <string name="setup_check_home_done">Done.</string>
+    <string name="setup_check_input_title">The Input button opens the HDMI list</string>
+    <string name="setup_check_input_done">Done.</string>
+    <string name="setup_check_overlay_title">Reminders show over what you watch</string>
+    <string name="setup_check_overlay_done">Azan in 5 minutes, watch time, and birthdays.</string>
+    <string name="setup_check_music_title">Song titles on Home</string>
+    <string name="setup_check_music_done">On.</string>
+    <string name="setup_key_title">Turn on Dempo Home\'s Home button</string>
 </resources>

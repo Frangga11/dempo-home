@@ -30,6 +30,12 @@ public class FamilyTest {
         Family.prefs(context).edit().clear().commit();
     }
 
+    @org.junit.After
+    public void noCardLeft() {
+        BirthdayCard.dismiss();
+        idle();
+    }
+
     private static Calendar day(int y, int m, int d) {
         Calendar c = Calendar.getInstance();
         c.clear();
@@ -84,7 +90,8 @@ public class FamilyTest {
     }
 
     @Test
-    public void theCardIsDueOncePerTurningOnAndOnlyOnTheDay() throws Exception {
+    public void theCardShowsOncePerTurningOnEvenWhenAndroidSaysItTwice() throws Exception {
+        org.robolectric.shadows.ShadowSettings.setCanDrawOverlays(true);
         Calendar now = Calendar.getInstance();
         assertFalse("nobody", Family.due(context, now.getTimeInMillis()));
         Family.Member m = Family.parse(person("Ibu", Family.WOMAN, 1960, now.get(Calendar.MONTH) + 1,
@@ -93,10 +100,33 @@ public class FamilyTest {
         Family.save(context, m);
         long t = now.getTimeInMillis();
         assertTrue("today, not yet shown", Family.due(context, t));
-        Family.prefs(context).edit().putLong("shown_at", t).commit();
-        assertFalse("shown since the TV came on", Family.due(context, t + 1000));
-        Family.prefs(context).edit().putLong("screen_on_at", t + 2000).commit();
-        assertTrue("turned on again", Family.due(context, t + 3000));
+        assertTrue(Family.showIfDue(context));
+        assertTrue(BirthdayCard.showing());
+        BirthdayCard.dismiss();
+        idle();
+        assertFalse("shown this turn-on", Family.due(context, t + 1000));
+        // Android may report the same wake twice, or a boot as well as a wake: one turn-on, one card.
+        Family.screenOn(context);
+        Family.screenOn(context);
+        assertFalse("no screen-off between them: the same turn-on", BirthdayCard.showing());
+        assertFalse(Family.due(context, t + 2000));
+        // Turned off and on again: a new turn-on.
+        Family.screenOff(context);
+        Family.screenOn(context);
+        assertTrue("turned on again: the card again", BirthdayCard.showing());
+        BirthdayCard.dismiss();
+        idle();
+        org.robolectric.shadows.ShadowSettings.setCanDrawOverlays(false);
+    }
+
+    @Test
+    public void withoutAWindowForItTheCardWaitsForHome() throws Exception {
+        org.robolectric.shadows.ShadowSettings.setCanDrawOverlays(false);
+        Calendar now = Calendar.getInstance();
+        Family.save(context, Family.parse(person("Ibu", Family.WOMAN, 1960, now.get(Calendar.MONTH) + 1,
+                now.get(Calendar.DAY_OF_MONTH)), Calendar.getInstance()));
+        assertFalse("no permission and Home not in front", Family.showIfDue(context));
+        assertTrue("still due: Home shows it when it comes up", Family.due(context, now.getTimeInMillis()));
     }
 
     @Test
@@ -124,5 +154,9 @@ public class FamilyTest {
         assertTrue(page.contains("&lt;script&gt;"));
         assertTrue(FamilyFormServer.isPagePath("/keluarga/" + add.token(), add.token()));
         assertFalse(FamilyFormServer.isPagePath("/keluarga/other", add.token()));
+    }
+
+    private static void idle() {
+        org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();
     }
 }

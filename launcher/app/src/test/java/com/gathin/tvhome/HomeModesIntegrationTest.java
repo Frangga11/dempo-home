@@ -581,6 +581,87 @@ public class HomeModesIntegrationTest {
         }
     }
 
+    @Test public void homeWithTheGridOpenClosesItAndStartsAtBeranda() throws Exception {
+        choose(DockPreferences.Orientation.VERTICAL, 5);
+        RecyclerView grid = field("grid");
+        focusHeader("grid home: ");
+        press(KeyEvent.KEYCODE_DPAD_DOWN, 40);
+        for (int i = 0; i < 3; i++) press(KeyEvent.KEYCODE_DPAD_DOWN, 40);
+        assertTrue(state() + "the cursor is down in the Grid", focusedIn(grid) >= 0);
+        controller.newIntent(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME));
+        frames(120);
+        assertEquals(state() + "Home starts at Beranda", home.findViewById(R.id.btnHome), home.getCurrentFocus());
+        assertTrue(state() + "the header is back", home.findViewById(R.id.homeHeaderRow).isShown());
+        View scroll = field("classicHomeScroll");
+        if (scroll != null) assertEquals(state() + "the Grid went down", 0, scroll.getScrollY());
+    }
+
+    @Test public void turningTheTvBackOnStartsAtBeranda() throws Exception {
+        choose(DockPreferences.Orientation.VERTICAL, 5);
+        focusHeader("wake: ");
+        press(KeyEvent.KEYCODE_DPAD_DOWN, 40);
+        assertNotNull(state() + "on a Dock app", focusedCard());
+        MainActivity.screenCameOn();
+        frames(60);
+        assertEquals(state() + "from an app", home.findViewById(R.id.btnHome), home.getCurrentFocus());
+        View verse = home.findViewById(R.id.ayahOpenHint);
+        if (verse != null && verse.isShown()) {
+            leaveTouchMode();
+            assertTrue(verse.requestFocus());
+            MainActivity.screenCameOn();
+            frames(60);
+            assertEquals(state() + "from the verse", home.findViewById(R.id.btnHome), home.getCurrentFocus());
+        }
+    }
+
+    @Test public void prayerHeadingKeepsTheCursorOnLeftAndRight() throws Exception {
+        View heading = home.findViewById(R.id.prayerHeader);
+        leaveTouchMode();
+        assertTrue(state() + "the prayer heading takes the cursor", heading.requestFocus());
+        press(KeyEvent.KEYCODE_DPAD_RIGHT, 20);
+        assertEquals(state() + "Right stays: nothing to its right", heading, home.getCurrentFocus());
+        press(KeyEvent.KEYCODE_DPAD_LEFT, 20);
+        assertEquals(state() + "Left stays", heading, home.getCurrentFocus());
+        press(KeyEvent.KEYCODE_DPAD_DOWN, 40);
+        assertNotNull(state() + "Down goes to the Dock", focusedCard());
+    }
+
+    @Test public void quickUpsAndDownsBetweenGridAndDockStayOnTheApps() throws Exception {
+        choose(DockPreferences.Orientation.VERTICAL, 5);
+        RecyclerView dock = field("dockRecycler");
+        focusHeader("storm: ");
+        press(KeyEvent.KEYCODE_DPAD_DOWN, 40);
+        assertTrue(state() + "on the Dock", focusedIn(dock) >= 0);
+        for (int gap : new int[]{0, 1, 2, 4, 8, 16}) {
+            for (int round = 0; round < 3; round++) {
+                for (int i = 0; i < 3; i++) {
+                    press(KeyEvent.KEYCODE_DPAD_DOWN, gap);
+                    assertOnTheApps("gap " + gap + " down " + i);
+                }
+                for (int i = 0; i < 3; i++) {
+                    press(KeyEvent.KEYCODE_DPAD_UP, gap);
+                    assertOnTheApps("gap " + gap + " up " + i);
+                }
+                frames(60);
+                assertTrue(state() + "gap " + gap + ": three downs and three ups end on the Dock",
+                        focusedIn(dock) >= 0);
+            }
+        }
+    }
+
+    /** Never the verse, the prayer heading or the header: only a tile (or, for a frame, nothing). */
+    private void assertOnTheApps(String at) throws Exception {
+        View focus = home.getCurrentFocus();
+        if (focus == null) return;
+        View header = home.findViewById(R.id.homeHeaderRow);
+        for (View v = focus; v != null; v = v.getParent() instanceof View ? (View) v.getParent() : null) {
+            int id = v.getId();
+            assertFalse(at + state() + "the cursor escaped to the Islamic shelf",
+                    id == R.id.ayahOpenHint || id == R.id.prayerHeader || id == R.id.islamicShelf);
+            assertFalse(at + state() + "the cursor escaped to the header", v == header);
+        }
+    }
+
     @Test public void returningHomeShowsWhatChangedMeanwhile() throws Exception {
         AppAdapter adapter = field("adapter");
         android.content.pm.PackageManager pm = home.getPackageManager();

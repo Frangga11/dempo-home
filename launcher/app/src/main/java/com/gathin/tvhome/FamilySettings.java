@@ -16,17 +16,8 @@ final class FamilySettings {
     private FamilySettings() { }
 
     /** The Profile page's row value: how many, or none yet. */
-    static String summary(MainActivity activity) {
-        int n = Family.all(activity).size();
-        return n == 0 ? activity.getString(R.string.family_none)
-                : activity.getResources().getQuantityString(R.plurals.family_count, n, n);
-    }
-
-    static void addPage(MainActivity activity, LinearLayout page, float density, Typeface font,
-                        Runnable back, Runnable refresh) {
-        page.addView(pageHeader(activity, density, font, R.drawable.ic_cake,
-                activity.getString(R.string.family_title), activity.getString(R.string.family_page_summary), back));
-
+    /** The "Anggota keluarga" subtab of Profil › Daftar profil: add, the members, and the card's music. */
+    static void addRows(MainActivity activity, LinearLayout page, float density, Typeface font, Runnable refresh) {
         List<Family.Member> members = Family.all(activity);
         page.addView(buildCardRow(activity, density, font, "family.add",
                 activity.getString(R.string.family_add_title), activity.getString(R.string.family_add_summary),
@@ -78,8 +69,7 @@ final class FamilySettings {
         sheet.row("family.preview", R.drawable.ic_play, activity.getString(R.string.family_preview_title),
                 activity.getString(R.string.family_preview_summary), null, () -> {
                     sheet.dialog.dismiss();
-                    activity.startActivity(new android.content.Intent(activity, BirthdayActivity.class)
-                            .putExtra(BirthdayActivity.EXTRA_PREVIEW, m.id));
+                    BirthdayCard.preview(activity, m);
                 });
         sheet.row("family.remove", R.drawable.ic_trash, activity.getString(R.string.family_remove_title), null, null,
                 () -> {

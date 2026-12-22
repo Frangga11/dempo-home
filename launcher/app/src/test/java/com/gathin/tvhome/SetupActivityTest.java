@@ -156,6 +156,56 @@ public class SetupActivityTest {
                 find(root, a.getString(R.string.setup_test_done)) == null);
     }
 
+    @Test
+    public void withDebuggingOnOneRowSetsEverythingUpAndEachPartSaysWhereItStands() {
+        android.provider.Settings.Global.putInt(context.getContentResolver(), android.provider.Settings.Global.ADB_ENABLED, 1);
+        SetupActivity.prefs(context).edit().putString(SetupActivity.KEY_STEP, "READY").commit();
+        SetupActivity a = start(null);
+        View root = a.getWindow().getDecorView();
+        assertNotNull("one row does it all", find(root, a.getString(R.string.setup_all_title)));
+        assertNotNull(find(root, a.getString(R.string.setup_check_home_title)));
+        assertNotNull(find(root, a.getString(R.string.setup_check_overlay_title)));
+        assertNotNull(find(root, a.getString(R.string.setup_check_music_title)));
+        assertTrue("nothing claimed before it is done", find(root, a.getString(R.string.setup_check_home_done)) == null);
+        assertTrue("a stick has no HDMI: no Input row", SetupActivity.hasTvInputs(a)
+                || find(root, a.getString(R.string.setup_check_input_title)) == null);
+        assertTrue("no separate jargon rows", find(root, a.getString(R.string.home_key_status_title)) == null);
+        android.provider.Settings.Global.putInt(context.getContentResolver(), android.provider.Settings.Global.ADB_ENABLED, 0);
+    }
+
+    @Test
+    public void theHomeButtonServiceCatchesTheTestAndTheSetupStays() {
+        SetupActivity.prefs(context).edit().putString(SetupActivity.KEY_STEP, "READY").commit();
+        SetupActivity a = start(null);
+        assertFalse("nothing to catch before the test is asked for", SetupActivity.catchHomeTest(context));
+        SetupActivity.prefs(context).edit().putLong(SetupActivity.KEY_HOME_TEST, SystemClock.elapsedRealtime()).commit();
+        assertTrue(SetupActivity.catchHomeTest(context));
+        idle();
+        assertFalse("the setup did not go away", a.isFinishing());
+        assertNotNull("its row is ticked in place", find(a.getWindow().getDecorView(), a.getString(R.string.setup_test_done)));
+    }
+
+    @Test
+    public void whenAndroidsHomeTookTheSetupAwayHomeBringsItStraightBack() {
+        SetupActivity.prefs(context).edit().putLong(SetupActivity.KEY_HOME_TEST, SystemClock.elapsedRealtime()).commit();
+        SetupActivity.homePressed(context);
+        assertTrue(SetupActivity.reopenAfterHomeTest(context));
+        assertFalse("once", SetupActivity.reopenAfterHomeTest(context));
+        SetupActivity a = start(new Intent(context, SetupActivity.class).putExtra(SetupActivity.EXTRA_AT_HOME_STEP, true)
+                .putExtra(SetupActivity.EXTRA_FROM_SETTINGS, true));
+        assertNotNull("back on the Home step", find(a.getWindow().getDecorView(), a.getString(R.string.setup_ready_title)));
+    }
+
+    @Test
+    public void aFinishedSetupIsGoneForHomeAtOnce() {
+        ActivityController<SetupActivity> c = Robolectric.buildActivity(SetupActivity.class).setup();
+        assertTrue(SetupActivity.showing);
+        c.get().finish();
+        c.pause();
+        assertFalse("Home need not wait for Android to destroy it", SetupActivity.showing);
+        c.stop().destroy();
+    }
+
     /** As on a TV, which is never in touch mode: rows take the focus, and the step puts it where it belongs. */
     private static void tv(SetupActivity a) {
         allowFocus(a.getWindow().getDecorView());

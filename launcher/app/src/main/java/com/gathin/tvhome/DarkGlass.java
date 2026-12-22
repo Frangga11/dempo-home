@@ -12,11 +12,14 @@ import android.graphics.drawable.Drawable;
 /**
  * Home's surface with the glass switched off: dark glass, not a solid slab. A deep tint the wallpaper still shows
  * through, a faint light along the top and a thin bright edge. No blur, so it costs nothing on a weak TV, and the
- * white text on it reads as clearly as on the solid surface it replaces. Popups keep their solid surface.
+ * white text on it reads as clearly as on the solid surface it replaces. Popups use a denser tint of the same
+ * glass ({@link #POPUP_TINT}): they hold more words, often over a bright picture.
  */
 final class DarkGlass extends Drawable {
     /** About 72% of a deep blue-grey: dark enough for any wallpaper, light enough to see the picture. */
     static final int TINT = 0xB8141C24;
+    /** About 84%, for popups and the corner cards. */
+    static final int POPUP_TINT = 0xD6141C24;
     static final int EDGE = 0x66DCE5ED;
     private static final int TOP_LIGHT = 0x1CFFFFFF;
 
@@ -28,9 +31,16 @@ final class DarkGlass extends Drawable {
     private float lightFor = -1;
     private int alpha = 255;
 
+    private final int tint;
+
     DarkGlass(float density, float radiusDp) {
+        this(density, radiusDp, TINT);
+    }
+
+    DarkGlass(float density, float radiusDp, int tint) {
+        this.tint = tint;
         radius = radiusDp * density;
-        fill.setColor(TINT);
+        fill.setColor(tint);
         edge.setColor(EDGE);
         edge.setStyle(Paint.Style.STROKE);
         edge.setStrokeWidth(Math.max(1f, 1.25f * density));
@@ -46,7 +56,7 @@ final class DarkGlass extends Drawable {
         matrix.setTranslate(0, r.top);
         light.getShader().setLocalMatrix(matrix);
         int a = Math.round(alpha * Math.max(0f, Math.min(1f, fade)));
-        fill.setAlpha(Math.round(Color.alpha(TINT) * a / 255f));
+        fill.setAlpha(Math.round(Color.alpha(tint) * a / 255f));
         light.setAlpha(a);
         edge.setAlpha(Math.round(Color.alpha(EDGE) * a / 255f));
         canvas.drawRoundRect(r, cornerRadius, cornerRadius, fill);

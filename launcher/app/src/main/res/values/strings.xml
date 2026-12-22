@@ -676,7 +676,7 @@ adb shell pm disable-user --user 0 %1$s</string>
     <string name="profile_page_summary">Avatar, nama, daftar profil, dan pengawasan orang tua.</string>
     <string name="profile_avatars_title">Avatar profil</string>
     <string name="profile_list_title">Daftar profil</string>
-    <string name="profile_list_summary">Beralih, tambah, atau hapus profil.</string>
+    <string name="profile_list_summary">Profil TV untuk berganti pengguna, dan anggota keluarga untuk ucapan ulang tahun.</string>
     <plurals name="profile_count_value">
         <item quantity="other">%1$d profil</item>
     </plurals>
@@ -1168,11 +1168,11 @@ adb shell pm disable-user --user 0 %1$s</string>
     <string name="setup_prayer_title">Salat</string>
     <string name="setup_prayer_summary">Bisa diubah kapan saja di Pengaturan.</string>
     <string name="setup_ready_title">Jadikan layar utama</string>
-    <string name="setup_ready_summary">Agar tombol Home selalu membuka Dempo Home. Launcher bawaan TV tidak diubah atau dimatikan.</string>
-    <string name="setup_home_title">Launcher utama</string>
+    <string name="setup_ready_summary">Agar tombol Home di remote selalu membuka Dempo Home dan pengingat tampil di atas tontonan. Launcher bawaan TV tidak dimatikan.</string>
+    <string name="setup_home_title">Pilih Dempo Home sebagai layar utama</string>
     <string name="setup_home_done">Android membuka Dempo Home sebagai Home.</string>
     <string name="setup_home_ask">Tekan OK, lalu pilih Dempo Home di jendela yang muncul.</string>
-    <string name="setup_auto_intro">Kalau jendela itu tidak muncul, TV ini memerlukan cara otomatis. Ikuti langkah di bawah satu per satu; setelah tiap langkah, tekan Kembali di remote.</string>
+    <string name="setup_auto_intro">Cara lebih mudah: nyalakan debugging TV sekali (dua langkah di bawah), lalu kembali ke sini. Satu tombol akan mengatur semuanya.</string>
     <string name="setup_dev_title">Langkah A: nyalakan Opsi pengembang</string>
     <string name="setup_dev_steps">Tekan OK: halaman Tentang terbuka. Turun ke Build, lalu tekan OK 7 kali sampai muncul tulisan Anda sekarang developer. Tekan Kembali.</string>
     <string name="setup_dev_steps_google">Tekan OK: halaman Tentang terbuka. Turun ke Build OS Android TV, lalu tekan OK 7 kali sampai muncul tulisan Anda sekarang developer. Tekan Kembali.</string>
@@ -1186,10 +1186,10 @@ adb shell pm disable-user --user 0 %1$s</string>
     <string name="setup_restricted_title">Sakelarnya tidak bisa dinyalakan?</string>
     <string name="setup_restricted_steps">Android 13 ke atas mengunci aplikasi yang dipasang dari APK. Tekan OK: Info aplikasi Dempo Home terbuka. Buka menu ⋮, pilih Izinkan setelan terbatas, lalu ulangi langkah di atas.</string>
     <string name="setup_test_title">Uji tombol Home</string>
-    <string name="setup_test_steps">Tekan OK, lalu tekan tombol Home di remote. Dempo Home harus muncul kembali di sini.</string>
+    <string name="setup_test_steps">Tekan OK, lalu tekan tombol Home di remote. Baris ini berubah centang bila berhasil.</string>
     <string name="setup_test_now">Sekarang tekan tombol Home di remote.</string>
-    <string name="setup_test_done">Tombol Home terbukti membuka Dempo Home.</string>
-    <string name="setup_notification_summary">Untuk kartu musik yang sedang diputar. Tekan OK lalu nyalakan Dempo Home di halaman yang terbuka.</string>
+    <string name="setup_test_done">Tombol Home di remote terbukti bekerja.</string>
+    <string name="setup_notification_summary">Opsional: judul lagu yang sedang diputar tampil di Beranda. Tekan OK lalu nyalakan Dempo Home di halaman yang terbuka.</string>
     <string name="setup_optional">opsional</string>
     <string name="setup_optional_on">Aktif.</string>
     <string name="setup_summary_title">Ringkasan</string>
@@ -1212,7 +1212,6 @@ adb shell pm disable-user --user 0 %1$s</string>
     <string name="setup_overlay_on">Diizinkan</string>
     <string name="family_title">Anggota keluarga</string>
     <string name="family_page_summary">Untuk ucapan ulang tahun. Tersimpan hanya di TV ini.</string>
-    <string name="family_none">Belum ada</string>
     <string name="family_add_title">Tambah anggota</string>
     <string name="family_add_summary">Isi lewat HP: pindai kode QR.</string>
     <string name="family_full">Daftar penuh: hapus satu dulu.</string>
@@ -1267,8 +1266,21 @@ adb shell pm disable-user --user 0 %1$s</string>
     <string name="birthday_default_message">Semoga panjang umur, sehat selalu, dan bahagia bersama keluarga.</string>
     <string name="birthday_next">Berikutnya</string>
     <string name="birthday_count">%1$d dari %2$d</string>
-    <plurals name="family_count">
-        <item quantity="one">%d orang</item>
-        <item quantity="other">%d orang</item>
+    <string name="profile_subtab_tv">Profil TV</string>
+    <plurals name="family_count_short">
+        <item quantity="one">%d keluarga</item>
+        <item quantity="other">%d keluarga</item>
     </plurals>
+    <string name="setup_all_title">Atur semuanya otomatis</string>
+    <string name="setup_all_summary">Satu tombol untuk semua di bawah. Tekan OK; bila TV bertanya Izinkan debugging USB?, centang Selalu izinkan lalu tekan OK.</string>
+    <string name="setup_check_pending">Belum. Tekan Atur semuanya otomatis di atas.</string>
+    <string name="setup_check_home_title">Tombol Home membuka Dempo Home</string>
+    <string name="setup_check_home_done">Sudah diatur.</string>
+    <string name="setup_check_input_title">Tombol Input membuka daftar HDMI</string>
+    <string name="setup_check_input_done">Sudah diatur.</string>
+    <string name="setup_check_overlay_title">Pengingat tampil di atas tontonan</string>
+    <string name="setup_check_overlay_done">Azan 5 menit lagi, batas waktu menonton, dan ulang tahun.</string>
+    <string name="setup_check_music_title">Judul lagu di Beranda</string>
+    <string name="setup_check_music_done">Aktif.</string>
+    <string name="setup_key_title">Nyalakan tombol Home Dempo Home</string>
 </resources>

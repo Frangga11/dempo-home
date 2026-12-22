@@ -214,14 +214,6 @@
             android:exported="false"
             android:excludeFromRecents="true"
             android:theme="@style/Theme.TvHome" />
-        <!-- A family birthday: the card before Home, each time the TV is turned on that day -->
-        <activity
-            android:name=".BirthdayActivity"
-            android:exported="false"
-            android:excludeFromRecents="true"
-            android:launchMode="singleTask"
-            android:taskAffinity="id.dempo.home.birthday"
-            android:theme="@style/Theme.TvHome" />
         <!-- The guided setup a new TV sees once (and Settings › General opens again) -->
         <activity
             android:name=".SetupActivity"
