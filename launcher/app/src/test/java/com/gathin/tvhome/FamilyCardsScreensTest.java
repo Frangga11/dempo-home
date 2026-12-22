@@ -134,7 +134,7 @@ public class FamilyCardsScreensTest {
     public void cornerCardsSitSideBySideAndLeaveAfterTenSeconds() throws Exception {
         ShadowSettings.setCanDrawOverlays(true);
         assertTrue(CornerNotice.show(context, CornerNotice.WATCH_TIMER, R.drawable.ic_timer,
-                context.getString(R.string.watch_timer_soon), "5 menit lagi · Batas harian"));
+                LocaleContext.wrap(context).getString(R.string.watch_timer_soon), "5 menit lagi · Batas harian"));
         idleFor(3000);
         assertTrue(PrayerSoonReceiver.show(context, 4, System.currentTimeMillis() + 5 * 60_000L));
         idleFor(400);
