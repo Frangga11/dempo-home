@@ -27,6 +27,14 @@ final class GlassDrawable extends Drawable {
     private final int veilAlpha;
     /** Opaque fallback surface: disabling decoration must never remove the component surface. */
     private final Paint solidSurface = new Paint(Paint.ANTI_ALIAS_FLAG);
+    /** Set for a surface on Home itself: with glass off it is dark glass, not solid. */
+    private DarkGlass darkGlass;
+
+    /** This surface is part of Home: with glass off, dark glass instead of the solid popup surface. */
+    GlassDrawable onHome(float density) {
+        darkGlass = new DarkGlass(density, 0);
+        return this;
+    }
     private final Paint solidBorder = new Paint(Paint.ANTI_ALIAS_FLAG);
     /** Wallpaper-preserving readability veil used only by the Home Islamic floating content. */
     private final Paint floatingGradient = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -109,12 +117,17 @@ final class GlassDrawable extends Drawable {
         boolean glassEnabled = owner.getContext().getSharedPreferences("wallpaper_prefs", android.content.Context.MODE_PRIVATE)
                 .getBoolean("glass_effects_enabled", true);
         if (!glassEnabled) {
-            // Glass is optional decoration, not the panel's structural background.
-            int surfaceAlpha = Math.round(255 * fade);
-            solidSurface.setAlpha(surfaceAlpha);
-            solidBorder.setAlpha(surfaceAlpha);
-            canvas.drawRoundRect(rect, radius, radius, solidSurface);
-            canvas.drawRoundRect(rect, radius, radius, solidBorder);
+            // Glass is optional decoration, not the panel's structural background. On Home it gives way to
+            // dark glass; popups keep their solid surface.
+            if (darkGlass != null) {
+                darkGlass.draw(canvas, rect, radius, fade);
+            } else {
+                int surfaceAlpha = Math.round(255 * fade);
+                solidSurface.setAlpha(surfaceAlpha);
+                solidBorder.setAlpha(surfaceAlpha);
+                canvas.drawRoundRect(rect, radius, radius, solidSurface);
+                canvas.drawRoundRect(rect, radius, radius, solidBorder);
+            }
             if (paintsShape && highlight != null && highlight.isShowing()) {
                 owner.getLocationInWindow(at);
                 highlight.getLocationInWindow(highlightAt);

@@ -122,7 +122,7 @@ final class PrayerTimes {
                 : KemenagPlaces.nearest(context, at[0], at[1]);
     }
 
-    private static TimeZone getPrayerTimeZone(Context context) {
+    static TimeZone getPrayerTimeZone(Context context) {
         KemenagPlaces.Point point = point(context);
         if (point != null) {
             // The kab/kota's own zone, as Kemenag prints its times: WIB, WITA or WIT.

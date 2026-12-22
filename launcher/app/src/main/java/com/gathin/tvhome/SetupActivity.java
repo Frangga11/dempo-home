@@ -927,15 +927,32 @@ public class SetupActivity extends Activity {
         if (listen) {
             status(R.drawable.ic_music, getString(R.string.notification_access_title), getString(R.string.setup_optional_on), true);
         } else {
-            row(R.drawable.ic_music, getString(R.string.notification_access_title), getString(R.string.setup_notification_summary),
-                    End.OPTIONAL, () -> {
-                        if (debug) {
-                            runShell(ServiceSwitch.command(this, ServiceSwitch.Kind.NOTIFICATION, MediaNotificationListener.class));
-                        } else {
-                            open(SystemSettingsAccess.page(this, Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS));
-                        }
+            notificationRow(debug);
+        }
+        // Over other apps: the five-minute prayer card, the watch timer card and birthdays reach the show too.
+        if (CornerNotice.overApps(this)) {
+            status(R.drawable.ic_layers, getString(R.string.overlay_title), getString(R.string.setup_overlay_on), true);
+        } else {
+            row(R.drawable.ic_layers, getString(R.string.overlay_title), getString(R.string.setup_overlay_summary),
+                    End.TODO, () -> {
+                        if (debug) runShell(CacheCleaner.overlayCommand(getPackageName()));
+                        else open(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                                        android.net.Uri.parse("package:" + getPackageName())),
+                                new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                                        android.net.Uri.parse("package:" + getPackageName())));
                     });
         }
+    }
+
+    private void notificationRow(boolean debug) {
+        row(R.drawable.ic_music, getString(R.string.notification_access_title), getString(R.string.setup_notification_summary),
+                End.OPTIONAL, () -> {
+                    if (debug) {
+                        runShell(ServiceSwitch.command(this, ServiceSwitch.Kind.NOTIFICATION, MediaNotificationListener.class));
+                    } else {
+                        open(SystemSettingsAccess.page(this, Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS));
+                    }
+                });
     }
 
     /** Through the TV's own debugging service: Dempo Home as Android's Home, and the Home button service on. */
@@ -956,8 +973,14 @@ public class SetupActivity extends Activity {
                 }
                 render();
             };
-            if (homeKeyOn(this) || service == null) after.run();
-            else CacheCleaner.run(this, service, second -> after.run());
+            // While the TV allows it anyway: the corner cards and birthday card may show over other apps.
+            Runnable overlay = () -> {
+                String grant = CacheCleaner.overlayCommand(getPackageName());
+                if (CornerNotice.overApps(this) || grant == null) after.run();
+                else CacheCleaner.run(this, grant, third -> after.run());
+            };
+            if (homeKeyOn(this) || service == null) overlay.run();
+            else CacheCleaner.run(this, service, second -> overlay.run());
         });
     }
 
@@ -1000,6 +1023,9 @@ public class SetupActivity extends Activity {
         boolean listen = notificationsOn(this);
         status(R.drawable.ic_music, getString(R.string.notification_access_title),
                 getString(listen ? R.string.setup_optional_on : R.string.setup_later), listen ? End.DONE : End.OPTIONAL);
+        boolean over = CornerNotice.overApps(this);
+        status(R.drawable.ic_layers, getString(R.string.overlay_title),
+                getString(over ? R.string.setup_overlay_on : R.string.setup_later), over);
     }
 
     private String onOff(boolean on) {

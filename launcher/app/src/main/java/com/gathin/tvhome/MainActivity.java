@@ -953,7 +953,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
         View islamicGlassPanel = findViewById(R.id.islamicShelf);
         if (islamicGlassPanel != null) {
             islamicGlassPanel.setBackground(new GlassDrawable(
-                    islamicGlassPanel, 18f * density, density, null, 0.55f));
+                    islamicGlassPanel, 18f * density, density, null, 0.55f).onHome(density));
             Backdrop.watch(islamicGlassPanel);
         }
         for (int id : new int[]{R.id.locationPill, R.id.weatherAirQuality, R.id.ramadanPill, R.id.btnInputs,
@@ -1820,6 +1820,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
         super.onResume();
         // Home is no way around the watch timer: when time is up, its screen comes back in front.
         WatchTimerReceiver.showIfTimeIsUp(this);
+        // A family birthday not yet shown since the TV was turned on (or today): its card first.
+        Family.showIfDue(this);
         handler.postDelayed(this::openSetupIfDue, 600);
         activityResumed = true;
         // At most once a day, silent unless a new version appeared that has not been mentioned yet.
@@ -2102,6 +2104,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
 
     @Override
     protected void onPause() {
+        // Corner cards drawn in Home's own window (no permission to show over apps) leave with it.
+        CornerNotice.homeHidden(this);
         boolean classicMoveActive = adapter != null && adapter.isClassicVerticalMode()
                 && adapter.isMoveTransactionActive();
         boolean internalMoveOverlayShowing = isInternalMoveOverlayShowing();
@@ -6130,6 +6134,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
     private WallpaperUploadServer uploadServer;
     private AvatarUploadServer avatarUploadServer;
     private SettingsBackupServer settingsBackupServer;
+    private FamilyFormServer familyFormServer;
     private ImageView qrImageView;
     private TextView qrStatusText;
     private TextView qrUrlText;
@@ -6147,6 +6152,10 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
         if (settingsBackupServer != null) {
             settingsBackupServer.stop();
             settingsBackupServer = null;
+        }
+        if (familyFormServer != null) {
+            familyFormServer.stop();
+            familyFormServer = null;
         }
     }
 
@@ -6606,6 +6615,37 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
         }
         showPhoneUploadQrDialog(getString(R.string.backup_qr_title), getString(R.string.backup_qr_instructions),
                 settingsBackupServer.getUrl());
+    }
+
+    /**
+     * The phone's page for a family member, on the home network: a new one ({@code memberId} null) or one to
+     * change. {@code onSaved} runs on the main thread after each save.
+     */
+    void showFamilyQrDialog(String memberId, Runnable onSaved) {
+        if (isFinishing() || isDestroyed()) return;
+        if (qrUploadDialog != null && qrUploadDialog.isShowing()) qrUploadDialog.dismiss();
+        stopPhoneServers();
+        String ip = LocalNetworkAddress.getActiveLanIpv4(this);
+        if (ip == null || "127.0.0.1".equals(ip)) {
+            TvFeedback.show(this, R.string.tv_network_required, Toast.LENGTH_LONG);
+            return;
+        }
+        familyFormServer = new FamilyFormServer(this, memberId, member -> runOnUiThread(() -> {
+            if (isFinishing() || isDestroyed()) return;
+            if (qrStatusText != null) {
+                qrStatusText.setText(getString(R.string.family_saved_tv, member.name));
+                qrStatusText.setTextColor(0xFF4ADE80);
+            }
+            TvFeedback.show(this, getString(R.string.family_saved_tv, member.name), Toast.LENGTH_LONG);
+            if (onSaved != null) onSaved.run();
+        }));
+        if (!familyFormServer.start()) {
+            familyFormServer = null;
+            TvFeedback.show(this, R.string.local_upload_server_start_failed, Toast.LENGTH_LONG);
+            return;
+        }
+        showPhoneUploadQrDialog(getString(memberId == null ? R.string.family_qr_title_add : R.string.family_qr_title_edit),
+                getString(R.string.family_qr_instructions), familyFormServer.getUrl());
     }
 
     /** Starts a short-lived, profile-scoped QR upload session for exactly one avatar photo. */

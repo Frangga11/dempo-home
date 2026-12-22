@@ -248,6 +248,12 @@ final class CacheCleaner {
         return "shell:cmd notification allow_listener '" + listener + "' && echo " + TRIM_SUCCESS_MARKER;
     }
 
+    /** Lets {@code pkg} show over other apps: the corner cards and the birthday card over whatever is on. */
+    static String overlayCommand(String pkg) {
+        if (pkg == null || !pkg.matches("[A-Za-z0-9_.]+")) return null;
+        return "shell:appops set " + pkg + " SYSTEM_ALERT_WINDOW allow && echo " + TRIM_SUCCESS_MARKER;
+    }
+
     /** Puts the TV in standby, as its remote's power key does. */
     static String sleepCommand() {
         return "shell:input keyevent KEYCODE_SLEEP && echo " + TRIM_SUCCESS_MARKER;

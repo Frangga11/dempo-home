@@ -324,8 +324,13 @@ final class WatchTimer {
         filter.addAction(Intent.ACTION_SCREEN_OFF);
         BroadcastReceiver screen = new BroadcastReceiver() {
             @Override public void onReceive(Context c, Intent i) {
-                if (Intent.ACTION_SCREEN_OFF.equals(i.getAction())) onScreenOff(c);
-                else onScreenOn(c);
+                if (Intent.ACTION_SCREEN_OFF.equals(i.getAction())) {
+                    onScreenOff(c);
+                } else {
+                    onScreenOn(c);
+                    // The same moment a family birthday card is due: the TV was just turned on.
+                    Family.screenOn(c);
+                }
             }
         };
         try {

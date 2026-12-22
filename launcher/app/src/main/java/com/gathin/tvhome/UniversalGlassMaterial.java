@@ -34,18 +34,15 @@ final class UniversalGlassMaterial {
      */
     static Drawable homeCapsule(Context context, float density, float radiusDp,
                                 int fallbackSurfaceColor, int fallbackBorderColor) {
-        if (!isGlassEnabled(context)) {
-            return solidSurface(density, radiusDp, fallbackSurfaceColor, fallbackBorderColor);
-        }
+        // Glass off on Home: dark glass, which keeps the wallpaper in view (popups stay solid).
+        if (!isGlassEnabled(context)) return new DarkGlass(density, radiusDp);
         return new UniversalGlassDrawable(density, radiusDp, true);
     }
 
     /** A single neutral Universal Home surface, or GTVH's opaque fallback. */
     static Drawable surface(Context context, float density, float radiusDp,
                             int fallbackSurfaceColor, int fallbackBorderColor) {
-        if (!isGlassEnabled(context)) {
-            return solidSurface(density, radiusDp, fallbackSurfaceColor, fallbackBorderColor);
-        }
+        if (!isGlassEnabled(context)) return new DarkGlass(density, radiusDp);
         return new UniversalGlassDrawable(density, radiusDp);
     }
 

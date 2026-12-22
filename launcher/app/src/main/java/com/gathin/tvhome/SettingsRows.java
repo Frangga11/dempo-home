@@ -39,6 +39,9 @@ final class SettingsRows {
         ICONS.put("profile.hide-apps", R.drawable.ic_eye_off);
         ICONS.put("profile.pin", R.drawable.ic_key);
         ICONS.put("profile.timer", R.drawable.ic_timer);
+        ICONS.put("profile.family", R.drawable.ic_cake);
+        ICONS.put("family.add", R.drawable.ic_upload);
+        ICONS.put("family.music", R.drawable.ic_music);
         ICONS.put("profile.watch-timer", R.drawable.ic_timer);
         ICONS.put("timer.status", R.drawable.ic_timer);
         ICONS.put("timer.service", R.drawable.ic_remote);

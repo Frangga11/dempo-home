@@ -70,8 +70,10 @@ public final class ModernSettingsDialog {
     private static final int PROFILE_LIST = 2;
     private static final int PROFILE_PARENTAL = 3;
     private static final int PROFILE_TIMER = 4;
+    private static final int PROFILE_FAMILY = 5;
     /** The front-page row that leads to each page. */
-    static final String[] PROFILE_PAGE_ROWS = {null, "profile.avatars", "profile.list", "profile.parental", "profile.timer"};
+    static final String[] PROFILE_PAGE_ROWS = {null, "profile.avatars", "profile.list", "profile.parental", "profile.timer",
+            "profile.family"};
     /** The Home screen tab's two subtabs. */
     static final int HOME_SUBTAB_SCREEN = 0, HOME_SUBTAB_APPS = 1;
 
@@ -753,6 +755,10 @@ public final class ModernSettingsDialog {
                             activity.getString(R.string.change_pin_summary),
                             () -> ChildModeManager.isDefaultPin(activity) ? activity.getString(R.string.default_pin_label) : "••••",
                             () -> showChangePinDialog(activity, density, outfit)));
+                } else if (page == PROFILE_FAMILY) {
+                    FamilySettings.addPage(activity, rightContent, density, outfit, back, () -> {
+                        if (renderRightPane[0] != null) renderRightPane[0].run();
+                    });
                 } else if (page == PROFILE_TIMER) {
                     WatchTimerSettings.addPage(activity, rightContent, density, outfit, back, () -> {
                         if (renderRightPane[0] != null) renderRightPane[0].run();
@@ -808,6 +814,11 @@ public final class ModernSettingsDialog {
                             activity.getString(R.string.watch_timer_title),
                             valueLabel(activity, outfit, () -> WatchTimerSettings.summary(activity)),
                             () -> openProfilePage.accept(PROFILE_TIMER)));
+                    // The family, for birthdays: apart from the TV profiles above.
+                    frontRows.addView(frontRow(activity, density, outfit, PROFILE_PAGE_ROWS[PROFILE_FAMILY],
+                            activity.getString(R.string.family_title),
+                            valueLabel(activity, outfit, () -> FamilySettings.summary(activity)),
+                            () -> openProfilePage.accept(PROFILE_FAMILY)));
                     rightContent.addView(front);
                 }
 
@@ -1948,6 +1959,10 @@ public final class ModernSettingsDialog {
                 activity.getString(R.string.parent_controls_section), activity.getString(R.string.child_mode_switch_description));
         addSearchEntry(entries, PROFILE_PAGE_ROWS[PROFILE_TIMER], TAB_PROFILE,
                 activity.getString(R.string.watch_timer_title), activity.getString(R.string.watch_timer_page_summary));
+        addSearchEntry(entries, PROFILE_PAGE_ROWS[PROFILE_FAMILY], TAB_PROFILE,
+                activity.getString(R.string.family_title), activity.getString(R.string.family_page_summary));
+        addSearchEntry(entries, "family.add", TAB_PROFILE, PROFILE_FAMILY,
+                activity.getString(R.string.family_add_title), activity.getString(R.string.family_add_summary));
         addSearchEntry(entries, "timer.start", TAB_PROFILE, PROFILE_TIMER,
                 activity.getString(R.string.watch_timer_start_title), activity.getString(R.string.watch_timer_start_summary));
         addSearchEntry(entries, "timer.daily", TAB_PROFILE, PROFILE_TIMER,
