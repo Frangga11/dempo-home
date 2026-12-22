@@ -270,7 +270,8 @@ public class SetupActivity extends Activity {
         GradientDrawable glow = new GradientDrawable();
         glow.setGradientType(GradientDrawable.RADIAL_GRADIENT);
         glow.setGradientRadius(dp(84));
-        glow.setColors(new int[]{0x704CA9C4, 0x224CA9C4, 0x004CA9C4});
+        // Warm gold, the colour of the logo's ring.
+        glow.setColors(new int[]{0x66E3B865, 0x1FE3B865, 0x00E3B865});
         welcomeGlow.setBackground(glow);
         mark.addView(welcomeGlow, new FrameLayout.LayoutParams(dp(176), dp(176), Gravity.CENTER));
         welcomeLogo = new ImageView(this);
