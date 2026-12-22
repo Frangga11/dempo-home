@@ -118,11 +118,14 @@ langkah dipandu dengan remote, dan setiap tombol membuka langsung halaman yang d
    Kemenag untuk kab/kota tempat desa itu berada, dan namanya ditampilkan. Kalau zona jam TV berbeda dengan
    zona daerah (WIB, WITA, WIT), ada tombol ke pengaturan Tanggal & waktu.
 3. **Salat**: azan, ayat harian, dan Mode Ramadan.
-4. **Jadikan layar utama**: launcher utama, tombol Home, dan akses notifikasi (opsional), masing-masing
-   dengan tanda ✓ bila sudah aktif. Kalau TV tidak menawarkan pilihan launcher, panduan membuka halaman
-   **Tentang** (tekan *Build* 7 kali) lalu **Opsi pengembang** (nyalakan *Debugging USB*); setelah itu Dempo
-   Home mengatur dirinya sendiri, TV cukup ditanya sekali "Izinkan debugging USB?" (centang *Selalu
-   izinkan*). Launcher bawaan TV tidak dimatikan. Terakhir, uji dengan menekan tombol Home.
+4. **Jadikan layar utama**: bila debugging TV menyala, cukup satu tombol, **Atur semuanya otomatis**. TV
+   ditanya sekali "Izinkan debugging USB?" (centang *Selalu izinkan*), lalu Dempo Home mengatur sekaligus:
+   tombol Home membuka Dempo Home, tombol Input membuka daftar HDMI (hanya di TV yang punya HDMI), pengingat
+   tampil di atas tontonan, dan judul lagu di Beranda. Di bawahnya tiap bagian diberi tanda ✓ bila sudah
+   beres. Bila debugging belum menyala, panduan menunjukkan dulu cara menyalakannya (halaman **Tentang**, tekan
+   *Build* 7 kali, lalu **Opsi pengembang** › *Debugging USB*), dan sebagai cadangan langkah satu per satu di
+   halaman Android. Launcher bawaan TV tidak dimatikan. Terakhir, **Uji tombol Home**: tekan OK lalu tombol
+   Home di remote; barisnya langsung bercentang dan panduan tetap di tempatnya.
 5. **Ringkasan**, lalu **Selesai**.
 
 Di layar sambutan ada juga **Pulihkan dari cadangan** (salin pengaturan TV lain lewat QR) dan **Lewati**.
@@ -210,7 +213,8 @@ Buka dari **Pengaturan Cepat → Pengaturan Launcher TV**. Ada enam tab di kiri 
 
 **Efek kaca** (tab Tampilan): saat dimatikan, kapsul dan Dock di layar utama menjadi **kaca gelap**: tembus
 pandang yang lebih pekat, dengan tepi tipis dan tanpa blur, sehingga tulisan lebih kontras dan TV lebih
-ringan. Popup dan pengaturan menjadi panel gelap polos. Berguna untuk mata yang sudah kurang awas.
+ringan. Popup (Profil, Pengaturan, Wi-Fi, Ayat pilihan, Waktu salat) dan kartu pengingat juga memakai kaca
+gelap, sedikit lebih pekat karena isinya lebih banyak. Berguna untuk mata yang sudah kurang awas.
 
 **Suara launcher** (tab Perangkat TV): tiga paket suara navigasi, yaitu PS5 (lembut dan pendek, pilihan
 bawaan), Switch (klik yang tegas), dan PS2 (dentang ala menu PS2), atau tanpa suara, dengan volume sendiri.
@@ -230,7 +234,7 @@ keras, penyimpanan, jaringan, dan lama TV menyala, dibaca langsung dari TV saat 
   pendek, atau tanpa suara. Setiap waktu salat bisa dinyalakan atau dimatikan sendiri,
   dan **Coba pengingat** memutar contohnya.
 - **5 menit sebelum azan** (di halaman yang sama, menyala bawaan): kartu kecil muncul di pojok kanan atas,
-  misalnya "Maghrib 5 menit lagi", lalu hilang sendiri setelah 10 detik. Kartu ini tidak mengambil remote, jadi
+  tepat di bawah kapsul Wi-Fi dan mic tanpa menutupinya, misalnya "Maghrib 5 menit lagi", lalu hilang sendiri setelah 10 detik. Kartu ini tidak mengambil remote, jadi
   tontonan tidak terganggu. Kalau peringatan batas waktu menonton muncul bersamaan, kartu yang lebih dulu
   bergeser ke kiri. **Coba kartu 5 menit** menampilkan contohnya.
 - **Tampil di atas aplikasi lain**: izin Android yang dibutuhkan kartu pojok agar terlihat di atas YouTube,
@@ -285,12 +289,14 @@ keluar dari profil itu perlu PIN.
 
 Agar layar waktu habis tampil di atas aplikasi lain, nyalakan [layanan tombol Home](#13-layanan-tombol-home).
 
-**Anggota keluarga dan ulang tahun** (tab Profil → Anggota keluarga): terpisah dari profil TV. Tekan **Tambah
-anggota** lalu pindai kode QR dengan HP di Wi-Fi yang sama, dan isi nama, laki-laki atau perempuan, tempat lahir,
-tanggal lahir (tahun boleh dikosongkan), dan pesan ucapan. Pada hari ulang tahunnya, setiap kali TV dinyalakan
-muncul kartu ucapan di tengah layar sebelum layar utama, dengan ikon laki-laki atau perempuan, umur, dan pesan
-Anda, diiringi melodi pendek (bisa dimatikan). Tekan OK atau Kembali untuk menutup; bila dua orang berulang
-tahun di hari yang sama, OK menampilkan orang berikutnya. Yang lahir 29 Februari diberi ucapan pada 28 Februari
+**Anggota keluarga dan ulang tahun** (tab Profil → Daftar profil → subtab **Anggota keluarga**): terpisah dari
+profil TV. Tekan **Tambah anggota keluarga** lalu pindai kode QR dengan HP di Wi-Fi yang sama, dan isi nama, laki-laki atau perempuan, tempat lahir,
+tanggal lahir (tahun boleh dikosongkan), dan pesan ucapan. Pada hari ulang tahunnya, sekali setiap kali TV
+dinyalakan, kartu ucapan langsung muncul di tengah layar, di atas apa pun yang tampil pertama (layar utama atau
+aplikasi), dengan ikon laki-laki atau perempuan, umur, dan pesan Anda, diiringi melodi pendek (bisa dimatikan).
+Tekan OK sekali atau Kembali untuk menutup; kartu dan melodinya memudar bersama. Bila dua orang berulang tahun
+di hari yang sama, OK menampilkan orang berikutnya. Melodi hanya berbunyi selama kartu tampil, dan berhenti
+bila TV dimatikan. Yang lahir 29 Februari diberi ucapan pada 28 Februari
 di tahun biasa. Data keluarga **hanya disimpan di TV ini**: tidak ikut cadangan pengaturan dan tidak dikirim ke
 mana pun. **Pratinjau** menampilkan kartu seseorang kapan saja.
 

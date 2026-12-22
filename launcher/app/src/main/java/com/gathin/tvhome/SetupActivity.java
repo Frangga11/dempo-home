@@ -958,8 +958,21 @@ public class SetupActivity extends Activity {
         }
     }
 
-    /** No debugging: each part is a step on one of Android's pages, said in one sentence. */
+    /**
+     * No debugging: first the easier way (turn it on once, then one row does everything), then each part as a
+     * step on one of Android's pages, said in one sentence, for a TV where debugging cannot be turned on.
+     */
     private void manualSteps(boolean home, boolean key, boolean overlay, boolean music) {
+        note(R.drawable.ic_info, getString(R.string.setup_auto_intro));
+        if (!developerOptionsOn(this)) {
+            row(R.drawable.ic_info, getString(R.string.setup_dev_title),
+                    getString(googleTv(this) ? R.string.setup_dev_steps_google : R.string.setup_dev_steps),
+                    End.OPEN, () -> open(new Intent(Settings.ACTION_DEVICE_INFO_SETTINGS)));
+        } else {
+            row(R.drawable.ic_settings, getString(R.string.setup_debug_title), getString(R.string.setup_debug_steps),
+                    End.OPEN, () -> open(new Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS)));
+        }
+        note(R.drawable.ic_info, getString(R.string.setup_manual_intro));
         if (home) {
             status(R.drawable.ic_header_home, getString(R.string.setup_home_title), getString(R.string.setup_home_done), true);
         } else {
@@ -993,16 +1006,6 @@ public class SetupActivity extends Activity {
         } else {
             row(R.drawable.ic_music, getString(R.string.setup_check_music_title), getString(R.string.setup_notification_summary),
                     End.OPTIONAL, () -> open(SystemSettingsAccess.page(this, Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)));
-        }
-        // The faster way: turning on the TV's debugging lets one row here do all of the above.
-        note(R.drawable.ic_info, getString(R.string.setup_auto_intro));
-        if (!developerOptionsOn(this)) {
-            row(R.drawable.ic_info, getString(R.string.setup_dev_title),
-                    getString(googleTv(this) ? R.string.setup_dev_steps_google : R.string.setup_dev_steps),
-                    End.OPEN, () -> open(new Intent(Settings.ACTION_DEVICE_INFO_SETTINGS)));
-        } else {
-            row(R.drawable.ic_settings, getString(R.string.setup_debug_title), getString(R.string.setup_debug_steps),
-                    End.OPEN, () -> open(new Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS)));
         }
     }
 

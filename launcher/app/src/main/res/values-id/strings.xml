@@ -1170,7 +1170,7 @@ adb shell pm disable-user --user 0 %1$s</string>
     <string name="setup_home_title">Pilih Dempo Home sebagai layar utama</string>
     <string name="setup_home_done">Android membuka Dempo Home sebagai Home.</string>
     <string name="setup_home_ask">Tekan OK, lalu pilih Dempo Home di jendela yang muncul.</string>
-    <string name="setup_auto_intro">Cara lebih mudah: nyalakan debugging TV sekali (dua langkah di bawah), lalu kembali ke sini. Satu tombol akan mengatur semuanya.</string>
+    <string name="setup_auto_intro">Cara lebih mudah: nyalakan debugging TV sekali (langkah di bawah), lalu kembali ke sini. Satu tombol akan mengatur semuanya.</string>
     <string name="setup_dev_title">Langkah A: nyalakan Opsi pengembang</string>
     <string name="setup_dev_steps">Tekan OK: halaman Tentang terbuka. Turun ke Build, lalu tekan OK 7 kali sampai muncul tulisan Anda sekarang developer. Tekan Kembali.</string>
     <string name="setup_dev_steps_google">Tekan OK: halaman Tentang terbuka. Turun ke Build OS Android TV, lalu tekan OK 7 kali sampai muncul tulisan Anda sekarang developer. Tekan Kembali.</string>
@@ -1281,4 +1281,5 @@ adb shell pm disable-user --user 0 %1$s</string>
     <string name="setup_check_music_title">Judul lagu di Beranda</string>
     <string name="setup_check_music_done">Aktif.</string>
     <string name="setup_key_title">Nyalakan tombol Home Dempo Home</string>
+    <string name="setup_manual_intro">Atau satu per satu di halaman Android:</string>
 </resources>

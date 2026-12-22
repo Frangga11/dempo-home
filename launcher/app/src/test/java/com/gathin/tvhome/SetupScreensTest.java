@@ -134,6 +134,22 @@ public class SetupScreensTest {
     }
 
     @Test
+    public void withDebuggingOnTheHomeStepIsOneButtonAndAChecklist() throws Exception {
+        android.provider.Settings.Global.putInt(context.getContentResolver(), android.provider.Settings.Global.ADB_ENABLED, 1);
+        try {
+            SetupActivity a = open("READY");
+            idleFor(800);
+            picture(a, "05-ready-auto");
+            checkWords(a);
+            walk(a, "READY", "05-ready-auto");
+            assertTrue("the cursor starts on the one button",
+                    text(focus(a)).contains(a.getString(R.string.setup_all_title)));
+        } finally {
+            android.provider.Settings.Global.putInt(context.getContentResolver(), android.provider.Settings.Global.ADB_ENABLED, 0);
+        }
+    }
+
+    @Test
     public void englishReadsWholeToo() throws Exception {
         AppLanguage.setLanguage(context, AppLanguage.LANG_EN);
         String[] steps = {"WELCOME", "LOCATION", "READY"};

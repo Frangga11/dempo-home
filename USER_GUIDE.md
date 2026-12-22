@@ -118,11 +118,14 @@ button opens the right page directly:
    for the kab/kota that village is in, and its name is shown. If the TV clock is on another zone than the area
    (WIB, WITA, WIT), a button opens Date & time.
 3. **Prayer**: azan, the daily verse and Ramadan mode.
-4. **Set as home screen**: main launcher, Home button and notification access (optional), each ticked ✓ once
-   on. If the TV offers no choice of launcher, the setup opens **About** (press *Build* 7 times) and then
-   **Developer options** (turn on *USB debugging*); Dempo Home then sets itself up, and the TV asks once
-   "Allow USB debugging?" (tick *Always allow*). The TV's own launcher is not turned off. Last, a test: press
-   Home.
+4. **Set as home screen**: with the TV's debugging on, one button does it, **Atur semuanya otomatis** (Set
+   everything up automatically). The TV asks once "Allow USB debugging?" (tick *Always allow*), and Dempo Home
+   sets up together: the Home button opens Dempo Home, the Input button opens the HDMI list (only on a TV with
+   HDMI), reminders show over what you watch, and song titles on Home. Each part below it is ticked ✓ when done.
+   With debugging off, the setup first shows how to turn it on (**About**, press *Build* 7 times, then
+   **Developer options** › *USB debugging*), and as a fallback the steps one by one on Android's pages. The TV's
+   own launcher is not turned off. Last, **Uji tombol Home** (Test the Home button): press OK, then Home on the
+   remote; its row is ticked at once and the setup stays where it is.
 5. **Summary**, then **Done**.
 
 The welcome screen also offers **Restore from a backup** (copy another TV's settings by QR) and **Skip**. A TV
@@ -210,7 +213,8 @@ above them.
 
 **Glass effect** (Appearance tab): when off, the capsules and Dock on the home screen become **dark glass**: a
 denser see-through tint with a thin edge and no blur, so text has more contrast and the TV does less work.
-Popups and settings become plain dark panels. Useful for eyes that no longer see as sharply.
+Popups (Profile, Settings, Wi-Fi, the daily verse, prayer times) and the reminder cards use dark glass too, a
+little denser for their many words. Useful for eyes that no longer see as sharply.
 
 **Launcher sounds** (TV device tab): three navigation sound packs, PS5 (soft and short, the default), Switch (a
 firm click) and PS2 (a deep PS2-menu chime), or no sound, with their own volume.
@@ -230,8 +234,8 @@ hardware, storage, network and uptime, read from the TV when opened.
   with OK or Back. Pick its sound: Masjidil Haram (Makkah), Masjid Nabawi (Madinah), a short tone,
   or silent. Each prayer can be switched on or off on its own, and **Coba pengingat** (Try the
   reminder) plays an example.
-- **5 minutes before the azan** (same page, on by default): a small card shows in the top-right corner, for
-  example "Maghrib 5 menit lagi", and goes by itself after 10 seconds. It does not take the remote, so the show
+- **5 minutes before the azan** (same page, on by default): a small card shows in the top-right corner, just
+  under the Wi-Fi and mic capsules without covering them, for example "Maghrib 5 menit lagi", and goes by itself after 10 seconds. It does not take the remote, so the show
   carries on. If the watch time warning shows at the same time, the earlier card slides to the left. **Coba kartu
   5 menit** (Try the 5-minute card) shows an example.
 - **Show over other apps**: the Android permission the corner cards need to be seen over YouTube, Netflix and
@@ -285,12 +289,13 @@ on or off needs the PIN. A profile marked as a child profile restricts apps, and
 
 For the time's-up screen to show over other apps, turn on the [Home button service](#13-the-home-button-service).
 
-**Family members and birthdays** (Profil tab → Anggota keluarga): kept apart from the TV profiles. Press **Tambah
-anggota** (Add member), scan the QR code with a phone on the same Wi-Fi, and fill in the name, man or woman,
-place of birth, date of birth (the year may be left out) and a message. On their birthday, each time the TV is
-turned on a greeting card shows in the middle of the screen before Home, with a man or woman icon, their age and
-your message, and a short melody (it can be turned off). OK or Back closes it; when two people share the day, OK
-shows the next. Someone born on 29 February is greeted on 28 February in ordinary years. Family data **stays on
+**Family members and birthdays** (Profil tab → Daftar profil → the **Anggota keluarga** subtab): kept apart from
+the TV profiles. Press **Tambah anggota keluarga** (Add a family member), scan the QR code with a phone on the same Wi-Fi, and fill in the name, man or woman,
+place of birth, date of birth (the year may be left out) and a message. On their birthday, once each time the TV
+is turned on, a greeting card shows at once in the middle of the screen, over whatever comes up first (Home or an
+app), with a man or woman icon, their age and your message, and a short melody (it can be turned off). One OK or
+Back closes it; card and melody fade out together. When two people share the day, OK shows the next. The melody
+only plays while the card shows, and stops if the TV is turned off. Someone born on 29 February is greeted on 28 February in ordinary years. Family data **stays on
 this TV only**: it is not in the settings backup and is not sent anywhere. **Pratinjau** (Preview) shows
 someone's card at any time.
 
