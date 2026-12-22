@@ -201,15 +201,16 @@ above them.
 
 | Tab | What is in it |
 |---|---|
-| **Profil** (Profile) | Profile name and avatar, avatar photo from a phone, profile list, Kids Mode, locking and hiding apps, parent PIN, watch time limit |
+| **Profil** (Profile) | Profile name and avatar, avatar photo from a phone, profile list, Kids Mode, locking and hiding apps, parent PIN, watch time limit, family members (birthdays) |
 | **Layar Utama** (Home screen) | Dock (horizontal or vertical, 4/5/6 apps), app order, hiding apps from Home, removing apps, top capsules, prayer times panel, daily verse, Ramadan mode, azan and reminders |
 | **Tampilan** (Appearance) | Wallpaper collection, automatic change, own photos, glass effect, icon animation and glow, weather animation |
 | **Layar Siaga** (Standby) | Automatic standby screen, widget shape and position, family photos, Android screensaver and screen-off settings |
 | **Perangkat TV** (TV device) | Default launcher, Home button service, Input button service, notification access (music titles), launcher sounds and their volume, turning off and restarting the TV, clearing cache |
 | **Umum** (General) | TV location, prayer times source, Hijri date correction, language, updates, TV specifications, remote tips, Android settings |
 
-**Glass effect** (Appearance tab): when off, the capsules, Dock and popups become plain dark panels, with more
-contrast and lighter on the TV. Useful for eyes that no longer see as sharply.
+**Glass effect** (Appearance tab): when off, the capsules and Dock on the home screen become **dark glass**: a
+denser see-through tint with a thin edge and no blur, so text has more contrast and the TV does less work.
+Popups and settings become plain dark panels. Useful for eyes that no longer see as sharply.
 
 **Launcher sounds** (TV device tab): three navigation sound packs, PS5 (soft and short, the default), Switch (a
 firm click) and PS2 (a deep PS2-menu chime), or no sound, with their own volume.
@@ -229,6 +230,14 @@ hardware, storage, network and uptime, read from the TV when opened.
   with OK or Back. Pick its sound: Masjidil Haram (Makkah), Masjid Nabawi (Madinah), a short tone,
   or silent. Each prayer can be switched on or off on its own, and **Coba pengingat** (Try the
   reminder) plays an example.
+- **5 minutes before the azan** (same page, on by default): a small card shows in the top-right corner, for
+  example "Maghrib 5 menit lagi", and goes by itself after 10 seconds. It does not take the remote, so the show
+  carries on. If the watch time warning shows at the same time, the earlier card slides to the left. **Coba kartu
+  5 menit** (Try the 5-minute card) shows an example.
+- **Show over other apps**: the Android permission the corner cards need to be seen over YouTube, Netflix and
+  the rest. First-run setup grants it through the built-in debugging; the **Izin tampil di atas aplikasi** row on
+  the azan page can do it too. Without it, the 5-minute card shows only on the home screen, and the watch time
+  warning uses its older card.
 - **Daily verse and prayer**: changes every day, with a translation. It shows inside the prayer times panel,
   so that panel has to be on.
 - **Mode Ramadan** (Ramadan mode; Home screen tab → Layar & Dock → Salat, on by default): during Ramadan a
@@ -267,13 +276,23 @@ on or off needs the PIN. A profile marked as a child profile restricts apps, and
 - **One-off timer**: the time's-up screen shows after the chosen time; it can be extended or stopped.
 - **Daily limit**: counted only while the TV is on, starting again at midnight.
 - **Bedtime**: between two times you choose, watch time is up, also if the TV is turned on again.
-- **Warning**: a small card in the corner before time runs out.
+- **Warning**: a small card in the top-right corner 5 minutes before time runs out; it goes by itself after 10
+  seconds and does not take the remote.
 - **When time is up**, the TV is not switched off by force. It offers **Lanjutkan menonton** (Keep watching: with
   the PIN, then choose how much longer, or carry on without a timer until the TV is turned off) or **Matikan TV**
   (Turn off TV). The Turn off button can be set to standby (like the remote's power button) or a full power-off.
 - **If nobody chooses**: the screen keeps waiting, or goes to standby after a time you set.
 
 For the time's-up screen to show over other apps, turn on the [Home button service](#13-the-home-button-service).
+
+**Family members and birthdays** (Profil tab → Anggota keluarga): kept apart from the TV profiles. Press **Tambah
+anggota** (Add member), scan the QR code with a phone on the same Wi-Fi, and fill in the name, man or woman,
+place of birth, date of birth (the year may be left out) and a message. On their birthday, each time the TV is
+turned on a greeting card shows in the middle of the screen before Home, with a man or woman icon, their age and
+your message, and a short melody (it can be turned off). OK or Back closes it; when two people share the day, OK
+shows the next. Someone born on 29 February is greeted on 28 February in ordinary years. Family data **stays on
+this TV only**: it is not in the settings backup and is not sent anywhere. **Pratinjau** (Preview) shows
+someone's card at any time.
 
 ## 11. Standby screen
 

@@ -156,8 +156,8 @@ internet hanya dipakai untuk mengambil:
 | Rekaman azan | archive.org |
 | Wallpaper koleksi daring | Unsplash, Pexels, dan gambar harian Bing |
 
-Foto profil dan foto layar siaga dikirim dari HP langsung ke TV melalui jaringan rumah, dan tidak pernah
-keluar dari rumah.
+Foto profil, foto layar siaga, dan data ulang tahun keluarga dikirim dari HP langsung ke TV melalui jaringan
+rumah, dan tidak pernah keluar dari rumah. Data keluarga hanya tersimpan di TV, tidak ikut cadangan pengaturan.
 
 ## Untuk pengembang
 
