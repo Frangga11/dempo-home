@@ -237,6 +237,8 @@ A theme is a folder with `config.json` (and optional `wallpaper.jpg` or `wallpap
 
 ## Working on this repository
 
+- Read and follow [docs/PRINSIP_KERJA.md](docs/PRINSIP_KERJA.md), the owner's working principles: root cause first,
+  protect what works, stay in scope, evidence before claims, honest status (FINAL, BELUM FINAL, TERHAMBAT).
 - Tests: `python3 -m unittest discover -s tests` (CI sets `CLEANYOURTV_STRICT=1` on every push, which also checks the guide's counts) and
   `cd launcher && ./gradlew testReleaseUnitTest assembleRelease`.
 - The original Clean Your TV guide lives in [docs/CLEANYOURTV-README.md](docs/CLEANYOURTV-README.md); the tests

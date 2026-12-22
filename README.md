@@ -168,7 +168,7 @@ cd launcher && ./gradlew testReleaseUnitTest assembleRelease
 
 - Setiap perubahan diperiksa oleh CI: tes kontrak, tes unit, dan build APK.
 - Cara membuat rilis bertanda tangan ada di [docs/RELEASE.md](docs/RELEASE.md).
-- Aturan kerja di repositori ini ada di [AGENTS.md](AGENTS.md).
+- Prinsip kerja ada di [docs/PRINSIP_KERJA.md](docs/PRINSIP_KERJA.md), dan aturan untuk AI di [AGENTS.md](AGENTS.md).
 
 ## Asal dan kredit
 
