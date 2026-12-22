@@ -274,8 +274,7 @@ public class SetupActivity extends Activity {
         welcomeGlow.setBackground(glow);
         mark.addView(welcomeGlow, new FrameLayout.LayoutParams(dp(176), dp(176), Gravity.CENTER));
         welcomeLogo = new ImageView(this);
-        welcomeLogo.setImageDrawable(getResources().getDrawableForDensity(R.mipmap.ic_launcher,
-                android.util.DisplayMetrics.DENSITY_XXXHIGH, getTheme()));
+        welcomeLogo.setImageResource(R.drawable.logo_dempo);
         mark.addView(welcomeLogo, new FrameLayout.LayoutParams(dp(92), dp(92), Gravity.CENTER));
         column.addView(mark, new LinearLayout.LayoutParams(dp(176), dp(150)));
 
@@ -321,8 +320,7 @@ public class SetupActivity extends Activity {
         brand.setOrientation(LinearLayout.HORIZONTAL);
         brand.setGravity(Gravity.CENTER_VERTICAL);
         ImageView logo = new ImageView(this);
-        logo.setImageDrawable(getResources().getDrawableForDensity(R.mipmap.ic_launcher,
-                android.util.DisplayMetrics.DENSITY_XXHIGH, getTheme()));
+        logo.setImageResource(R.drawable.logo_dempo);
         brand.addView(logo, new LinearLayout.LayoutParams(dp(26), dp(26)));
         TextView name = text(getString(R.string.app_name), 14, 0xE6FFFFFF, 600);
         name.setPadding(dp(10), 0, 0, 0);

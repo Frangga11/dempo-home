@@ -2,6 +2,10 @@
   <img src="docs/dempo/sampul.jpg" alt="Kabut pagi di kaki Gunung Dempo, Pagar Alam" width="100%">
 </p>
 
+<p align="center">
+  <img src="docs/dempo/logo/dempo-home-logo.png" alt="Logo Dempo Home" width="140">
+</p>
+
 <h1 align="center">Dempo Home</h1>
 
 <p align="center">

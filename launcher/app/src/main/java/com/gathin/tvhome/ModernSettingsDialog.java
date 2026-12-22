@@ -1306,7 +1306,8 @@ public final class ModernSettingsDialog {
         brandBlock.setGravity(Gravity.CENTER_VERTICAL);
         brandBlock.setPadding((int) (4 * density), 0, 0, 0);
         ImageView brandIcon = new ImageView(activity);
-        brandIcon.setImageResource(R.mipmap.ic_launcher);
+        // The round mark alone, no square behind it, so it sits on the glass like the wordmark beside it.
+        brandIcon.setImageResource(R.drawable.logo_dempo);
         brandIcon.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         LinearLayout.LayoutParams brandIconLp = new LinearLayout.LayoutParams((int) (38 * density), (int) (38 * density));
         brandIconLp.setMarginEnd((int) (10 * density));
