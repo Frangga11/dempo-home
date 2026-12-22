@@ -775,7 +775,7 @@ public final class ModernSettingsDialog {
                     LinearLayout.LayoutParams heroLp = new LinearLayout.LayoutParams(
                             (int) (176 * density), ViewGroup.LayoutParams.MATCH_PARENT);
                     heroLp.setMarginEnd((int) (12 * density));
-                    heroLp.bottomMargin = (int) (TvUiTokens.SETTINGS_ROW_GAP_DP * density);
+                    heroLp.bottomMargin = (int) (TvUiTokens.SETTINGS_FRONT_ROW_GAP_DP * density);
                     front.addView(profileHero(activity, density, outfit, activeP, activeChildMode), heroLp);
 
                     LinearLayout frontRows = new LinearLayout(activity);
@@ -1896,6 +1896,8 @@ public final class ModernSettingsDialog {
                                          String title, View value, Runnable action) {
         LinearLayout row = buildRow(ctx, density, font, id, title, null, withArrow(ctx, density, value));
         row.setMinimumHeight((int) (TvUiTokens.SETTINGS_FRONT_ROW_HEIGHT_DP * density));
+        ((LinearLayout.LayoutParams) row.getLayoutParams()).bottomMargin =
+                (int) (TvUiTokens.SETTINGS_FRONT_ROW_GAP_DP * density);
         row.setOnClickListener(v -> {
             SoundEffects.playSelect();
             action.run();

@@ -32,7 +32,8 @@ public class PrayerSoonReceiver extends BroadcastReceiver {
     }
 
     /** The card for {@code prayer} due at {@code at}; also the Settings test. */
-    static boolean show(Context ctx, int prayer, long at) {
+    static boolean show(Context context, int prayer, long at) {
+        Context ctx = LocaleContext.wrap(context);
         String[] names = AppLanguage.getPrayerNames(ctx);
         String name = prayer >= 0 && prayer < names.length ? names[prayer] : "";
         java.util.Calendar c = java.util.Calendar.getInstance(PrayerTimes.getPrayerTimeZone(ctx));

@@ -141,6 +141,8 @@ public class FamilyCardsScreensTest {
         View timer = CornerNotice.card(CornerNotice.WATCH_TIMER), prayer = CornerNotice.card(CornerNotice.PRAYER_SOON);
         assertNotNull(timer);
         assertNotNull(prayer);
+        TextView title = prayer.findViewWithTag("corner_title");
+        assertTrue("in the TV's language: " + title.getText(), title.getText().toString().contains("menit"));
         float density = context.getResources().getDisplayMetrics().density;
         assertEquals("the newest in the corner", 0f, prayer.getTranslationX(), 0.5f);
         assertEquals("the first slid left by a card and the gap", -(CornerNotice.CARD_DP + CornerNotice.EDGE_DP) * density,

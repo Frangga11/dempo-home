@@ -107,7 +107,9 @@ final class TvUiTokens {
     static final int SETTINGS_NAV_ROW_HEIGHT_DP = 42;
     static final int SETTINGS_NAV_ROW_GAP_DP = 4;
     static final int SETTINGS_ROW_MIN_HEIGHT_DP = 56;
-    static final int SETTINGS_FRONT_ROW_HEIGHT_DP = 50;
+    /** Six rows beside the profile card, no scrolling: 42 tall, 6 apart. */
+    static final int SETTINGS_FRONT_ROW_HEIGHT_DP = 42;
+    static final int SETTINGS_FRONT_ROW_GAP_DP = 6;
     static final int SETTINGS_ROW_PADDING_HORIZONTAL_DP = 16;
     static final int SETTINGS_ROW_PADDING_VERTICAL_DP = 7;
     static final int SETTINGS_ROW_GAP_DP = 8;
