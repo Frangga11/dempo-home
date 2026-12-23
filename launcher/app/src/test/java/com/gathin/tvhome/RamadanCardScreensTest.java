@@ -130,6 +130,22 @@ public class RamadanCardScreensTest {
             card.dismiss();
             idle(300);
         }
+        if (capacity != 5) return;
+        // The choice of date that the card's last row opens.
+        home.showHijriOffsetDialog();
+        idle(600);
+        View sheet = org.robolectric.shadows.ShadowDialog.getLatestDialog().getWindow().getDecorView()
+                .findViewWithTag("settings.sheet");
+        assertNotNull(sheet);
+        int w = Math.round(SettingsSheet.LIST_WIDTH_DP * d);
+        sheet.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(1080, View.MeasureSpec.AT_MOST));
+        sheet.layout(0, 0, w, sheet.getMeasuredHeight());
+        Bitmap screen = over(homeView);
+        Canvas canvas = new Canvas(screen);
+        canvas.translate((1920 - w) / 2f, (1080 - sheet.getHeight()) / 2f);
+        sheet.draw(canvas);
+        save(screen, "ramadan-9-date");
     }
 
     /** The focus shape is exactly Beranda's own rectangle, not where Beranda was before the header settled. */

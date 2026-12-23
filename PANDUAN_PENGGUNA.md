@@ -234,7 +234,7 @@ keras, penyimpanan, jaringan, dan lama TV menyala, dibaca langsung dari TV saat 
   pendek, atau tanpa suara. Setiap waktu salat bisa dinyalakan atau dimatikan sendiri,
   dan **Coba pengingat** memutar contohnya.
 - **5 menit sebelum azan** (di halaman yang sama, menyala bawaan): kartu kecil muncul di pojok kanan atas,
-  tepat di bawah kapsul Wi-Fi dan mic tanpa menutupinya, misalnya "Maghrib 5 menit lagi", lalu hilang sendiri setelah 10 detik. Kartu ini tidak mengambil remote, jadi
+  tepat di atas kapsul Wi-Fi dan mic tanpa menutupinya, misalnya "Azan Maghrib 5 menit lagi, pukul 18.24", lalu hilang sendiri setelah 10 detik. Kartu ini tidak mengambil remote, jadi
   tontonan tidak terganggu. Kalau peringatan batas waktu menonton muncul bersamaan, kartu yang lebih dulu
   bergeser ke kiri. **Coba kartu 5 menit** menampilkan contohnya.
 - **Tampil di atas aplikasi lain**: izin Android yang dibutuhkan kartu pojok agar terlihat di atas YouTube,
@@ -247,7 +247,7 @@ keras, penyimpanan, jaringan, dan lama TV menyala, dibaca langsung dari TV saat 
   muncul di bawah kapsul cuaca. Malam sampai imsak ia menghitung mundur ke imsak (10 menit sebelum Subuh),
   siang hari ke berbuka, dan saat Maghrib menampilkan "Selamat berbuka". Tekan OK untuk kartu lengkap: hari ke
   berapa, hitung mundur dengan kemajuan puasa hari ini, jam Imsak, Subuh dan Maghrib, imsak besok, dan tanggal
-  Hijriah dengan tombol **−** dan **+** untuk menggesernya satu hari. Susunan jadwal salat tidak berubah.
+  Hijriah hari ini. Tekan OK pada baris **Sesuaikan** bila tanggalnya berbeda dengan sidang isbat. Susunan jadwal salat tidak berubah.
 - **Koreksi tanggal Hijriah** (tab Umum → Lokasi TV, juga di kartu Ramadan): geser tanggal Hijriah satu hari
   agar sama dengan hasil sidang isbat. Koreksi ini juga mengubah tanggal Hijriah di judul jadwal salat dan
   menentukan hari pertama Ramadan.

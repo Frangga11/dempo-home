@@ -44,6 +44,10 @@ final class FamilySettings {
             // The member's figure, in its own colours, where a row has its icon.
             android.widget.ImageView figure = new android.widget.ImageView(activity);
             figure.setImageResource(m.isWoman() ? R.drawable.ic_family_woman : R.drawable.ic_family_man);
+            // Drawn far smaller than on the birthday card: averaged down, or its edges go rough.
+            if (figure.getDrawable() instanceof android.graphics.drawable.BitmapDrawable) {
+                ((android.graphics.drawable.BitmapDrawable) figure.getDrawable()).setMipMap(true);
+            }
             figure.setContentDescription(activity.getString(m.isWoman() ? R.string.family_woman : R.string.family_man));
             LinearLayout.LayoutParams flp = new LinearLayout.LayoutParams((int) (30 * density), (int) (30 * density));
             flp.setMarginEnd((int) (12 * density));

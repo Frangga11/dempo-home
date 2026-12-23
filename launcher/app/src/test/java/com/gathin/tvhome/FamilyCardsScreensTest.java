@@ -184,19 +184,24 @@ public class FamilyCardsScreensTest {
         idleFor(1500);
         homeForPictures = home.get();
         assertTrue(CornerNotice.show(context, CornerNotice.WATCH_TIMER, R.drawable.ic_timer,
-                LocaleContext.wrap(context).getString(R.string.watch_timer_soon), "5 menit lagi · Batas harian"));
+                LocaleContext.wrap(context).getResources().getQuantityString(R.plurals.watch_timer_soon_line, 5, 5)));
         idleFor(3000);
         assertTrue(PrayerSoonReceiver.show(context, 4, System.currentTimeMillis() + 5 * 60_000L));
         idleFor(400);
         View timer = CornerNotice.card(CornerNotice.WATCH_TIMER), prayer = CornerNotice.card(CornerNotice.PRAYER_SOON);
         assertNotNull(timer);
         assertNotNull(prayer);
-        TextView title = prayer.findViewWithTag("corner_title");
+        TextView title = (TextView) prayer;
         assertTrue("in the TV's language: " + title.getText(), title.getText().toString().contains("menit"));
         float density = context.getResources().getDisplayMetrics().density;
         assertEquals("the newest in the corner", 0f, prayer.getTranslationX(), 0.5f);
-        assertEquals("the first slid left by a card and the gap", -(CornerNotice.CARD_DP + CornerNotice.GAP_DP) * density,
-                timer.getTranslationX(), 0.5f);
+        prayer.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED);
+        assertEquals("the first slid left by the new one and the gap",
+                -(prayer.getMeasuredWidth() + CornerNotice.GAP_DP * density), timer.getTranslationX(), 1.5f);
+        int[] wifi = new int[2];
+        homeForPictures.findViewById(R.id.btnWifi).getLocationOnScreen(wifi);
+        assertTrue("above the Wi-Fi capsule, not over it: " + wifi[1] / density,
+                (CornerNotice.TOP_DP + CornerNotice.HEIGHT_DP + 2) * density <= wifi[1]);
         pictureCorner("family-03-corner-two-cards");
         idleFor(7500);
         assertFalse("the first leaves after its ten seconds", CornerNotice.showing(CornerNotice.WATCH_TIMER));
@@ -338,8 +343,8 @@ public class FamilyCardsScreensTest {
         int w = 1920, h = 1080;
         float d = context.getResources().getDisplayMetrics().density;
         if (window.getWidth() == 0) {
-            // Laid out as its window would be: two cards and the gap wide, as tall as a card.
-            int width = Math.round((CornerNotice.CARD_DP * 2 + CornerNotice.GAP_DP) * d);
+            // Laid out as its window would be.
+            int width = Math.round(CornerNotice.ROOM_DP * d);
             window.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
                     View.MeasureSpec.makeMeasureSpec(h, View.MeasureSpec.AT_MOST));
             window.layout(0, 0, width, window.getMeasuredHeight());

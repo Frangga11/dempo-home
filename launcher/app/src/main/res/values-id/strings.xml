@@ -938,6 +938,9 @@ adb shell pm disable-user --user 0 %1$s</string>
     <string name="watch_timer_auto_off_summary">Layar waktu habis menunggu jawaban Anda.</string>
     <string name="watch_timer_auto_off_never">Tetap menunggu</string>
     <string name="watch_timer_auto_off_after">Siaga setelah %1$s</string>
+    <plurals name="watch_timer_soon_line">
+        <item quantity="other">Waktu menonton tinggal %1$d menit lagi</item>
+    </plurals>
     <plurals name="watch_timer_minutes_left">
         <item quantity="other">%1$d menit lagi</item>
     </plurals>
@@ -1117,9 +1120,13 @@ adb shell pm disable-user --user 0 %1$s</string>
     <string name="ramadan_card_berbuka">Selamat berbuka puasa</string>
     <string name="ramadan_card_imsak">Imsak</string>
     <string name="ramadan_card_next_imsak">Imsak besok %1$s</string>
-    <string name="ramadan_card_offset">Koreksi %1$s hari</string>
-    <string name="ramadan_card_minus">−1 hari</string>
-    <string name="ramadan_card_plus">+1 hari</string>
+    <string name="ramadan_card_adjust">Sesuaikan</string>
+    <string name="ramadan_card_hijri">Tanggal Hijriah hari ini</string>
+    <string name="ramadan_card_moved">Digeser %1$s hari</string>
+    <string name="hijri_offset_explained">Tanggal berapa hari ini menurut pemerintah (sidang isbat)? Pilih yang sama. Hari ke berapa Ramadan dan tanggal di jadwal salat ikut menyesuaikan; jam salat tidak berubah.</string>
+    <string name="hijri_offset_back">Mundur 1 hari dari perhitungan</string>
+    <string name="hijri_offset_none">Sesuai perhitungan TV</string>
+    <string name="hijri_offset_forward">Maju 1 hari dari perhitungan</string>
     <string name="ramadan_card_outside">Dengan koreksi ini, hari ini bukan hari puasa Ramadan. Kapsul di Beranda disembunyikan.</string>
     <string name="ramadan_switch_title">Mode Ramadan</string>
     <string name="ramadan_switch_summary">Kapsul hitung mundur imsak dan berbuka, hanya selama Ramadan.</string>
@@ -1196,8 +1203,7 @@ adb shell pm disable-user --user 0 %1$s</string>
     <string name="setup_off">Mati</string>
     <string name="setup_settings_title">Panduan awal</string>
     <string name="setup_settings_summary">Bahasa, lokasi, salat, dan Dempo Home sebagai Home.</string>
-    <string name="prayer_soon_title">%1$s %2$d menit lagi</string>
-    <string name="prayer_soon_detail">Pukul %1$s · %2$s</string>
+    <string name="prayer_soon_title">Azan %1$s %2$d menit lagi, pukul %3$s</string>
     <string name="azan_soon_title">Pengingat sebelum azan</string>
     <string name="azan_soon_summary">Kartu kecil di pojok, 5 menit sebelumnya.</string>
     <string name="azan_soon_test_title">Coba pengingat</string>

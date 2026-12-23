@@ -40,9 +40,8 @@ public class PrayerSoonReceiver extends BroadcastReceiver {
         c.setTimeInMillis(at);
         String clock = String.format(Locale.ROOT, "%02d.%02d", c.get(java.util.Calendar.HOUR_OF_DAY),
                 c.get(java.util.Calendar.MINUTE));
-        String detail = ctx.getString(R.string.prayer_soon_detail, clock, PrayerTimes.sourceLabel(ctx));
         boolean shown = CornerNotice.show(ctx, CornerNotice.PRAYER_SOON, R.drawable.ic_mosque,
-                ctx.getString(R.string.prayer_soon_title, name, MINUTES), detail);
+                ctx.getString(R.string.prayer_soon_title, name, MINUTES, clock));
         Azan.note(ctx, name + ": reminder " + (shown ? "shown" : "not shown (no permission, Home not in front)"));
         return shown;
     }

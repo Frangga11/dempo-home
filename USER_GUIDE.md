@@ -235,7 +235,7 @@ hardware, storage, network and uptime, read from the TV when opened.
   or silent. Each prayer can be switched on or off on its own, and **Coba pengingat** (Try the
   reminder) plays an example.
 - **5 minutes before the azan** (same page, on by default): a small card shows in the top-right corner, just
-  under the Wi-Fi and mic capsules without covering them, for example "Maghrib 5 menit lagi", and goes by itself after 10 seconds. It does not take the remote, so the show
+  above the Wi-Fi and mic capsules without covering them, for example "Azan Maghrib 5 menit lagi, pukul 18.24", and goes by itself after 10 seconds. It does not take the remote, so the show
   carries on. If the watch time warning shows at the same time, the earlier card slides to the left. **Coba kartu
   5 menit** (Try the 5-minute card) shows an example.
 - **Show over other apps**: the Android permission the corner cards need to be seen over YouTube, Netflix and
@@ -248,7 +248,7 @@ hardware, storage, network and uptime, read from the TV when opened.
   capsule appears under the weather capsule. From night to imsak it counts down to imsak (10 minutes before
   Fajr), through the day to iftar, and at Maghrib it says it is time to break the fast. Press OK for the full
   card: the day of Ramadan, the countdown with today's progress, Imsak, Subuh and Maghrib, tomorrow's imsak, and
-  the Hijri date with **−** and **+** to move it a day. The prayer timetable itself does not change.
+  today's Hijri date; press OK on **Sesuaikan** (Adjust) if it differs from the official one. The prayer timetable itself does not change.
 - **Koreksi tanggal Hijriah** (Hijri date correction; General tab → Lokasi TV, also on the Ramadan card): moves
   the Hijri date a day either way to match the official moon sighting (sidang isbat). It also moves the Hijri
   date in the prayer heading and decides the first day of Ramadan.

@@ -941,6 +941,10 @@ adb shell pm disable-user --user 0 %1$s</string>
     <string name="watch_timer_auto_off_summary">The time\'s-up screen waits for your answer.</string>
     <string name="watch_timer_auto_off_never">Keep waiting</string>
     <string name="watch_timer_auto_off_after">Standby after %1$s</string>
+    <plurals name="watch_timer_soon_line">
+        <item quantity="one">%1$d minute of watching time left</item>
+        <item quantity="other">%1$d minutes of watching time left</item>
+    </plurals>
     <plurals name="watch_timer_minutes_left">
         <item quantity="one">%1$d minute left</item>
         <item quantity="other">%1$d minutes left</item>
@@ -1121,9 +1125,13 @@ adb shell pm disable-user --user 0 %1$s</string>
     <string name="ramadan_card_berbuka">Time to break the fast</string>
     <string name="ramadan_card_imsak">Imsak</string>
     <string name="ramadan_card_next_imsak">Imsak tomorrow %1$s</string>
-    <string name="ramadan_card_offset">Correction %1$s days</string>
-    <string name="ramadan_card_minus">−1 day</string>
-    <string name="ramadan_card_plus">+1 day</string>
+    <string name="ramadan_card_adjust">Adjust</string>
+    <string name="ramadan_card_hijri">Today’s Hijri date</string>
+    <string name="ramadan_card_moved">Moved %1$s days</string>
+    <string name="hijri_offset_explained">What is today’s date by the official moon sighting? Choose the same one. The day of Ramadan and the date in the prayer times follow; the prayer times do not change.</string>
+    <string name="hijri_offset_back">One day back from the calculation</string>
+    <string name="hijri_offset_none">As the TV calculates it</string>
+    <string name="hijri_offset_forward">One day ahead of the calculation</string>
     <string name="ramadan_card_outside">With this correction, today is not a Ramadan fasting day. The Home capsule is hidden.</string>
     <string name="ramadan_switch_title">Ramadan mode</string>
     <string name="ramadan_switch_summary">A capsule counting down to imsak and iftar, only during Ramadan.</string>
@@ -1200,8 +1208,7 @@ adb shell pm disable-user --user 0 %1$s</string>
     <string name="setup_off">Off</string>
     <string name="setup_settings_title">Guided setup</string>
     <string name="setup_settings_summary">Language, location, prayer, and Dempo Home as Home.</string>
-    <string name="prayer_soon_title">%1$s in %2$d minutes</string>
-    <string name="prayer_soon_detail">At %1$s · %2$s</string>
+    <string name="prayer_soon_title">%1$s azan in %2$d minutes, at %3$s</string>
     <string name="azan_soon_title">Reminder before the azan</string>
     <string name="azan_soon_summary">A small corner card, 5 minutes before.</string>
     <string name="azan_soon_test_title">Try the reminder</string>

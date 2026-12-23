@@ -12,8 +12,8 @@ import android.widget.TextView;
 /**
  * The full Ramadan card, opened from the capsule on Home. It hangs from that capsule: exactly as wide, 5dp under
  * it, and ending at least 5dp above the Dock's glass. From the top: the day of Ramadan, the countdown with
- * today's progress, the times of the fasting day in one strip, and the Hijri date between − and + to follow the
- * sidang isbat right there. The feature's on/off switch is in Settings; the card does not repeat it.
+ * today's progress, the times of the fasting day in a box each, and the Hijri date, whose row opens the choice of
+ * date with its explanation. The feature's on/off switch is in Settings; the card does not repeat it.
  */
 final class RamadanCard {
     /** Clear space between the card and the Dock's glass. */
@@ -49,17 +49,19 @@ final class RamadanCard {
         head.addView(day);
 
         // What comes next, the countdown, and the share of the fast already done.
-        LinearLayout about = line(activity, root, 4);
         TextView label = small(activity, "ramadan.label");
-        about.addView(label, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        TextView next = small(activity, "ramadan.next");
-        about.addView(next);
+        label.setGravity(Gravity.CENTER);
+        root.addView(label, wide(density, 5));
         TextView big = HomePopupStyle.text(activity, "", BIG_SP, HomeRamadan.GOLD, Typeface.BOLD);
         big.setTag("ramadan.countdown");
         big.setFontFeatureSettings("tnum");
         big.setSingleLine(true);
         big.setMaxWidth(inner);
+        big.setGravity(Gravity.CENTER);
         root.addView(big, wide(density, 2));
+        TextView next = small(activity, "ramadan.next");
+        next.setGravity(Gravity.CENTER);
+        root.addView(next, wide(density, 3));
         LinearLayout bar = new LinearLayout(activity);
         bar.setTag("ramadan.progress");
         bar.setBackground(rounded(0x33FFFFFF, 2f * density));
@@ -75,8 +77,6 @@ final class RamadanCard {
         // Imsak, Subuh and Maghrib of the fasting day; the one being counted down to is gold.
         LinearLayout times = new LinearLayout(activity);
         times.setTag("ramadan.times");
-        times.setBackground(rounded(0x1FFFFFFF, HomePopupStyle.CAPSULE_RADIUS_DP * density));
-        times.setPadding(0, px(density, 5), 0, px(density, 5));
         TextView imsak = cell(activity, times, activity.getString(R.string.ramadan_card_imsak));
         TextView subuh = cell(activity, times, activity.getString(R.string.prayer_subuh));
         TextView maghrib = cell(activity, times, activity.getString(R.string.prayer_maghrib));
@@ -87,12 +87,10 @@ final class RamadanCard {
         outside.setMaxWidth(inner);
         root.addView(outside, wide(density, 4));
 
-        // The Hijri date with its correction, between − and +.
-        LinearLayout correction = line(activity, root, 6);
-        LinearLayout minus = HomePopupStyle.button(activity, "ramadan.minus", 0, "\u2212");
-        minus.setContentDescription(activity.getString(R.string.ramadan_card_minus));
-        LinearLayout plus = HomePopupStyle.button(activity, "ramadan.plus", 0, "+");
-        plus.setContentDescription(activity.getString(R.string.ramadan_card_plus));
+        // The Hijri date the day above is counted by; OK opens the choice of date, which says what it is for.
+        LinearLayout correction = HomePopupStyle.capsule(activity, "ramadan.correction", R.drawable.ic_wx_calendar,
+                activity.getString(R.string.ramadan_card_adjust), null);
+        correction.removeViewAt(1);
         LinearLayout date = new LinearLayout(activity);
         date.setOrientation(LinearLayout.VERTICAL);
         TextView hijri = HomePopupStyle.text(activity, "", 12f, TvUiTokens.TEXT_PRIMARY, Typeface.BOLD);
@@ -100,14 +98,17 @@ final class RamadanCard {
         TextView offsetText = HomePopupStyle.text(activity, "", 10f, TvUiTokens.TEXT_SECONDARY, Typeface.NORMAL);
         offsetText.setTag("ramadan.offset");
         for (TextView t : new TextView[]{hijri, offsetText}) {
-            t.setGravity(Gravity.CENTER);
             t.setSingleLine(true);
             date.addView(t, wide(density, t == hijri ? 0 : 2));
         }
-        int button = px(density, 40), tall = px(density, 30);
-        correction.addView(minus, new LinearLayout.LayoutParams(button, tall));
         correction.addView(date, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        correction.addView(plus, new LinearLayout.LayoutParams(button, tall));
+        TextView adjust = HomePopupStyle.text(activity, activity.getString(R.string.ramadan_card_adjust) + "  \u203A",
+                11f, TvUiTokens.TEXT_PRIMARY, Typeface.BOLD);
+        adjust.setSingleLine(true);
+        correction.addView(adjust);
+        LinearLayout.LayoutParams correctionLp = wide(density, HomePopupStyle.GAP_DP);
+        correctionLp.height = px(density, 38);
+        root.addView(correction, correctionLp);
 
         AlertDialog[] dialog = new AlertDialog[1];
         // The day is worked out when the card opens, after a correction, when a phase ends and once a minute;
@@ -126,18 +127,15 @@ final class RamadanCard {
             RamadanMode.State s = held[0];
             int offset = RamadanMode.hijriOffset(activity);
             set(hijri, PrayerTimes.getHijriDate(activity));
-            String moved = activity.getString(R.string.ramadan_card_offset, (offset > 0 ? "+" : "") + offset);
-            set(offsetText, s != null && s.preview
-                    ? moved + " · " + activity.getString(R.string.ramadan_card_preview) : moved);
-            // At its end a button dims but keeps the cursor: switched off, it would throw it to the other one.
-            minus.setAlpha(offset > RamadanMode.MIN_OFFSET ? 1f : 0.45f);
-            plus.setAlpha(offset < RamadanMode.MAX_OFFSET ? 1f : 0.45f);
+            set(offsetText, offset == 0 ? activity.getString(R.string.ramadan_card_hijri)
+                    : activity.getString(R.string.ramadan_card_moved, (offset > 0 ? "+" : "") + offset));
             boolean on = s != null;
             outside.setVisibility(on ? View.GONE : View.VISIBLE);
-            for (View v : new View[]{day, about, big, times}) v.setVisibility(on ? View.VISIBLE : View.GONE);
+            for (View v : new View[]{day, label, big, times}) v.setVisibility(on ? View.VISIBLE : View.GONE);
             if (!on) {
                 set(title, activity.getString(R.string.ramadan_switch_title));
                 bar.setVisibility(View.GONE);
+                next.setVisibility(View.GONE);
                 return;
             }
             set(title, activity.getString(R.string.ramadan_card_title, s.hijriYear));
@@ -149,12 +147,14 @@ final class RamadanCard {
                 set(label, activity.getString(R.string.prayer_maghrib) + " " + PrayerTimes.clock(activity, s.maghribMs));
                 set(big, activity.getString(R.string.ramadan_card_berbuka));
             } else {
-                set(label, activity.getString(sahur ? R.string.ramadan_card_until_imsak
-                        : R.string.ramadan_card_until_berbuka));
+                String until = activity.getString(sahur ? R.string.ramadan_card_until_imsak
+                        : R.string.ramadan_card_until_berbuka);
+                set(label, s.preview ? activity.getString(R.string.ramadan_card_preview) + " · " + until : until);
                 set(big, RamadanMode.countdown(now, s.targetMs));
             }
-            next.setVisibility(sahur ? View.GONE : View.VISIBLE);
-            if (!sahur) set(next, activity.getString(R.string.ramadan_card_next_imsak,
+            // Tomorrow's imsak matters once today's fast is over.
+            next.setVisibility(broken ? View.VISIBLE : View.GONE);
+            if (broken) set(next, activity.getString(R.string.ramadan_card_next_imsak,
                     PrayerTimes.clock(activity, s.nextImsakMs)));
             // The bar moves a hair every few minutes: lay it out again only when it does.
             float progress = Math.round(s.fastProgress(now) * 400f) / 400f;
@@ -171,19 +171,20 @@ final class RamadanCard {
             imsak.setTextColor(sahur ? HomeRamadan.GOLD : TvUiTokens.TEXT_PRIMARY);
             maghrib.setTextColor(s.phase == RamadanMode.Phase.FASTING ? HomeRamadan.GOLD : TvUiTokens.TEXT_PRIMARY);
         };
-        Runnable recompute = () -> {
-            heldAt[0] = 0L;
-            update.run();
-        };
-        minus.setOnClickListener(v -> shift(activity, -1, recompute));
-        plus.setOnClickListener(v -> shift(activity, 1, recompute));
+        correction.setOnClickListener(v -> {
+            SoundEffects.playSelect();
+            if (dialog[0] != null) dialog[0].dismiss();
+            activity.showHijriOffsetDialog();
+        });
         update.run();
         // A Dock of large tiles leaves less room: a smaller countdown and closer lines, never over the Dock.
         if (room > 0 && height(root, width) > room) {
             compact[0] = true;
             root.setPadding(root.getPaddingLeft(), px(density, 7), root.getPaddingRight(), px(density, 7));
             ((LinearLayout.LayoutParams) times.getLayoutParams()).topMargin = px(density, 5);
-            times.setPadding(0, px(density, 3), 0, px(density, 3));
+            for (int i = 0; i < times.getChildCount(); i++) {
+                times.getChildAt(i).setPadding(0, px(density, 3), 0, px(density, 3));
+            }
             update.run();
         }
         Runnable[] tick = new Runnable[1];
@@ -193,12 +194,12 @@ final class RamadanCard {
         };
         big.post(tick[0]);
 
-        View[] controls = {minus, plus};
+        View[] controls = {correction};
         for (View v : controls) {
             v.setNextFocusUpId(v.getId());
             v.setNextFocusDownId(v.getId());
         }
-        dialog[0] = HomePopupStyle.show(activity, root, controls, minus, activity::focusRamadanPillAfterCard,
+        dialog[0] = HomePopupStyle.show(activity, root, controls, correction, activity::focusRamadanPillAfterCard,
                 R.id.ramadanPill);
         if (dialog[0].getWindow() != null) dialog[0].getWindow().setLayout(width, ViewGroup.LayoutParams.WRAP_CONTENT);
         return dialog[0];
@@ -246,22 +247,12 @@ final class RamadanCard {
         if (Math.abs(view.getTextSize() - px) > 0.5f) view.setTextSize(sp);
     }
 
-    private static void shift(MainActivity activity, int step, Runnable update) {
-        int before = RamadanMode.hijriOffset(activity);
-        int after = RamadanMode.clampOffset(before + step);
-        if (after == before) return;
-        SoundEffects.playSelect();
-        RamadanMode.setHijriOffset(activity, after);
-        update.run();
-        activity.onRamadanSettingsChanged();
-    }
-
     /** Writes only what changed, so the card's second-by-second redraw lays nothing out again. */
     private static void set(TextView view, CharSequence text) {
         if (!text.toString().contentEquals(view.getText())) view.setText(text);
     }
 
-    /** One time of the strip, its name small above it; returns the time's own text. */
+    /** One time in its box, its name small above it; returns the time's own text. */
     private static TextView cell(MainActivity activity, LinearLayout row, CharSequence name) {
         LinearLayout cell = new LinearLayout(activity);
         cell.setOrientation(LinearLayout.VERTICAL);
@@ -273,7 +264,12 @@ final class RamadanCard {
             t.setSingleLine(true);
             cell.addView(t, wide(density, t == above ? 0 : 2));
         }
-        row.addView(cell, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        // A box of its own, the popup's gap from the next one.
+        cell.setBackground(rounded(0x26FFFFFF, HomePopupStyle.CAPSULE_RADIUS_DP * density));
+        cell.setPadding(0, px(density, 5), 0, px(density, 5));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        if (row.getChildCount() > 0) lp.setMarginStart(px(density, HomePopupStyle.GAP_DP));
+        row.addView(cell, lp);
         return time;
     }
 

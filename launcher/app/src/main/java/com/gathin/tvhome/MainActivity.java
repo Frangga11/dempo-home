@@ -5870,12 +5870,13 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
     void showHijriOffsetDialog() {
         int current = RamadanMode.hijriOffset(this);
         SettingsSheet sheet = new SettingsSheet(this, R.drawable.ic_mosque, getString(R.string.hijri_offset_title),
-                getString(R.string.hijri_offset_summary));
+                getString(R.string.hijri_offset_explained));
         for (int offset = RamadanMode.MIN_OFFSET; offset <= RamadanMode.MAX_OFFSET; offset++) {
             final int chosen = offset;
-            sheet.choice("hijri.offset." + offset, 0,
-                    getString(R.string.hijri_offset_value, (offset > 0 ? "+" : "") + offset),
-                    PrayerTimes.getHijriDate(this, offset), current == offset, () -> {
+            // The date itself is the choice: which one is today, by the government's announcement.
+            sheet.choice("hijri.offset." + offset, 0, PrayerTimes.getHijriDate(this, offset),
+                    getString(offset < 0 ? R.string.hijri_offset_back : offset > 0 ? R.string.hijri_offset_forward
+                            : R.string.hijri_offset_none), current == offset, () -> {
                         RamadanMode.setHijriOffset(this, chosen);
                         onRamadanSettingsChanged();
                     });
