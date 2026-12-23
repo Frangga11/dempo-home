@@ -70,6 +70,13 @@ final class RamadanMode {
         }
     }
 
+    /** The moment everything Ramadan on Home goes by; the tests set their own. */
+    static java.util.function.LongSupplier clock = System::currentTimeMillis;
+
+    static long now() {
+        return clock.getAsLong();
+    }
+
     private RamadanMode() {}
 
     private static SharedPreferences prefs(Context context) {
@@ -114,7 +121,8 @@ final class RamadanMode {
     static State current(Context context) {
         if (context == null || !enabled(context)) return null;
         Calendar now = PrayerTimes.calendar(context);
-        long nowMs = now.getTimeInMillis();
+        long nowMs = now();
+        now.setTimeInMillis(nowMs);
         long[] today = PrayerTimes.timesFor(context, now);
         Calendar tomorrowCal = (Calendar) now.clone();
         tomorrowCal.add(Calendar.DAY_OF_MONTH, 1);

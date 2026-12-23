@@ -248,7 +248,7 @@ hardware, storage, network and uptime, read from the TV when opened.
   capsule appears under the weather capsule. From night to imsak it counts down to imsak (10 minutes before
   Fajr), through the day to iftar, and at Maghrib it says it is time to break the fast. Press OK for the full
   card: the day of Ramadan, the countdown with today's progress, Imsak, Subuh and Maghrib, tomorrow's imsak, and
-  the Hijri date with **−1 day** and **+1 day**. The prayer timetable itself does not change.
+  the Hijri date with **−** and **+** to move it a day. The prayer timetable itself does not change.
 - **Koreksi tanggal Hijriah** (Hijri date correction; General tab → Lokasi TV, also on the Ramadan card): moves
   the Hijri date a day either way to match the official moon sighting (sidang isbat). It also moves the Hijri
   date in the prayer heading and decides the first day of Ramadan.

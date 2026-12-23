@@ -85,6 +85,9 @@ public class HomeRamadanTest {
         assertEquals(weather.getBackground().getClass(), pill.getBackground().getClass());
         assertTrue("the divider sits on the capsule's centre",
                 SplitPillTextView.dividerIndex(((TextView) pill).getText()) >= 0);
+        assertEquals("the countdown is white, like the capsules above", 0, ((android.text.Spanned)
+                ((TextView) pill).getText()).getSpans(0, ((TextView) pill).length(),
+                android.text.style.ForegroundColorSpan.class).length);
     }
 
     @Test public void capsuleLeavesRoomAboveTheDock() {
@@ -136,7 +139,10 @@ public class HomeRamadanTest {
         plus.performClick();
         frames(4);
         assertEquals(1, RamadanMode.hijriOffset(home));
-        assertTrue(hijri.getText().toString(), hijri.getText().toString().contains("+1"));
+        TextView offset = decor.findViewWithTag("ramadan.offset");
+        assertTrue(offset.getText().toString(), offset.getText().toString().contains("+1"));
+        assertTrue("+ keeps the cursor at its end", plus.isEnabled());
+        assertEquals("the switch lives in Settings only", null, decor.findViewWithTag("ramadan.settings"));
         plus.performClick();
         assertEquals("stops at +1", 1, RamadanMode.hijriOffset(home));
         minus.performClick();

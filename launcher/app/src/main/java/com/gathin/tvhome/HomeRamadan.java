@@ -8,7 +8,6 @@ import android.os.Handler;
 import android.os.Looper;
 import android.text.SpannableStringBuilder;
 import android.text.Spanned;
-import android.text.style.ForegroundColorSpan;
 import android.text.style.ReplacementSpan;
 import android.view.View;
 import android.widget.TextView;
@@ -52,7 +51,7 @@ final class HomeRamadan {
     boolean refresh() {
         if (pill == null) return false;
         state = RamadanMode.current(home);
-        lastRefreshMs = System.currentTimeMillis();
+        lastRefreshMs = RamadanMode.now();
         boolean wasShown = shown();
         boolean show = state != null;
         if (show) render(lastRefreshMs);
@@ -80,13 +79,13 @@ final class HomeRamadan {
     private void schedule() {
         handler.removeCallbacks(tick);
         if (!ticking || !shown()) return;
-        long now = System.currentTimeMillis();
+        long now = RamadanMode.now();
         handler.postDelayed(tick, 1000L - (now % 1000L) + 5L);
     }
 
     private void tickOnce() {
         if (!ticking || !shown()) return;
-        long now = System.currentTimeMillis();
+        long now = RamadanMode.now();
         boolean phaseOver = state == null || now >= state.phaseEndMs;
         if (phaseOver || now - lastRefreshMs >= 60_000L) {
             refresh();
@@ -116,12 +115,11 @@ final class HomeRamadan {
         SpannableStringBuilder sb = new SpannableStringBuilder();
         int glyph = sb.length();
         sb.append('\uFFFC');
-        MoonSpan moon = new MoonSpan(context);
+        GlyphSpan moon = new GlyphSpan(context, R.drawable.wx_moon, GOLD);
         sb.setSpan(moon, glyph, sb.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        // The words are white like the capsules above: gold ones went unread over a sunset. Only the moon is gold.
         if (state.phase == RamadanMode.Phase.BERBUKA) {
-            int start = sb.length();
             sb.append(context.getString(R.string.ramadan_pill_selamat));
-            sb.setSpan(new ForegroundColorSpan(GOLD), start, sb.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
             return sb;
         }
         boolean sahur = state.phase == RamadanMode.Phase.SAHUR;
@@ -129,16 +127,16 @@ final class HomeRamadan {
         String withTime = context.getString(sahur ? R.string.ramadan_pill_imsak : R.string.ramadan_pill_berbuka,
                 PrayerTimes.clock(context, sahur ? state.imsakMs : state.maghribMs));
         String left = fits(fitTo, withTime, moon.width(), density) ? withTime : word;
-        int leftStart = sb.length();
         sb.append(left);
-        sb.setSpan(new ForegroundColorSpan(0xFFFFFFFF), leftStart, sb.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         int divider = sb.length();
         sb.append('\uFFFC');
         sb.setSpan(new WeatherAirQuality.WeatherDividerSpan(density), divider, sb.length(),
                 Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-        int rightStart = sb.length();
+        int timer = sb.length();
+        sb.append('\uFFFC');
+        sb.setSpan(new GlyphSpan(context, R.drawable.ic_timer, 0xFFFFFFFF), timer, sb.length(),
+                Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         sb.append(RamadanMode.countdown(now, state.targetMs));
-        sb.setSpan(new ForegroundColorSpan(GOLD), rightStart, sb.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         return sb;
     }
 
@@ -150,18 +148,18 @@ final class HomeRamadan {
         return glyphWidth + pill.getPaint().measureText(words) <= half;
     }
 
-    /** The crescent before the words, gold, centred on the line like the air quality glyph. */
-    static final class MoonSpan extends ReplacementSpan {
+    /** A small icon before words (the crescent, the countdown), centred on the line like the air quality glyph. */
+    static final class GlyphSpan extends ReplacementSpan {
         private final Drawable glyph;
         private final int size;
         private final int gap;
 
-        MoonSpan(Context context) {
+        GlyphSpan(Context context, int icon, int tint) {
             float density = context.getResources().getDisplayMetrics().density;
             size = Math.round(16f * density);
             gap = Math.round(6f * density);
-            glyph = context.getDrawable(R.drawable.wx_moon).mutate();
-            glyph.setTint(GOLD);
+            glyph = context.getDrawable(icon).mutate();
+            glyph.setTint(tint);
             glyph.setBounds(0, 0, size, size);
         }
 

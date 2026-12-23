@@ -5100,12 +5100,13 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
         focusAfterRamadanPillLeft();
     }
 
-    /** From the card: Settings on Layar Utama › Layar & Dock, where the Mode Ramadan switch is. */
-    void openRamadanSettings() {
-        getSharedPreferences(NavigationState.PREFS, MODE_PRIVATE).edit()
-                .putInt(NavigationState.SETTINGS_TAB, NavigationState.TAB_HOME_SCREEN)
-                .putInt("home_subtab", ModernSettingsDialog.HOME_SUBTAB_SCREEN).apply();
-        ModernSettingsDialog.show(this);
+    /** The top edge of the horizontal Dock's glass on the screen, or -1 when there is none to keep clear of. */
+    int dockGlassTopOnScreen() {
+        if (tray == null || dockRecycler == null || !dockRecycler.isShown() || tray.area.isEmpty()
+                || DockPreferences.load(this).orientation == DockPreferences.Orientation.VERTICAL) return -1;
+        int[] at = new int[2];
+        dockRecycler.getLocationOnScreen(at);
+        return at[1] + Math.round(tray.area.top);
     }
 
     /** The switch or the Hijri correction changed: the prayer heading's date and the capsule follow at once. */

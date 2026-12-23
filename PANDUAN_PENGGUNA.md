@@ -247,7 +247,7 @@ keras, penyimpanan, jaringan, dan lama TV menyala, dibaca langsung dari TV saat 
   muncul di bawah kapsul cuaca. Malam sampai imsak ia menghitung mundur ke imsak (10 menit sebelum Subuh),
   siang hari ke berbuka, dan saat Maghrib menampilkan "Selamat berbuka". Tekan OK untuk kartu lengkap: hari ke
   berapa, hitung mundur dengan kemajuan puasa hari ini, jam Imsak, Subuh dan Maghrib, imsak besok, dan tanggal
-  Hijriah dengan tombol **−1 hari** dan **+1 hari**. Susunan jadwal salat tidak berubah.
+  Hijriah dengan tombol **−** dan **+** untuk menggesernya satu hari. Susunan jadwal salat tidak berubah.
 - **Koreksi tanggal Hijriah** (tab Umum → Lokasi TV, juga di kartu Ramadan): geser tanggal Hijriah satu hari
   agar sama dengan hasil sidang isbat. Koreksi ini juga mengubah tanggal Hijriah di judul jadwal salat dan
   menentukan hari pertama Ramadan.
