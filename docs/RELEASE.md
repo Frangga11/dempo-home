@@ -81,9 +81,22 @@ and checked against every day of their 2026 schedules by `tools/kemenag`). `Keme
 Kota Pagar Alam (`launcher/app/src/test/resources/kemenag/`): never more than one minute apart. When Kemenag
 publishes a new year, its months can be added there the same way to keep checking.
 
-## Moving a TV from a test build to the release
+## Test builds for a TV that already runs the release
 
-A TV with a test build installed cannot update to the release: the keys differ. Dempo Home has to be uninstalled
+The test APK that CI makes for every push has the test key, so Android refuses to install it over a release. For a
+TV in daily use, make the test APK with the release key instead: **Actions → Signed release APK → Run workflow**,
+and choose the branch to test. After about fifteen minutes the APK is on the draft release **Uji ...** on the
+Releases page, which only the owner sees while signed in. Do not publish that draft.
+
+- It installs over the release: settings, profiles, permissions and the Home role stay as they are.
+- Its version reads `1.0.1-uji.7`, so the TV always shows which build it runs.
+- Keep `versionCode` at the last release's while testing and raise it only in the release's own pull request. The
+  test APK then installs over the release, the release installs back over the test APK, and the next release
+  still reaches the TV through the app's own update.
+
+## Moving a TV from a CI test build to the release
+
+A TV with a CI test build (the test key) installed cannot update to the release: the keys differ. Dempo Home has to be uninstalled
 once (its settings, profiles and pictures on that TV go with it) and the release installed. Before uninstalling,
 make sure the TV still has another home screen enabled, or the Home button has nowhere to go: re-enable the
 stock launcher first (`pm enable <its package>`), and disable it again once the release is set as Home.

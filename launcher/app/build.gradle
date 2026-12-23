@@ -14,6 +14,10 @@ android {
         targetSdk 34
         versionCode 2
         versionName '1.0.1'
+        // A test build for a TV that already runs the release says so in its version: 1.0.1-uji.7. Its versionCode
+        // stays the last release's, so it installs over that release and the next release still updates it.
+        def testBuild = System.getenv('DEMPO_TEST_BUILD')
+        if (testBuild) versionNameSuffix "-uji.${testBuild}"
     }
 
     // The release key lives only with the owner and in the repository's Actions secrets, never in the repository.
