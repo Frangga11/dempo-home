@@ -33,6 +33,12 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
+## Recitation of the prayer for breaking the fast
+
+`launcher/app/src/main/assets/doa-berbuka.ogg` was supplied by the project's owner, then trimmed, levelled and
+converted to Ogg. Its reciter and terms are still to be recorded here before a release; until then it is not covered
+by this project's licence.
+
 ## Interface sounds
 
 The three sound packs (PlayStation 5, PS2 System and Nintendo Switch) were taken from TV Home Universal by Mihir Gupta and trimmed, levelled and converted to Ogg for Dempo Home. Their

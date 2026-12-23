@@ -251,7 +251,7 @@ keras, penyimpanan, jaringan, dan lama TV menyala, dibaca langsung dari TV saat 
   berapa, hitung mundur dengan kemajuan puasa hari ini, jam Imsak, Subuh dan Maghrib, imsak besok, dan tanggal
   Hijriah hari ini. Tekan OK pada baris **Sesuaikan** bila tanggalnya berbeda dengan sidang isbat. Susunan jadwal salat tidak berubah.
 - **Doa berbuka puasa** (halaman Azan dan pengingat, menyala bawaan): selama Ramadan, tepat saat Maghrib muncul kartu
-  doa berbuka: riwayatnya, teks Arab, cara membaca, dan artinya. Setelah itu kartu azan muncul di atasnya, dan kartu doa
+  doa berbuka: riwayatnya, teks Arab, cara membaca, dan artinya. Doanya dibacakan sekali. Setelah itu kartu azan muncul di atasnya, dan kartu doa
   tetap tampil, juga setelah azan selesai, sampai ditutup dengan remote. OK atau Kembali menutup azan dulu;
   tekan sekali lagi untuk menutup kartu doa.
   Kalau azan Maghrib dimatikan, hanya kartu doa yang muncul. **Coba doa berbuka, lalu azan** menampilkannya kapan saja.

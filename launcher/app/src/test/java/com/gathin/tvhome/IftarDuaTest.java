@@ -97,6 +97,30 @@ public class IftarDuaTest {
         dua.pause().stop().destroy();
     }
 
+    @Test public void theRecitationIsHeardInFullBeforeTheAzan() {
+        org.robolectric.shadows.ShadowMediaPlayer.setMediaInfoProvider(
+                source -> new org.robolectric.shadows.ShadowMediaPlayer.MediaInfo(8_370, 0));
+        drain();
+        ActivityController<IftarDuaActivity> dua = dua(true);
+        idle(8_000);
+        assertNull("still reciting", started());
+        idle(370 + IftarDuaActivity.BREATH_MS + 200);
+        assertEquals("the azan right after", AzanActivity.class.getName(), started());
+        assertFalse("and the card stays", dua.get().isFinishing());
+        dua.pause().stop().destroy();
+
+        // Over a broadcast that cannot be paused it stays silent, and the time to read is kept.
+        drain();
+        ActivityController<IftarDuaActivity> quiet = Robolectric.buildActivity(IftarDuaActivity.class,
+                new Intent(context, IftarDuaActivity.class).putExtra(IftarDuaActivity.EXTRA_THEN_AZAN, true)
+                        .putExtra(AzanActivity.EXTRA_QUIET, true)).setup();
+        idle(12_000);
+        assertNull(started());
+        idle(IftarDuaActivity.READING_MS);
+        assertEquals(AzanActivity.class.getName(), started());
+        quiet.pause().stop().destroy();
+    }
+
     @Test public void closedEarlyTheAzanComesAtOnce() {
         ActivityController<IftarDuaActivity> dua = dua(true);
         drain();

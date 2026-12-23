@@ -252,7 +252,7 @@ hardware, storage, network and uptime, read from the TV when opened.
   card: the day of Ramadan, the countdown with today's progress, Imsak, Subuh and Maghrib, tomorrow's imsak, and
   today's Hijri date; press OK on **Sesuaikan** (Adjust) if it differs from the official one. The prayer timetable itself does not change.
 - **Doa berbuka puasa** (prayer for breaking the fast; Azan and reminders page, on by default): during Ramadan, right at
-  Maghrib, a card shows the prayer: its source, the Arabic, how to read it and what it means. Then the azan's card opens
+  Maghrib, a card shows the prayer: its source, the Arabic, how to read it and what it means. It is read aloud once. Then the azan's card opens
   above it, and the prayer stays, after the azan too, until the remote closes it. OK or Back
   closes the azan first; press again to close the prayer. With the Maghrib azan off, only the prayer shows. **Coba doa berbuka, lalu azan** (Try the prayer, then the
   azan) shows it at any time.
