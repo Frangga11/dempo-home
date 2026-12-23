@@ -95,7 +95,7 @@ public class IftarDuaTest {
         assertEquals(AzanActivity.class.getName(), started());
     }
 
-    @Test public void theTwoCardsDoNotTouch() {
+    @Test public void theTwoCardsDoNotTouch() throws Exception {
         ActivityController<AzanActivity> azan = Robolectric.buildActivity(AzanActivity.class,
                 new Intent(context, AzanActivity.class).putExtra("prayer", 4)).setup();
         idle(200);
@@ -106,7 +106,35 @@ public class IftarDuaTest {
         System.out.println("RAMADAN azan card ends at " + bottom + "dp, the prayer starts at " + IftarDuaActivity.TOP_DP);
         assertTrue("8dp or more between them: " + bottom, bottom + 8 <= IftarDuaActivity.TOP_DP);
         assertTrue("and the prayer ends on the screen", IftarDuaActivity.TOP_DP + IftarDuaActivity.HEIGHT_DP <= 540 - 24);
+        both(azan.get(), card, d);
         azan.pause().stop().destroy();
+    }
+
+    /** Both cards where the TV puts them, for review. */
+    private void both(AzanActivity azan, View azanCard, float d) throws Exception {
+        ActivityController<IftarDuaActivity> dua = dua(true);
+        View card = dua.get().getWindow().getDecorView().findViewWithTag("iftar.card");
+        int w = Math.round(IftarDuaActivity.WIDTH_DP * d), h = Math.round(IftarDuaActivity.HEIGHT_DP * d);
+        card.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(h, View.MeasureSpec.EXACTLY));
+        card.layout(0, 0, w, h);
+        azanCard.layout(0, 0, azanCard.getMeasuredWidth(), azanCard.getMeasuredHeight());
+        Bitmap screen = Bitmap.createBitmap(1920, 1080, Bitmap.Config.ARGB_8888);
+        Canvas canvas = new Canvas(screen);
+        canvas.drawColor(0xFF22303C);
+        canvas.save();
+        canvas.translate((1920 - w) / 2f, dua.get().getWindow().getAttributes().y);
+        card.draw(canvas);
+        canvas.restore();
+        canvas.translate((1920 - azanCard.getWidth()) / 2f, azan.getWindow().getAttributes().y);
+        azanCard.draw(canvas);
+        File dir = new File("build/test-results/testReleaseUnitTest/setup");
+        dir.mkdirs();
+        try (FileOutputStream out = new FileOutputStream(new File(dir, "iftar-both.png"))) {
+            screen.compress(Bitmap.CompressFormat.PNG, 100, out);
+        }
+        screen.recycle();
+        dua.pause().stop().destroy();
     }
 
     @Test public void otherPrayersAndOtherDaysHaveOnlyTheAzan() {

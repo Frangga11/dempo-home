@@ -38,7 +38,7 @@ public class IftarDuaActivity extends Activity {
     static final String RECITATION = "doa-berbuka.ogg";
     static final String EXTRA_THEN_AZAN = "then_azan";
     /** Its place is below the azan's card, which hangs from the top of the screen. */
-    static final int WIDTH_DP = 540, HEIGHT_DP = 292, TOP_DP = 164;
+    static final int WIDTH_DP = 560, HEIGHT_DP = 288, TOP_DP = 182;
     /** A TV left alone does not keep the card all night. */
     static final long SHOWN_MS = 10 * 60_000L;
     /** Without a recitation, the time to read the prayer before the azan; with one, a breath after it. */
@@ -154,7 +154,7 @@ public class IftarDuaActivity extends Activity {
         latin.setTypeface(latin.getTypeface(), Typeface.ITALIC);
         panel.addView(latin, line(2));
         panel.addView(meaningRule(), line(7));
-        panel.addView(words(R.string.iftar_dua_meaning, 13f, TvUiTokens.TEXT_PRIMARY, false), line(5));
+        panel.addView(words(R.string.iftar_dua_meaning, 12f, TvUiTokens.TEXT_PRIMARY, false), line(5));
         panel.addView(words(R.string.iftar_dua_when, 10f, TvUiTokens.TEXT_SECONDARY, false), line(7));
         // That Maghrib is in, said on the card: the azan is only about to be heard.
         long[] times = PrayerTimes.timesFor(this, PrayerTimes.calendar(this));
