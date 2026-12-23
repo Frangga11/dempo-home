@@ -44,8 +44,6 @@ public class AzanActivity extends Activity {
     private boolean shown;
     /** A Back or OK pressed on this card, whose release may close it. */
     private boolean pressedHere;
-    /** This press closed the prayer under the card; its release is not the azan's. */
-    private boolean forPrayerUnder;
 
     @Override
     protected void attachBaseContext(android.content.Context newBase) {
@@ -238,16 +236,6 @@ public class AzanActivity extends Activity {
         if (code != KeyEvent.KEYCODE_BACK && code != KeyEvent.KEYCODE_ESCAPE
                 && code != KeyEvent.KEYCODE_DPAD_CENTER && code != KeyEvent.KEYCODE_ENTER
                 && code != KeyEvent.KEYCODE_NUMPAD_ENTER) return super.dispatchKeyEvent(event);
-        // In Ramadan the prayer for breaking the fast is still open under this card: the first press closes that
-        // one and the azan goes on; the next press is the azan's.
-        if (forPrayerUnder) {
-            if (event.getAction() == KeyEvent.ACTION_UP) forPrayerUnder = false;
-            return true;
-        }
-        if (event.getAction() == KeyEvent.ACTION_DOWN && event.getRepeatCount() == 0 && IftarDuaActivity.closeIfOpen()) {
-            forPrayerUnder = true;
-            return true;
-        }
         if (event.getAction() == KeyEvent.ACTION_UP) {
             // Only the release of a press made here: the OK that started the test from the prayer popup is
             // released on this card, and closed it at once, silencing the azan before it was heard.

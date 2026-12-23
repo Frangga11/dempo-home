@@ -66,15 +66,17 @@ public class IftarDuaTest {
         idle(60_000);
         assertNull("only once", started());
 
-        // Both on screen: the first press closes the prayer, the azan goes on; the second closes the azan.
+        // Both on screen: the first press closes the azan, the prayer stays; the second closes the prayer.
         ActivityController<AzanActivity> azan = Robolectric.buildActivity(AzanActivity.class,
                 new Intent(context, AzanActivity.class).putExtra("prayer", 4)).setup();
         press(azan.get());
-        assertTrue(dua.get().isFinishing());
-        assertFalse("the azan goes on", azan.get().isFinishing());
-        press(azan.get());
-        assertTrue(azan.get().isFinishing());
+        assertTrue("the azan first", azan.get().isFinishing());
+        assertFalse("the prayer stays", dua.get().isFinishing());
         azan.pause().stop().destroy();
+        dua.get().dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_DPAD_CENTER));
+        assertFalse("nor does that press's release close it", dua.get().isFinishing());
+        press(dua.get());
+        assertTrue("then the prayer", dua.get().isFinishing());
         dua.pause().stop().destroy();
         assertNull("closing calls no second azan", started());
     }

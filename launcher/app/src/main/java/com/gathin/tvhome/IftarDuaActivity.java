@@ -32,7 +32,8 @@ import java.io.IOException;
  * ({@link #RECITATION}), it is read aloud once as the card opens, with whatever was playing paused.
  * <p>
  * At Maghrib it then calls the azan, whose card opens above this one, clear of it; both stay. However this card is
- * left before that, the azan still comes. The card stays through the azan and after it, until the remote closes it.
+ * left before that, the azan still comes. The remote closes the azan first, being on top, then this card.
+ * The card stays through the azan and after it, until the remote closes it.
  */
 public class IftarDuaActivity extends Activity {
     static final String RECITATION = "doa-berbuka.ogg";
@@ -58,7 +59,6 @@ public class IftarDuaActivity extends Activity {
     private TextView close;
     private boolean azanToCome;
     private static boolean opened;
-    private static java.lang.ref.WeakReference<IftarDuaActivity> current;
 
     static void expect() {
         opened = false;
@@ -69,25 +69,10 @@ public class IftarDuaActivity extends Activity {
         return opened;
     }
 
-    /** Closes the card if it is open; true when it was. */
-    static boolean closeIfOpen() {
-        IftarDuaActivity card = current == null ? null : current.get();
-        if (card == null || card.isFinishing() || card.isDestroyed()) return false;
-        SoundEffects.playSelect();
-        card.finish();
-        return true;
-    }
-
-    @Override
-    protected void attachBaseContext(Context newBase) {
-        super.attachBaseContext(LocaleContext.wrap(newBase));
-    }
-
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
         opened = true;
-        current = new java.lang.ref.WeakReference<>(this);
         azanToCome = state == null && getIntent().getBooleanExtra(EXTRA_THEN_AZAN, false);
         // Over the screensaver too, as the azan is.
         setShowWhenLocked(true);
