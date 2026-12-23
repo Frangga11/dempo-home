@@ -1011,6 +1011,10 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
         });
         applyDockLayout();
         glider.addCompanion(dockRecycler, tray.gliderArea);
+        root.getViewTreeObserver().addOnPreDrawListener(() -> {
+            keepHighlightOnPill();
+            return true;
+        });
         holdFirstFrame();
 
         // Recalculate the two independent regions when the host receives a new size.
@@ -2958,6 +2962,38 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
     }
 
     /** Sends the focus shape onto a pill: from a tile it glides up and narrows into the pill. */
+    /** The header capsule the shape marks, and where that capsule was when the shape was sent to it. */
+    private View highlightedPill;
+    private final int[] highlightedAt = new int[4];
+
+    /**
+     * The header can still settle after a capsule took the focus: at the first start Beranda has it before the
+     * clock and the icons are measured, and the shape stayed where Beranda no longer was, a line through its
+     * name. Before each frame, a capsule that has moved or changed size takes the shape along.
+     */
+    private void keepHighlightOnPill() {
+        View pill = highlightedPill;
+        if (!gliderOnPill || pill == null || glider == null || !pill.isFocused() || !pill.isShown()
+                || !glider.isShowing()) return;
+        pill.getLocationInWindow(pillAt);
+        glider.getLocationInWindow(rootAt);
+        int l = pillAt[0] - rootAt[0], t = pillAt[1] - rootAt[1], w = pill.getWidth(), h = pill.getHeight();
+        if (w <= 0 || h <= 0 || (l == highlightedAt[0] && t == highlightedAt[1]
+                && w == highlightedAt[2] && h == highlightedAt[3])) return;
+        rememberHighlight(pill, l, t);
+        float radius = Math.min(20f * density, h / 2f);
+        if (glider.moving()) glider.moveToScreen(l, t, l + w, t + h, radius);
+        else glider.moveToScreenImmediately(l, t, l + w, t + h, radius);
+    }
+
+    private void rememberHighlight(View pill, int l, int t) {
+        highlightedPill = pill;
+        highlightedAt[0] = l;
+        highlightedAt[1] = t;
+        highlightedAt[2] = pill.getWidth();
+        highlightedAt[3] = pill.getHeight();
+    }
+
     private void moveTopHighlight(View pill) {
         if (pill == null || glider == null) return;
         // Keep the root Glider visible while it crosses the gap from Dock to header.
@@ -2970,6 +3006,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
         float l = pillAt[0] - rootAt[0], t = pillAt[1] - rootAt[1];
         glassShown = false;
         gliderOnPill = true;
+        rememberHighlight(pill, Math.round(l), Math.round(t));
         glider.setStyle(Glider.DARK);
         // Header coordinates are absolute to the root, so preserve the same geometry while
         // clearing the old Grid scroll compensation. moveToScreen uses the existing Glider spring.

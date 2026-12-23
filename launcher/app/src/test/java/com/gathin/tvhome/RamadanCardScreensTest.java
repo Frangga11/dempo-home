@@ -82,6 +82,7 @@ public class RamadanCardScreensTest {
         View homeView = home.getWindow().getDecorView();
         float d = home.getResources().getDisplayMetrics().density;
         if (capacity == 5) save(over(homeView), "ramadan-0-home");
+        cursorSitsOnBeranda(home, "right after Home first starts");
 
         int[][] hours = {{20, 18}, {14, 0}, {18, 50}};
         String[] names = {"imsak", "berbuka", "selamat"};
@@ -129,6 +130,22 @@ public class RamadanCardScreensTest {
             card.dismiss();
             idle(300);
         }
+    }
+
+    /** The focus shape is exactly Beranda's own rectangle, not where Beranda was before the header settled. */
+    private static void cursorSitsOnBeranda(MainActivity home, String when) throws Exception {
+        View beranda = home.findViewById(R.id.btnHome);
+        assertTrue(when + ": Beranda has the focus", beranda.isFocused());
+        java.lang.reflect.Field f = MainActivity.class.getDeclaredField("glider");
+        f.setAccessible(true);
+        Glider glider = (Glider) f.get(home);
+        float[] shape = new float[5];
+        assertTrue(when + ": the cursor shows", glider.copyVisualBounds(shape));
+        int[] b = new int[2], g = new int[2];
+        beranda.getLocationInWindow(b);
+        glider.getLocationInWindow(g);
+        float[] want = {b[0] - g[0], b[1] - g[1], b[0] - g[0] + beranda.getWidth(), b[1] - g[1] + beranda.getHeight()};
+        for (int i = 0; i < 4; i++) assertEquals(when + ": edge " + i, want[i], shape[i], 1.5f);
     }
 
     /** That time of 23 December 2026 on this TV's own clock. */
