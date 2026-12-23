@@ -32,15 +32,15 @@ import java.io.IOException;
  * ({@link #RECITATION}), it is read aloud once as the card opens, with whatever was playing paused.
  * <p>
  * At Maghrib it then calls the azan, whose card opens above this one, clear of it; both stay. However this card is
- * left before that, the azan still comes. It is the remote that closes it; only a TV left alone loses it, later.
+ * left before that, the azan still comes. The card stays through the azan and after it, until the remote closes it.
  */
 public class IftarDuaActivity extends Activity {
     static final String RECITATION = "doa-berbuka.ogg";
     static final String EXTRA_THEN_AZAN = "then_azan";
     /** Its place is below the azan's card, which hangs from the top of the screen. */
     static final int WIDTH_DP = 560, HEIGHT_DP = 288, TOP_DP = 182;
-    /** A TV left alone does not keep the card all night. */
-    static final long SHOWN_MS = 10 * 60_000L;
+    /** The card never closes by itself; after this it only stops holding off the TV's own screensaver. */
+    static final long AWAKE_MS = 10 * 60_000L;
     /** Without a recitation, the time to read the prayer before the azan; with one, a breath after it. */
     static final long READING_MS = 20_000L, BREATH_MS = 1_500L;
     /** The hadith's own words (Abu Daud 2357), the same in every language. */
@@ -188,7 +188,7 @@ public class IftarDuaActivity extends Activity {
         w.setLayout(dp(WIDTH_DP), dp(HEIGHT_DP));
         Backdrop.watch(panel);
         panel.requestFocus();
-        handler.postDelayed(this::finish, SHOWN_MS);
+        handler.postDelayed(() -> w.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON), AWAKE_MS);
         boolean quiet = getIntent().getBooleanExtra(AzanActivity.EXTRA_QUIET, false);
         if (quiet || !recite()) handler.postDelayed(this::callAzan, READING_MS);
     }

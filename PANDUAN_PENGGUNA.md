@@ -252,7 +252,7 @@ keras, penyimpanan, jaringan, dan lama TV menyala, dibaca langsung dari TV saat 
   Hijriah hari ini. Tekan OK pada baris **Sesuaikan** bila tanggalnya berbeda dengan sidang isbat. Susunan jadwal salat tidak berubah.
 - **Doa berbuka puasa** (halaman Azan dan pengingat, menyala bawaan): selama Ramadan, tepat saat Maghrib muncul kartu
   doa berbuka: riwayatnya, teks Arab, cara membaca, dan artinya. Setelah itu kartu azan muncul di atasnya, dan kartu doa
-  tetap tampil. OK atau Kembali menutup kartu doa dulu tanpa menghentikan azan; tekan sekali lagi untuk menutup azan.
+  tetap tampil, juga setelah azan selesai, sampai ditutup dengan remote. OK atau Kembali menutup kartu doa dulu tanpa menghentikan azan; tekan sekali lagi untuk menutup azan.
   Kalau azan Maghrib dimatikan, hanya kartu doa yang muncul. **Coba doa berbuka, lalu azan** menampilkannya kapan saja.
 - **Koreksi tanggal Hijriah** (tab Umum → Lokasi TV, juga di kartu Ramadan): geser tanggal Hijriah satu hari
   agar sama dengan hasil sidang isbat. Koreksi ini juga mengubah tanggal Hijriah di judul jadwal salat dan

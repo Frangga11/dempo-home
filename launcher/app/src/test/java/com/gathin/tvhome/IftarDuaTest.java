@@ -79,6 +79,22 @@ public class IftarDuaTest {
         assertNull("closing calls no second azan", started());
     }
 
+    @Test public void theAzanEndsAndThePrayerStaysUntilTheRemote() {
+        ActivityController<IftarDuaActivity> dua = dua(true);
+        ActivityController<AzanActivity> azan = Robolectric.buildActivity(AzanActivity.class,
+                new Intent(context, AzanActivity.class).putExtra("prayer", 4)).setup();
+        azan.get().finish();
+        azan.pause().stop().destroy();
+        int awake = android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON;
+        assertTrue((dua.get().getWindow().getAttributes().flags & awake) != 0);
+        idle(IftarDuaActivity.AWAKE_MS + 60 * 60_000L);
+        assertFalse("still there an hour later", dua.get().isFinishing());
+        assertEquals("the TV may rest", 0, dua.get().getWindow().getAttributes().flags & awake);
+        press(dua.get());
+        assertTrue("TUTUP closes it", dua.get().isFinishing());
+        dua.pause().stop().destroy();
+    }
+
     @Test public void closedEarlyTheAzanComesAtOnce() {
         ActivityController<IftarDuaActivity> dua = dua(true);
         drain();
