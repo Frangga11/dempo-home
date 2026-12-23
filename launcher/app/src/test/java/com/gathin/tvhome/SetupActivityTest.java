@@ -164,9 +164,12 @@ public class SetupActivityTest {
         View root = a.getWindow().getDecorView();
         assertNotNull("one row does it all", find(root, a.getString(R.string.setup_all_title)));
         assertNotNull(find(root, a.getString(R.string.setup_check_home_title)));
+        assertNotNull("the remote's button is a row of its own", find(root, a.getString(R.string.setup_check_key_title)));
         assertNotNull(find(root, a.getString(R.string.setup_check_overlay_title)));
         assertNotNull(find(root, a.getString(R.string.setup_check_music_title)));
-        assertTrue("nothing claimed before it is done", find(root, a.getString(R.string.setup_check_home_done)) == null);
+        assertTrue("nothing claimed before it is done", find(root, a.getString(R.string.setup_check_key_done)) == null);
+        assertEquals("the launcher row says what Android says", SetupActivity.isHome(a),
+                find(root, a.getString(R.string.setup_check_home_done)) != null);
         assertTrue("a stick has no HDMI: no Input row", SetupActivity.hasTvInputs(a)
                 || find(root, a.getString(R.string.setup_check_input_title)) == null);
         assertTrue("no separate jargon rows", find(root, a.getString(R.string.home_key_status_title)) == null);

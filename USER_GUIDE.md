@@ -120,7 +120,7 @@ button opens the right page directly:
 3. **Prayer**: azan, the daily verse and Ramadan mode.
 4. **Set as home screen**: with the TV's debugging on, one button does it, **Atur semuanya otomatis** (Set
    everything up automatically). The TV asks once "Allow USB debugging?" (tick *Always allow*), and Dempo Home
-   sets up together: the Home button opens Dempo Home, the Input button opens the HDMI list (only on a TV with
+   sets up together: Dempo Home as the main launcher, the remote's Home button, the Input button opens the HDMI list (only on a TV with
    HDMI), reminders show over what you watch, and song titles on Home. Each part below it is ticked ✓ when done.
    With debugging off, the setup first shows how to turn it on (**About**, press *Build* 7 times, then
    **Developer options** › *USB debugging*), and as a fallback the steps one by one on Android's pages. The TV's

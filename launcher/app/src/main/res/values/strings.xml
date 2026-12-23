@@ -1273,8 +1273,11 @@ adb shell pm disable-user --user 0 %1$s</string>
     <string name="setup_all_title">Atur semuanya otomatis</string>
     <string name="setup_all_summary">Satu tombol untuk semua di bawah. Tekan OK; bila TV bertanya Izinkan debugging USB?, centang Selalu izinkan lalu tekan OK.</string>
     <string name="setup_check_pending">Belum. Tekan Atur semuanya otomatis di atas.</string>
-    <string name="setup_check_home_title">Tombol Home membuka Dempo Home</string>
-    <string name="setup_check_home_done">Sudah diatur.</string>
+    <string name="setup_check_home_title">Dempo Home sebagai launcher utama</string>
+    <string name="setup_check_home_done">Sudah terpilih. Launcher bawaan TV tetap ada.</string>
+    <string name="setup_check_home_choose">Belum. Tekan OK untuk memilih, atau pakai tombol di atas.</string>
+    <string name="setup_check_key_title">Tombol Home di remote</string>
+    <string name="setup_check_key_done">Membuka Dempo Home.</string>
     <string name="setup_check_input_title">Tombol Input membuka daftar HDMI</string>
     <string name="setup_check_input_done">Sudah diatur.</string>
     <string name="setup_check_overlay_title">Pengingat tampil di atas tontonan</string>

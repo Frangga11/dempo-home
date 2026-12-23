@@ -120,7 +120,7 @@ langkah dipandu dengan remote, dan setiap tombol membuka langsung halaman yang d
 3. **Salat**: azan, ayat harian, dan Mode Ramadan.
 4. **Jadikan layar utama**: bila debugging TV menyala, cukup satu tombol, **Atur semuanya otomatis**. TV
    ditanya sekali "Izinkan debugging USB?" (centang *Selalu izinkan*), lalu Dempo Home mengatur sekaligus:
-   tombol Home membuka Dempo Home, tombol Input membuka daftar HDMI (hanya di TV yang punya HDMI), pengingat
+   Dempo Home sebagai launcher utama, tombol Home di remote, tombol Input membuka daftar HDMI (hanya di TV yang punya HDMI), pengingat
    tampil di atas tontonan, dan judul lagu di Beranda. Di bawahnya tiap bagian diberi tanda ✓ bila sudah
    beres. Bila debugging belum menyala, panduan menunjukkan dulu cara menyalakannya (halaman **Tentang**, tekan
    *Build* 7 kali, lalu **Opsi pengembang** › *Debugging USB*), dan sebagai cadangan langkah satu per satu di

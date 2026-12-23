@@ -931,8 +931,17 @@ public class SetupActivity extends Activity {
                         this::autoSetup);
             }
             String pending = getString(R.string.setup_check_pending);
-            status(R.drawable.ic_header_home, getString(R.string.setup_check_home_title),
-                    home && key ? getString(R.string.setup_check_home_done) : pending, home && key);
+            // Two different things, each with its own row: which launcher Android opens, and the remote's button.
+            if (home) {
+                status(R.drawable.ic_header_home, getString(R.string.setup_check_home_title),
+                        getString(R.string.setup_check_home_done), true);
+            } else {
+                row(R.drawable.ic_header_home, getString(R.string.setup_check_home_title),
+                        getString(R.string.setup_check_home_choose), End.TODO,
+                        () -> startActivity(HomeSettingsActivity.intent(this, true)));
+            }
+            status(R.drawable.ic_remote, getString(R.string.setup_check_key_title),
+                    key ? getString(R.string.setup_check_key_done) : pending, key);
             if (inputs) {
                 status(R.drawable.ic_remote, getString(R.string.setup_check_input_title),
                         input ? getString(R.string.setup_check_input_done) : pending, input);
