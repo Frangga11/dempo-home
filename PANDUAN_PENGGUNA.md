@@ -236,7 +236,9 @@ keras, penyimpanan, jaringan, dan lama TV menyala, dibaca langsung dari TV saat 
 - **5 menit sebelum azan** (di halaman yang sama, menyala bawaan): kartu kecil muncul di pojok kanan atas,
   tepat di atas kapsul Wi-Fi dan mic tanpa menutupinya, misalnya "Azan Maghrib 5 menit lagi, pukul 18.24", lalu hilang sendiri setelah 10 detik. Kartu ini tidak mengambil remote, jadi
   tontonan tidak terganggu. Kalau peringatan batas waktu menonton muncul bersamaan, kartu yang lebih dulu
-  bergeser ke kiri. **Coba kartu 5 menit** menampilkan contohnya.
+  bergeser ke kiri. **Coba pengingat** menampilkan contohnya dan menanyakan
+  apakah tulisannya terlihat utuh. Kalau TV memotong tepi layar, pilih **Tidak, tepinya terpotong**: pengingat turun
+  sejajar kapsul Wi-Fi. Panduan awal menawarkan percobaan yang sama.
 - **Tampil di atas aplikasi lain**: izin Android yang dibutuhkan kartu pojok agar terlihat di atas YouTube,
   Netflix, dan lainnya. Setup awal memberikannya lewat debugging bawaan; bisa juga dari baris **Izin tampil di
   atas aplikasi** di halaman Azan dan pengingat. Tanpa izin ini, kartu 5 menit hanya tampil di layar utama, dan

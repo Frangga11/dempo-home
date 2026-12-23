@@ -1899,6 +1899,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
         Azan.schedule(this, zoneCode);
         Azan.fetch(this);
         NowPlayingManager.updateCurrentMedia(this);
+        cornerChanged();
         startWallpaperRotation();
         handler.postDelayed(minuteTick, MINUTE_MS);
         handler.removeCallbacks(nowPlayingPoll);
@@ -2144,6 +2145,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
     protected void onPause() {
         // Corner cards drawn in Home's own window (no permission to show over apps) leave with it.
         CornerNotice.homeHidden(this);
+        cornerChanged();
         BirthdayCard.homeHidden(this);
         boolean classicMoveActive = adapter != null && adapter.isClassicVerticalMode()
                 && adapter.isMoveTransactionActive();
@@ -2962,6 +2964,19 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
     }
 
     /** Sends the focus shape onto a pill: from a tile it glides up and narrows into the pill. */
+    /** Lowered reminders take the Wi-Fi and mic capsules' place: the two fade away for as long as one shows. */
+    static void cornerChanged() {
+        MainActivity home = getInstance();
+        if (home == null || home.isFinishing() || home.isDestroyed()) return;
+        float alpha = CornerNotice.overHomeCorner() ? 0f : 1f;
+        for (int id : new int[]{R.id.btnWifi, R.id.btnAssistant}) {
+            View capsule = home.findViewById(id);
+            if (capsule != null && capsule.getAlpha() != alpha) {
+                capsule.animate().alpha(alpha).setDuration(alpha == 0f ? 120 : 220).start();
+            }
+        }
+    }
+
     /** The header capsule the shape marks, and where that capsule was when the shape was sent to it. */
     private View highlightedPill;
     private final int[] highlightedAt = new int[4];

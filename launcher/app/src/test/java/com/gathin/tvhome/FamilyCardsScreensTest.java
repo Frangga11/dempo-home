@@ -214,6 +214,42 @@ public class FamilyCardsScreensTest {
     }
 
     @Test
+    public void loweredForATvThatCutsItsEdgesTheReminderTakesTheWifisPlace() throws Exception {
+        ShadowSettings.setCanDrawOverlays(true);
+        ActivityController<HomeModesIntegrationTest.FocusReportingHome> home =
+                Robolectric.buildActivity(HomeModesIntegrationTest.FocusReportingHome.class).setup();
+        opened.add(home);
+        idleFor(1500);
+        homeForPictures = home.get();
+        float density = context.getResources().getDisplayMetrics().density;
+        View wifi = home.get().findViewById(R.id.btnWifi);
+        int[] at = new int[2];
+        wifi.getLocationOnScreen(at);
+        assertEquals("level with the Wi-Fi capsule", at[1] / density, CornerNotice.LOWERED_TOP_DP, 1.5f);
+        CornerNotice.setLowered(context, true);
+        try {
+            assertTrue(PrayerSoonReceiver.show(context, 4, System.currentTimeMillis() + 5 * 60_000L));
+            idleFor(2000);
+            assertTrue(CornerNotice.show(context, CornerNotice.WATCH_TIMER, R.drawable.ic_timer,
+                    LocaleContext.wrap(context).getResources().getQuantityString(R.plurals.watch_timer_soon_line, 5, 5)));
+            idleFor(600);
+            assertEquals("Wi-Fi steps aside", 0f, wifi.getAlpha(), 0.01f);
+            assertEquals("the older one goes under the newer", (CornerNotice.HEIGHT_DP + CornerNotice.GAP_DP) * density,
+                    CornerNotice.card(CornerNotice.PRAYER_SOON).getTranslationY(), 1f);
+            loweredForPicture = true;
+            pictureCorner("family-08-corner-lowered");
+            idleFor(12_000);
+            assertEquals("nothing left on screen", null, CornerNotice.windowForTests());
+            assertEquals("Wi-Fi is back", 1f, wifi.getAlpha(), 0.01f);
+        } finally {
+            loweredForPicture = false;
+            CornerNotice.setLowered(context, false);
+        }
+    }
+
+    private boolean loweredForPicture;
+
+    @Test
     public void withoutThePermissionTheWatchTimerKeepsItsOwnCard() {
         ShadowSettings.setCanDrawOverlays(false);
         WatchTimer.Plan plan = WatchTimer.plan(context, System.currentTimeMillis());
@@ -361,7 +397,7 @@ public class FamilyCardsScreensTest {
         float density = context.getResources().getDisplayMetrics().density;
         canvas.save();
         canvas.translate(w - Math.round(CornerNotice.RIGHT_DP * density) - window.getWidth(),
-                Math.round(CornerNotice.TOP_DP * density));
+                Math.round((loweredForPicture ? CornerNotice.LOWERED_TOP_DP : CornerNotice.TOP_DP) * density));
         window.draw(canvas);
         canvas.restore();
         save(screen, name);

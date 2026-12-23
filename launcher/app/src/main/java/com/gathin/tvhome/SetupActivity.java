@@ -955,6 +955,14 @@ public class SetupActivity extends Activity {
             manualSteps(home, key, overlay, music);
         }
 
+        // Some TVs cut the edge off a stick's picture: see the reminder once, and lower it if it is cut.
+        if (overlay) {
+            boolean seen = CornerNotice.checked(this);
+            row(R.drawable.ic_layers, getString(R.string.corner_check_row_title),
+                    getString(seen ? R.string.corner_check_row_done : R.string.corner_check_row_summary),
+                    seen ? End.DONE : End.OPTIONAL, () -> CornerNoticeCheck.ask(this, this::render));
+        }
+
         // The proof: pressing Home must land on Dempo Home. With the Home button on, the press is caught here.
         boolean passed = prefs(this).getBoolean(KEY_HOME_PASSED, false);
         if (passed) {

@@ -1212,6 +1212,16 @@ adb shell pm disable-user --user 0 %1$s</string>
     <string name="azan_soon_title">Reminder before the azan</string>
     <string name="azan_soon_summary">A small corner card, 5 minutes before.</string>
     <string name="azan_soon_test_title">Try the reminder</string>
+    <string name="corner_check_title">Do you see the whole reminder?</string>
+    <string name="corner_check_summary">Look at the example in the top-right corner.</string>
+    <string name="corner_check_whole">Yes, all of it</string>
+    <string name="corner_check_cut">No, its edge is cut off</string>
+    <string name="corner_check_cut_summary">It moves down level with the Wi-Fi capsule, and shows again.</string>
+    <string name="corner_check_raise">Move it back up</string>
+    <string name="corner_check_raise_summary">Above the Wi-Fi capsule again.</string>
+    <string name="corner_check_row_title">Try the reminder</string>
+    <string name="corner_check_row_summary">Make sure its words are not cut off on this TV.</string>
+    <string name="corner_check_row_done">Seen whole on this TV.</string>
     <string name="overlay_title">Show over other apps</string>
     <string name="overlay_summary">So reminders show over what is playing.</string>
     <string name="overlay_allowed">Allowed</string>

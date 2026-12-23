@@ -236,8 +236,10 @@ hardware, storage, network and uptime, read from the TV when opened.
   reminder) plays an example.
 - **5 minutes before the azan** (same page, on by default): a small card shows in the top-right corner, just
   above the Wi-Fi and mic capsules without covering them, for example "Azan Maghrib 5 menit lagi, pukul 18.24", and goes by itself after 10 seconds. It does not take the remote, so the show
-  carries on. If the watch time warning shows at the same time, the earlier card slides to the left. **Coba kartu
-  5 menit** (Try the 5-minute card) shows an example.
+  carries on. If the watch time warning shows at the same time, the earlier card slides to the left. **Coba
+  pengingat** (Try the reminder) shows an example and asks whether you see it whole. If the TV cuts off the edge of
+  the picture, choose **Tidak, tepinya terpotong** (No, its edge is cut off): it moves down level with the Wi-Fi
+  capsule. The first setup offers the same check.
 - **Show over other apps**: the Android permission the corner cards need to be seen over YouTube, Netflix and
   the rest. First-run setup grants it through the built-in debugging; the **Izin tampil di atas aplikasi** row on
   the azan page can do it too. Without it, the 5-minute card shows only on the home screen, and the watch time

@@ -18,6 +18,7 @@ import android.widget.TextView;
 final class RamadanCard {
     /** Clear space between the card and the Dock's glass. */
     static final int GAP_ABOVE_DOCK_DP = 5;
+    private static final float RADIUS_DP = 16f;
     private static final float BIG_SP = 28f, WORDS_SP = 18f, COMPACT_SP = 22f;
 
     private RamadanCard() { }
@@ -29,6 +30,10 @@ final class RamadanCard {
         int inner = width - 2 * px(density, HomePopupStyle.INSET_DP);
         LinearLayout root = HomePopupStyle.panel(activity, "ramadan.card");
         root.setMinimumWidth(width);
+        // Quieter corners than the wide popups', and air under the last row.
+        root.setBackground(UniversalGlassMaterial.panel(activity, root, density, RADIUS_DP,
+                TvUiTokens.POPUP_SURFACE, TvUiTokens.BORDER));
+        root.setPadding(root.getPaddingLeft(), root.getPaddingTop(), root.getPaddingRight(), px(density, 15));
 
         // The year on the left, the day of the fast on the right.
         LinearLayout head = line(activity, root, 0);
@@ -180,7 +185,7 @@ final class RamadanCard {
         // A Dock of large tiles leaves less room: a smaller countdown and closer lines, never over the Dock.
         if (room > 0 && height(root, width) > room) {
             compact[0] = true;
-            root.setPadding(root.getPaddingLeft(), px(density, 7), root.getPaddingRight(), px(density, 7));
+            root.setPadding(root.getPaddingLeft(), px(density, 8), root.getPaddingRight(), px(density, 12));
             ((LinearLayout.LayoutParams) times.getLayoutParams()).topMargin = px(density, 5);
             for (int i = 0; i < times.getChildCount(); i++) {
                 times.getChildAt(i).setPadding(0, px(density, 3), 0, px(density, 3));
@@ -194,15 +199,38 @@ final class RamadanCard {
         };
         big.post(tick[0]);
 
-        View[] controls = {correction};
-        for (View v : controls) {
-            v.setNextFocusUpId(v.getId());
-            v.setNextFocusDownId(v.getId());
-        }
-        dialog[0] = HomePopupStyle.show(activity, root, controls, correction, activity::focusRamadanPillAfterCard,
+        // Opened to be read: the card itself holds the remote, with no cursor. Down brings the cursor to the row,
+        // Up puts it away again.
+        root.setFocusable(true);
+        root.setDescendantFocusability(ViewGroup.FOCUS_BEFORE_DESCENDANTS);
+        root.setDefaultFocusHighlightEnabled(false);
+        root.setFocusedByDefault(true);
+        root.setOnKeyListener((v, code, event) -> {
+            if (!root.isFocused() || !direction(code)) return false;
+            if (event.getAction() == android.view.KeyEvent.ACTION_DOWN && code == android.view.KeyEvent.KEYCODE_DPAD_DOWN
+                    && correction.requestFocus()) SoundEffects.playNav();
+            return true;
+        });
+        correction.setOnKeyListener((v, code, event) -> {
+            if (!direction(code)) return false;
+            if (event.getAction() == android.view.KeyEvent.ACTION_DOWN && code == android.view.KeyEvent.KEYCODE_DPAD_UP) {
+                root.requestFocus();
+                SoundEffects.playNav();
+                Object cursor = root.getRootView().getTag();
+                if (cursor instanceof Glider) ((Glider) cursor).hide();
+            }
+            return true;
+        });
+        dialog[0] = HomePopupStyle.show(activity, root, new View[]{correction}, null, activity::focusRamadanPillAfterCard,
                 R.id.ramadanPill);
         if (dialog[0].getWindow() != null) dialog[0].getWindow().setLayout(width, ViewGroup.LayoutParams.WRAP_CONTENT);
+        root.requestFocus();
         return dialog[0];
+    }
+
+    private static boolean direction(int code) {
+        return code == android.view.KeyEvent.KEYCODE_DPAD_DOWN || code == android.view.KeyEvent.KEYCODE_DPAD_UP
+                || code == android.view.KeyEvent.KEYCODE_DPAD_LEFT || code == android.view.KeyEvent.KEYCODE_DPAD_RIGHT;
     }
 
     /** From just under the capsule to just above the Dock's glass, or 0 when no Dock is in the way. */

@@ -103,6 +103,16 @@ public class RamadanCardScreensTest {
             idle(400);
             WindowManager.LayoutParams at = card.getWindow().getAttributes();
             View panel = card.getWindow().getDecorView().findViewWithTag("ramadan.card");
+            View row = panel.findViewWithTag("ramadan.correction");
+            assertTrue("opens with no cursor on the row, " + names[i], panel.isFocused() && !row.isFocused());
+            if (i > 0) {
+                panel.dispatchKeyEvent(new android.view.KeyEvent(0, android.view.KeyEvent.KEYCODE_DPAD_DOWN));
+                assertTrue("Down brings the cursor to the row", row.isFocused());
+                row.dispatchKeyEvent(new android.view.KeyEvent(0, android.view.KeyEvent.KEYCODE_DPAD_UP));
+                assertTrue("Up puts it away", panel.isFocused());
+                if (i == 2) panel.dispatchKeyEvent(new android.view.KeyEvent(0, android.view.KeyEvent.KEYCODE_DPAD_DOWN));
+                idle(500);
+            }
             panel.measure(View.MeasureSpec.makeMeasureSpec(pill.getWidth(), View.MeasureSpec.EXACTLY),
                     View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
             panel.layout(0, 0, pill.getWidth(), panel.getMeasuredHeight());

@@ -34,11 +34,43 @@ final class CornerNotice {
     static final long SHOWN_MS = 10_000L;
     /** A capsule's height, the gap between two, Home's right margin, and the top: above the Wi-Fi and mic row. */
     static final int HEIGHT_DP = 30, GAP_DP = 8, RIGHT_DP = 30, TOP_DP = 6;
+    /** Lowered, for a TV whose picture runs past the edge of its screen: level with Home's Wi-Fi capsule. */
+    static final int LOWERED_TOP_DP = 41;
+    static final String PREFS = "corner_prefs", KEY_LOWERED = "lowered", KEY_CHECKED = "checked";
     /** Room for two capsules side by side; it takes no touch, so what is empty of it stands in no one's way. */
     static final int ROOM_DP = 720;
     /** One card per kind: the watch timer and the prayer reminder. */
     static final String WATCH_TIMER = "watch_timer", PRAYER_SOON = "prayer_soon";
     private static final String TAG = "TvHome.Corner";
+
+    /**
+     * Some TVs enlarge a stick's or box's picture past the edge of the screen (overscan), and Android has no way
+     * to know. The person tells it once, from the reminder's test (see {@link CornerNoticeCheck}): the capsule
+     * then shows level with Home's Wi-Fi capsule, where Home itself is seen whole, and Wi-Fi and mic step aside.
+     */
+    static boolean lowered(Context context) {
+        return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_LOWERED, false);
+    }
+
+    static void setLowered(Context context, boolean lowered) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(KEY_LOWERED, lowered).apply();
+        clear();
+    }
+
+    static boolean checked(Context context) {
+        return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_CHECKED, false);
+    }
+
+    static void setChecked(Context context) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(KEY_CHECKED, true).apply();
+    }
+
+    /** Whether a capsule is where Home's Wi-Fi and mic are, so Home hides those two for as long. */
+    static boolean overHomeCorner() {
+        return window != null && low;
+    }
+
+    private static boolean low;
 
     private static final Handler main = new Handler(Looper.getMainLooper());
     private static WindowManager manager;
@@ -139,7 +171,10 @@ final class CornerNotice {
         frame.setClipToPadding(false);
         p.width = px(ui, ROOM_DP);
         p.x = px(ui, RIGHT_DP);
-        p.y = px(ui, TOP_DP);
+        boolean down = lowered(app);
+        p.y = px(ui, down ? LOWERED_TOP_DP : TOP_DP);
+        // Lowered, a second capsule goes under the first: beside it is Home's navigation.
+        p.height = px(ui, down ? 2 * HEIGHT_DP + GAP_DP : HEIGHT_DP);
         try {
             wm.addView(frame, p);
         } catch (RuntimeException refused) {
@@ -149,6 +184,8 @@ final class CornerNotice {
         manager = wm;
         window = frame;
         owner = home;
+        low = down;
+        MainActivity.cornerChanged();
         return true;
     }
 
@@ -175,23 +212,27 @@ final class CornerNotice {
         window = null;
         manager = null;
         owner = null;
+        low = false;
+        MainActivity.cornerChanged();
     }
 
     // ---- Cards -----------------------------------------------------------------------------------------------
 
-    /** The newest card in the corner, each older one a card's width and a gap further left. */
+    /** The newest card in the corner, each older one a card's width and a gap further left (lowered: under it). */
     private static void arrange(boolean animate) {
         if (window == null) return;
         int gap = px(window.getContext(), GAP_DP);
-        float x = 0f;
+        float x = 0f, y = 0f;
         for (int i = cards.size() - 1; i >= 0; i--) {
             View c = cards.get(i);
             if (animate) {
-                c.animate().translationX(x).setDuration(320).setInterpolator(new DecelerateInterpolator(1.6f)).start();
+                c.animate().translationX(x).translationY(y).setDuration(320).setInterpolator(new DecelerateInterpolator(1.6f)).start();
             } else {
                 c.setTranslationX(x);
+                c.setTranslationY(y);
             }
-            x -= width(c) + gap;
+            if (low) y += px(window.getContext(), HEIGHT_DP) + gap;
+            else x -= width(c) + gap;
         }
     }
 
@@ -224,7 +265,7 @@ final class CornerNotice {
         card.setSingleLine(true);
         card.setIncludeFontPadding(false);
         card.setTypeface(ctx.getResources().getFont(R.font.inter), Typeface.BOLD);
-        card.setTextSize(12.5f);
+        card.setTextSize(low ? 11.5f : 12.5f);
         card.setTextColor(TvUiTokens.TEXT_PRIMARY);
         card.setPadding(px(ctx, 12), 0, px(ctx, 14), 0);
         card.setCompoundDrawablePadding(px(ctx, 7));
