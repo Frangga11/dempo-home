@@ -70,6 +70,11 @@ public class IftarDuaActivity extends Activity {
     }
 
     @Override
+    protected void attachBaseContext(Context newBase) {
+        super.attachBaseContext(LocaleContext.wrap(newBase));
+    }
+
+    @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
         opened = true;
