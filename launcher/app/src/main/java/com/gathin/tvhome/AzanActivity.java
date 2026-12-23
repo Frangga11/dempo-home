@@ -257,8 +257,17 @@ public class AzanActivity extends Activity {
     @Override
     public void finish() {
         Azan.cancelNotification(this);
+        boolean first = !isFinishing();
         super.finish();
+        // The fast is broken: its prayer takes the azan's place. Not when the person left for Home or another app.
+        if (first && !left && getIntent().getIntExtra("prayer", IftarDua.MAGHRIB) == IftarDua.MAGHRIB
+                && IftarDua.due(this, System.currentTimeMillis())) {
+            IftarDua.open(this, getIntent().getBooleanExtra(EXTRA_QUIET, false));
+        }
     }
+
+    /** Gone off screen by itself: something else is in front now. */
+    private boolean left;
 
     @Override
     protected void onResume() {
@@ -273,7 +282,10 @@ public class AzanActivity extends Activity {
     @Override
     protected void onStop() {
         super.onStop();
-        if (shown && !isChangingConfigurations()) finish();
+        if (shown && !isChangingConfigurations()) {
+            left = true;
+            finish();
+        }
     }
 
     @Override

@@ -112,6 +112,15 @@ final class RamadanMode {
         prefs(context).edit().putLong(KEY_PREVIEW_UNTIL, on ? nowMs + PREVIEW_LENGTH_MS : 0L).apply();
     }
 
+    /** Whether the civil day of {@code atMs} on this TV is a Ramadan fasting day, or the preview stands in for one. */
+    static boolean fastingDay(Context context, long atMs) {
+        if (!enabled(context)) return false;
+        ZoneId zone = PrayerTimes.calendar(context).getTimeZone().toZoneId();
+        LocalDate date = Instant.ofEpochMilli(atMs).atZone(zone).toLocalDate();
+        return hijri(date, hijriOffset(context)).get(ChronoField.MONTH_OF_YEAR) == RAMADAN_MONTH
+                || previewOn(context, atMs);
+    }
+
     /** The Hijri date of a civil date, moved by the correction. */
     static HijrahDate hijri(LocalDate date, int offset) {
         return HijrahDate.from(date.plusDays(clampOffset(offset)));

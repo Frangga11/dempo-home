@@ -93,6 +93,7 @@ final class Azan {
 
     /** Sets the alarm for the next prayer that is on, today or tomorrow; clears it when none is. */
     static void schedule(Context ctx, String zone) {
+        IftarDua.schedule(ctx);
         AlarmManager am = ctx.getSystemService(AlarmManager.class);
         PendingIntent old = pending(ctx, -1, 0, PendingIntent.FLAG_NO_CREATE);
         if (old != null) am.cancel(old);

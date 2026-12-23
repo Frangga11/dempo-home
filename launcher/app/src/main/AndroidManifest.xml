@@ -192,6 +192,18 @@
             android:turnScreenOn="true"
             android:theme="@style/Theme.TvHome.AzanCard" />
 
+        <!-- The prayer for breaking the fast, after the Maghrib azan in Ramadan. -->
+        <receiver
+            android:name=".IftarDua"
+            android:exported="false" />
+        <activity
+            android:name=".IftarDuaActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:taskAffinity=""
+            android:launchMode="singleTask"
+            android:theme="@style/Theme.TvHome.AzanCard" />
+
         <!-- Watch timer: each step is one alarm; after a restart the sitting starts counting again. -->
         <receiver
             android:name=".WatchTimerReceiver"

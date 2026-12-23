@@ -1129,6 +1129,14 @@ adb shell pm disable-user --user 0 %1$s</string>
     <string name="hijri_offset_back">Mundur 1 hari dari perhitungan</string>
     <string name="hijri_offset_none">Sesuai perhitungan TV</string>
     <string name="hijri_offset_forward">Maju 1 hari dari perhitungan</string>
+    <string name="iftar_dua_title">Doa berbuka puasa</string>
+    <string name="iftar_dua_summary">Muncul setelah azan Maghrib, selama Ramadan.</string>
+    <string name="iftar_dua_test">Lihat doa berbuka puasa</string>
+    <string name="iftar_dua_source">Diriwayatkan oleh Abu Daud, an-Nasa\'i, dan Ibnus Sunni · dinilai hasan oleh al-Albani</string>
+    <string name="iftar_dua_latin">Dzahabazh zhama\'u wabtallatil \'uruqu wa tsabatal ajru insyaallah.</string>
+    <string name="iftar_dua_meaning">“Telah hilang rasa haus, urat-urat telah basah, dan pahala telah tetap, insya Allah.”</string>
+    <string name="iftar_dua_meaning_label">ARTINYA</string>
+    <string name="iftar_dua_when">Dibaca setelah membatalkan puasa. Sebelum makan atau minum, cukup membaca bismillah.</string>
     <string name="ramadan_card_outside">Dengan koreksi ini, hari ini bukan hari puasa Ramadan. Kapsul di Beranda disembunyikan.</string>
     <string name="ramadan_switch_title">Mode Ramadan</string>
     <string name="ramadan_switch_summary">Kapsul hitung mundur imsak dan berbuka, hanya selama Ramadan.</string>

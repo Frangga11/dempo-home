@@ -251,6 +251,10 @@ hardware, storage, network and uptime, read from the TV when opened.
   Fajr), through the day to iftar, and at Maghrib it says it is time to break the fast. Press OK for the full
   card: the day of Ramadan, the countdown with today's progress, Imsak, Subuh and Maghrib, tomorrow's imsak, and
   today's Hijri date; press OK on **Sesuaikan** (Adjust) if it differs from the official one. The prayer timetable itself does not change.
+- **Doa berbuka puasa** (prayer for breaking the fast; Azan and reminders page, on by default): during Ramadan, when
+  the Maghrib azan card ends or is closed, a card shows the prayer: its source, the Arabic, how to read it and what it
+  means. Press OK (**Tutup**, Close) or Back; it also leaves by itself after 90 seconds. With the Maghrib
+  azan off, it shows right at Maghrib. **Lihat doa berbuka puasa** shows it at any time.
 - **Koreksi tanggal Hijriah** (Hijri date correction; General tab → Lokasi TV, also on the Ramadan card): moves
   the Hijri date a day either way to match the official moon sighting (sidang isbat). It also moves the Hijri
   date in the prayer heading and decides the first day of Ramadan.
