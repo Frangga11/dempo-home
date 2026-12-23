@@ -1133,12 +1133,13 @@ adb shell pm disable-user --user 0 %1$s</string>
     <string name="hijri_offset_none">As the TV calculates it</string>
     <string name="hijri_offset_forward">One day ahead of the calculation</string>
     <string name="iftar_dua_title">Prayer for breaking the fast</string>
-    <string name="iftar_dua_summary">Shows after the Maghrib azan, during Ramadan.</string>
-    <string name="iftar_dua_test">See the prayer for breaking the fast</string>
+    <string name="iftar_dua_summary">Right at Maghrib during Ramadan, followed by the azan.</string>
+    <string name="iftar_dua_test">Try the prayer, then the azan</string>
     <string name="iftar_dua_source">Narrated by Abu Dawud, an-Nasa\'i and Ibn as-Sunni · graded hasan by al-Albani</string>
     <string name="iftar_dua_latin">Dhahabaz-zama\'u wabtallatil-\'uruqu wa thabatal-ajru in sha Allah.</string>
-    <string name="iftar_dua_meaning">“The thirst is gone, the veins are moistened, and the reward is certain, if Allah wills.”</string>
+    <string name="iftar_dua_meaning">“Thirst is gone, the veins are moistened, the reward is sure, if Allah wills.”</string>
     <string name="iftar_dua_meaning_label">MEANING</string>
+    <string name="iftar_dua_time">Maghrib %1$s has come</string>
     <string name="iftar_dua_when">Said after breaking the fast. Before eating or drinking, bismillah is enough.</string>
     <string name="ramadan_card_outside">With this correction, today is not a Ramadan fasting day. The Home capsule is hidden.</string>
     <string name="ramadan_switch_title">Ramadan mode</string>

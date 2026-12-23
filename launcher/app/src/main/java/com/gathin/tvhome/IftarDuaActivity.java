@@ -28,13 +28,21 @@ import java.io.IOException;
 /**
  * The prayer for breaking the fast, over whatever is on, in the look of the daily verse's reader: its title and
  * source, the Arabic, how it is read, what it means, when it is said, and TUTUP. As in the reader, the card opens
- * with no cursor; Down brings it to TUTUP, and OK or Back closes. It leaves by itself after a while. When the app carries a recitation
+ * with no cursor; Down brings it to TUTUP, and OK or Back closes. When the app carries a recitation
  * ({@link #RECITATION}), it is read aloud once as the card opens, with whatever was playing paused.
+ * <p>
+ * At Maghrib it then calls the azan, whose card opens above this one, clear of it; both stay. However this card is
+ * left before that, the azan still comes. It is the remote that closes it; only a TV left alone loses it, later.
  */
 public class IftarDuaActivity extends Activity {
     static final String RECITATION = "doa-berbuka.ogg";
-    static final int WIDTH_DP = 540, HEIGHT_DP = 292;
-    static final long SHOWN_MS = 90_000L;
+    static final String EXTRA_THEN_AZAN = "then_azan";
+    /** Its place is below the azan's card, which hangs from the top of the screen. */
+    static final int WIDTH_DP = 540, HEIGHT_DP = 292, TOP_DP = 164;
+    /** A TV left alone does not keep the card all night. */
+    static final long SHOWN_MS = 10 * 60_000L;
+    /** Without a recitation, the time to read the prayer before the azan; with one, a breath after it. */
+    static final long READING_MS = 20_000L, BREATH_MS = 1_500L;
     /** The hadith's own words (Abu Daud 2357), the same in every language. */
     static final String ARABIC =
             "ذَهَبَ الظَّمَأُ وَابْتَلَّتِ الْعُرُوقُ، وَثَبَتَ الأَجْرُ إِنْ شَاءَ اللهُ";
@@ -48,6 +56,27 @@ public class IftarDuaActivity extends Activity {
     private boolean pressedHere;
     private LinearLayout panel;
     private TextView close;
+    private boolean azanToCome;
+    private static boolean opened;
+    private static java.lang.ref.WeakReference<IftarDuaActivity> current;
+
+    static void expect() {
+        opened = false;
+    }
+
+    /** Whether the card asked for last did open, and so has the azan in its hands. */
+    static boolean tookTheAzan() {
+        return opened;
+    }
+
+    /** Closes the card if it is open; true when it was. */
+    static boolean closeIfOpen() {
+        IftarDuaActivity card = current == null ? null : current.get();
+        if (card == null || card.isFinishing() || card.isDestroyed()) return false;
+        SoundEffects.playSelect();
+        card.finish();
+        return true;
+    }
 
     @Override
     protected void attachBaseContext(Context newBase) {
@@ -57,11 +86,20 @@ public class IftarDuaActivity extends Activity {
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
+        opened = true;
+        current = new java.lang.ref.WeakReference<>(this);
+        azanToCome = state == null && getIntent().getBooleanExtra(EXTRA_THEN_AZAN, false);
+        // Over the screensaver too, as the azan is.
+        setShowWhenLocked(true);
+        setTurnScreenOn(true);
         density = getResources().getDisplayMetrics().density;
         Window w = getWindow();
         w.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON | WindowManager.LayoutParams.FLAG_DIM_BEHIND);
         w.setDimAmount(0.48f);
-        w.setGravity(Gravity.CENTER);
+        w.setGravity(Gravity.TOP | Gravity.CENTER_HORIZONTAL);
+        WindowManager.LayoutParams place = w.getAttributes();
+        place.y = dp(TOP_DP);
+        w.setAttributes(place);
 
         panel = new LinearLayout(this);
         panel.setTag("iftar.card");
@@ -118,7 +156,14 @@ public class IftarDuaActivity extends Activity {
         panel.addView(meaningRule(), line(7));
         panel.addView(words(R.string.iftar_dua_meaning, 13f, TvUiTokens.TEXT_PRIMARY, false), line(5));
         panel.addView(words(R.string.iftar_dua_when, 10f, TvUiTokens.TEXT_SECONDARY, false), line(7));
-        panel.addView(words(R.string.daily_ayah_navigation_hint, 9f, TvUiTokens.TEXT_SECONDARY, false), line(8));
+        // That Maghrib is in, said on the card: the azan is only about to be heard.
+        long[] times = PrayerTimes.timesFor(this, PrayerTimes.calendar(this));
+        TextView hint = words(R.string.daily_ayah_navigation_hint, 9f, TvUiTokens.TEXT_SECONDARY, false);
+        if (azanToCome && times != null && times.length > IftarDua.MAGHRIB) {
+            hint.setText(getString(R.string.iftar_dua_time, PrayerTimes.clock(this, times[IftarDua.MAGHRIB])) + "  \u00B7  "
+                    + getString(R.string.daily_ayah_navigation_hint));
+        }
+        panel.addView(hint, line(8));
 
         close = words(R.string.daily_ayah_close, 11f, TvUiTokens.TEXT_PRIMARY, true);
         close.setTag("iftar.close");
@@ -144,7 +189,24 @@ public class IftarDuaActivity extends Activity {
         Backdrop.watch(panel);
         panel.requestFocus();
         handler.postDelayed(this::finish, SHOWN_MS);
-        if (!getIntent().getBooleanExtra(AzanActivity.EXTRA_QUIET, false)) recite();
+        boolean quiet = getIntent().getBooleanExtra(AzanActivity.EXTRA_QUIET, false);
+        if (quiet || !recite()) handler.postDelayed(this::callAzan, READING_MS);
+    }
+
+    /** The prayer is said: the azan, once, above this card. */
+    private void callAzan() {
+        if (!azanToCome) return;
+        azanToCome = false;
+        AzanReceiver.open(getApplicationContext(), IftarDua.MAGHRIB,
+                getIntent().getBooleanExtra(AzanActivity.EXTRA_QUIET, false));
+    }
+
+    /** Closed early, or left for Home: the azan does not wait any longer. */
+    @Override
+    public void finish() {
+        super.finish();
+        stopReciting();
+        callAzan();
     }
 
     /** ARTINYA between two gold rules, as in the verse's reader. */
@@ -170,7 +232,7 @@ public class IftarDuaActivity extends Activity {
     }
 
     /** The recitation, once, if the app carries one; the card is whole without it. */
-    private void recite() {
+    private boolean recite() {
         try (AssetFileDescriptor file = getAssets().openFd(RECITATION)) {
             AudioAttributes attributes = new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA)
                     .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build();
@@ -182,10 +244,20 @@ public class IftarDuaActivity extends Activity {
             focus = new AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT).setAudioAttributes(attributes)
                     .setOnAudioFocusChangeListener(change -> { }).build();
             audio.requestAudioFocus(focus);
-            player.setOnCompletionListener(p -> stopReciting());
+            player.setOnCompletionListener(p -> {
+                stopReciting();
+                handler.postDelayed(this::callAzan, BREATH_MS);
+            });
+            player.setOnErrorListener((p, what, extra) -> {
+                stopReciting();
+                handler.postDelayed(this::callAzan, READING_MS);
+                return true;
+            });
             player.start();
+            return true;
         } catch (IOException | RuntimeException none) {
             stopReciting();
+            return false;
         }
     }
 

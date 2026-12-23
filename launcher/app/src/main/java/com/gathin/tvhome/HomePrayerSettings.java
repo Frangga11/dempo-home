@@ -129,8 +129,10 @@ final class HomePrayerSettings {
                 home.getString(R.string.corner_check_row_summary), null, () -> CornerNoticeCheck.ask(home, null));
         sheet.toggle("azan.iftar", R.drawable.wx_moon, home.getString(R.string.iftar_dua_title),
                 home.getString(R.string.iftar_dua_summary), IftarDua.enabled(home), on -> IftarDua.setEnabled(home, on));
-        sheet.row("azan.iftar.test", R.drawable.ic_play, home.getString(R.string.iftar_dua_test), null, null,
-                () -> IftarDua.open(home, false));
+        sheet.row("azan.iftar.test", R.drawable.ic_play, home.getString(R.string.iftar_dua_test), null, null, () -> {
+                    if (Azan.isMasterEnabled(home) && Azan.on(home, IftarDua.MAGHRIB)) IftarDua.openThenAzan(home, false);
+                    else IftarDua.open(home, false);
+                });
         // Over other apps, which Android TV seldom has a page for: through the TV's debugging service.
         sheet.row("azan.overlay", R.drawable.ic_layers, home.getString(R.string.overlay_title),
                 home.getString(R.string.overlay_summary),

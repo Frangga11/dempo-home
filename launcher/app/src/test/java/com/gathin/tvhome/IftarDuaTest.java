@@ -33,7 +33,7 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.time.Duration;
 
-/** The prayer for breaking the fast: after the Maghrib azan on Ramadan days only, whole on its card. */
+/** The prayer for breaking the fast: at Maghrib on Ramadan days only, before the azan, whole on its card. */
 @RunWith(RobolectricTestRunner.class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = 30, qualifiers = "w960dp-h540dp-land-xhdpi")
@@ -53,14 +53,68 @@ public class IftarDuaTest {
         RamadanMode.setPreview(context, false, System.currentTimeMillis());
     }
 
-    @Test public void maghribAzanHandsOverToThePrayer() {
-        assertEquals(IftarDuaActivity.class.getName(), afterAzan(4));
+    @Test public void atMaghribThePrayerComesFirstThenTheAzan() {
+        maghrib(4);
+        assertEquals("the prayer, not yet the azan", IftarDuaActivity.class.getName(), started());
+        assertNull(started());
+        ActivityController<IftarDuaActivity> dua = dua(true);
+        idle(IftarDua.NOT_SHOWN_MS + 500);
+        assertNull("still being read", started());
+        idle(IftarDuaActivity.READING_MS);
+        assertEquals("the azan follows", AzanActivity.class.getName(), started());
+        assertFalse("and the prayer stays", dua.get().isFinishing());
+        idle(60_000);
+        assertNull("only once", started());
+
+        // Both on screen: the first press closes the prayer, the azan goes on; the second closes the azan.
+        ActivityController<AzanActivity> azan = Robolectric.buildActivity(AzanActivity.class,
+                new Intent(context, AzanActivity.class).putExtra("prayer", 4)).setup();
+        press(azan.get());
+        assertTrue(dua.get().isFinishing());
+        assertFalse("the azan goes on", azan.get().isFinishing());
+        press(azan.get());
+        assertTrue(azan.get().isFinishing());
+        azan.pause().stop().destroy();
+        dua.pause().stop().destroy();
+        assertNull("closing calls no second azan", started());
     }
 
-    @Test public void otherPrayersAndOtherDaysDoNot() {
-        assertNull("Isya", afterAzan(5));
+    @Test public void closedEarlyTheAzanComesAtOnce() {
+        ActivityController<IftarDuaActivity> dua = dua(true);
+        drain();
+        dua.get().finish();
+        assertEquals(AzanActivity.class.getName(), started());
+        dua.pause().stop().destroy();
+        assertNull("once", started());
+    }
+
+    @Test public void heldBackByAndroidTheAzanStillComes() {
+        maghrib(4);
+        assertEquals(IftarDuaActivity.class.getName(), started());
+        idle(IftarDua.NOT_SHOWN_MS + 500);
+        assertEquals(AzanActivity.class.getName(), started());
+    }
+
+    @Test public void theTwoCardsDoNotTouch() {
+        ActivityController<AzanActivity> azan = Robolectric.buildActivity(AzanActivity.class,
+                new Intent(context, AzanActivity.class).putExtra("prayer", 4)).setup();
+        idle(200);
+        View card = ((ViewGroup) azan.get().findViewById(android.R.id.content)).getChildAt(0);
+        card.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED);
+        float d = context.getResources().getDisplayMetrics().density;
+        float bottom = azan.get().getWindow().getAttributes().y / d + card.getMeasuredHeight() / d;
+        System.out.println("RAMADAN azan card ends at " + bottom + "dp, the prayer starts at " + IftarDuaActivity.TOP_DP);
+        assertTrue("8dp or more between them: " + bottom, bottom + 8 <= IftarDuaActivity.TOP_DP);
+        assertTrue("and the prayer ends on the screen", IftarDuaActivity.TOP_DP + IftarDuaActivity.HEIGHT_DP <= 540 - 24);
+        azan.pause().stop().destroy();
+    }
+
+    @Test public void otherPrayersAndOtherDaysHaveOnlyTheAzan() {
+        maghrib(5);
+        assertEquals("Isya", AzanActivity.class.getName(), started());
         IftarDua.setEnabled(context, false);
-        assertNull("switched off", afterAzan(4));
+        maghrib(4);
+        assertEquals("switched off", AzanActivity.class.getName(), started());
         IftarDua.setEnabled(context, true);
         RamadanMode.setPreview(context, false, System.currentTimeMillis());
         long december = 1_798_020_000_000L;  // 23 December 2026: Rajab
@@ -87,7 +141,7 @@ public class IftarDuaTest {
     @Test public void theCardIsWholeAndTheRemoteClosesIt() throws Exception {
         for (String language : new String[]{AppLanguage.LANG_EN, AppLanguage.LANG_ID}) {
             AppLanguage.setLanguage(context, language);
-            ActivityController<IftarDuaActivity> c = Robolectric.buildActivity(IftarDuaActivity.class).setup();
+            ActivityController<IftarDuaActivity> c = dua(true);
             IftarDuaActivity a = c.get();
             idle(400);
             float d = context.getResources().getDisplayMetrics().density;
@@ -130,17 +184,22 @@ public class IftarDuaTest {
         assertTrue("and large", arabic.getTextSize() >= 26 * card.getResources().getDisplayMetrics().scaledDensity);
     }
 
-    private String afterAzan(int prayer) {
+    /** The prayer time's alarm, now. */
+    private void maghrib(int prayer) {
         drain();
-        ActivityController<AzanActivity> azan = Robolectric.buildActivity(AzanActivity.class,
-                new Intent(context, AzanActivity.class).putExtra("prayer", prayer)).setup();
-        idle(200);
-        azan.get().finish();
-        azan.get().finish();
-        String next = started();
-        assertNull("only once", started());
-        azan.pause().stop().destroy();
-        return next;
+        new AzanReceiver().onReceive(context, new Intent(context, AzanReceiver.class)
+                .putExtra("prayer", prayer).putExtra("at", System.currentTimeMillis()));
+    }
+
+    private ActivityController<IftarDuaActivity> dua(boolean thenAzan) {
+        ActivityController<IftarDuaActivity> c = Robolectric.buildActivity(IftarDuaActivity.class,
+                new Intent(context, IftarDuaActivity.class).putExtra(IftarDuaActivity.EXTRA_THEN_AZAN, thenAzan)).setup();
+        return c;
+    }
+
+    private static void press(android.app.Activity a) {
+        a.dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DPAD_CENTER));
+        a.dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_DPAD_CENTER));
     }
 
     private String started() {
