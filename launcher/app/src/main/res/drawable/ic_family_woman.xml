@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- A woman, for family birthdays: a gold silhouette held inside its circle. Drawn for Dempo Home. -->
+<!-- A woman wearing a hijab, for family birthdays: a gold silhouette held inside its circle. Drawn for Dempo Home. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt"
     android:width="96dp" android:height="96dp" android:viewportWidth="48" android:viewportHeight="48">
     <path android:pathData="M24,0A24,24 0,1 1,23.99 0Z">
@@ -7,15 +7,13 @@
     </path>
     <group>
         <clip-path android:pathData="M24,1.6A22.4,22.4 0,1 1,23.99 1.6Z" />
-        <path android:pathData="M8,50C8,41 14,37.4 20,35.6C21,35.2 21.4,34.6 21.4,33.6L21.4,29L26.6,29L26.6,33.6C26.6,34.6 27,35.2 28,35.6C34,37.4 40,41 40,50Z">
+        <path android:fillType="evenOdd" android:pathData="M24,7C29.6,7 33,10.8 33.2,16.6C33.4,21.6 32.6,25.4 31.4,28.6C31,30.2 31.6,31.6 33.4,32.8C38.6,35.8 42.4,40 42.8,50L5.2,50C5.6,40 9.4,35.8 14.6,32.8C16.4,31.6 17,30.2 16.6,28.6C15.4,25.4 14.6,21.6 14.8,16.6C15,10.8 18.4,7 24,7ZM24,11.6C20,11.6 17.7,14.6 17.7,19C17.7,24.6 20.5,29.6 24,29.6C27.5,29.6 30.3,24.6 30.3,19C30.3,14.6 28,11.6 24,11.6Z">
             <aapt:attr name="android:fillColor"><gradient android:type="linear" android:startX="0" android:startY="8" android:endX="0" android:endY="48" android:startColor="#FFF6DF" android:endColor="#F0CF8C" /></aapt:attr>
         </path>
-        <path android:pathData="M24,7.6C30.4,7.6 33.9,12 33.9,18.4C33.9,23.4 34.6,27.2 37,30.4C34.6,32.6 31.2,33.2 28.4,32.4C28,31.4 27.8,30.6 27.9,29.4C30,27.6 31.1,24.4 31.2,20.6C28.4,19.9 26,18.2 24.6,15.6C22.8,18.4 20,20 16.8,20.6C16.9,24.4 18,27.6 20.1,29.4C20.2,30.6 20,31.4 19.6,32.4C16.8,33.2 13.4,32.6 11,30.4C13.4,27.2 14.1,23.4 14.1,18.4C14.1,12 17.6,7.6 24,7.6Z">
+        <path android:fillType="evenOdd" android:pathData="M24,12.9C27.2,12.9 29,15.4 29,19C29,23.9 26.7,28.3 24,28.3C21.3,28.3 19,23.9 19,19C19,15.4 20.8,12.9 24,12.9Z">
             <aapt:attr name="android:fillColor"><gradient android:type="linear" android:startX="0" android:startY="8" android:endX="0" android:endY="48" android:startColor="#FFF6DF" android:endColor="#F0CF8C" /></aapt:attr>
         </path>
-        <path android:pathData="M17.9,21.6C20.8,20.8 23.1,19.4 24.6,17.4C26,19.4 27.9,20.8 30.1,21.5C29.8,26.4 27.2,30.2 24,30.2C20.8,30.2 18.2,26.4 17.9,21.6Z">
-            <aapt:attr name="android:fillColor"><gradient android:type="linear" android:startX="0" android:startY="8" android:endX="0" android:endY="48" android:startColor="#FFF6DF" android:endColor="#F0CF8C" /></aapt:attr>
-        </path>
-        <path android:fillColor="#2B1B26" android:pathData="M19.4,35.8C20.4,39 22,40.6 24,40.6C26,40.6 27.6,39 28.6,35.8L29.8,36.2C28.8,40.2 26.8,42 24,42C21.2,42 19.2,40.2 18.2,36.2Z" />
+        <path android:fillColor="#2B1B26" android:pathData="M31.5,30.4C30,34.6 24.4,38.4 15,39.6C23.4,39.8 30.6,36.8 32.9,32.4C32.2,31.8 31.7,31.2 31.5,30.4Z" />
+        <path android:fillColor="#2B1B26" android:pathData="M16.5,30.4C17.6,33 20,35 23.2,35.8C24,35.4 24.7,35 25.3,34.6C21.6,34.2 18.2,32 16.7,29.2Z" />
     </group>
 </vector>
