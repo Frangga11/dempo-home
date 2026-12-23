@@ -152,6 +152,7 @@ public class HomeRamadanTest {
         View card = home.findViewById(R.id.nowPlayingCard);
         Method yield = MainActivity.class.getDeclaredMethod("applyHeroYieldToNowPlaying");
         yield.setAccessible(true);
+        holdNowPlaying();
         card.setVisibility(View.VISIBLE);
         yield.invoke(home);
         frames(20);
@@ -159,6 +160,21 @@ public class HomeRamadanTest {
         card.setVisibility(View.GONE);
         yield.invoke(home);
         frames(20);
+        for (int i = 0; i < caption.getChildCount(); i++) assertEquals(1f, caption.getChildAt(i).getAlpha(), 0.01f);
+    }
+
+    /** What the check for music does when it finds none: the card goes and the caption comes back. */
+    @Test public void captionComesBackWhenTheMusicEnds() throws Exception {
+        ViewGroup caption = home.findViewById(R.id.heroShelf);
+        View card = home.findViewById(R.id.nowPlayingCard);
+        holdNowPlaying();
+        for (int i = 0; i < caption.getChildCount(); i++) caption.getChildAt(i).setAlpha(0f);
+        card.setVisibility(View.VISIBLE);
+        Method update = MainActivity.class.getDeclaredMethod("updateNowPlayingUi", NowPlayingManager.MediaInfo.class);
+        update.setAccessible(true);
+        update.invoke(home, new NowPlayingManager.MediaInfo(false, "", "", "", "", null, null));
+        frames(40);
+        assertEquals(View.GONE, card.getVisibility());
         for (int i = 0; i < caption.getChildCount(); i++) assertEquals(1f, caption.getChildAt(i).getAlpha(), 0.01f);
     }
 
@@ -178,11 +194,7 @@ public class HomeRamadanTest {
     @Test public void tallestStackStillLeavesTheAppsWhole() throws Exception {
         View dockCard = firstDockCard();
         int trayBefore = rect(dockCard).top;
-        Field poll = MainActivity.class.getDeclaredField("nowPlayingPoll");
-        poll.setAccessible(true);
-        Field handlerField = MainActivity.class.getDeclaredField("handler");
-        handlerField.setAccessible(true);
-        ((android.os.Handler) handlerField.get(home)).removeCallbacks((Runnable) poll.get(home));
+        holdNowPlaying();
         View card = home.findViewById(R.id.nowPlayingCard);
         ((TextView) home.findViewById(R.id.cardTitle)).setText("Judul lagu yang cukup panjang");
         ((TextView) home.findViewById(R.id.cardSubtitle)).setText("Penyanyi");
@@ -257,6 +269,21 @@ public class HomeRamadanTest {
     private static boolean isInside(View v, View container) {
         for (Object p = v; p instanceof View; p = ((View) p).getParent()) if (p == container) return true;
         return false;
+    }
+
+    /**
+     * Home checks for music on a real background thread. Its answer, "none", can arrive in the middle of a test and
+     * put away the card the test has just shown; which test it hits is chance. Stop listening and checking first.
+     */
+    private void holdNowPlaying() throws Exception {
+        Field listener = MainActivity.class.getDeclaredField("nowPlayingListener");
+        listener.setAccessible(true);
+        NowPlayingManager.unregisterListener((NowPlayingManager.Listener) listener.get(home));
+        Field poll = MainActivity.class.getDeclaredField("nowPlayingPoll");
+        poll.setAccessible(true);
+        Field handlerField = MainActivity.class.getDeclaredField("handler");
+        handlerField.setAccessible(true);
+        ((android.os.Handler) handlerField.get(home)).removeCallbacks((Runnable) poll.get(home));
     }
 
     private void frames(int count) {
