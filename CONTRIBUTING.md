@@ -37,6 +37,7 @@ build-tools 34.0.0). Tes kontrak: `python3 -m unittest discover -s tests`.
 
 ## Pull request
 
+- Ikuti [prinsip kerja](docs/PRINSIP_KERJA.md).
 - Satu topik per PR. Kecil itu baik.
 - Sebutkan TV tempat Anda mengujinya.
 - Jangan menambah dependensi baru tanpa membahasnya dulu di issue.
