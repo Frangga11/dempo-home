@@ -222,6 +222,26 @@ public class SetupActivityTest {
     }
 
     @Test
+    public void nextAsksForTheHomeButtonFirstAndSkipDoesNot() {
+        SetupActivity.prefs(context).edit().putString(SetupActivity.KEY_STEP, "READY").commit();
+        SetupActivity a = start(null);
+        tv(a);
+        View root = a.getWindow().getDecorView();
+        assertFalse(SetupActivity.homeKeyOn(a));
+        View next = find(root, a.getString(R.string.setup_next)), skip = find(root, a.getString(R.string.setup_skip_optional));
+        assertNotNull("two buttons", skip);
+        assertEquals(next.getParent(), skip.getParent());
+        next.requestFocus();
+        next.performClick();
+        idle();
+        assertNotNull("still on the step", find(root, a.getString(R.string.setup_ready_title)));
+        assertFalse("the cursor went to the row that sets it", focus(a) == next || focus(a) == skip);
+        skip.performClick();
+        idle();
+        assertNotNull(find(root, a.getString(R.string.setup_remote_title)));
+    }
+
+    @Test
     public void holdingOkOnTheRemoteStepOnlyShowsTheKey() {
         SetupActivity.prefs(context).edit().putString(SetupActivity.KEY_STEP, "REMOTE").commit();
         SetupActivity a = start(null);

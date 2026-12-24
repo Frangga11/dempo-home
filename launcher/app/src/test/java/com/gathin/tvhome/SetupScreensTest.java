@@ -275,11 +275,17 @@ public class SetupScreensTest {
         press(a, KeyEvent.KEYCODE_DPAD_RIGHT);
         assertEquals(step + ": right on Next stays", next, focus(a));
         press(a, KeyEvent.KEYCODE_DPAD_LEFT);
-        assertEquals(step + ": left from Next is Back", back, focus(a));
+        View skip = find(footer(a), a.getString(R.string.setup_skip_optional));
+        if (skip != null) {
+            assertEquals(step + ": Skip is beside Next", skip, focus(a));
+            press(a, KeyEvent.KEYCODE_DPAD_LEFT);
+        }
+        assertEquals(step + ": then Back", back, focus(a));
         press(a, KeyEvent.KEYCODE_DPAD_LEFT);
         assertEquals(step + ": left on Back stays", back, focus(a));
         press(a, KeyEvent.KEYCODE_DPAD_RIGHT);
-        assertEquals(step + ": right from Back is Next", next, focus(a));
+        if (skip != null) press(a, KeyEvent.KEYCODE_DPAD_RIGHT);
+        assertEquals(step + ": and right again to Next", next, focus(a));
         if (!rows.isEmpty()) {
             press(a, KeyEvent.KEYCODE_DPAD_UP);
             assertEquals(step + ": up from Next is the last row", rows.get(rows.size() - 1), focus(a));

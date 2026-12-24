@@ -126,7 +126,8 @@ Six steps follow, one thing per screen, with a progress bar on the left:
    button does it, **Aktifkan semua** (Turn everything on); the TV asks once "Allow USB debugging?" (tick *Always allow*).
    With debugging off, the setup shows the quick way (on the About page press *Build* 7 times, then turn on *USB
    debugging*), or each part one by one on Android's pages. The TV's own launcher is not turned off. **Uji tombol Home**
-   (Test the Home button): press OK, then Home on the remote; its row is ticked at once. **Skip** passes over the rest.
+   (Test the Home button): press OK, then Home on the remote; its row is ticked at once. **Skip** passes over the rest;
+   **Next** reminds you first when the Home button is not on yet.
 6. **Know your remote**: a picture of a remote and what its keys do. Press an arrow or hold OK and the picture lights up.
 
 The last screen sums up where the TV stands, with one large **Go to Home** button. A TV that only updates Dempo Home

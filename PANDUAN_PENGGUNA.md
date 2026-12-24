@@ -126,7 +126,8 @@ lain lewat QR), atau **Lewati**. Setelah itu ada enam langkah, satu hal per laya
    cukup satu tombol, **Aktifkan semua**; TV bertanya sekali "Izinkan debugging USB?" (centang *Selalu izinkan*). Bila
    belum menyala, panduan menunjukkan **Cara cepat** (di halaman Tentang tekan *Build* 7 kali, lalu nyalakan *Debugging
    USB*), atau tiap bagian satu per satu di halaman Android. Launcher bawaan TV tidak dimatikan. **Uji tombol Home**:
-   tekan OK lalu Home di remote; barisnya langsung bercentang. **Lewati** melompati yang belum diatur.
+   tekan OK lalu Home di remote; barisnya langsung bercentang. **Lewati** melompati yang belum diatur;
+   **Lanjut** mengingatkan dulu bila tombol Home belum aktif.
 6. **Kenali remote**: gambar remote dan fungsi tombolnya. Tekan tombol arah atau tahan OK, gambarnya ikut menyala.
 
 Layar terakhir merangkum keadaan TV, dengan satu tombol besar **Masuk ke Beranda**. TV yang hanya memperbarui

@@ -684,8 +684,12 @@ public class SetupActivity extends Activity {
             button(getString(R.string.setup_back), false, () -> go(-1));
             View gap = new View(this);
             footer.addView(gap, new LinearLayout.LayoutParams(0, 1, 1f));
-            button(getString(step == Step.READY && !allOn() ? R.string.setup_skip_optional : R.string.setup_next),
-                    true, () -> go(1));
+            if (step == Step.READY && !allOn()) {
+                skipButton();
+                button(getString(R.string.setup_next), true, this::nextFromReady);
+            } else {
+                button(getString(R.string.setup_next), true, () -> go(1));
+            }
             wireFocus();
             if (!sameStep) slideIn();
         }
@@ -778,8 +782,15 @@ public class SetupActivity extends Activity {
         back.setNextFocusDownId(back.getId());
         next.setNextFocusRightId(next.getId());
         next.setNextFocusDownId(next.getId());
-        back.setNextFocusRightId(next.getId());
-        next.setNextFocusLeftId(back.getId());
+        View skip = footer.getChildCount() > 3 ? footer.getChildAt(2) : null;
+        back.setNextFocusRightId((skip != null ? skip : next).getId());
+        next.setNextFocusLeftId((skip != null ? skip : back).getId());
+        if (skip != null) {
+            skip.setNextFocusLeftId(back.getId());
+            skip.setNextFocusRightId(next.getId());
+            skip.setNextFocusUpId(last != null ? last.getId() : skip.getId());
+            skip.setNextFocusDownId(skip.getId());
+        }
         // A note below the last row is read too: reaching that row shows the end of the list, the first its top.
         final View top = first, end = last;
         for (int i = 0; i < list.getChildCount(); i++) {
@@ -793,14 +804,14 @@ public class SetupActivity extends Activity {
         }
     }
 
-    /** Next, or Skip while something on the step is still off. */
+    /** Next, always the last one. */
     private View primary() {
         return footer.getChildAt(footer.getChildCount() - 1);
     }
 
     /** The full screens' mark, words and room; {@code compact} leaves more of it to the tiles. */
     private void wideTop(int heading, CharSequence words, boolean compact) {
-        mark.getLayoutParams().height = dp(compact ? 118 : 150);
+        mark.getLayoutParams().height = dp(step == Step.INTRO ? 100 : compact ? 118 : 150);
         mark.requestLayout();
         welcomeTitle.setText(heading);
         welcomeSubtitle.setText(words);
@@ -808,14 +819,14 @@ public class SetupActivity extends Activity {
         welcomeNote.setVisibility(View.GONE);
     }
 
-    /** What is in Dempo Home, all of it, in four tiles; and one way on. */
+    /** What Dempo Home gives, in five tiles, and one way on. */
     private void intro() {
         wideTop(R.string.setup_intro_title, getString(R.string.setup_intro_summary), true);
-        tile(R.drawable.ic_header_home, getString(R.string.setup_intro_home),
-                getString(hasTvInputs(this) ? R.string.setup_intro_home_text_hdmi : R.string.setup_intro_home_text), End.NONE);
+        tile(R.drawable.ic_sparkle, getString(R.string.setup_intro_clean), getString(R.string.setup_intro_clean_text), End.NONE);
+        tile(R.drawable.ic_memory, getString(R.string.setup_intro_light), getString(R.string.setup_intro_light_text), End.NONE);
+        tile(R.drawable.ic_appearance, getString(R.string.setup_intro_yours), getString(R.string.setup_intro_yours_text), End.NONE);
         tile(R.drawable.ic_mosque, getString(R.string.setup_intro_prayer), getString(R.string.setup_intro_prayer_text), End.NONE);
         tile(R.drawable.ic_people, getString(R.string.setup_intro_family), getString(R.string.setup_intro_family_text), End.NONE);
-        tile(R.drawable.ic_wallpaper, getString(R.string.setup_intro_look), getString(R.string.setup_intro_look_text), End.NONE);
         bigButton(getString(R.string.setup_next), () -> go(1));
     }
 
@@ -823,7 +834,8 @@ public class SetupActivity extends Activity {
     private void tile(int icon, String name, String words, End end) {
         LinearLayout card = new LinearLayout(this);
         card.setOrientation(LinearLayout.VERTICAL);
-        card.setPadding(dp(16), dp(14), dp(14), dp(14));
+        boolean five = step == Step.INTRO;
+        card.setPadding(dp(five ? 14 : 16), dp(14), dp(five ? 10 : 14), dp(14));
         card.setMinimumHeight(dp(122));
         card.setBackground(rounded(0x1FFFFFFF, dp(TvUiTokens.ROW_RADIUS_DP), dp(1), 0x33DCE5ED));
         FrameLayout top = new FrameLayout(this);
@@ -839,8 +851,8 @@ public class SetupActivity extends Activity {
         s.setPadding(0, dp(4), 0, 0);
         s.setLineSpacing(0, 1.15f);
         card.addView(s);
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(200), ViewGroup.LayoutParams.MATCH_PARENT);
-        if (choices.getChildCount() > 0) lp.setMarginStart(dp(12));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(five ? 170 : 200), ViewGroup.LayoutParams.MATCH_PARENT);
+        if (choices.getChildCount() > 0) lp.setMarginStart(dp(five ? 10 : 12));
         choices.addView(card, lp);
     }
 
@@ -1163,6 +1175,31 @@ public class SetupActivity extends Activity {
     private boolean allOn() {
         return isHome(this) && homeKeyOn(this) && CornerNotice.overApps(this) && notificationsOn(this)
                 && (!hasTvInputs(this) || inputKeyOn(this));
+    }
+
+    /** Skip: goes on and leaves what is off as it is. */
+    private void skipButton() {
+        TextView b = button(footer, getString(R.string.setup_skip_optional), false, () -> go(1));
+        b.setCompoundDrawablesRelative(null, null, null, null);
+        b.setPadding(dp(20), dp(10), dp(20), dp(10));
+        b.setMinWidth(dp(104));
+        b.setTag(R.id.setup_key, "footer:skip");
+        ((LinearLayout.LayoutParams) b.getLayoutParams()).setMarginEnd(dp(10));
+    }
+
+    /** Next, once the Home button is set; before that it points at the row that sets it. */
+    private void nextFromReady() {
+        if (isHome(this) && homeKeyOn(this)) {
+            go(1);
+            return;
+        }
+        TvFeedback.show(this, R.string.setup_ready_first, Toast.LENGTH_LONG);
+        for (int i = 0; i < list.getChildCount(); i++) {
+            if (list.getChildAt(i).isFocusable()) {
+                list.getChildAt(i).requestFocus();
+                return;
+            }
+        }
     }
 
     private void section(int words) {
