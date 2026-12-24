@@ -299,8 +299,11 @@ on or off needs the PIN. A profile marked as a child profile restricts apps, and
 For the time's-up screen to show over other apps, turn on the [Home button service](#13-the-home-button-service).
 
 **Family members and birthdays** (Profil tab → Daftar profil → the **Anggota keluarga** subtab): kept apart from
-the TV profiles. Press **Tambah anggota keluarga** (Add a family member), scan the QR code with a phone on the same Wi-Fi, and fill in the name, man or woman,
-place of birth, date of birth (the year may be left out) and a message. On their birthday, once each time the TV
+the TV profiles. Press **Tambah anggota keluarga** (Add a family member), scan the QR code with a phone on the same Wi-Fi, and fill in the name, the
+place in the family (such as Father, 1st child or Grandpa; written freely), the group, man or woman, place of birth, date
+of birth and a message. The group is picked from what you write and can be changed: **Keluarga inti** (household) or
+**Keluarga besar** (extended family), whose subtab shows once someone is in it. The list always runs from the oldest,
+whoever was filled in first. On their birthday, once each time the TV
 is turned on, a greeting card shows at once in the middle of the screen, over whatever comes up first (Home or an
 app), with a man or woman icon, their age and your message, and a short melody (it can be turned off). One OK or
 Back closes it; card and melody fade out together. When two people share the day, OK shows the next. The melody

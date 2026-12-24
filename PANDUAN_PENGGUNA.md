@@ -298,8 +298,11 @@ keluar dari profil itu perlu PIN.
 Agar layar waktu habis tampil di atas aplikasi lain, nyalakan [layanan tombol Home](#13-layanan-tombol-home).
 
 **Anggota keluarga dan ulang tahun** (tab Profil → Daftar profil → subtab **Anggota keluarga**): terpisah dari
-profil TV. Tekan **Tambah anggota keluarga** lalu pindai kode QR dengan HP di Wi-Fi yang sama, dan isi nama, laki-laki atau perempuan, tempat lahir,
-tanggal lahir (tahun boleh dikosongkan), dan pesan ucapan. Pada hari ulang tahunnya, sekali setiap kali TV
+profil TV. Tekan **Tambah anggota keluarga** lalu pindai kode QR dengan HP di Wi-Fi yang sama, dan isi nama, sebutan dalam
+keluarga (misalnya Ayah, Anak ke-1, atau Kakek; ditulis bebas), kelompoknya, laki-laki atau perempuan, tempat lahir,
+tanggal lahir, dan pesan ucapan. Kelompoknya terpilih sendiri dari sebutan, dan bisa diganti: **Keluarga inti** (ayah,
+ibu, anak) atau **Keluarga besar** (kakek, nenek, om, bibi). Subtab Keluarga besar baru muncul setelah ada anggotanya.
+Daftarnya selalu urut dari yang paling tua, siapa pun yang diisi lebih dulu. Pada hari ulang tahunnya, sekali setiap kali TV
 dinyalakan, kartu ucapan langsung muncul di tengah layar, di atas apa pun yang tampil pertama (layar utama atau
 aplikasi), dengan ikon laki-laki atau perempuan, umur, dan pesan Anda, diiringi melodi pendek (bisa dimatikan).
 Tekan OK sekali atau Kembali untuk menutup; kartu dan melodinya memudar bersama. Bila dua orang berulang tahun

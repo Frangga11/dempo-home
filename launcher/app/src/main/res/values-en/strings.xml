@@ -1285,7 +1285,6 @@ adb shell pm disable-user --user 0 %1$s</string>
     <string name="family_add_title">Add a family member</string>
     <string name="family_add_summary">For birthday wishes: fill it in on a phone, scan the QR code.</string>
     <string name="family_full">The list is full: remove one first.</string>
-    <string name="family_members_section">Family</string>
     <string name="family_today">Today</string>
     <string name="family_card_section">Birthday card</string>
     <string name="family_music_title">Music</string>
@@ -1309,6 +1308,15 @@ adb shell pm disable-user --user 0 %1$s</string>
     <string name="family_page_intro">On their birthday the TV shows this card each time it is turned on.</string>
     <string name="family_field_name">Name</string>
     <string name="family_field_name_hint">For example Grandma Siti</string>
+    <string name="family_field_relation">Place in the family</string>
+    <string name="family_field_relation_hint">Father, Mother, 1st child, Grandpa</string>
+    <string name="family_field_relation_note">What they are in your family. Write it freely.</string>
+    <string name="family_field_group">Family group</string>
+    <string name="family_group_core">Household</string>
+    <string name="family_group_core_note">Father, mother, children</string>
+    <string name="family_group_wide">Extended family</string>
+    <string name="family_group_wide_note">Grandpa, uncle, aunt</string>
+    <string name="family_group_empty">No one added yet.</string>
     <string name="family_field_gender">Man or woman</string>
     <string name="family_field_place">Place of birth</string>
     <string name="family_field_place_hint">For example Pagar Alam</string>

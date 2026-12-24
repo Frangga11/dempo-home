@@ -90,6 +90,40 @@ public class FamilyTest {
     }
 
     @Test
+    public void theOldestComesFirstWhoeverWasFilledInFirst() throws Exception {
+        Calendar today = day(2026, 12, 22);
+        Family.save(context, Family.parse(person("Anak kedua", Family.WOMAN, 2015, 3, 1), today));
+        Family.save(context, Family.parse(person("Tanpa tahun", Family.MAN, 0, 1, 1), today));
+        Family.save(context, Family.parse(person("Ayah", Family.MAN, 1985, 6, 2), today));
+        Family.save(context, Family.parse(person("Kembar kecil", Family.MAN, 2012, 8, 9), today));
+        Family.save(context, Family.parse(person("Kakek", Family.MAN, 1950, 9, 9), today));
+        Family.save(context, Family.parse(person("Kembar besar", Family.MAN, 2012, 8, 8), today));
+        StringBuilder order = new StringBuilder();
+        for (Family.Member m : Family.all(context)) order.append(m.name).append('|');
+        assertEquals("Kakek|Ayah|Kembar besar|Kembar kecil|Anak kedua|Tanpa tahun|", order.toString());
+    }
+
+    @Test
+    public void whatSomeoneIsCalledPicksTheGroupAndTheirOwnChoiceWins() throws Exception {
+        for (String s : new String[]{"Ayah", "ibu", "Anak ke 1", "Anak ke-2", "Kakak", "Istri", ""}) {
+            assertEquals(s, Family.CORE, Family.groupOf(s));
+        }
+        for (String s : new String[]{"Kakek", "Nenek", "Om", "Bibi", "Ibu mertua", "Anak om Budi", "Kakak ipar", "Pengasuh"}) {
+            assertEquals(s, Family.WIDE, Family.groupOf(s));
+        }
+        Calendar today = day(2026, 12, 22);
+        Family.Member m = Family.parse(person("Siti", Family.WOMAN, 1963, 12, 22).put("relation", " Nenek "), today);
+        assertEquals("Nenek", m.relation);
+        assertTrue(m.isWide());
+        assertTrue(Family.save(context, m));
+        assertTrue("kept", Family.get(context, m.id).isWide());
+        Family.Member chosen = Family.parse(person("Siti", Family.WOMAN, 1963, 12, 22).put("relation", "Nenek")
+                .put("group", Family.CORE), today);
+        assertFalse("a grandmother of the household, when they say so", chosen.isWide());
+        assertFalse("someone saved before there were groups", Family.parse(person("Andi", Family.MAN, 1990, 1, 1), today).isWide());
+    }
+
+    @Test
     public void theCardShowsOncePerTurningOnEvenWhenAndroidSaysItTwice() throws Exception {
         org.robolectric.shadows.ShadowSettings.setCanDrawOverlays(true);
         Calendar now = Calendar.getInstance();

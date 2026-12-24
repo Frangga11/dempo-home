@@ -624,6 +624,7 @@ public final class ModernSettingsDialog {
                         if (renderRightPane[0] != null) renderRightPane[0].run();
                     });
                     chainBelowSubtabs(rightContent, (View) tabs[0].getParent(), tabs[PROFILE_SUBTAB_FAMILY]);
+                    FamilySettings.chainGroups(rightContent);
                 } else if (page == PROFILE_LIST) {
                     TextView[] tabs = profileListHeader(activity, density, outfit, rightContent, back, profileSubtab,
                             renderRightPane);
@@ -1702,7 +1703,7 @@ public final class ModernSettingsDialog {
     }
 
     /** A strip of subtabs under a page's title, styled as the StandBy tab's. {@code choose} draws the page again. */
-    private static TextView[] addSubtabs(MainActivity activity, float density, Typeface font, LinearLayout page,
+    static TextView[] addSubtabs(MainActivity activity, float density, Typeface font, LinearLayout page,
                                          String[] labels, int selected, IntConsumer choose) {
         LinearLayout bar = new LinearLayout(activity);
         bar.setOrientation(LinearLayout.HORIZONTAL);

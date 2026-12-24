@@ -1282,7 +1282,6 @@ adb shell pm disable-user --user 0 %1$s</string>
     <string name="family_add_title">Tambah anggota keluarga</string>
     <string name="family_add_summary">Untuk ucapan ulang tahun: isi lewat HP, pindai kode QR.</string>
     <string name="family_full">Daftar penuh: hapus satu dulu.</string>
-    <string name="family_members_section">Keluarga</string>
     <string name="family_today">Hari ini</string>
     <string name="family_card_section">Ucapan ulang tahun</string>
     <string name="family_music_title">Musik pengiring</string>
@@ -1305,7 +1304,16 @@ adb shell pm disable-user --user 0 %1$s</string>
     <string name="family_page_edit">Ubah anggota keluarga</string>
     <string name="family_page_intro">Di hari ulang tahunnya, TV menampilkan ucapan ini setiap kali dinyalakan.</string>
     <string name="family_field_name">Nama</string>
-    <string name="family_field_name_hint">Misalnya Ibu Siti Aminah</string>
+    <string name="family_field_name_hint">Misalnya Siti Aminah</string>
+    <string name="family_field_relation">Sebutan dalam keluarga</string>
+    <string name="family_field_relation_hint">Ayah, Ibu, Anak ke-1, Kakek, Nenek</string>
+    <string name="family_field_relation_note">Isi sebutannya di keluarga Anda. Bebas ditulis sendiri.</string>
+    <string name="family_field_group">Kelompok keluarga</string>
+    <string name="family_group_core">Keluarga inti</string>
+    <string name="family_group_core_note">Ayah, ibu, anak</string>
+    <string name="family_group_wide">Keluarga besar</string>
+    <string name="family_group_wide_note">Kakek, om, bibi</string>
+    <string name="family_group_empty">Belum ada yang ditambahkan.</string>
     <string name="family_field_gender">Jenis kelamin</string>
     <string name="family_field_place">Tempat lahir</string>
     <string name="family_field_place_hint">Misalnya Pagar Alam</string>

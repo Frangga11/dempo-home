@@ -14,7 +14,7 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * The family, for birthdays: name, man or woman, where and when born, and the words to show on the day. Apart
+ * The family, for birthdays: name, what they are called at home, man or woman, where and when born, and the words to show on the day. Apart
  * from the TV profiles (who watches, avatar, settings): a grandmother needs no profile to have her birthday
  * remembered. Kept on this TV only: not in the settings backup, and Android's own backup is off.
  * <p>
@@ -25,7 +25,9 @@ import java.util.UUID;
 final class Family {
     static final String PREFS = "family_members";
     static final String MAN = "m", WOMAN = "f";
-    static final int MAX_MEMBERS = 30, MAX_NAME = 40, MAX_PLACE = 40, MAX_MESSAGE = 240;
+    static final int MAX_MEMBERS = 30, MAX_NAME = 40, MAX_PLACE = 40, MAX_MESSAGE = 240, MAX_RELATION = 24;
+    /** The household (father, mother, children), and everyone around it (grandparents, uncles, aunts…). */
+    static final String CORE = "core", WIDE = "wide";
     private static final String KEY_LIST = "members", KEY_MUSIC = "music";
     /** This turn-on of the TV, and the one the card last showed in (see {@link #session}). */
     private static final String KEY_ON_BOOT = "on_boot", KEY_ON_SERIAL = "on_serial", KEY_OFF_SEEN = "off_seen";
@@ -35,7 +37,7 @@ final class Family {
     private Family() { }
 
     static final class Member {
-        String id, name, gender, place, message;
+        String id, name, relation, group, gender, place, message;
         /** The year may be unknown (0): then no age is shown. */
         int year, month, day;
 
@@ -43,8 +45,13 @@ final class Family {
             return WOMAN.equals(gender);
         }
 
+        boolean isWide() {
+            return WIDE.equals(group);
+        }
+
         JSONObject json() throws JSONException {
             return new JSONObject().put("id", id).put("name", name).put("gender", gender)
+                    .put("relation", relation == null ? "" : relation).put("group", group)
                     .put("place", place == null ? "" : place).put("message", message == null ? "" : message)
                     .put("year", year).put("month", month).put("day", day);
         }
@@ -56,6 +63,7 @@ final class Family {
         return c.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
     }
 
+    /** Everyone, the oldest first whoever was filled in first; without a birth year, at the end. */
     static synchronized List<Member> all(Context c) {
         List<Member> out = new ArrayList<>();
         try {
@@ -67,6 +75,8 @@ final class Family {
         } catch (JSONException broken) {
             Log.w(TAG, "family list unreadable: " + broken.getMessage());
         }
+        out.sort(java.util.Comparator.<Member>comparingInt(m -> m.year > 0 ? m.year : Integer.MAX_VALUE)
+                .thenComparingInt(m -> m.month).thenComparingInt(m -> m.day));
         return out;
     }
 
@@ -120,6 +130,9 @@ final class Family {
         m.id = clean(o.optString("id", ""), 40);
         if (m.id != null && !m.id.matches("[A-Za-z0-9-]{1,40}")) m.id = null;
         m.name = clean(o.optString("name", ""), MAX_NAME);
+        m.relation = clean(o.optString("relation", "").replace('\n', ' '), MAX_RELATION);
+        String group = o.optString("group", "");
+        m.group = CORE.equals(group) || WIDE.equals(group) ? group : groupOf(m.relation);
         m.gender = o.optString("gender", "");
         m.place = clean(o.optString("place", ""), MAX_PLACE);
         m.message = clean(o.optString("message", ""), MAX_MESSAGE);
@@ -139,6 +152,25 @@ final class Family {
             if (check.after(today)) return null;
         }
         return m;
+    }
+
+    /** What people call the household, and those around it; the phone's page suggests the group with the same words. */
+    static final String CORE_WORDS = "ayah|bapak|bapa|papa|papi|abi|abah|buya|ibu|bunda|mama|mami|umi|ummi|emak|mamak|"
+            + "suami|istri|anak|putra|putri|kakak|adik|abang|father|dad|mother|mom|mum|husband|wife|son|daughter|child";
+    static final String WIDE_WORDS = "kakek|nenek|opa|oma|eyang|mbah|datuk|buyut|om|paman|tante|bibi|pakde|bude|paklik|"
+            + "bulik|uwak|sepupu|keponakan|ponakan|cucu|cicit|mertua|menantu|ipar|besan|grandfather|grandmother|grandpa|"
+            + "grandma|uncle|aunt|cousin|nephew|niece|grandson|granddaughter|grandchild";
+
+    /** The group a word like "Anak ke-1" or "Ibu mertua" belongs to; nothing written yet: the household. */
+    static String groupOf(String relation) {
+        if (relation == null || relation.isEmpty()) return CORE;
+        if (has(WIDE_WORDS, relation)) return WIDE;
+        return has(CORE_WORDS, relation) ? CORE : WIDE;
+    }
+
+    private static boolean has(String words, String text) {
+        return java.util.regex.Pattern.compile("\\b(" + words + ")\\b", java.util.regex.Pattern.CASE_INSENSITIVE)
+                .matcher(text).find();
     }
 
     private static String clean(String s, int max) {

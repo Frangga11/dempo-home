@@ -299,6 +299,77 @@ public class FamilyCardsScreensTest {
         }
     }
 
+    @Test
+    public void theWiderFamilyHasItsOwnSubtabOnceItHasSomeone() throws Exception {
+        ActivityController<HomeModesIntegrationTest.FocusReportingHome> c =
+                Robolectric.buildActivity(HomeModesIntegrationTest.FocusReportingHome.class).setup();
+        opened.add(c);
+        idleFor(300);
+        relative("Aisyah", "Anak ke-1", Family.WOMAN, 2012);
+        relative("Siti Aminah", "Ibu", Family.WOMAN, 1988);
+        relative("Ahmad", "Ayah", Family.MAN, 1985);
+        android.widget.LinearLayout page = familyPage(c.get());
+        assertEquals("only the household: no subtabs", null, page.findViewWithTag(FamilySettings.GROUP_TAB + 0));
+        assertEquals("[Ahmad, Siti Aminah, Aisyah]", names(page).toString());
+        familyPicture(page, "family-09-list-core");
+
+        Family.Member grandpa = relative("Haji Hasan", "Kakek", Family.MAN, 1950);
+        page = familyPage(c.get());
+        View core = page.findViewWithTag(FamilySettings.GROUP_TAB + 0), wide = page.findViewWithTag(FamilySettings.GROUP_TAB + 1);
+        assertNotNull(core);
+        assertNotNull(wide);
+        assertEquals("[Ahmad, Siti Aminah, Aisyah]", names(page).toString());
+        wide.performClick();
+        page = familyPage(c.get());
+        assertEquals("[Haji Hasan]", names(page).toString());
+        assertTrue(page.findViewWithTag(FamilySettings.GROUP_TAB + 1).isSelected());
+        familyPicture(page, "family-10-list-wide");
+        Family.remove(context, grandpa.id);
+        page = familyPage(c.get());
+        assertEquals("the last one gone, so is the subtab", null, page.findViewWithTag(FamilySettings.GROUP_TAB + 1));
+        assertEquals("[Ahmad, Siti Aminah, Aisyah]", names(page).toString());
+    }
+
+    private Family.Member relative(String name, String relation, String gender, int year) throws Exception {
+        Family.Member m = Family.parse(new JSONObject().put("name", name).put("relation", relation).put("gender", gender)
+                .put("place", "Pagar Alam").put("year", year).put("month", 5).put("day", 17), Calendar.getInstance());
+        assertTrue(Family.save(context, m));
+        return m;
+    }
+
+    private static android.widget.LinearLayout familyPage(MainActivity home) {
+        android.widget.LinearLayout page = new android.widget.LinearLayout(home);
+        page.setOrientation(android.widget.LinearLayout.VERTICAL);
+        FamilySettings.addRows(home, page, home.getResources().getDisplayMetrics().density,
+                home.getResources().getFont(R.font.outfit), () -> { });
+        return page;
+    }
+
+    /** Whoever the page lists, in its order. */
+    private List<String> names(android.widget.LinearLayout page) {
+        List<String> out = new ArrayList<>();
+        for (int i = 0; i < page.getChildCount(); i++) {
+            Object tag = page.getChildAt(i).getTag();
+            if (tag instanceof String && ((String) tag).startsWith("family.member.")) {
+                out.add(Family.get(context, ((String) tag).substring("family.member.".length())).name);
+            }
+        }
+        return out;
+    }
+
+    private void familyPicture(android.widget.LinearLayout page, String name) throws Exception {
+        float d = page.getResources().getDisplayMetrics().density;
+        int w = Math.round(520 * d);
+        page.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY), View.MeasureSpec.UNSPECIFIED);
+        page.layout(0, 0, w, page.getMeasuredHeight());
+        Bitmap screen = Bitmap.createBitmap(1920, 1080, Bitmap.Config.ARGB_8888);
+        Canvas canvas = new Canvas(screen);
+        canvas.drawColor(0xFF26323C);
+        canvas.translate((1920 - w) / 2f, 40);
+        page.draw(canvas);
+        save(screen, name);
+    }
+
     // ---- Helpers -------------------------------------------------------------------------------------------
 
     /** The card's window, laid out as a 1080p TV lays it out, once its photo is in. */
