@@ -50,8 +50,13 @@ public class SetupActivityTest {
     }
 
     @Before
-    public void clean() {
+    public void clean() throws Exception {
         context = RuntimeEnvironment.getApplication();
+        // The sounds are the app's, not a screen's: each test counts from none.
+        java.lang.reflect.Field bells = SoundEffects.class.getDeclaredField("guidePool");
+        bells.setAccessible(true);
+        bells.set(null, null);
+        SoundEffects.release();
         SetupActivity.prefs(context).edit().clear().commit();
         AppLanguage.setLanguage(context, AppLanguage.LANG_ID);
     }
