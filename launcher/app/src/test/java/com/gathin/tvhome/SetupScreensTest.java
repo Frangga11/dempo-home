@@ -100,7 +100,7 @@ public class SetupScreensTest {
         idleFor(100);
         View focus = focus(a);
         assertNotNull("the remote starts on the one button", focus);
-        assertTrue(text(focus).contains(a.getString(R.string.setup_intro_go)));
+        assertTrue(text(focus).contains(a.getString(R.string.setup_next)));
         picture(a, "00-intro");
         checkWords(a);
         for (int key : new int[]{KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_DPAD_RIGHT, KeyEvent.KEYCODE_DPAD_UP,

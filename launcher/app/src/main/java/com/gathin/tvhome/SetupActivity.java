@@ -817,7 +817,7 @@ public class SetupActivity extends Activity {
         tile(R.drawable.ic_memory, getString(R.string.setup_intro_light), getString(R.string.setup_intro_light_text), End.NONE);
         tile(R.drawable.ic_appearance, getString(R.string.setup_intro_yours), getString(R.string.setup_intro_yours_text), End.NONE);
         tile(R.drawable.ic_mosque, getString(R.string.setup_intro_prayer), getString(R.string.setup_intro_prayer_text), End.NONE);
-        bigButton(getString(R.string.setup_intro_go), () -> go(1));
+        bigButton(getString(R.string.setup_next), () -> go(1));
     }
 
     /** One fact on a full screen, to read, not to press; with a tick or a word when it reports how things stand. */
@@ -1202,15 +1202,16 @@ public class SetupActivity extends Activity {
         subtitle.setText(R.string.setup_extras_summary);
         boolean debug = debuggingOn(this), overlay = CornerNotice.overApps(this), music = notificationsOn(this);
         if (debug && !extrasOn()) autoRow();
-        extra(R.drawable.ic_layers, R.string.setup_check_overlay_title, R.string.setup_overlay_summary, overlay, debug,
+        extra(R.drawable.ic_layers, R.string.setup_check_overlay_title,
+                debug || overlay ? R.string.setup_overlay_summary : R.string.setup_overlay_steps, overlay, debug,
                 new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, android.net.Uri.parse("package:" + getPackageName())),
                 new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.parse("package:" + getPackageName())));
         extra(R.drawable.ic_music, R.string.setup_check_music_title,
-                debug ? R.string.setup_music_what : R.string.setup_notification_summary, music, debug,
+                debug || music ? R.string.setup_music_what : R.string.setup_notification_summary, music, debug,
                 SystemSettingsAccess.page(this, Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS));
         if (hasTvInputs(this)) {
             extra(R.drawable.ic_hdmi, R.string.setup_check_input_title,
-                    debug ? R.string.setup_input_what : R.string.setup_input_steps, inputKeyOn(this), debug,
+                    debug || inputKeyOn(this) ? R.string.setup_input_what : R.string.setup_input_steps, inputKeyOn(this), debug,
                     SystemSettingsAccess.page(this, Settings.ACTION_ACCESSIBILITY_SETTINGS));
         }
         // Some TVs cut the edge off a stick's picture: see the reminder once, and lower it if it is cut.
@@ -1406,7 +1407,7 @@ public class SetupActivity extends Activity {
     private void summary() {
         boolean home = isHome(this) && homeKeyOn(this);
         int[] extras = extrasCount();
-        wideTop(R.string.setup_summary_title, getString(home ? R.string.setup_summary_summary : R.string.setup_summary_almost), true);
+        wideTop(home ? R.string.setup_summary_title : R.string.setup_summary_almost_title, getString(home ? R.string.setup_summary_summary : R.string.setup_summary_almost), true);
         Location.Zone z = Location.chosen(this);
         tile(R.drawable.ic_location, getString(R.string.setup_location_title), placeName(z), z == null ? End.TODO : End.DONE);
         boolean azan = Azan.isMasterEnabled(this);

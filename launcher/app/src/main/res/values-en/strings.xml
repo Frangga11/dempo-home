@@ -1176,7 +1176,6 @@ adb shell pm disable-user --user 0 %1$s</string>
     <string name="setup_intro_yours_text">Set out the apps, wallpaper and sounds as you like.</string>
     <string name="setup_intro_prayer">Prayer times</string>
     <string name="setup_intro_prayer_text">Prayer times, azan and a daily verse for your area.</string>
-    <string name="setup_intro_go">Begin</string>
     <string name="setup_network_title">Internet and Bluetooth</string>
     <string name="setup_network_summary">The internet is used for weather, finding your location, the azan recordings and updates.</string>
     <string name="setup_network_cable">Network cable</string>
@@ -1196,7 +1195,7 @@ adb shell pm disable-user --user 0 %1$s</string>
     <string name="setup_extras_count">%1$d of %2$d on.</string>
     <string name="setup_music_what">The title of the song playing shows on Home.</string>
     <string name="setup_input_what">The remote\'s Input button opens Dempo Home\'s HDMI list.</string>
-    <string name="setup_input_steps">The remote\'s Input button opens Dempo Home\'s HDMI list. Press OK, choose Dempo Home\'s Input service and turn it on.</string>
+    <string name="setup_input_steps">The remote\'s Input button opens Dempo Home\'s HDMI list. Press OK, choose Dempo Home and turn it on.</string>
     <string name="setup_remote_title">Know your remote</string>
     <string name="setup_remote_summary">Try the arrows, or hold OK: the remote in the picture lights up. Yours may look a little different.</string>
     <string name="setup_remote_arrows">Up, down, left, right</string>
@@ -1210,8 +1209,10 @@ adb shell pm disable-user --user 0 %1$s</string>
     <string name="setup_remote_home">Home</string>
     <string name="setup_remote_home_text">Back to Home from any app.</string>
     <string name="setup_remote_home_text_hold">Back to Home from anywhere. Hold: Settings.</string>
-    <string name="setup_summary_almost">Almost there. Dempo Home is not the home screen yet; you can set it at any time.</string>
+    <string name="setup_summary_almost">One thing left: the remote\'s Home button is not sure to open Dempo Home yet.</string>
     <string name="setup_again">Open this guide again at any time in Settings › General › Guided setup.</string>
+    <string name="setup_summary_almost_title">Almost done</string>
+    <string name="setup_overlay_steps">Azan, watch time and birthday reminders show over what you watch. Press OK, then allow Dempo Home.</string>
     <string name="setup_step_of">STEP %1$d OF %2$d</string>
     <string name="setup_back">Back</string>
     <string name="setup_next">Next</string>
@@ -1264,7 +1265,7 @@ adb shell pm disable-user --user 0 %1$s</string>
     <string name="setup_on">On</string>
     <string name="setup_off">Off</string>
     <string name="setup_settings_title">Guided setup</string>
-    <string name="setup_settings_summary">Introduction, internet, location, prayer, home screen, and how to use the remote.</string>
+    <string name="setup_settings_summary">Internet, location, prayer, Home, and the remote.</string>
     <string name="prayer_soon_title">%1$s azan in %2$d minutes, at %3$s</string>
     <string name="azan_soon_title">Reminder before the azan</string>
     <string name="azan_soon_summary">A small corner card, 5 minutes before.</string>

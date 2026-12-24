@@ -111,7 +111,7 @@ anything, turn on the [Home button service](#13-the-home-button-service) instead
 ### 3.6 First start
 
 On a newly installed TV, Dempo Home first shows a **Guided setup**. The first screen says briefly what Dempo Home is;
-then you choose how to begin: **Begin**, **Restore from a backup** (copy another TV's settings by QR) or **Skip**.
+then you choose how to begin: **Start**, **Restore from a backup** (copy another TV's settings by QR) or **Skip**.
 Seven steps follow, one thing per screen, with a progress bar on the left:
 
 1. **Language**: Indonesian or English.

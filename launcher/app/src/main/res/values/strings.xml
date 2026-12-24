@@ -1173,7 +1173,6 @@ adb shell pm disable-user --user 0 %1$s</string>
     <string name="setup_intro_yours_text">Susun aplikasi, wallpaper, dan suara sesuai selera.</string>
     <string name="setup_intro_prayer">Teman ibadah</string>
     <string name="setup_intro_prayer_text">Jadwal salat, azan, dan ayat harian untuk daerah Anda.</string>
-    <string name="setup_intro_go">Mulai</string>
     <string name="setup_network_title">Internet dan Bluetooth</string>
     <string name="setup_network_summary">Internet dipakai untuk cuaca, pencarian lokasi, suara azan, dan pembaruan.</string>
     <string name="setup_network_cable">Kabel LAN</string>
@@ -1193,7 +1192,7 @@ adb shell pm disable-user --user 0 %1$s</string>
     <string name="setup_extras_count">%1$d dari %2$d aktif.</string>
     <string name="setup_music_what">Judul lagu yang sedang diputar tampil di Beranda.</string>
     <string name="setup_input_what">Tombol Input di remote membuka daftar HDMI Dempo Home.</string>
-    <string name="setup_input_steps">Tombol Input di remote membuka daftar HDMI Dempo Home. Tekan OK, pilih layanan Input Dempo Home, lalu nyalakan.</string>
+    <string name="setup_input_steps">Tombol Input di remote membuka daftar HDMI Dempo Home. Tekan OK, pilih Dempo Home, lalu nyalakan.</string>
     <string name="setup_remote_title">Kenali remote Anda</string>
     <string name="setup_remote_summary">Coba tekan tombol arah, atau tahan OK: gambar remote di samping ikut menyala. Bentuk remote Anda bisa sedikit berbeda.</string>
     <string name="setup_remote_arrows">Atas, bawah, kiri, kanan</string>
@@ -1207,8 +1206,10 @@ adb shell pm disable-user --user 0 %1$s</string>
     <string name="setup_remote_home">Home</string>
     <string name="setup_remote_home_text">Pulang ke Beranda dari aplikasi mana pun.</string>
     <string name="setup_remote_home_text_hold">Pulang ke Beranda dari mana pun. Tahan: Pengaturan.</string>
-    <string name="setup_summary_almost">Hampir selesai. Dempo Home belum menjadi layar utama; bisa diatur kapan saja.</string>
+    <string name="setup_summary_almost">Tinggal satu hal: tombol Home di remote belum dipastikan membuka Dempo Home.</string>
     <string name="setup_again">Panduan ini bisa dibuka lagi kapan saja di Pengaturan › Umum › Panduan awal.</string>
+    <string name="setup_summary_almost_title">Hampir selesai</string>
+    <string name="setup_overlay_steps">Pengingat azan, batas waktu menonton, dan ulang tahun tampil di atas tontonan. Tekan OK, lalu izinkan Dempo Home.</string>
     <string name="setup_step_of">LANGKAH %1$d DARI %2$d</string>
     <string name="setup_back">Kembali</string>
     <string name="setup_next">Lanjut</string>

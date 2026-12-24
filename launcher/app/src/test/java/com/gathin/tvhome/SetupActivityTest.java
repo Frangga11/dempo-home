@@ -136,7 +136,7 @@ public class SetupActivityTest {
         Intent open = new Intent(context, SetupActivity.class).putExtra(SetupActivity.EXTRA_FROM_SETTINGS, true);
         SetupActivity a = start(open);
         assertNotNull(find(a.getWindow().getDecorView(), a.getString(R.string.setup_intro_title)));
-        find(a.getWindow().getDecorView(), a.getString(R.string.setup_intro_go)).performClick();
+        find(a.getWindow().getDecorView(), a.getString(R.string.setup_next)).performClick();
         idle();
         assertNotNull("no restore or skip to choose from: straight to the language",
                 find(a.getWindow().getDecorView(), a.getString(R.string.setup_language_title)));
