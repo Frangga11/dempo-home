@@ -64,6 +64,7 @@ public final class AppUpdateManager {
     private static final int DOWNLOAD_CONNECT_TIMEOUT_MS = 10000;
     private static final int DOWNLOAD_READ_TIMEOUT_MS = 15000;
 
+    private static final String DOWNLOAD = "dempo-home-update.apk";
     private static final ExecutorService executor = Executors.newSingleThreadExecutor();
     private static final Handler mainHandler = new Handler(Looper.getMainLooper());
 
@@ -320,7 +321,7 @@ public final class AppUpdateManager {
 
         executor.execute(() -> {
             File cacheDir = activity.getExternalCacheDir() != null ? activity.getExternalCacheDir() : activity.getCacheDir();
-            File apkFile = new File(cacheDir, "dempo-home-update.apk");
+            File apkFile = new File(cacheDir, DOWNLOAD);
 
             InputStream is = null;
             FileOutputStream fos = null;
@@ -413,6 +414,13 @@ public final class AppUpdateManager {
                 }
             }
         });
+    }
+
+    /** The downloaded installer, once it has done its work; returns the bytes freed. */
+    static long removeDownload(File cacheDir) {
+        File apk = new File(cacheDir, DOWNLOAD);
+        long size = apk.length();
+        return apk.delete() ? size : 0;
     }
 
     /**

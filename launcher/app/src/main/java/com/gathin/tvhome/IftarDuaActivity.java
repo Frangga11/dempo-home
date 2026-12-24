@@ -76,8 +76,7 @@ public class IftarDuaActivity extends Activity {
         opened = true;
         azanToCome = state == null && getIntent().getBooleanExtra(EXTRA_THEN_AZAN, false);
         // Over the screensaver too, as the azan is.
-        setShowWhenLocked(true);
-        setTurnScreenOn(true);
+        Azan.overTheScreensaver(this);
         density = getResources().getDisplayMetrics().density;
         Window w = getWindow();
         w.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON | WindowManager.LayoutParams.FLAG_DIM_BEHIND);

@@ -272,6 +272,17 @@ final class Azan {
         fetch(ctx, getSoundChoice(ctx));
     }
 
+    /** A card that turns the screen on and shows over the screensaver. Android 8.0 knows it only as window flags. */
+    static void overTheScreensaver(android.app.Activity card) {
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O_MR1) {
+            card.setShowWhenLocked(true);
+            card.setTurnScreenOn(true);
+        } else {
+            card.getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED
+                    | android.view.WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON);
+        }
+    }
+
     private static final int NOTIFICATION_ID = 9999;
 
     static void cancelNotification(Context ctx) {

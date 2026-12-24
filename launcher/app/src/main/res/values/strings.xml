@@ -9,7 +9,6 @@
     <string name="standby">Siaga</string>
     <string name="not_connected">Tidak ada perangkat</string>
     <string name="live_tv">Siaran TV</string>
-    <string name="no_inputs">Sumber masukan tidak ditemukan</string>
     <string name="input_external_tv_title">Input TV (HDMI/AV)</string>
     <string name="input_external_tv_hint">Gunakan tombol INPUT/SOURCE pada remote TV untuk memilih port HDMI atau AV.</string>
     <string name="input_system_picker_title">Buka pemilih sumber Android TV</string>
@@ -18,10 +17,7 @@
     <string name="offline">Luring</string>
     <string name="not_available">Tidak tersedia di TV ini</string>
     <string name="cant_open">Can\'t open %1$s</string>
-    <string name="date_format">d MMM yyyy</string>
     <string name="dream_name">Tampilan Jam Istirahat</string>
-    <string name="vpn">VPN</string>
-    <string name="vpn_off">VPN off</string>
     <string name="home_settings">Layar utama bawaan</string>
     <string name="system_home">Beranda Sistem</string>
     <string name="home_settings_help">Pilih launcher, lalu tekan Back.</string>
@@ -79,31 +75,7 @@
     <string name="standby_photo_description">Foto latar Layar Siaga</string>
     <string name="standby_return_hint">Tekan tombol apa pun untuk kembali</string>
 
-    <string name="weather_my_location">LOKASI SAYA</string>
     <string name="location_altitude_format">%1$d mdpl</string>
-    <string name="weather_drizzle">Gerimis</string>
-    <string name="weather_wind_label">💨  ANGIN</string>
-    <string name="weather_moon_phase_label">🌕  FASE BULAN</string>
-    <string name="weather_sunset_label">🌅  MATAHARI TERBENAM</string>
-    <string name="weather_uv_label">☀️  UV MAKSIMUM HARI INI</string>
-    <string name="weather_uv_high">Tinggi</string>
-    <string name="weather_uv_description">Perhatikan paparan sinar UV sesuai indeks saat ini.</string>
-    <string name="weather_feels_like_label">🌡️  SUHU TERASA</string>
-    <string name="weather_feels_like_description">Suhu terasa dapat berbeda dari suhu udara aktual.</string>
-    <string name="weather_air_quality_label">US AQI (CAMS)</string>
-    <string name="weather_air_quality_moderate">Sedang</string>
-    <string name="weather_rainfall_label">🌧️  CURAH HUJAN HARI INI</string>
-    <string name="weather_precipitation_chance">Saat ini • peluang hujan</string>
-    <string name="weather_visibility_label">👁️  JARAK PANDANG</string>
-    <string name="weather_visibility_good">Jarak pandang baik</string>
-    <string name="weather_conditions_label">KONDISI CUACA</string>
-    <string name="weather_temperature_c">Suhu (°C)</string>
-    <string name="weather_forecast_7_days">📅  PRAKIRAAN 7 HARI</string>
-    <string name="weather_illustration_label">⛰️  ILUSTRASI CUACA</string>
-    <string name="weather_humidity_label">💧  KELEMBAPAN</string>
-    <string name="weather_humidity_description">Kelembapan relatif saat ini.</string>
-    <string name="weather_pressure_label">⏱️  TEKANAN UDARA (MSL)</string>
-    <string name="weather_data_source">Prakiraan Open-Meteo • model CAMS • estimasi US AQI</string>
 
     <string name="media_now_playing">SEDANG DIPUTAR</string>
     <string name="media_spotify">SPOTIFY</string>
@@ -112,10 +84,7 @@
     <string name="media_playing_status">Sedang Diputar</string>
     <string name="media_open_spotify">Buka Spotify</string>
     <string name="media_close_stop">Tutup &amp; Hentikan</string>
-    <string name="ota_support_title">Pembaruan Sistem</string>
-    <string name="ota_version_subtitle">Dempo Home • Pembaruan Manual</string>
     <string name="ota_manual_update_status">Dempo Home memeriksa diam-diam paling sering sekali sehari dan memberi tahu sekali untuk setiap versi baru. Unduh dan pasang hanya berjalan setelah Anda menekan Perbarui.</string>
-    <string name="ota_update_description">Pembaruan diperiksa dan dipasang hanya saat Anda memilihnya.</string>
     <string name="ota_check_now">Periksa sekarang</string>
     <string name="close_label">Tutup</string>
     <string name="close_all_label">Tutup Semua</string>
@@ -124,8 +93,6 @@
 
 
     <string name="switch_user_title">Pilih Profil</string>
-    <string name="switch_user_subtitle">Pilih profil yang akan digunakan pada perangkat ini</string>
-    <string name="switch_user_section">PILIH PENGGUNA (PROFIL)</string>
     <string name="add_user_label">Tambah Profil</string>
     <string name="profile_already_active">Profil %1$s sudah aktif</string>
     <string name="parent_pin_delete_title">PIN orang tua</string>
@@ -182,7 +149,6 @@
     <string name="sound_effects_selected">Suara navigasi: %1$s</string>
     <string name="standby_photo_required">Pilih foto terlebih dahulu untuk mode foto.</string>
     <string name="standby_mode_save_failed">Gagal menyimpan perubahan mode Layar Siaga. Pengaturan sebelumnya tetap digunakan.</string>
-    <string name="standby_picker_unavailable">Pemilih foto tidak tersedia pada perangkat ini.</string>
     <string name="standby_clear_failed">Gagal mengosongkan daftar foto. Coba lagi.</string>
     <string name="standby_list_cleared">Daftar foto Layar Siaga dikosongkan.</string>
     <string name="standby_save_failed">Gagal menyimpan daftar foto. Coba pilih kembali.</string>
@@ -216,7 +182,6 @@
     <string name="profile_user_title">Profil: %1$s</string>
     <string name="switch_profile_action">Pakai profil ini</string>
     <string name="delete_user_action">Hapus profil</string>
-    <string name="open_accessibility_settings_hint">Buka Pengaturan TV &gt; Sistem &gt; Aksesibilitas.</string>
     <string name="android_settings_unavailable">Pengaturan Android tidak dapat dibuka pada perangkat ini.</string>
     <string name="settings_search_hint">Contoh: wallpaper, azan, bahasa</string>
     <string name="settings_search_title">Cari pengaturan</string>
@@ -232,7 +197,6 @@
     <string name="new_pin_required_message">Buat PIN sendiri dulu. PIN bawaan 0000 sudah diketahui semua orang, jadi Mode Anak tidak akan aman.</string>
     <string name="pin_default_not_allowed">Jangan pakai 0000, itu PIN bawaan.</string>
     <string name="pin_updated">PIN keamanan berhasil diperbarui.</string>
-    <string name="launcher_settings_unsupported">Menu pengaturan peluncur tidak didukung oleh firmware ini.</string>
 
     <string name="next_wallpaper_toast">Menampilkan gambar berikutnya...</string>
     <string name="assistant_unavailable">Google Assistant tidak dapat dibuka.</string>
@@ -248,12 +212,7 @@
     <string name="wallpaper_manage_empty">Belum ada foto di TV.</string>
     <string name="delete_all_wallpapers_title">Hapus semua foto?</string>
     <string name="delete_all_wallpapers_message">%1$d foto unggahan akan dihapus dari TV.</string>
-    <string name="delete_all_action">Ya, Hapus Semua</string>
     <string name="wallpaper_other_deleted">Gambar lain dihapus. Gambar ini tetap disimpan.</string>
-    <string name="region_picker_title">Pilih Negara / Kawasan Asia</string>
-    <string name="region_selected">Kawasan dipilih: %1$s</string>
-    <string name="city_picker_title">Pilih Kota / Stasiun (%1$s)</string>
-    <string name="weather_location_selected">Lokasi: %1$s (%2$s)</string>
     <string name="qr_waiting_for_photo">Menunggu foto dari ponsel…</string>
 
     <string name="current_user_content_description">Pengguna saat ini: %1$s%2$s</string>
@@ -279,7 +238,6 @@
     <string name="playback_status_paused">Dijeda</string>
     <string name="wallpaper_shuffle_random">Mode acak: gambar dipilih secara acak</string>
     <string name="wallpaper_shuffle_ordered">Mode berurutan: gambar dipilih sesuai urutan</string>
-    <string name="next_prayer_suffix"> (Berikutnya)</string>
     <string name="child_mode_enabled">Mode Anak diaktifkan!</string>
     <string name="child_mode_disabled">Mode Anak dinonaktifkan.</string>
     <string name="icon_animation_enabled">Animasi ikon diaktifkan.</string>
@@ -296,10 +254,7 @@
     <string name="uv_moderate">Sedang</string>
     <string name="uv_high">Tinggi</string>
     <string name="uv_very_high">Sangat tinggi</string>
-    <string name="precipitation_summary">Saat ini • peluang hujan %1$d%%</string>
     <string name="weather_high_low_summary">Tertinggi: %1$d°  Terendah: %2$d°</string>
-    <string name="limited_visibility">Jarak pandang terbatas</string>
-    <string name="good_visibility">Jarak pandang baik</string>
 
     <string name="parent_controls_section">Pengawasan orang tua</string>
     <string name="child_mode_switch_title">Mode Anak</string>
@@ -325,10 +280,6 @@
     <string name="change_pin_title">Ubah PIN</string>
     <string name="change_pin_summary">PIN 4 digit untuk Mode Anak.</string>
     <string name="default_pin_label">Masih bawaan</string>
-    <string name="daily_prayer_panel_title">Panel Ayat Pilihan &amp; Waktu Salat</string>
-    <string name="daily_prayer_panel_summary">Tampilkan ayat pilihan dan jadwal salat sesuai waktu setempat</string>
-    <string name="daily_ayah_title">Ayat Pilihan Harian</string>
-    <string name="daily_ayah_summary">Tampilkan satu ayat Al-Qur\'an pilihan harian di atas jadwal salat</string>
     <string name="interface_sound_title">Suara navigasi</string>
     <string name="interface_sound_summary">Bunyi saat kursor berpindah dan tombol dipilih.</string>
     <string name="wallpaper_collection_title">Koleksi wallpaper</string>
@@ -367,11 +318,8 @@
     <string name="home_picker_unavailable">Pengaturan pemilih Home tidak tersedia pada firmware ini.</string>
     <string name="device_accessibility_section">Remote dan izin</string>
     <string name="power_maintenance_section">Daya dan perawatan</string>
-    <string name="device_information_section">Informasi perangkat</string>
     <string name="default_launcher_status_title">Launcher utama</string>
     <string name="default_launcher_status_summary">Aplikasi yang terbuka saat tombol Home ditekan.</string>
-    <string name="accessibility_remote_title">Aksesibilitas &amp; Tombol Remote</string>
-    <string name="accessibility_remote_summary">Buka pengaturan Android untuk mengaktifkan layanan tombol Home dan navigasi remote Dempo Home.</string>
     <string name="restart_tv_title">Mulai ulang TV</string>
     <string name="restart_tv_summary">TV mati sebentar, lalu menyala kembali.</string>
     <string name="power_tv_title">Menu daya</string>
@@ -386,15 +334,6 @@
     <string name="check_updates_summary">Versi yang terpasang dan cara memperbaruinya.</string>
     <string name="android_settings_title">Pengaturan Android</string>
     <string name="android_settings_summary">Wi-Fi, akun, gambar, dan pengaturan TV lainnya.</string>
-    <string name="unknown_value">Tidak diketahui</string>
-    <string name="search_tab_profile">Profil</string>
-    <string name="search_tab_home">Layar Utama</string>
-    <string name="search_tab_appearance">Tampilan</string>
-    <string name="search_tab_information">Widget &amp; Informasi</string>
-    <string name="search_tab_effects">Animasi &amp; Efek</string>
-    <string name="search_tab_standby">Layar Siaga</string>
-    <string name="search_tab_parental">Pengawasan Orang Tua (di Profil)</string>
-    <string name="search_tab_device">Pengaturan Perangkat</string>
     <string name="verify_current_pin_title">PIN saat ini</string>
     <string name="verify_current_pin_message">Masukkan PIN 4 angka yang dipakai sekarang.</string>
     <string name="pin_exactly_four_digits">PIN harus tepat 4 angka</string>
@@ -405,16 +344,11 @@
     <string name="locked_apps_label">terkunci</string>
     <string name="set_home_adb_title">Atur dari komputer</string>
     <string name="adb_command_guidance">Tampilkan perintah ADB. Launcher bawaan tidak perlu dihapus.</string>
-    <string name="disable_old_launcher_hint">
-
-Jika TV masih membatasi tombol Home, nonaktifkan peluncur lama:
-adb shell pm disable-user --user 0 %1$s</string>
     <string name="standby_collection_limit">Koleksi sudah mencapai batas %1$d foto.</string>
     <string name="standby_photos_already_selected">Foto yang dipilih sudah ada di koleksi Layar Siaga.</string>
     <string name="standby_photo_access_error">Foto tidak dapat diakses kembali. Coba pilih foto dari penyimpanan perangkat.</string>
     <string name="standby_photos_added">%1$d foto ditambahkan. Total koleksi: %2$d foto.</string>
     <string name="standby_photos_skipped">%1$d foto dilewati karena batas koleksi.</string>
-    <string name="wifi_settings_label">Pengaturan Wi-Fi</string>
     <string name="restart_tv_requested">Menu daya dibuka. Jika TV tidak mulai ulang, pilih Restart secara manual.</string>
     <string name="restart_tv_failed">Tidak dapat memulai ulang. Aktifkan layanan aksesibilitas Dempo Home terlebih dahulu.</string>
     <string name="power_menu_failed">Tidak dapat mengirim perintah daya. Periksa layanan aksesibilitas Dempo Home dan HDMI-CEC TV.</string>
@@ -426,7 +360,6 @@ adb shell pm disable-user --user 0 %1$s</string>
     <string name="switch_from_child_pin_prompt">Masukkan PIN orang tua untuk keluar dari Mode Anak dan beralih ke profil %1$s.</string>
     <string name="location_setup_subtitle">Di mana posisi TV ini? Waktu salat mengikuti zona, dan cuaca mengikuti kota utama.</string>
     <string name="location_setup_hint">OK: pilih  ·  Kembali: batalkan</string>
-    <string name="weather_radar_illustration_label">ILUSTRASI CUACA • BUKAN RADAR LANGSUNG</string>
     <string name="sound_theme_off_display">Tanpa suara</string>
     <string name="avatar_error_header_too_large">Header terlalu besar.</string>
     <string name="avatar_error_busy">Layanan sedang sibuk. Coba lagi.</string>
@@ -517,7 +450,6 @@ adb shell pm disable-user --user 0 %1$s</string>
     <string name="wallpaper_page_action_failed">Permintaan tidak dapat diproses. Periksa foto lalu coba lagi.</string>
     <string name="wallpaper_delete_failed">Tidak dapat menghapus satu atau beberapa gambar. Periksa penyimpanan lalu coba lagi.</string>
     <string name="weather_data_unavailable">Data cuaca tidak tersedia</string>
-    <string name="weather_model_reference">Lokasi acuan model: %1$s</string>
 
     <string name="dock_orientation_title">Orientasi Dock</string>
     <string name="dock_orientation_summary">Horizontal satu baris, atau Vertikal dengan daftar di bawahnya.</string>
@@ -528,20 +460,6 @@ adb shell pm disable-user --user 0 %1$s</string>
     <string name="dock_settings_save_failed">Pengaturan Dock tidak dapat disimpan.</string>
 
 
-    <string name="weather_dew_point_label">TITIK EMBUN</string>
-    <string name="weather_dew_point_description">Suhu saat uap air mulai mengembun</string>
-    <string name="weather_moonrise_set_format">Terbit %1$s · Terbenam %2$s</string>
-    <string name="weather_moon_new">Bulan baru</string>
-    <string name="weather_moon_waxing_crescent">Sabit muda</string>
-    <string name="weather_moon_first_quarter">Perbani awal</string>
-    <string name="weather_moon_waxing_gibbous">Cembung muda</string>
-    <string name="weather_moon_full">Purnama</string>
-    <string name="weather_moon_waning_gibbous">Cembung tua</string>
-    <string name="weather_moon_last_quarter">Perbani akhir</string>
-    <string name="weather_moon_waning_crescent">Sabit tua</string>
-    <string name="weather_pollutants_format">PM2.5 %1$s · PM10 %2$s µg/m³\nCO %3$s mg/m³ · NO₂ %4$s · SO₂ %5$s µg/m³</string>
-    <string name="weather_model_reference_detail">Lokasi acuan model: %1$s · estimasi CAMS, bukan pengukuran ISPU resmi</string>
-    <string name="weather_footer_format">Cuaca: %1$s · AQI: %2$s\nSumber: %3$s</string>
     <string name="weather_state_current">Terkini</string>
     <string name="weather_state_offline">Offline · memakai cache</string>
     <string name="weather_state_stale">Data usang</string>
@@ -549,19 +467,10 @@ adb shell pm disable-user --user 0 %1$s</string>
     <string name="weather_state_refresh_failed">Pembaruan gagal · memakai data terakhir</string>
     <string name="weather_state_unavailable">Data tidak tersedia</string>
     <string name="weather_state_offline_unavailable">Offline · belum ada data</string>
-    <string name="weather_precipitation_summary">Peluang hujan maks. hari ini %1$d%%</string>
     <string name="uv_extreme">Ekstrem</string>
-    <string name="uv_advice_low">Paparan rendah; perlindungan khusus biasanya tidak diperlukan.</string>
-    <string name="uv_advice_moderate">Cari teduh saat siang; gunakan pelindung matahari bila lama di luar.</string>
-    <string name="uv_advice_high">Cari teduh; gunakan topi, pakaian pelindung dan tabir surya.</string>
-    <string name="uv_advice_very_high">Hindari matahari tengah hari; lindungi kulit dan mata.</string>
-    <string name="uv_advice_extreme">Paparan ekstrem; hindari berada di luar saat puncak UV dan gunakan perlindungan lengkap.</string>
 
-    <string name="weather_sunrise_label">Matahari terbit</string>
 
     <string name="weather_state_offline_stale">Offline · data usang</string>
-    <string name="weather_pollutant_missing_note">— = tidak disediakan oleh provider</string>
-    <string name="weather_pollutants_title">RINCIAN POLUTAN UDARA · CAMS</string>
     <string name="profile_save_failed">Perubahan profil gagal disimpan. Silakan coba lagi.</string>
     <string name="app_policy_save_failed">Perubahan pembatasan aplikasi gagal disimpan. Silakan coba lagi.</string>
 
@@ -619,14 +528,11 @@ adb shell pm disable-user --user 0 %1$s</string>
     <string name="settings_tab_device">Perangkat TV</string>
     <string name="settings_tab_general">Umum</string>
     <string name="settings_section_dock">Dock</string>
-    <string name="settings_section_home_info">Informasi di layar utama</string>
     <string name="settings_section_top_capsules">Kapsul atas</string>
     <string name="settings_section_home_prayer">Salat</string>
     <string name="settings_section_sound">Suara launcher</string>
     <string name="settings_section_wallpaper">Wallpaper</string>
     <string name="settings_section_effects">Efek visual</string>
-    <string name="settings_section_prayer_times">Waktu salat</string>
-    <string name="settings_section_prayer_home">Tampil di layar utama</string>
     <string name="settings_section_app">Bahasa dan pembaruan</string>
     <string name="settings_section_help">Bantuan dan sistem</string>
     <string name="app_count_value">%1$d aplikasi</string>
@@ -683,7 +589,6 @@ adb shell pm disable-user --user 0 %1$s</string>
     </plurals>
     <string name="settings_page_home">Dock, aplikasi, informasi, dan azan.</string>
     <string name="settings_page_appearance">Wallpaper dan efek visual.</string>
-    <string name="settings_page_prayer">Lokasi, azan, dan jadwal di layar utama.</string>
     <string name="settings_page_standby">Jam dan foto saat TV tidak dipakai.</string>
     <string name="settings_page_device">Remote, suara, daya, dan perawatan TV.</string>
     <string name="settings_page_general">Lokasi, bahasa, pembaruan, spesifikasi, dan bantuan.</string>
@@ -988,20 +893,11 @@ adb shell pm disable-user --user 0 %1$s</string>
     <string name="wallpaper_order_random">Acak</string>
     <string name="wallpaper_order_sequential">Berurutan</string>
     <string name="wallpaper_next_action">Berikutnya</string>
-    <string name="wallpaper_change_every">Ganti tiap</string>
     <string name="wallpaper_collection_short">Koleksi</string>
     <string name="cache_question_short">Berkas sementara dihapus. Akun dan data aplikasi tetap aman.</string>
     <string name="cache_free_short">Ruang kosong %1$s dari %2$s</string>
-    <string name="cache_freed_short">Dibebaskan</string>
-    <string name="cache_used_short">Terpakai</string>
-    <string name="cache_system_short">Cache sistem</string>
-    <string name="cache_nothing_short">Sudah bersih</string>
-    <string name="cache_system_done_short">Dibersihkan</string>
-    <string name="cache_system_skipped_short">Dilewati</string>
     <string name="restart_tv_question_short">Aplikasi yang berjalan ditutup, lalu TV menyala lagi.</string>
     <string name="power_sleep_short">Tidurkan</string>
-    <string name="power_hint_short">Tidurkan: layar mati, nyalakan lagi dengan remote.</string>
-    <string name="wallpaper_title_short">Judul</string>
     <string name="cache_report_launcher">Cache Dempo Home</string>
     <string name="cache_report_temp">Unduhan sementara</string>
     <string name="cache_report_system">Cache semua aplikasi</string>
@@ -1042,7 +938,6 @@ adb shell pm disable-user --user 0 %1$s</string>
     <string name="weather_updated_at">Diperbarui %s</string>
     <string name="weather_refresh_action">Perbarui cuaca</string>
     <string name="weather_refreshing">Memperbarui…</string>
-    <string name="weather_feels_like_short">Terasa seperti</string>
     <string name="weather_humidity_short">Kelembapan</string>
     <string name="weather_wind_short">Angin</string>
     <string name="weather_pressure_short">Tekanan</string>
@@ -1055,9 +950,7 @@ adb shell pm disable-user --user 0 %1$s</string>
     <string name="weather_aqi_desc_unhealthy">Tidak sehat: kurangi aktivitas luar ruangan yang berat.</string>
     <string name="weather_aqi_desc_very_unhealthy">Sangat tidak sehat: sebaiknya tetap di dalam ruangan.</string>
     <string name="weather_aqi_desc_hazardous">Berbahaya: hindari aktivitas luar ruangan.</string>
-    <string name="weather_air_quality_title">Kualitas Udara</string>
     <string name="weather_uv_short">Indeks UV</string>
-    <string name="weather_sun_short">Terbit · Terbenam</string>
     <string name="weather_compass">U,TL,T,TG,S,BD,B,BL</string>
     <string name="weather_gust_short">Hembusan Maks</string>
     <string name="weather_dew_short">Titik Embun</string>
@@ -1276,7 +1169,6 @@ adb shell pm disable-user --user 0 %1$s</string>
     <string name="overlay_allowed">Diizinkan</string>
     <string name="overlay_not_yet">Belum</string>
     <string name="family_title">Anggota keluarga</string>
-    <string name="family_page_summary">Untuk ucapan ulang tahun. Tersimpan hanya di TV ini.</string>
     <string name="family_add_title">Tambah anggota keluarga</string>
     <string name="family_add_summary">Untuk ucapan ulang tahun: isi lewat HP, pindai kode QR.</string>
     <string name="family_full">Daftar penuh: hapus satu dulu.</string>

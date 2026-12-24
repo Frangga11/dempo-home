@@ -160,6 +160,25 @@ public class OnlineWallpapersTest {
     }
 
     @Test
+    public void anUpdateTakesAwayWhatItLeftBehindAndNothingElse() throws Exception {
+        android.content.Context context = org.robolectric.RuntimeEnvironment.getApplication();
+        OnlineWallpapers.WallpaperItem item = catalog()[0];
+        File kept = download(context, item.url, "a\nb\n" + item.category);
+        File retired = download(context, "https://example.com/controller.jpg", "Tokyo\nNeon\nCityscape");
+        File themes = new File(kept.getParentFile(), "my-photo.jpg");
+        File apk = new File(context.getExternalCacheDir(), "dempo-home-update.apk");
+        for (File f : new File[]{themes, apk}) java.nio.file.Files.write(f.toPath(), new byte[2_000]);
+
+        assertTrue(Leftovers.tidy(context, false) == 2_000 && retired.exists());
+        assertTrue(Leftovers.tidy(context, true) > 0);
+        org.junit.Assert.assertFalse(retired.exists());
+        org.junit.Assert.assertFalse(new File(retired.getPath().replace(".jpg", ".txt")).exists());
+        org.junit.Assert.assertFalse(apk.exists());
+        assertTrue(kept.exists() && themes.exists());
+        themes.delete();
+    }
+
+    @Test
     public void aCompleteCollectionAsksForNothing() throws Exception {
         android.content.Context context = org.robolectric.RuntimeEnvironment.getApplication();
         for (OnlineWallpapers.WallpaperItem item : catalog()) {

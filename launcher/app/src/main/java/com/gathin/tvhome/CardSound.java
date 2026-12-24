@@ -14,7 +14,7 @@ import java.io.IOException;
 import java.util.function.Supplier;
 
 /**
- * One sound for one card (the azan, its chime, the prayer for breaking the fast), played on a thread of its own.
+ * One sound for one card (the azan, its chime, the prayer for breaking the fast, the birthday tune), played on a thread of its own.
  *
  * <p>Opening a recording, and above all letting go of a player that has only just started, waits for the TV's
  * media service, on some TVs for seconds. Done on the main thread, that wait froze the card and Home with it when OK
@@ -29,6 +29,7 @@ final class CardSound {
 
     /** Longer than this to open or let go is written to azan-log.txt. */
     private static final long SLOW_MS = 400;
+    private static final int FADE_STEPS = 10;
     /** Replaced in tests by a player that is slow, as some TVs are. */
     static Supplier<MediaPlayer> players = MediaPlayer::new;
 
@@ -99,6 +100,21 @@ final class CardSound {
                 // Nothing was playing.
             }
         });
+    }
+
+    /** From {@code volume} down to silence over {@code ms}, then lets go. */
+    void fadeOut(float volume, long ms) {
+        for (int i = 1; i <= FADE_STEPS; i++) {
+            float left = volume * (FADE_STEPS - i) / FADE_STEPS;
+            sound.postDelayed(() -> {
+                try {
+                    if (player != null) player.setVolume(left, left);
+                } catch (RuntimeException gone) {
+                    // Nothing was playing.
+                }
+            }, ms * i / FADE_STEPS);
+        }
+        sound.postDelayed(this::close, ms);
     }
 
     /** Lets go of the player and gives the sound back, without the caller waiting for it. */

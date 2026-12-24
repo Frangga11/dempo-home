@@ -524,6 +524,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
         else launch.edit().putLong("boot_at", bootAt).apply();
         root.setBackgroundColor(cfg.backgroundColor);
         config = cfg;
+        Leftovers.afterUpdate(this, cfg.wallpaperFeed.isEmpty());
         wallpapers = cfg.wallpapers;
         wallpaperIntervalMs = getWallpaperIntervalMs();
         mainContent = findViewById(R.id.mainContent);

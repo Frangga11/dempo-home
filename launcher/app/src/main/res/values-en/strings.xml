@@ -9,7 +9,6 @@
     <string name="standby">Standby</string>
     <string name="not_connected">No device connected</string>
     <string name="live_tv">Live TV</string>
-    <string name="no_inputs">No inputs found</string>
     <string name="input_external_tv_title">TV inputs (HDMI/AV)</string>
     <string name="input_external_tv_hint">Use the TV remote INPUT/SOURCE button to select an HDMI or AV port.</string>
     <string name="input_system_picker_title">Open Android TV source picker</string>
@@ -18,10 +17,7 @@
     <string name="offline">Offline</string>
     <string name="not_available">Not available on this TV</string>
     <string name="cant_open">Can\'t open %1$s</string>
-    <string name="date_format">EEEE, MMMM d, yyyy</string>
     <string name="dream_name">Standby Clock Display</string>
-    <string name="vpn">VPN</string>
-    <string name="vpn_off">VPN off</string>
     <string name="home_settings">Default home screen</string>
     <string name="system_home">System Home</string>
     <string name="home_settings_help">Choose a launcher, then press Back.</string>
@@ -77,31 +73,7 @@
     <string name="standby_photo_description">Standby background photo</string>
     <string name="standby_return_hint">Press any button to return</string>
 
-    <string name="weather_my_location">MY LOCATION</string>
     <string name="location_altitude_format">%1$d m ASL</string>
-    <string name="weather_drizzle">Drizzle</string>
-    <string name="weather_wind_label">💨  WIND</string>
-    <string name="weather_moon_phase_label">🌕  MOON PHASE</string>
-    <string name="weather_sunset_label">🌅  SUNSET</string>
-    <string name="weather_uv_label">☀️  UV MAX TODAY</string>
-    <string name="weather_uv_high">High</string>
-    <string name="weather_uv_description">Take care with UV exposure based on the current index.</string>
-    <string name="weather_feels_like_label">🌡️  FEELS LIKE</string>
-    <string name="weather_feels_like_description">Feels-like temperature may differ from the actual air temperature.</string>
-    <string name="weather_air_quality_label">US AQI (CAMS)</string>
-    <string name="weather_air_quality_moderate">Moderate</string>
-    <string name="weather_rainfall_label">🌧️  RAINFALL TODAY</string>
-    <string name="weather_precipitation_chance">Current • chance of rain</string>
-    <string name="weather_visibility_label">👁️  VISIBILITY</string>
-    <string name="weather_visibility_good">Good visibility</string>
-    <string name="weather_conditions_label">WEATHER CONDITIONS</string>
-    <string name="weather_temperature_c">Temperature (°C)</string>
-    <string name="weather_forecast_7_days">📅  7-DAY FORECAST</string>
-    <string name="weather_illustration_label">⛰️  WEATHER ILLUSTRATION</string>
-    <string name="weather_humidity_label">💧  HUMIDITY</string>
-    <string name="weather_humidity_description">Current relative humidity.</string>
-    <string name="weather_pressure_label">⏱️  AIR PRESSURE (MSL)</string>
-    <string name="weather_data_source">Open-Meteo forecast • CAMS model • US AQI estimate</string>
 
     <string name="media_now_playing">NOW PLAYING</string>
     <string name="media_spotify">SPOTIFY</string>
@@ -110,10 +82,7 @@
     <string name="media_playing_status">Playing</string>
     <string name="media_open_spotify">Open Spotify</string>
     <string name="media_close_stop">Close &amp; Stop</string>
-    <string name="ota_support_title">System Updates</string>
-    <string name="ota_version_subtitle">Dempo Home • Manual Updates</string>
     <string name="ota_manual_update_status">Dempo Home checks quietly at most once a day and tells you once about each new version. Nothing downloads or installs until you press Update.</string>
-    <string name="ota_update_description">Updates are checked and installed only when you choose to do so.</string>
     <string name="ota_check_now">Check now</string>
     <string name="close_label">Close</string>
     <string name="close_all_label">Close All</string>
@@ -122,8 +91,6 @@
 
 
     <string name="switch_user_title">Choose profile</string>
-    <string name="switch_user_subtitle">Choose the profile to use on this device</string>
-    <string name="switch_user_section">CHOOSE USER (PROFILES)</string>
     <string name="add_user_label">Add profile</string>
     <string name="profile_already_active">Profile %1$s is already active</string>
     <string name="parent_pin_delete_title">Parent PIN</string>
@@ -180,7 +147,6 @@
     <string name="sound_effects_selected">Navigation sound: %1$s</string>
     <string name="standby_photo_required">Choose photos before enabling photo mode.</string>
     <string name="standby_mode_save_failed">Could not save the Standby mode change. The previous setting remains active.</string>
-    <string name="standby_picker_unavailable">The photo picker is not available on this device.</string>
     <string name="standby_clear_failed">Could not clear the photo list. Please try again.</string>
     <string name="standby_list_cleared">The Standby photo list was cleared.</string>
     <string name="standby_save_failed">Could not save the photo list. Please select the photos again.</string>
@@ -214,7 +180,6 @@
     <string name="profile_user_title">Profile: %1$s</string>
     <string name="switch_profile_action">Use this profile</string>
     <string name="delete_user_action">Delete profile</string>
-    <string name="open_accessibility_settings_hint">Open TV Settings &gt; System &gt; Accessibility.</string>
     <string name="android_settings_unavailable">Android Settings cannot be opened on this device.</string>
     <string name="settings_search_hint">Example: wallpaper, azan, language</string>
     <string name="settings_search_title">Search settings</string>
@@ -230,7 +195,6 @@
     <string name="new_pin_required_message">Create your own PIN first. Everyone knows the default PIN 0000, so Child Mode would not be safe.</string>
     <string name="pin_default_not_allowed">Do not use 0000, it is the default PIN.</string>
     <string name="pin_updated">Security PIN updated successfully.</string>
-    <string name="launcher_settings_unsupported">Launcher selection settings are not supported by this firmware.</string>
 
     <string name="next_wallpaper_toast">Showing the next wallpaper...</string>
     <string name="assistant_unavailable">Google Assistant could not be opened.</string>
@@ -246,12 +210,7 @@
     <string name="wallpaper_manage_empty">No photos on this TV yet.</string>
     <string name="delete_all_wallpapers_title">Delete all photos?</string>
     <string name="delete_all_wallpapers_message">%1$d uploaded photos will be deleted from the TV.</string>
-    <string name="delete_all_action">Yes, Delete All</string>
     <string name="wallpaper_other_deleted">Other images deleted. This image was kept.</string>
-    <string name="region_picker_title">Choose Country / Asia Region</string>
-    <string name="region_selected">Region selected: %1$s</string>
-    <string name="city_picker_title">Choose City / Station (%1$s)</string>
-    <string name="weather_location_selected">Location: %1$s (%2$s)</string>
     <string name="qr_waiting_for_photo">Waiting for photos from the phone…</string>
 
     <string name="current_user_content_description">Current user: %1$s%2$s</string>
@@ -277,7 +236,6 @@
     <string name="playback_status_paused">Paused</string>
     <string name="wallpaper_shuffle_random">Shuffle mode: wallpapers are selected randomly</string>
     <string name="wallpaper_shuffle_ordered">Sequential mode: wallpapers follow their order</string>
-    <string name="next_prayer_suffix"> (Next)</string>
     <string name="child_mode_enabled">Child Mode enabled!</string>
     <string name="child_mode_disabled">Child Mode disabled.</string>
     <string name="icon_animation_enabled">Icon animations enabled.</string>
@@ -294,10 +252,7 @@
     <string name="uv_moderate">Moderate</string>
     <string name="uv_high">High</string>
     <string name="uv_very_high">Very high</string>
-    <string name="precipitation_summary">Now • rain chance %1$d%%</string>
     <string name="weather_high_low_summary">High: %1$d°  Low: %2$d°</string>
-    <string name="limited_visibility">Limited visibility</string>
-    <string name="good_visibility">Good visibility</string>
 
     <string name="parent_controls_section">Parental controls</string>
     <string name="child_mode_switch_title">Child Mode</string>
@@ -323,10 +278,6 @@
     <string name="change_pin_title">Change PIN</string>
     <string name="change_pin_summary">The 4-digit PIN for Child Mode.</string>
     <string name="default_pin_label">Still the default</string>
-    <string name="daily_prayer_panel_title">Daily Verse Panel &amp; Prayer Times</string>
-    <string name="daily_prayer_panel_summary">Show the daily selected Quran verse and local prayer times</string>
-    <string name="daily_ayah_title">Daily Selected Verse</string>
-    <string name="daily_ayah_summary">Show one selected Quran verse above prayer times</string>
     <string name="interface_sound_title">Navigation sound</string>
     <string name="interface_sound_summary">The sound when the cursor moves and a button is chosen.</string>
     <string name="wallpaper_collection_title">Wallpaper collection</string>
@@ -365,11 +316,8 @@
     <string name="home_picker_unavailable">Home picker settings are not available on this firmware.</string>
     <string name="device_accessibility_section">Remote and permissions</string>
     <string name="power_maintenance_section">Power and care</string>
-    <string name="device_information_section">Device information</string>
     <string name="default_launcher_status_title">Default launcher</string>
     <string name="default_launcher_status_summary">The app that opens when Home is pressed.</string>
-    <string name="accessibility_remote_title">Accessibility &amp; Remote Buttons</string>
-    <string name="accessibility_remote_summary">Open Android settings to enable the Home button service and Dempo Home remote navigation.</string>
     <string name="restart_tv_title">Restart TV</string>
     <string name="restart_tv_summary">The TV switches off briefly and starts again.</string>
     <string name="power_tv_title">Power menu</string>
@@ -384,15 +332,6 @@
     <string name="check_updates_summary">The installed version and how to update it.</string>
     <string name="android_settings_title">Android settings</string>
     <string name="android_settings_summary">Wi-Fi, accounts, picture and the other TV settings.</string>
-    <string name="unknown_value">Unknown</string>
-    <string name="search_tab_profile">Profile</string>
-    <string name="search_tab_home">Home Screen</string>
-    <string name="search_tab_appearance">Appearance</string>
-    <string name="search_tab_information">Widgets &amp; Information</string>
-    <string name="search_tab_effects">Animations &amp; Effects</string>
-    <string name="search_tab_standby">Standby</string>
-    <string name="search_tab_parental">Parental Controls (in Profile)</string>
-    <string name="search_tab_device">Device Settings</string>
     <string name="verify_current_pin_title">Current PIN</string>
     <string name="verify_current_pin_message">Enter the 4-digit PIN in use now.</string>
     <string name="pin_exactly_four_digits">PIN must contain exactly 4 digits</string>
@@ -403,16 +342,11 @@
     <string name="locked_apps_label">locked</string>
     <string name="set_home_adb_title">Set it from a computer</string>
     <string name="adb_command_guidance">Show the ADB command. The built-in launcher can stay.</string>
-    <string name="disable_old_launcher_hint">
-
-If the TV still restricts the Home button, disable the previous launcher:
-adb shell pm disable-user --user 0 %1$s</string>
     <string name="standby_collection_limit">The collection has reached its limit of %1$d photos.</string>
     <string name="standby_photos_already_selected">The selected photos are already in the Standby collection.</string>
     <string name="standby_photo_access_error">The photos can no longer be accessed. Try selecting them from device storage again.</string>
     <string name="standby_photos_added">%1$d photos added. Collection total: %2$d photos.</string>
     <string name="standby_photos_skipped">%1$d photos skipped because the collection limit was reached.</string>
-    <string name="wifi_settings_label">Wi-Fi Settings</string>
     <string name="restart_tv_requested">Power menu opened. If the TV does not restart, select Restart manually.</string>
     <string name="restart_tv_failed">Could not restart. Enable the Dempo Home accessibility service first.</string>
     <string name="power_menu_failed">Could not send the power command. Check the Dempo Home accessibility service and the TV\'s HDMI-CEC setting.</string>
@@ -424,7 +358,6 @@ adb shell pm disable-user --user 0 %1$s</string>
     <string name="switch_from_child_pin_prompt">Enter the parent PIN to exit Child Mode and switch to profile %1$s.</string>
     <string name="location_setup_subtitle">Where is this TV? Prayer times follow your zone, and weather follows its main town.</string>
     <string name="location_setup_hint">OK: choose  ·  Back: cancel</string>
-    <string name="weather_radar_illustration_label">WEATHER ILLUSTRATION • NOT A LIVE RADAR</string>
     <string name="sound_theme_off_display">No sound</string>
     <string name="avatar_error_header_too_large">Request header is too large.</string>
     <string name="avatar_error_busy">The service is busy. Try again.</string>
@@ -515,7 +448,6 @@ adb shell pm disable-user --user 0 %1$s</string>
     <string name="wallpaper_page_action_failed">The request could not be completed. Check the photo and try again.</string>
     <string name="wallpaper_delete_failed">Could not delete one or more images. Check storage and try again.</string>
     <string name="weather_data_unavailable">Weather data unavailable</string>
-    <string name="weather_model_reference">Model reference: %1$s</string>
 
     <string name="dock_orientation_title">Dock orientation</string>
     <string name="dock_orientation_summary">Horizontal in one row, or Vertical with a list below.</string>
@@ -526,20 +458,6 @@ adb shell pm disable-user --user 0 %1$s</string>
     <string name="dock_settings_save_failed">Dock settings could not be saved.</string>
 
 
-    <string name="weather_dew_point_label">DEW POINT</string>
-    <string name="weather_dew_point_description">Temperature at which moisture condenses</string>
-    <string name="weather_moonrise_set_format">Rise %1$s · Set %2$s</string>
-    <string name="weather_moon_new">New Moon</string>
-    <string name="weather_moon_waxing_crescent">Waxing Crescent</string>
-    <string name="weather_moon_first_quarter">First Quarter</string>
-    <string name="weather_moon_waxing_gibbous">Waxing Gibbous</string>
-    <string name="weather_moon_full">Full Moon</string>
-    <string name="weather_moon_waning_gibbous">Waning Gibbous</string>
-    <string name="weather_moon_last_quarter">Last Quarter</string>
-    <string name="weather_moon_waning_crescent">Waning Crescent</string>
-    <string name="weather_pollutants_format">PM2.5 %1$s · PM10 %2$s µg/m³\nCO %3$s mg/m³ · NO₂ %4$s · SO₂ %5$s µg/m³</string>
-    <string name="weather_model_reference_detail">Model reference: %1$s · CAMS estimate, not official ISPU measurement</string>
-    <string name="weather_footer_format">Weather: %1$s · AQI: %2$s\nSource: %3$s</string>
     <string name="weather_state_current">Current</string>
     <string name="weather_state_offline">Offline · using cache</string>
     <string name="weather_state_stale">Stale data</string>
@@ -547,19 +465,10 @@ adb shell pm disable-user --user 0 %1$s</string>
     <string name="weather_state_refresh_failed">Refresh failed · showing last data</string>
     <string name="weather_state_unavailable">Data unavailable</string>
     <string name="weather_state_offline_unavailable">Offline · no data available</string>
-    <string name="weather_precipitation_summary">Max rain chance today %1$d%%</string>
     <string name="uv_extreme">Extreme</string>
-    <string name="uv_advice_low">Low exposure; special protection is usually not needed.</string>
-    <string name="uv_advice_moderate">Seek shade around midday; use sun protection for extended outdoor activity.</string>
-    <string name="uv_advice_high">Seek shade; wear a hat and protective clothing and use sunscreen.</string>
-    <string name="uv_advice_very_high">Avoid midday sun; protect skin and eyes.</string>
-    <string name="uv_advice_extreme">Extreme exposure; avoid peak UV hours and use full sun protection.</string>
 
-    <string name="weather_sunrise_label">Sunrise</string>
 
     <string name="weather_state_offline_stale">Offline · stale data</string>
-    <string name="weather_pollutant_missing_note">— = not provided by the data provider</string>
-    <string name="weather_pollutants_title">AIR POLLUTANTS · CAMS</string>
     <string name="profile_save_failed">Profile changes could not be saved. Please try again.</string>
     <string name="app_policy_save_failed">App restriction changes could not be saved. Please try again.</string>
 
@@ -619,14 +528,11 @@ adb shell pm disable-user --user 0 %1$s</string>
     <string name="settings_tab_device">TV Device</string>
     <string name="settings_tab_general">General</string>
     <string name="settings_section_dock">Dock</string>
-    <string name="settings_section_home_info">Information on the home screen</string>
     <string name="settings_section_top_capsules">Top capsules</string>
     <string name="settings_section_home_prayer">Prayer</string>
     <string name="settings_section_sound">Launcher sounds</string>
     <string name="settings_section_wallpaper">Wallpaper</string>
     <string name="settings_section_effects">Visual effects</string>
-    <string name="settings_section_prayer_times">Prayer times</string>
-    <string name="settings_section_prayer_home">Shown on the home screen</string>
     <string name="settings_section_app">Language and updates</string>
     <string name="settings_section_help">Help and system</string>
     <string name="app_count_value">%1$d apps</string>
@@ -684,7 +590,6 @@ adb shell pm disable-user --user 0 %1$s</string>
     </plurals>
     <string name="settings_page_home">The Dock, apps, information and azan.</string>
     <string name="settings_page_appearance">Wallpaper and visual effects.</string>
-    <string name="settings_page_prayer">Location, azan and the times on the home screen.</string>
     <string name="settings_page_standby">A clock and photos while the TV is idle.</string>
     <string name="settings_page_device">Remote, sound, power and TV care.</string>
     <string name="settings_page_general">Location, language, updates, specifications and help.</string>
@@ -991,20 +896,11 @@ adb shell pm disable-user --user 0 %1$s</string>
     <string name="wallpaper_order_random">Random</string>
     <string name="wallpaper_order_sequential">In order</string>
     <string name="wallpaper_next_action">Next</string>
-    <string name="wallpaper_change_every">Change every</string>
     <string name="wallpaper_collection_short">Collection</string>
     <string name="cache_question_short">Temporary files are removed. Accounts and app data stay safe.</string>
     <string name="cache_free_short">%1$s free of %2$s</string>
-    <string name="cache_freed_short">Freed</string>
-    <string name="cache_used_short">Used</string>
-    <string name="cache_system_short">System cache</string>
-    <string name="cache_nothing_short">Already clean</string>
-    <string name="cache_system_done_short">Cleaned</string>
-    <string name="cache_system_skipped_short">Skipped</string>
     <string name="restart_tv_question_short">Running apps close, then the TV turns back on.</string>
     <string name="power_sleep_short">Sleep</string>
-    <string name="power_hint_short">Sleep: the screen turns off; wake it with the remote.</string>
-    <string name="wallpaper_title_short">Title</string>
     <string name="cache_report_launcher">Dempo Home cache</string>
     <string name="cache_report_temp">Temporary downloads</string>
     <string name="cache_report_system">Caches of all apps</string>
@@ -1045,7 +941,6 @@ adb shell pm disable-user --user 0 %1$s</string>
     <string name="weather_updated_at">Updated %s</string>
     <string name="weather_refresh_action">Refresh weather</string>
     <string name="weather_refreshing">Refreshing…</string>
-    <string name="weather_feels_like_short">Feels like</string>
     <string name="weather_humidity_short">Humidity</string>
     <string name="weather_wind_short">Wind</string>
     <string name="weather_pressure_short">Pressure</string>
@@ -1058,9 +953,7 @@ adb shell pm disable-user --user 0 %1$s</string>
     <string name="weather_aqi_desc_unhealthy">Unhealthy: limit hard activity outdoors.</string>
     <string name="weather_aqi_desc_very_unhealthy">Very unhealthy: better to stay indoors.</string>
     <string name="weather_aqi_desc_hazardous">Hazardous: avoid going outdoors.</string>
-    <string name="weather_air_quality_title">Air Quality</string>
     <string name="weather_uv_short">UV index</string>
-    <string name="weather_sun_short">Sunrise · Sunset</string>
     <string name="weather_compass">N,NE,E,SE,S,SW,W,NW</string>
     <string name="weather_gust_short">Max Gust</string>
     <string name="weather_dew_short">Dew Point</string>
@@ -1279,7 +1172,6 @@ adb shell pm disable-user --user 0 %1$s</string>
     <string name="overlay_allowed">Allowed</string>
     <string name="overlay_not_yet">Not yet</string>
     <string name="family_title">Family members</string>
-    <string name="family_page_summary">For birthday wishes. Kept on this TV only.</string>
     <string name="family_add_title">Add a family member</string>
     <string name="family_add_summary">For birthday wishes: fill it in on a phone, scan the QR code.</string>
     <string name="family_full">The list is full: remove one first.</string>

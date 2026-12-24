@@ -292,6 +292,23 @@ final class OnlineWallpapers {
         }
     }
 
+    /** Photos of any collection that the catalogue no longer has, with their notes; returns the bytes freed. */
+    static synchronized long removeRetired(Context ctx) {
+        File d = dir(ctx);
+        File[] files = d == null ? null : d.listFiles((dir, name) -> name.startsWith("online_") && name.endsWith(".jpg"));
+        if (files == null) return 0;
+        long freed = 0;
+        for (File f : files) {
+            if (inCatalog(f) != null) continue;
+            long size = f.length();
+            if (!f.delete()) continue;
+            freed += size;
+            //noinspection ResultOfMethodCallIgnored
+            new File(d, f.getName().replace(".jpg", ".txt")).delete();
+        }
+        return freed;
+    }
+
     static List<File> listByCategory(Context ctx, String category) {
         File d = dir(ctx);
         if (d != null && d.exists()) {

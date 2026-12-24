@@ -12,9 +12,7 @@ import android.graphics.PixelFormat;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.media.AudioAttributes;
-import android.media.AudioFocusRequest;
 import android.media.AudioManager;
-import android.media.MediaPlayer;
 import android.os.Handler;
 import android.os.Looper;
 import android.util.Log;
@@ -50,6 +48,7 @@ final class BirthdayCard {
     static final String TUNE = "birthday-tune.ogg";
     static final String BACKDROP = SetupActivity.BACKDROP;
     private static final int GOLD = 0xFFE3B865;
+    private static final float TUNE_VOLUME = 0.8f;
     private static final String TAG = "TvHome.Birthday";
     private static final Handler main = new Handler(Looper.getMainLooper());
 
@@ -65,8 +64,7 @@ final class BirthdayCard {
     private final ImageView backdrop;
     private LinearLayout card;
     private Sparkles sparkles;
-    private MediaPlayer tune;
-    private AudioFocusRequest focus;
+    private CardSound tune;
     private int at;
     private boolean leaving;
 
@@ -383,81 +381,27 @@ final class BirthdayCard {
 
     /** The tune, once, at the TV's media volume; other sound is lowered for it, and comes back after. */
     private void playTune() {
-        try (AssetFileDescriptor fd = ui.getAssets().openFd(TUNE)) {
-            MediaPlayer player = new MediaPlayer();
-            player.setAudioAttributes(new AudioAttributes.Builder()
-                    .setUsage(AudioAttributes.USAGE_MEDIA)
-                    .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build());
-            player.setDataSource(fd.getFileDescriptor(), fd.getStartOffset(), fd.getLength());
-            player.setVolume(0.8f, 0.8f);
-            player.setOnCompletionListener(done -> {
-                if (tune == done) stopTune();
-            });
-            player.setOnErrorListener((broken, what, extra) -> {
-                if (tune == broken) stopTune();
-                return true;
-            });
-            player.setOnPreparedListener(ready -> {
-                if (tune != ready || leaving) return;
-                requestAudio();
-                ready.start();
-            });
-            tune = player;
-            player.prepareAsync();
-        } catch (Exception unavailable) {
-            Log.w(TAG, "tune unavailable: " + unavailable.getMessage());
-            stopTune();
-        }
-    }
-
-    private void requestAudio() {
-        AudioManager audio = ui.getSystemService(AudioManager.class);
-        if (audio == null) return;
-        focus = new AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK)
-                .setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA)
-                        .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build())
-                .build();
-        audio.requestAudioFocus(focus);
+        android.content.res.AssetManager assets = ui.getAssets();
+        CardSound playing = new CardSound(ui, "birthday");
+        tune = playing;
+        playing.play(player -> {
+            try (AssetFileDescriptor fd = assets.openFd(TUNE)) {
+                player.setDataSource(fd.getFileDescriptor(), fd.getStartOffset(), fd.getLength());
+            }
+            player.setVolume(TUNE_VOLUME, TUNE_VOLUME);
+        }, AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK, AudioAttributes.CONTENT_TYPE_MUSIC,
+                this::stopTune, this::stopTune);
     }
 
     /** Lowers the tune to silence over {@code ms}, then stops it. */
     private void fadeTune(long ms) {
-        MediaPlayer playing = tune;
-        if (playing == null) return;
-        ValueAnimator fade = ValueAnimator.ofFloat(0.8f, 0f);
-        fade.setDuration(ms);
-        fade.addUpdateListener(a -> {
-            if (tune != playing) return;
-            float v = (float) a.getAnimatedValue();
-            try {
-                playing.setVolume(v, v);
-            } catch (IllegalStateException released) {
-                // Already stopped.
-            }
-        });
-        fade.addListener(new android.animation.AnimatorListenerAdapter() {
-            @Override public void onAnimationEnd(android.animation.Animator a) {
-                if (tune == playing) stopTune();
-            }
-        });
-        fade.start();
+        if (tune != null) tune.fadeOut(TUNE_VOLUME, ms);
+        tune = null;
     }
 
     private void stopTune() {
-        MediaPlayer playing = tune;
+        if (tune != null) tune.close();
         tune = null;
-        if (playing != null) {
-            try {
-                playing.release();
-            } catch (RuntimeException ignored) {
-                // Released already.
-            }
-        }
-        if (focus != null) {
-            AudioManager audio = ui.getSystemService(AudioManager.class);
-            if (audio != null) audio.abandonAudioFocusRequest(focus);
-            focus = null;
-        }
     }
 
     // ---- Pieces ----------------------------------------------------------------------------------------------

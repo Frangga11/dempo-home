@@ -50,8 +50,7 @@ public class AzanActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         // Over the screensaver too: turn the screen on and come in front of it.
-        setShowWhenLocked(true);
-        setTurnScreenOn(true);
+        Azan.overTheScreensaver(this);
         density = getResources().getDisplayMetrics().density;
         int prayer = getIntent().getIntExtra("prayer", 4);
         Typeface outfit = getResources().getFont(R.font.inter);

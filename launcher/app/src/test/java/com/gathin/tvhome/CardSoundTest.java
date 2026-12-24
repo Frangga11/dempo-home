@@ -111,6 +111,23 @@ public class CardSoundTest {
         await(released);
     }
 
+    /** The birthday card lives in Home's own time: letting go of its tune froze Home the same way. */
+    @Test public void theBirthdayCardDoesNotWaitForItsTune() throws Exception {
+        org.robolectric.shadows.ShadowSettings.setCanDrawOverlays(true);
+        Family.Member who = Family.parse(new org.json.JSONObject().put("name", "Aisyah").put("relation", "Anak")
+                .put("gender", Family.WOMAN).put("year", 2012).put("month", 5).put("day", 17), java.util.Calendar.getInstance());
+        assertTrue(BirthdayCard.preview(app, who));
+        await(opening);
+        long from = System.nanoTime();
+        BirthdayCard.dismiss();
+        assertTrue("without waiting", System.nanoTime() - from < 5_000_000_000L);
+        assertFalse(BirthdayCard.showing());
+        await(leaving);
+        assertEquals("card-sound", releasedOn);
+        tv.countDown();
+        await(released);
+    }
+
     private static void closeWithOk(ActivityController<? extends Activity> card) {
         long from = System.nanoTime();
         card.get().dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DPAD_CENTER));

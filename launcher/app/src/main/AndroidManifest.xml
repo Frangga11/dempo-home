@@ -134,12 +134,13 @@
             </intent-filter>
         </activity>
 
+        <!-- No fixed orientation on a see-through screen (this and RecentAppsActivity): Android 8.0 refuses to open
+             it, and a TV is always landscape. -->
         <activity
             android:name=".WeatherActivity"
             android:label="@string/weather_activity_label"
             android:exported="true"
             android:excludeFromRecents="false"
-            android:screenOrientation="landscape"
             android:theme="@style/Theme.TvHome.Panel">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -152,7 +153,6 @@
             android:label="@string/recent_apps_activity_label"
             android:exported="false"
             android:excludeFromRecents="true"
-            android:screenOrientation="landscape"
             android:theme="@style/Theme.TvHome.Translucent"
             android:launchMode="singleTop" />
 

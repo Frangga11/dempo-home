@@ -363,7 +363,7 @@ public class FamilyCardsScreensTest {
         android.widget.LinearLayout page = new android.widget.LinearLayout(home);
         page.setOrientation(android.widget.LinearLayout.VERTICAL);
         FamilySettings.addRows(home, page, home.getResources().getDisplayMetrics().density,
-                home.getResources().getFont(R.font.outfit), () -> { });
+                home.getResources().getFont(R.font.inter), () -> { });
         return page;
     }
 

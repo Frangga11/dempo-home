@@ -179,7 +179,7 @@ Sebagian tampilan dan navigasinya diadaptasi dari
 [TV Home Universal](https://github.com/destradess/tv-home-universal) karya Mihir Gupta. Semuanya berlisensi
 MIT; lihat [LICENSE](LICENSE) dan [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
-- Huruf Outfit, Inter, dan Amiri Quran berlisensi SIL Open Font License (`launcher/FONT-LICENSE-OFL.txt` dan
+- Huruf Inter dan Amiri Quran berlisensi SIL Open Font License (`launcher/FONT-LICENSE-OFL.txt` dan
   [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)).
 - Ikon dari Material Symbols (Apache 2.0).
 - Foto koleksi wallpaper daring berasal dari Unsplash dan Pexels, dan diambil langsung
