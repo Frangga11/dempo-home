@@ -1233,7 +1233,7 @@ adb shell pm disable-user --user 0 %1$s</string>
     <string name="setup_prayer_title">Salat</string>
     <string name="setup_prayer_summary">Bisa diubah kapan saja di Pengaturan.</string>
     <string name="setup_ready_title">Aktifkan Dempo Home</string>
-    <string name="setup_ready_summary">Agar tombol Home di remote membuka Dempo Home. Yang opsional boleh dilewati.</string>
+    <string name="setup_ready_summary">Agar tombol Home di remote membuka Dempo Home. Izin lainnya bisa diatur nanti.</string>
     <string name="setup_home_ask">Tekan OK, lalu pilih Dempo Home.</string>
     <string name="setup_dev_title">1. Buka Opsi pengembang</string>
     <string name="setup_dev_steps">Tekan OK, cari Build, tekan OK 7 kali, lalu Kembali.</string>

@@ -1238,7 +1238,7 @@ adb shell pm disable-user --user 0 %1$s</string>
     <string name="setup_prayer_title">Prayer</string>
     <string name="setup_prayer_summary">You can change these at any time in Settings.</string>
     <string name="setup_ready_title">Turn on Dempo Home</string>
-    <string name="setup_ready_summary">So the remote\'s Home button opens Dempo Home. What is optional can be skipped.</string>
+    <string name="setup_ready_summary">So the remote\'s Home button opens Dempo Home. The rest can be set up later.</string>
     <string name="setup_home_ask">Press OK, then choose Dempo Home.</string>
     <string name="setup_dev_title">1. Open Developer options</string>
     <string name="setup_dev_steps">Press OK, find Build, press OK 7 times, then Back.</string>
