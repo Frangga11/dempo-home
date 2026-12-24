@@ -53,6 +53,7 @@ public class SetupActivityTest {
     public void clean() throws Exception {
         context = RuntimeEnvironment.getApplication();
         // The sounds are the app's, not a screen's: each test counts from none.
+        SoundEffects.fadeWelcome();
         SoundEffects.release();
         SetupActivity.prefs(context).edit().clear().commit();
         AppLanguage.setLanguage(context, AppLanguage.LANG_ID);
@@ -267,15 +268,37 @@ public class SetupActivityTest {
     @Test
     public void theGuideSoundsLikeTheLauncher() throws Exception {
         SetupActivity a = start(null);
-        org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idleFor(java.time.Duration.ofSeconds(2));
-        assertHeard("as it comes up", R.raw.ps5_launch, 1);
         tv(a);
         press(a, KeyEvent.KEYCODE_DPAD_CENTER);
-        assertHeard("on to the next screen, as the Settings panel opens", R.raw.ps5_side_open, 1);
+        assertHeard("on to the next screen, as Rename opens", R.raw.ps5_open, 1);
         press(a, KeyEvent.KEYCODE_BACK);
-        assertHeard("and back", R.raw.ps5_back, 1);
+        assertHeard("and back, as Rename closes", R.raw.ps5_close, 1);
         assertHeard("one press, one sound: no click of the cursor with it", R.raw.ps5_navigation, 0);
-        assertHeard("the first screen again is only a step back", R.raw.ps5_launch, 1);
+        assertTrue("the first screen again is only a step back", pool("welcomePool") == null);
+    }
+
+    @Test
+    public void theOpeningPlaysOnceAndGivesWayToAKey() throws Exception {
+        SetupActivity a = start(null);
+        idle();
+        android.media.SoundPool opening = pool("welcomePool");
+        assertEquals(1, org.robolectric.Shadows.shadowOf(opening).getResourcePlaybacks(R.raw.guide_opening).size());
+        a.getWindow().getCallback().dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_VOLUME_UP));
+        assertTrue("the volume keys only make it louder or softer", pool("welcomePool") == opening);
+        a.getWindow().getCallback().dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DPAD_RIGHT));
+        assertTrue(pool("welcomePool") == null);
+    }
+
+    @Test
+    public void theOpeningIsSilentWithTheSoundsOff() throws Exception {
+        SoundEffects.setTheme(context, SoundEffects.THEME_OFF);
+        try {
+            start(null);
+            idle();
+            assertTrue(pool("welcomePool") == null);
+        } finally {
+            SoundEffects.setTheme(context, SoundEffects.THEME_PS5);
+        }
     }
 
     @Test
@@ -286,7 +309,7 @@ public class SetupActivityTest {
         press(a, KeyEvent.KEYCODE_DPAD_CENTER);
         assertTrue(a.isFinishing());
         assertHeard("into Home", R.raw.ps5_side_close, 1);
-        assertHeard("no welcome past the first screen", R.raw.ps5_launch, 0);
+        assertTrue("no opening past the first screen", pool("welcomePool") == null);
     }
 
     private void press(SetupActivity a, int key) {
@@ -296,11 +319,14 @@ public class SetupActivityTest {
         org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(200));
     }
 
-    private static void assertHeard(String what, int sound, int times) throws Exception {
-        java.lang.reflect.Field pool = SoundEffects.class.getDeclaredField("pool");
+    private static android.media.SoundPool pool(String name) throws Exception {
+        java.lang.reflect.Field pool = SoundEffects.class.getDeclaredField(name);
         pool.setAccessible(true);
-        assertEquals(what, times, org.robolectric.Shadows.shadowOf((android.media.SoundPool) pool.get(null))
-                .getResourcePlaybacks(sound).size());
+        return (android.media.SoundPool) pool.get(null);
+    }
+
+    private static void assertHeard(String what, int sound, int times) throws Exception {
+        assertEquals(what, times, org.robolectric.Shadows.shadowOf(pool("pool")).getResourcePlaybacks(sound).size());
     }
 
     @Test

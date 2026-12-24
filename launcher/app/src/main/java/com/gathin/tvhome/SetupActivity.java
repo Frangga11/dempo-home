@@ -606,6 +606,7 @@ public class SetupActivity extends Activity {
     @Override
     protected void onPause() {
         super.onPause();
+        SoundEffects.fadeWelcome();
         if (front != null && front.get() == this) front = null;
         watchNetwork(false);
         // Android destroys a finished screen only when Home is idle, which on a busy TV is seconds later: Home
@@ -617,7 +618,7 @@ public class SetupActivity extends Activity {
     protected void onResume() {
         super.onResume();
         front = new java.lang.ref.WeakReference<>(this);
-        if (openingSound) SoundEffects.playWelcome();
+        if (openingSound) SoundEffects.playWelcome(this);
         openingSound = false;
         watchNetwork(true);
         // Back from Android's pages or the Location screen: show what changed, the cursor where it was.
@@ -637,7 +638,7 @@ public class SetupActivity extends Activity {
     public void onBackPressed() {
         if (step == Step.INTRO) {
             if (fromSettings) {
-                SoundEffects.playBack();
+                SoundEffects.playClose();
                 finish();
             }
             return; // A new TV keeps its setup on screen; Skip is on the next one.
@@ -672,8 +673,9 @@ public class SetupActivity extends Activity {
         if (fromSettings && Step.values()[next] == Step.WELCOME) next += Integer.signum(by);
         direction = Integer.signum(by);
         step = Step.values()[next];
-        if (by > 0) SoundEffects.playSideOpen();
-        else SoundEffects.playBack();
+        // As any popup of the launcher opens and closes.
+        if (by > 0) SoundEffects.playOpen();
+        else SoundEffects.playClose();
         prefs(this).edit().putString(KEY_STEP, step.name()).apply();
         render();
         direction = 0;
@@ -986,7 +988,7 @@ public class SetupActivity extends Activity {
         WeeklyAyah.clearCache(this);
         // The setup's own words follow at once; it opens again on the next step in the new language.
         step = Step.NETWORK;
-        SoundEffects.playSideOpen();
+        SoundEffects.playOpen();
         prefs(this).edit().putString(KEY_STEP, step.name()).apply();
         recreate();
     }
