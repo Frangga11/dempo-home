@@ -172,13 +172,13 @@ final class SoundEffects {
     static void playGuideOpening(Context context) {
         SoundPool from = guidePool;
         if (from == null || THEME_OFF.equals(activeTheme) || volume == 0) return;
-        long shown = SystemClock.uptimeMillis();
+        long shown = SystemClock.uptimeMillis(), heard = lastSound;
         from.setOnLoadCompleteListener((loadedPool, sample, status) -> {
             if (sample != guideOpening || status != 0) return;
             long late = SystemClock.uptimeMillis() - shown;
             if (late > GUIDE_OPENING_LATEST_MS) return;
             MAIN.postDelayed(() -> {
-                if (!guiding || guidePool != from || lastSound > shown) return;
+                if (!guiding || guidePool != from || lastSound != heard) return;
                 from.play(guideOpening, volume / 100f, volume / 100f, 1, 0, 1f);
             }, Math.max(0, GUIDE_OPENING_MS - late));
         });
