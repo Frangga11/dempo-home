@@ -281,7 +281,21 @@ public class SetupActivityTest {
     }
 
     @Test
-    public void intoHomeSoundsLikeTheSettingsPanelOpening() throws Exception {
+    public void bellsRingAsTheSetupComesUpButOnlyTheFirstTime() throws Exception {
+        SetupActivity a = start(null);
+        org.robolectric.shadows.ShadowSoundPool sounds = org.robolectric.Shadows.shadowOf(guidePool());
+        assertHeard("not before it is loaded", R.raw.guide_opening, 0);
+        sounds.notifyResourceLoaded(R.raw.guide_opening, true);
+        org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(400));
+        assertHeard("with the mark", R.raw.guide_opening, 1);
+        tv(a);
+        press(a, KeyEvent.KEYCODE_DPAD_CENTER);
+        press(a, KeyEvent.KEYCODE_BACK);
+        assertHeard("coming back to the first screen is only a step back", R.raw.guide_opening, 1);
+    }
+
+    @Test
+    public void intoHomeSoundsLikeTheSettingsPanelClosing() throws Exception {
         SetupActivity.prefs(context).edit().putString(SetupActivity.KEY_STEP, "SUMMARY").commit();
         SetupActivity a = start(null);
         tv(a);
@@ -290,7 +304,7 @@ public class SetupActivityTest {
         java.lang.reflect.Field pool = SoundEffects.class.getDeclaredField("pool");
         pool.setAccessible(true);
         assertEquals(1, org.robolectric.Shadows.shadowOf((android.media.SoundPool) pool.get(null))
-                .getResourcePlaybacks(R.raw.ps5_side_open).size());
+                .getResourcePlaybacks(R.raw.ps5_side_close).size());
     }
 
     private void press(SetupActivity a, int key) {

@@ -72,6 +72,9 @@ final class SoundEffects {
     private static SoundPool guidePool;
     private static final int[] guideSounds = new int[GUIDE.length];
     private static boolean guiding;
+    private static int guideOpening;
+    /** When the setup's mark appears, and the latest its bells may still follow it. */
+    private static final long GUIDE_OPENING_MS = 350, GUIDE_OPENING_LATEST_MS = 1_500;
     /** Leaving the setup, its last bells ring out before its sounds are let go. */
     private static final long GUIDE_RINGS_MS = 3_000;
     private static final Runnable LET_GUIDE_GO = () -> {
@@ -160,6 +163,26 @@ final class SoundEffects {
         } catch (RuntimeException unavailable) {
             LET_GUIDE_GO.run();
         }
+    }
+
+    /**
+     * The setup coming up: soft bells as the mark appears. It rings under the sounds of the keys, and is left out if
+     * the sound is ready only after the opening is over or a key was already heard.
+     */
+    static void playGuideOpening(Context context) {
+        SoundPool from = guidePool;
+        if (from == null || THEME_OFF.equals(activeTheme) || volume == 0) return;
+        long shown = SystemClock.uptimeMillis();
+        from.setOnLoadCompleteListener((loadedPool, sample, status) -> {
+            if (sample != guideOpening || status != 0) return;
+            long late = SystemClock.uptimeMillis() - shown;
+            if (late > GUIDE_OPENING_LATEST_MS) return;
+            MAIN.postDelayed(() -> {
+                if (!guiding || guidePool != from || lastSound > shown) return;
+                from.play(guideOpening, volume / 100f, volume / 100f, 1, 0, 1f);
+            }, Math.max(0, GUIDE_OPENING_MS - late));
+        });
+        guideOpening = from.load(context.getApplicationContext(), R.raw.guide_opening, 1);
     }
 
     private static SoundPool newPool() {

@@ -40,8 +40,14 @@ S['next']=save('next',room(mix(1.15,(0,.8,bell(N('E6'),1.1,.26)),(.095,1,bell(N(
 S['back']=save('back',room(mix(.9,(0,.8,bell(N('B6'),.8,.16,.7)),(.095,.9,bell(N('E6'),.8,.22,.7)))),-6)
 S['on']=save('on',room(mix(.6,(0,.7,bell(N('B5'),.5,.12)),(.065,1,bell(N('Fs6'),.5,.17)))),-5)
 S['off']=save('off',room(mix(.55,(0,.8,bell(N('Fs6'),.45,.1,.6)),(.065,.8,bell(N('B5'),.45,.14,.6)))),-7)
+def swell(f,dur):
+    t=np.arange(int(dur*SR))/SR
+    return (np.sin(2*np.pi*f*t)+.3*np.sin(4*np.pi*f*t))*np.minimum(t/.5,1)**1.5*np.exp(-np.maximum(t-.5,0)/.6)
+S['opening']=save('opening',room(mix(2.9,(0,.22,swell(N('E4'),2.8)),(0,.18,swell(N('B4'),2.8)),
+    (.05,.45,bell(N('E5'),2.6,.6,.6)),(.25,.5,bell(N('B5'),2.4,.55,.6)),(.45,.55,bell(N('E6'),2.2,.5,.7)),
+    (.65,.5,bell(N('Gs6'),2.0,.5,.6)),(.88,.7,bell(N('B6'),1.9,.55,.6))),.25,1.0),-7)
 gap=lambda s:np.zeros(int(s*SR)); g=.8
-seq=[]
+seq=[S['opening'],gap(.4)]
 for k in ('move','move','move'): seq+=[S[k]*g,gap(.18)]
 seq+=[gap(.35)]
 for k in ('next','next','back','choose','on','off'): seq+=[S[k],gap(.35)]

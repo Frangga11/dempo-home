@@ -308,6 +308,7 @@ public class SetupActivity extends Activity {
         boolean intro = motion && state == null && step == Step.INTRO;
         render();
         if (intro) playIntro();
+        openingSound = state == null && step == Step.INTRO;
     }
 
     /** The photo, decoded off the main thread at the size a TV screen needs, as RGB_565 (no alpha to keep). */
@@ -618,6 +619,8 @@ public class SetupActivity extends Activity {
         super.onResume();
         front = new java.lang.ref.WeakReference<>(this);
         SoundEffects.guide(this, true);
+        if (openingSound) SoundEffects.playGuideOpening(this);
+        openingSound = false;
         watchNetwork(true);
         // Back from Android's pages or the Location screen: show what changed, the cursor where it was.
         if (step == Step.NETWORK || step == Step.LOCATION || step == Step.READY
@@ -680,9 +683,9 @@ public class SetupActivity extends Activity {
 
     private void finishSetup() {
         if (step == Step.SUMMARY) {
-            // Into Home with Home's own sound: the one its Settings panel opens with, in the chosen pack.
+            // Into Home with Home's own sound: the one its Settings panel closes with, in the chosen pack.
             SoundEffects.guide(this, false);
-            SoundEffects.playSideOpen();
+            SoundEffects.playSideClose();
         } else {
             SoundEffects.playSelect();
         }
@@ -753,7 +756,7 @@ public class SetupActivity extends Activity {
     }
 
     private Step shown;
-    private boolean previousWasWelcome, shownBefore;
+    private boolean previousWasWelcome, shownBefore, openingSound;
 
     private View findKey(String key) {
         ViewGroup[] places = {list, footer, choices, action};
