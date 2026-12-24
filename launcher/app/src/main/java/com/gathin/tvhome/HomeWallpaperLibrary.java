@@ -86,6 +86,42 @@ final class HomeWallpaperLibrary {
         this.home = home;
     }
 
+    /** Long enough for Home to settle first, and how soon a collection that stayed incomplete is tried again. */
+    static final long COMPLETE_AFTER_MS = 10_000, COMPLETE_AGAIN_MS = 30 * 60_000;
+    private static String completing;
+    private static long completeAgainAt;
+
+    /**
+     * The chosen collection has photos this TV has not fetched yet (an update added them): they are downloaded quietly
+     * while the ones it has stay on screen. Only while Home is in front.
+     */
+    void completeCollectionSoon() {
+        String category = home.getActiveWallpaperCategory();
+        long now = android.os.SystemClock.elapsedRealtime();
+        if (category.equals(completing) && now < completeAgainAt) return;
+        if ("Default".equalsIgnoreCase(category) || "Custom".equalsIgnoreCase(category)
+                || home.wallpapers == null || home.wallpapers.isEmpty()  // the first download has its own thread
+                || !OnlineWallpapers.incomplete(home, category)) return;
+        completing = category;
+        completeAgainAt = now + COMPLETE_AGAIN_MS;
+        home.handler.postDelayed(() -> {
+            if (home.isFinishing() || home.isDestroyed() || !home.hasWindowFocus()
+                    || !category.equals(home.getActiveWallpaperCategory())) {
+                completing = null;  // tried again when Home comes back
+                return;
+            }
+            new Thread(() -> {
+                boolean fetched = OnlineWallpapers.syncCategory(home.getApplicationContext(), category);
+                home.handler.post(() -> {
+                    if (!fetched || home.isFinishing() || home.isDestroyed()
+                            || !category.equals(home.getActiveWallpaperCategory())) return;
+                    List<File> all = OnlineWallpapers.listByCategory(home, category);
+                    if (!all.isEmpty()) home.wallpapers = all;
+                });
+            }, "wall-complete").start();
+        }, COMPLETE_AFTER_MS);
+    }
+
     void switchWallpaperCategory(String category) {
         home.getSharedPreferences("wallpaper_prefs", Context.MODE_PRIVATE).edit().putString("active_category", category).apply();
         String displayLabel = wallpaperCollectionName(category);

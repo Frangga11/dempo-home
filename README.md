@@ -154,7 +154,7 @@ internet hanya dipakai untuk mengambil:
 | Pencarian lokasi | [OpenStreetMap Nominatim](https://nominatim.openstreetmap.org) |
 | Ayat pilihan | [Quran.com](https://quran.com) |
 | Rekaman azan | archive.org |
-| Wallpaper koleksi daring | Unsplash, Pexels, dan gambar harian Bing |
+| Wallpaper koleksi daring | Unsplash dan Pexels |
 
 Foto profil, foto layar siaga, dan data ulang tahun keluarga dikirim dari HP langsung ke TV melalui jaringan
 rumah, dan tidak pernah keluar dari rumah. Data keluarga hanya tersimpan di TV, tidak ikut cadangan pengaturan.
@@ -181,7 +181,7 @@ MIT; lihat [LICENSE](LICENSE) dan [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.m
 - Huruf Outfit, Inter, dan Amiri Quran berlisensi SIL Open Font License (`launcher/FONT-LICENSE-OFL.txt` dan
   [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)).
 - Ikon dari Material Symbols (Apache 2.0).
-- Gambar harian dari koleksi daring berasal dari Bing (Microsoft), Unsplash, dan Pexels, dan diambil langsung
+- Foto koleksi wallpaper daring berasal dari Unsplash dan Pexels, dan diambil langsung
   oleh TV Anda.
 - Lima wallpaper bawaan Pagar Alam dan Gunung Dempo milik pembuat Dempo Home.
 

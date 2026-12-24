@@ -25,9 +25,7 @@ import java.util.Locale;
 import java.util.Set;
 
 /**
- * Dynamic 4K dark desktop wallpaper manager.
- * Fetches high-resolution (3840x2160) atmospheric and moody desktop wallpapers
- * directly from an online feed or a curated Unsplash 4K catalog.
+ * The wallpaper collections: 3840x2160 photos fetched from Unsplash and Pexels (or a theme's feed).
  * Caches wallpapers locally for instant loading and offline resilience.
  */
 final class OnlineWallpapers {
@@ -41,13 +39,26 @@ final class OnlineWallpapers {
     static final long MAX_CACHE_BYTES = 512L * 1024L * 1024L;
     private static final int MAX_IMAGE_BYTES = 25 * 1024 * 1024; // 25 MB limit per 4K/8K image
 
+    /** Anything smaller is an error page, not a photo. */
+    private static final int MIN_IMAGE_BYTES = 10_000;
+
     static class WallpaperItem {
         final String url;
         final String title;
         final String description;
+        final String titleEn;
+        final String descriptionEn;
         final String category;
 
+        /** A feed's picture: one language. */
         WallpaperItem(String url, String title, String description, String category) {
+            this(url, title, description, title, description, category);
+        }
+
+        WallpaperItem(String url, String title, String description, String titleEn, String descriptionEn,
+                String category) {
+            this.titleEn = titleEn;
+            this.descriptionEn = descriptionEn;
             this.url = url;
             this.title = title;
             this.description = description;
@@ -55,97 +66,163 @@ final class OnlineWallpapers {
         }
     }
 
-    // Built-in curated catalog of dark, moody, atmospheric 4K desktop wallpapers (Unsplash)
+    /** The collections of Settings > Wallpaper: every photo was looked at, and its title says what is in it. */
     private static final WallpaperItem[] CURATED_CATALOG = new WallpaperItem[]{
-            // Nature & Landscapes (Alam Semula Jadi - Pexels & Unsplash 4K)
+            // Alam
             new WallpaperItem("https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=3840&h=2160&q=80",
-                    "Moody Alpine Mountains", "Silhouetted mountain peaks under starry skies", "Landscape"),
+                    "Bima Sakti di Atas Gunung Salju", "Langit penuh bintang membentang di atas puncak bersalju dan hutan pinus.",
+                    "Milky Way over Snowy Peaks", "A sky full of stars above snowy peaks and pine forest.", "Nature"),
             new WallpaperItem("https://images.unsplash.com/photo-1531366936337-7c912a4589a7?auto=format&fit=crop&w=3840&h=2160&q=80",
-                    "Dark Aurora Borealis", "Green atmospheric aurora dancing across arctic skies", "Nature"),
-            new WallpaperItem("https://images.pexels.com/photos/1624496/pexels-photo-1624496.jpeg?auto=compress&cs=tinysrgb&w=3840&h=2160",
-                    "Starry Night Over Pines", "Bright starry cosmos illuminating tall silhouette pine forest", "Nature"),
+                    "Aurora di Padang Salju", "Cahaya hijau dan ungu menari di atas hamparan salju.",
+                    "Aurora over the Snow", "Green and purple light dancing over a field of snow.", "Nature"),
+            new WallpaperItem("https://images.unsplash.com/photo-1598644656788-c77be17dfc56?auto=format&fit=crop&w=3840&h=2160&q=80",
+                    "Bintang di Atas Pinus", "Siluet pohon pinus berdiri di bawah langit biru bertabur bintang.",
+                    "Stars over the Pines", "Pine silhouettes under a blue sky scattered with stars.", "Nature"),
             new WallpaperItem("https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=3840&h=2160&q=80",
-                    "Dark Misty Pine Forest", "Dense evergreen canopy cloaked in rolling fog", "Forest"),
+                    "Hutan Berkabut", "Cahaya pagi menembus kabut di sela pepohonan.",
+                    "Misty Forest", "Morning light coming through the mist between the trees.", "Nature"),
             new WallpaperItem("https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=3840&h=2160&q=80",
-                    "Moody Lake Twilight", "Still dark waters reflecting misty mountain ridges", "Landscape"),
+                    "Fajar di Perbukitan Hijau", "Awan rendah melintasi bukit saat matahari mulai terbit.",
+                    "Dawn on the Green Hills", "Low clouds crossing the hills as the sun comes up.", "Nature"),
             new WallpaperItem("https://images.pexels.com/photos/3408744/pexels-photo-3408744.jpeg?auto=compress&cs=tinysrgb&w=3840&h=2160",
-                    "Majestic Snow Mountain Peak", "Crisp dramatic snow ridges against deep blue atmosphere", "Mountains"),
+                    "Aurora di Tepi Laut", "Aurora hijau di atas gunung bersalju dan pantai yang sunyi.",
+                    "Aurora by the Sea", "A green aurora above snowy mountains and a quiet shore.", "Nature"),
             new WallpaperItem("https://images.unsplash.com/photo-1508739773434-c26b3d09e071?auto=format&fit=crop&w=3840&h=2160&q=80",
-                    "Dark Volcanic Landscape", "Black volcanic terrain and quiet minimalist horizon", "Nature"),
-
-            // Cityscape & Architecture (Pencakar Langit & Bandar - Pexels & Unsplash 4K)
-            new WallpaperItem("https://images.unsplash.com/photo-1509198397868-475647b2a1e5?auto=format&fit=crop&w=3840&h=2160&q=80",
-                    "Tokyo Cyberpunk Alley", "Moody neon reflections in a narrow Tokyo alleyway", "Cityscape"),
+                    "Gunung Batu Saat Senja", "Cahaya terakhir hari itu menyentuh tebing dan lerengnya.",
+                    "Rocky Peak at Dusk", "The last light of the day on the cliffs and slopes.", "Nature"),
+            // Kota
+            new WallpaperItem("https://images.unsplash.com/photo-1599939571322-792a326991f2?auto=format&fit=crop&w=3840&h=2160&q=80",
+                    "Purnama di Atas Kota", "Bulan purnama dan sekawanan burung di atas gedung yang mulai menyala.",
+                    "Full Moon over the City", "A full moon and a flock of birds above the lights of the city.", "City"),
             new WallpaperItem("https://images.pexels.com/photos/374870/pexels-photo-374870.jpeg?auto=compress&cs=tinysrgb&w=3840&h=2160",
-                    "Metropolis Skyline Twilight", "Glowing skyscrapers towering over serene bay water", "Cityscape"),
+                    "Toronto Menjelang Malam", "Menara CN menjulang di antara gedung saat lampu kota mulai menyala.",
+                    "Toronto at Nightfall", "The CN Tower above the skyline as the city lights come on.", "City"),
             new WallpaperItem("https://images.unsplash.com/photo-1514565131-fce0801e5785?auto=format&fit=crop&w=3840&h=2160&q=80",
-                    "Dark Neon Rain Street", "Vibrant reflections shimmering on wet asphalt", "Cityscape"),
-            new WallpaperItem("https://images.pexels.com/photos/3052361/pexels-photo-3052361.jpeg?auto=compress&cs=tinysrgb&w=3840&h=2160",
-                    "Modern Glass Skyscraper", "Geometric glass architectural patterns rising into sky", "Architecture"),
+                    "Manhattan Saat Senja", "Bulan muncul di atas deretan gedung di tepi sungai.",
+                    "Manhattan at Dusk", "The moon above the towers along the river.", "City"),
+            new WallpaperItem("https://images.unsplash.com/photo-1500632907344-a073709b2448?auto=format&fit=crop&w=3840&h=2160&q=80",
+                    "Jembatan Brooklyn di Malam Hari", "Lampu jembatan dan gedung memantul di permukaan air.",
+                    "Brooklyn Bridge at Night", "The lights of the bridge and the towers on the water.", "City"),
             new WallpaperItem("https://images.pexels.com/photos/169647/pexels-photo-169647.jpeg?auto=compress&cs=tinysrgb&w=3840&h=2160",
-                    "Cyberpunk Neon Night", "Futuristic high-density city streets glowing in vibrant magenta", "Cityscape"),
-
-            // Space & Astronomy (Angkasa & Kosmos - Unsplash 4K)
+                    "Shanghai di Malam Hari", "Menara pencakar langit menyala di bawah langit ungu.",
+                    "Shanghai at Night", "Bright skyscrapers under a purple sky.", "City"),
+            // Luar angkasa
             new WallpaperItem("https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=3840&h=2160&q=80",
-                    "Night Earth Orbit", "Planet Earth illuminated at night from outer space", "Space"),
+                    "Bumi di Malam Hari", "Lampu kota tampak seperti jaring cahaya dari orbit.",
+                    "Earth at Night", "City lights seen from orbit, like a web of light.", "Space"),
             new WallpaperItem("https://images.unsplash.com/photo-1506703719100-a0f3a48c0f86?auto=format&fit=crop&w=3840&h=2160&q=80",
-                    "Milky Way Galaxy", "Deep night sky filled with stellar constellations", "Astronomy"),
+                    "Galaksi Andromeda", "Galaksi besar terdekat dari Bima Sakti.",
+                    "Andromeda Galaxy", "The nearest large galaxy to the Milky Way.", "Space"),
             new WallpaperItem("https://images.unsplash.com/photo-1446776811953-b23d57bd21aa?auto=format&fit=crop&w=3840&h=2160&q=80",
-                    "Deep Space Nebula", "Cosmic interstellar gas clouds and distant stars", "Cosmos"),
+                    "Bumi dari Orbit", "Awan dan lautan dilihat dari wahana di luar angkasa.",
+                    "Earth from Orbit", "Clouds and ocean seen from a spacecraft.", "Space"),
             new WallpaperItem("https://images.unsplash.com/photo-1419242902214-272b3f66ee7a?auto=format&fit=crop&w=3840&h=2160&q=80",
-                    "Cosmic Dark Starfield", "Deep black void speckled with distant galaxies", "Space"),
-
-            // Ocean & Water (Lautan & Pantai - Pexels & Unsplash 4K)
+                    "Langit Malam Ungu", "Bintang bermunculan di atas siluet pegunungan.",
+                    "Purple Night Sky", "Stars coming out above the outline of the mountains.", "Space"),
+            new WallpaperItem("https://images.unsplash.com/photo-1736590559824-17b0962c94c1?auto=format&fit=crop&w=3840&h=2160&q=80",
+                    "Tebing Kosmik Carina", "Gas dan debu tempat bintang-bintang baru lahir.",
+                    "Cosmic Cliffs of Carina", "Gas and dust where new stars are born.", "Space"),
+            new WallpaperItem("https://images.unsplash.com/photo-1708112292872-fd5612affa79?auto=format&fit=crop&w=3840&h=2160&q=80",
+                    "Pilar Penciptaan", "Menara gas dan debu di Nebula Elang.",
+                    "Pillars of Creation", "Towers of gas and dust in the Eagle Nebula.", "Space"),
+            new WallpaperItem("https://images.unsplash.com/photo-1778336110797-0deff0dd4b39?auto=format&fit=crop&w=3840&h=2160&q=80",
+                    "Nebula Mawar", "Awan gas merah yang bentuknya menyerupai mawar.",
+                    "Rosette Nebula", "A red cloud of gas shaped like a rose.", "Space"),
+            new WallpaperItem("https://images.unsplash.com/photo-1717705422478-0b42e89e06b7?auto=format&fit=crop&w=3840&h=2160&q=80",
+                    "Nebula Kepala Kuda", "Awan debu gelap berbentuk kepala kuda di rasi Orion.",
+                    "Horsehead Nebula", "A dark cloud of dust shaped like a horse's head, in Orion.", "Space"),
+            new WallpaperItem("https://images.unsplash.com/photo-1502134249126-9f3755a50d78?auto=format&fit=crop&w=3840&h=2160&q=80",
+                    "Jantung Bima Sakti", "Bagian paling terang dari galaksi tempat kita tinggal.",
+                    "Heart of the Milky Way", "The brightest part of the galaxy we live in.", "Space"),
+            new WallpaperItem("https://images.unsplash.com/photo-1639921884918-8d28ab2e39a4?auto=format&fit=crop&w=3840&h=2160&q=80",
+                    "Neptunus", "Planet terjauh dari Matahari, dalam gambar komputer.",
+                    "Neptune", "The planet farthest from the Sun, in a computer image.", "Space"),
+            new WallpaperItem("https://images.unsplash.com/photo-1534996858221-380b92700493?auto=format&fit=crop&w=3840&h=2160&q=80",
+                    "Tepi Atmosfer Bumi", "Lapisan biru tipis yang memisahkan Bumi dari gelapnya angkasa.",
+                    "Edge of the Atmosphere", "The thin blue layer between Earth and the dark of space.", "Space"),
+            new WallpaperItem("https://images.unsplash.com/photo-1777047023579-5007a6d402bc?auto=format&fit=crop&w=3840&h=2160&q=80",
+                    "Bumi Sabit", "Hanya tepi Bumi yang terkena cahaya Matahari.",
+                    "Crescent Earth", "Only the edge of the Earth lit by the Sun.", "Space"),
+            new WallpaperItem("https://images.unsplash.com/photo-1706800696671-570820e7ff39?auto=format&fit=crop&w=3840&h=2160&q=80",
+                    "Gugus Bintang Muda", "Bintang muda bersinar di tengah awan gas berwarna.",
+                    "Young Star Cluster", "Young stars shining among coloured clouds of gas.", "Space"),
+            new WallpaperItem("https://images.unsplash.com/photo-1464802686167-b939a6910659?auto=format&fit=crop&w=3840&h=2160&q=80",
+                    "Lautan Bintang", "Ribuan bintang di sepanjang jalur Bima Sakti.",
+                    "Sea of Stars", "Thousands of stars along the Milky Way.", "Space"),
+            // Laut
             new WallpaperItem("https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=3840&h=2160&q=80",
-                    "Deep Underwater Abyss", "Sunlight penetrating into the dark deep ocean", "Underwater"),
+                    "Penyelam dan Ikan Kuning", "Kawanan ikan kuning berenang di dekat terumbu karang.",
+                    "Divers and Yellow Fish", "A school of yellow fish beside the reef.", "Ocean"),
             new WallpaperItem("https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=3840&h=2160&q=80",
-                    "Midnight Ocean Waves", "Deep blue waves crashing on a tranquil dark shore", "Oceans"),
-            new WallpaperItem("https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=3840&h=2160&q=80",
-                    "Dark Ocean Trench", "Bioluminescent glow illuminating the deep ocean", "Underwater"),
+                    "Matahari Rendah di Pantai", "Ombak kecil menyentuh pasir di bawah langit yang hangat.",
+                    "Low Sun on the Beach", "Small waves on the sand under a warm sky.", "Ocean"),
+            new WallpaperItem("https://images.unsplash.com/photo-1637308106210-e42d5b322c9c?auto=format&fit=crop&w=3840&h=2160&q=80",
+                    "Penyu di Tengah Kawanan Ikan", "Seekor penyu berenang tenang di antara ratusan ikan.",
+                    "Turtle among the Fish", "A sea turtle swimming calmly among hundreds of fish.", "Ocean"),
             new WallpaperItem("https://images.pexels.com/photos/1295138/pexels-photo-1295138.jpeg?auto=compress&cs=tinysrgb&w=3840&h=2160",
-                    "Dramatic Sea Cliffs", "Dark oceanic cliffs meeting moody breaking waves", "Coast"),
-
-            // Minimalist & Atmospheric (Minimalis Gelap OLED - Unsplash 4K Curated from https://unsplash.com/s/photos/dark-wallpaper)
+                    "Gulungan Ombak", "Ombak hijau toska melengkung sebelum pecah.",
+                    "Rolling Wave", "A turquoise wave curling before it breaks.", "Ocean"),
+            // Minimalis gelap
             new WallpaperItem("https://images.unsplash.com/photo-1484950763426-56b5bf172dbb?auto=format&fit=crop&w=3840&h=2160&q=80",
-                    "Siluet Mobil 4x4", "Siluet mobil penggerak empat roda di bawah hamparan bintang malam yang sunyi", "Minimalist_OLED"),
+                    "Siluet Mobil di Bawah Bintang", "Seseorang berdiri di atas mobil, memandang langit malam.",
+                    "Silhouette under the Stars", "Someone standing on a car, looking at the night sky.", "Minimalist"),
             new WallpaperItem("https://images.unsplash.com/photo-1533134486753-c833f0ed4866?auto=format&fit=crop&w=3840&h=2160&q=80",
-                    "Gelombang Pasir Kelabu", "Lekuk pasir kelabu berkabut di pesisir pantai Karekare, Selandia Baru", "Minimalist_OLED"),
+                    "Gelombang Pasir Hitam", "Alur halus yang dibentuk angin di pasir gelap.",
+                    "Black Sand Ripples", "Fine lines drawn by the wind on dark sand.", "Minimalist"),
             new WallpaperItem("https://images.unsplash.com/photo-1762417108293-91614140073a?auto=format&fit=crop&w=3840&h=2160&q=80",
-                    "Tekstur Silinder Hitam OLED", "Permukaan silinder hitam 3D bertekstur gelap yang minimalis", "Minimalist_OLED"),
+                    "Tekstur Silinder Hitam", "Deretan silinder hitam dengan tinggi berbeda.",
+                    "Black Cylinders", "Rows of black cylinders of different heights.", "Minimalist"),
             new WallpaperItem("https://images.unsplash.com/photo-1507752533523-5186b0bc4c43?auto=format&fit=crop&w=3840&h=2160&q=80",
-                    "Pencakar Langit Senja Emas", "Panorama kota Montreal disinari pantulan cahaya senja keemasan", "Minimalist_OLED"),
+                    "Kota di Senja Merah", "Siluet gedung dan pantulan lampu di bawah langit merah gelap.",
+                    "City in a Red Dusk", "Towers and reflected lights under a dark red sky.", "Minimalist"),
             new WallpaperItem("https://images.unsplash.com/photo-1470813740244-df37b8c1edcb?auto=format&fit=crop&w=3840&h=2160&q=80",
-                    "Malam Bintang Membiru", "Keindahan galaksi dan gugusan bintang malam membiru di balik jurang batu", "Minimalist_OLED"),
+                    "Bintang dari Dalam Ngarai", "Langit berbintang di antara dinding batu yang melengkung.",
+                    "Stars from the Canyon", "A starry sky between curved walls of rock.", "Minimalist"),
             new WallpaperItem("https://images.unsplash.com/photo-1509023464722-18d996393ca8?auto=format&fit=crop&w=3840&h=2160&q=80",
-                    "Gunung Fuji & Danau Sunyi", "Siluet Gunung Fuji dalam keheningan malam di tepi danau Jepang, berlatar langit gelap pekat", "Minimalist_OLED"),
+                    "Gunung Fuji dan Danau", "Puncak bersalju di atas danau yang tenang menjelang malam.",
+                    "Mount Fuji and the Lake", "A snowy peak above a calm lake at nightfall.", "Minimalist"),
             new WallpaperItem("https://images.unsplash.com/photo-1491466424936-e304919aada7?auto=format&fit=crop&w=3840&h=2160&q=80",
-                    "Gelombang Pasir Hitam OLED", "Lekuk bukit pasir hitam minimalis dengan kontras bayangan yang sempurna", "Minimalist_OLED"),
+                    "Lembah Salju di Malam Hari", "Satu cahaya kecil di antara tebing bersalju.",
+                    "Snowy Valley at Night", "One small light between snowy cliffs.", "Minimalist"),
             new WallpaperItem("https://images.unsplash.com/photo-1622737133809-d95047b9e673?auto=format&fit=crop&w=3840&h=2160&q=80",
-                    "Geometri Poligon Gelap", "Geometri 3D monokrom berdimensi tinggi untuk layar OLED", "Minimalist_OLED"),
-            new WallpaperItem("https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=3840&h=2160&q=80",
-                    "Aliran Cairan Hitam Sutra", "Gelombang cairan hitam berkilau mengalir anggun dalam gelap pekat", "Minimalist_OLED"),
-            new WallpaperItem("https://images.unsplash.com/photo-1550684848-fac1c5b4e853?auto=format&fit=crop&w=3840&h=2160&q=80",
-                    "Grid Gelap Minimalis", "Struktur garis perspektif modern berlatar hitam pekat", "Minimalist_OLED"),
+                    "Kubus dalam Cahaya Redup", "Kubus melayang dengan cahaya jingga yang lembut.",
+                    "Cubes in Low Light", "Floating cubes in a soft orange light.", "Minimalist"),
+            new WallpaperItem("https://images.unsplash.com/photo-1693648793394-0b76b7eb042e?auto=format&fit=crop&w=3840&h=2160&q=80",
+                    "Lekuk Hitam Mengilap", "Lengkungan hitam yang memantulkan sedikit cahaya.",
+                    "Glossy Black Curves", "Black curves catching a little light.", "Minimalist"),
+            new WallpaperItem("https://images.unsplash.com/photo-1532024802178-20dbc87a312a?auto=format&fit=crop&w=3840&h=2160&q=80",
+                    "Pakis dalam Gelap", "Daun pakis muncul samar dari bayangan.",
+                    "Fern in the Dark", "Fern leaves showing faintly from the shadow.", "Minimalist"),
             new WallpaperItem("https://images.unsplash.com/photo-1507499739999-097706ad8914?auto=format&fit=crop&w=3840&h=2160&q=80",
-                    "Gerbang Monolit Malam", "Bangunan beton minimalis berdiri megah di bawah pekatnya malam yang sunyi", "Minimalist_OLED"),
+                    "Bulan di Langit Senja", "Bulan yang tenang di langit biru kehijauan.",
+                    "Moon in the Evening Sky", "A quiet moon in a blue-green sky.", "Minimalist"),
             new WallpaperItem("https://images.unsplash.com/photo-1534447677768-be436bb09401?auto=format&fit=crop&w=3840&h=2160&q=80",
-                    "Kabut Pergunungan Monokrom", "Pegunungan berkabut tebal dalam nuansa hitam putih yang dramatis", "Minimalist_OLED"),
+                    "Perahu di Bawah Bintang", "Perahu layar kecil di laut yang memantulkan langit.",
+                    "Boat under the Stars", "A small sailing boat on a sea that mirrors the sky.", "Minimalist"),
             new WallpaperItem("https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=3840&h=2160&q=80",
-                    "Litar Sibernetik Gelap", "Papan litar teknologi canggih dalam pencahayaan gelap minimalis", "Minimalist_OLED"),
+                    "Papan Sirkuit", "Komponen elektronik dilihat dari dekat.",
+                    "Circuit Board", "Electronic parts seen up close.", "Minimalist"),
             new WallpaperItem("https://images.unsplash.com/photo-1541701494587-cb58502866ab?auto=format&fit=crop&w=3840&h=2160&q=80",
-                    "Hamburan Pigmen Gelap", "Ledakan partikel debu hitam arang bertekstur halus", "Minimalist_OLED"),
+                    "Tinta Warna dalam Air", "Tinta biru dan jingga menyebar di dalam air gelap.",
+                    "Ink in Water", "Blue and orange ink spreading through dark water.", "Minimalist"),
             new WallpaperItem("https://images.unsplash.com/photo-1579783900882-c0d3dad7b119?auto=format&fit=crop&w=3840&h=2160&q=80",
-                    "Kanvas Arang Klasik", "Tekstur seni lukisan minyak gelap berona arang monokrom", "Minimalist_OLED"),
-            new WallpaperItem("https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=3840&h=2160&q=80",
-                    "Bumi Malam & Orbit Hitam", "Ufuk biru Bumi di tengah kekosongan kosmos hitam pekat", "Minimalist_OLED"),
-            new WallpaperItem("https://images.unsplash.com/photo-1519751138087-5bf79df62d5b?auto=format&fit=crop&w=3840&h=2160&q=80",
-                    "Siluet Dedaun Monstera", "Dedaunan tropis gelap berlatar bayangan hitam yang misterius", "Minimalist_OLED"),
+                    "Lukisan Bunga Klasik", "Buket bunga pada lukisan lama berlatar gelap.",
+                    "Classic Flower Painting", "A bouquet in an old painting on a dark background.", "Minimalist"),
+            new WallpaperItem("https://images.unsplash.com/photo-1551309292-e185c0b6e22a?auto=format&fit=crop&w=3840&h=2160&q=80",
+                    "Cahaya Terakhir di Puncak", "Sisa cahaya sore di puncak gunung yang gelap.",
+                    "Last Light on the Peak", "The end of the day on dark mountain tops.", "Minimalist"),
+            new WallpaperItem("https://images.unsplash.com/photo-1475257026007-0753d5429e10?auto=format&fit=crop&w=3840&h=2160&q=80",
+                    "Daun Gelap Berembun", "Butiran air di atas daun yang hampir hitam.",
+                    "Dark Leaves with Dew", "Drops of water on leaves that are almost black.", "Minimalist"),
             new WallpaperItem("https://images.unsplash.com/photo-1511447333015-45b65e60f6d5?auto=format&fit=crop&w=3840&h=2160&q=80",
-                    "Prisma Cahaya Gelap", "Spektrum warna cahaya neon yang lembut di ruang gelap pekat", "Minimalist_OLED"),
+                    "Lorong Cahaya Ungu", "Lampu ungu membentuk lorong segitiga.",
+                    "Purple Light Tunnel", "Purple lights forming a tunnel of triangles.", "Minimalist"),
             new WallpaperItem("https://images.unsplash.com/photo-1478760329108-5c3ed9d495a0?auto=format&fit=crop&w=3840&h=2160&q=80",
-                    "Tekstur Hitam Tulen OLED", "Latar permukaan hitam arang minimalis khas untuk menjimatkan piksel OLED", "Minimalist_OLED"),
-            new WallpaperItem("https://images.unsplash.com/photo-1508739773434-c26b3d09e071?auto=format&fit=crop&w=3840&h=2160&q=80",
-                    "Gurun Basalt Hitam", "Tanah hitam gunung berapi dengan garis cakrawala yang tenang dan redup", "Minimalist_OLED"),
+                    "Awan Malam", "Awan gelap dengan sedikit cahaya kebiruan.",
+                    "Night Clouds", "Dark clouds with a trace of blue light.", "Minimalist"),
+            new WallpaperItem("https://images.unsplash.com/photo-1705875999426-b2899c13a70c?auto=format&fit=crop&w=3840&h=2160&q=80",
+                    "Pohon Sendiri di Bukit Biru", "Satu pohon kecil di atas bukit dalam cahaya biru.",
+                    "Lone Tree on a Blue Hill", "One small tree on a hill in blue light.", "Minimalist"),
     };
 
     private OnlineWallpapers() {
@@ -211,8 +288,7 @@ final class OnlineWallpapers {
         for (File f : files) {
             String base = f.getName().replace(".jpg", "");
             if (!validHashes.contains(base)) {
-                String[] desc = describe(f);
-                if (desc != null && desc.length >= 3 && matchesCategory(desc[2], category)) {
+                if (matchesCategory(categoryOf(f), category)) {
                     f.delete();
                     File txt = new File(d, base + ".txt");
                     if (txt.exists()) txt.delete();
@@ -231,17 +307,45 @@ final class OnlineWallpapers {
         if (category == null || category.equalsIgnoreCase("All")) return all;
         List<File> filtered = new ArrayList<>();
         for (File f : all) {
-            String[] desc = describe(f);
-            if (desc != null && desc.length >= 3) {
-                if (matchesCategory(desc[2], category)) {
-                    filtered.add(f);
-                }
-            }
+            if (matchesCategory(categoryOf(f), category)) filtered.add(f);
         }
         return filtered;
     }
 
-    static boolean syncCategory(Context ctx, String category) {
+    /** The catalogue's entry for a downloaded picture, or null for one that is no longer in it or came from a feed. */
+    private static WallpaperItem inCatalog(File picture) {
+        String name = picture == null ? "" : picture.getName();
+        for (WallpaperItem item : CURATED_CATALOG) {
+            if (name.equals(hashFilename(item.url) + ".jpg")) return item;
+        }
+        return null;
+    }
+
+    /** The catalogue's word first: the note beside an older download may name another collection. */
+    private static String categoryOf(File picture) {
+        WallpaperItem item = inCatalog(picture);
+        if (item != null) return item.category;
+        String[] note = describe(picture);
+        return note == null ? null : note[2];
+    }
+
+    private static boolean cached(File picture) {
+        return picture.length() > MIN_IMAGE_BYTES;
+    }
+
+    /** Whether some photo of this collection is not on the TV yet: a new version brought it, or a download failed. */
+    static boolean incomplete(Context ctx, String category) {
+        File d = dir(ctx);
+        if (d == null) return false;
+        for (WallpaperItem item : CURATED_CATALOG) {
+            if (matchesCategory(item.category, category) && !cached(new File(d, hashFilename(item.url) + ".jpg"))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    static synchronized boolean syncCategory(Context ctx, String category) {
         File d = dir(ctx);
         if (d == null) return false;
         if (!d.exists() && !d.mkdirs()) return false;
@@ -264,7 +368,7 @@ final class OnlineWallpapers {
             if (count >= targetNew) break;
             String fileName = hashFilename(item.url) + ".jpg";
             File targetFile = new File(d, fileName);
-            if (targetFile.exists() && targetFile.length() > 50_000) {
+            if (cached(targetFile)) {
                 continue;
             }
 
@@ -301,6 +405,24 @@ final class OnlineWallpapers {
         SharedPreferences sp = ctx.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
         long last = sp.getLong(PREF_LAST_SYNC, 0);
         return list(ctx).isEmpty() || (System.currentTimeMillis() - last >= REFRESH_INTERVAL_MS);
+    }
+
+    /**
+     * {title, description, collection} in the app's language. The words come from the catalogue, not from the note
+     * saved with the download, so a TV that already has the photo gets corrected words too.
+     */
+    static String[] describe(Context ctx, File picture) {
+        WallpaperItem item = inCatalog(picture);
+        if (item == null) return describe(picture);
+        boolean english = AppLanguage.LANG_EN.equals(AppLanguage.getLanguage(ctx));
+        int collection = matchesCategory(item.category, "Natural") ? R.string.wallpaper_natural
+                : matchesCategory(item.category, "Skyscraper") ? R.string.wallpaper_skyscraper
+                : matchesCategory(item.category, "Space") ? R.string.wallpaper_space
+                : matchesCategory(item.category, "Ocean") ? R.string.wallpaper_ocean
+                : R.string.wallpaper_minimalist;
+        return new String[]{english ? item.titleEn : item.title,
+                english ? item.descriptionEn : item.description,
+                LocaleContext.wrap(ctx).getString(collection)};
     }
 
     /**
@@ -448,7 +570,7 @@ final class OnlineWallpapers {
                 out.write(buf, 0, read);
             }
             out.flush();
-            return total > 10_000;
+            return total > MIN_IMAGE_BYTES;
         } catch (Exception e) {
             Log.w(TAG, "Download error: " + e.getMessage());
             return false;

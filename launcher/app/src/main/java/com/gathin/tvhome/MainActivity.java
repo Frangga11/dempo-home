@@ -1576,6 +1576,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
     /** Whenever Home comes back: picks the rotation up where the interval left it. */
     void startWallpaperRotation() {
         refreshOnlineWallpapersIfDue();
+        new HomeWallpaperLibrary(this).completeCollectionSoon();
         handler.removeCallbacks(wallTick);
         wallpaperIntervalMs = getWallpaperIntervalMs();
         if (wallpapers == null || wallpapers.size() < 2 || wallpaperIntervalMs <= 0) return;
@@ -3111,7 +3112,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
         }
         String[] about = WallpaperMetadata.describe(picture);
         if (about == null) {
-            about = OnlineWallpapers.describe(picture);
+            about = OnlineWallpapers.describe(this, picture);
         }
         String title = about != null ? titleCase(about[0]) : null;
         String overview = about != null ? about[1] : "";
