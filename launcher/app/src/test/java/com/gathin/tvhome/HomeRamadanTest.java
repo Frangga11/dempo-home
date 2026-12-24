@@ -57,7 +57,11 @@ public class HomeRamadanTest {
                 throw new AssertionError(e);
             }
         }
-        RamadanMode.setPreview(context, true, System.currentTimeMillis());
+        // Noon in WIB, whatever the hour the tests run at: from Maghrib to Isya the capsule is one greeting, undivided.
+        long wib = 7 * 3_600_000L, day = 86_400_000L;
+        long noon = Math.floorDiv(System.currentTimeMillis() + wib, day) * day - wib + 12 * 3_600_000L;
+        RamadanMode.clock = () -> noon;
+        RamadanMode.setPreview(context, true, noon);
         ShadowDialog.reset();
         controller = Robolectric.buildActivity(HomeModesIntegrationTest.FocusReportingHome.class).setup();
         home = controller.get();
@@ -67,6 +71,7 @@ public class HomeRamadanTest {
 
     @After public void close() {
         if (controller != null) controller.pause().stop().destroy();
+        RamadanMode.clock = System::currentTimeMillis;
     }
 
     @Test public void capsuleIsTheSameAsTheTwoAboveIt() {
