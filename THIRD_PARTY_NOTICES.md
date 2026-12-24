@@ -36,8 +36,10 @@ SOFTWARE.
 ## Recitation of the prayer for breaking the fast
 
 `launcher/app/src/main/assets/doa-berbuka.ogg` was supplied by the project's owner, then trimmed, levelled and
-converted to Ogg. Its reciter and terms are still to be recorded here before a release; until then it is not covered
-by this project's licence.
+converted to Ogg. Source: the YouTube channel mediumislam (<https://www.youtube.com/@mediumislam>), "Doa Buka Puasa
+Ramadhan Dzahaba Dzoma u", 4 April 2023 (<https://www.youtube.com/shorts/TUUPgnEousc>). The page names no reciter and
+no licence for reuse. Permission has been asked for and not yet received: it must be recorded here before a release,
+or the recording replaced. It is not covered by this project's licence.
 
 ## Interface sounds
 
