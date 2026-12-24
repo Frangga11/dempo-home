@@ -115,7 +115,7 @@ public class OnlineWallpapersTest {
     @Test
     public void everyPhotoIsInOneCollectionWithWordsInBothLanguages() throws Exception {
         String[] collections = {"Natural", "Skyscraper", "Space", "Ocean", "Minimalist"};
-        int[] sizes = {7, 5, 14, 4, 20}, found = new int[5];
+        int[] sizes = {7, 5, 12, 4, 20}, found = new int[5];
         java.util.Set<String> urls = new java.util.HashSet<>(), titles = new java.util.HashSet<>();
         for (OnlineWallpapers.WallpaperItem item : catalog()) {
             org.junit.Assert.assertTrue("twice: " + item.url, urls.add(item.url));

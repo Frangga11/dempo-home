@@ -119,14 +119,6 @@ jobs:
           if [ "$size" -ge 1572864 ]; then
             echo "::warning::Release APK is above the historical 1.5 MiB reference; review the size delta, but do not block CI."
           fi
-      - name: Publish Home layout test APK (PR #74/#75/#76/#77/#79/#80/#81/#82/#83/#90/#91/#92/#93/#98/#99/#100/#101/#104/#105/#108/#110/#111/#114/#123/#126/#127)
-        if: github.event_name == 'pull_request' && (github.event.pull_request.number == 74 || github.event.pull_request.number == 75 || github.event.pull_request.number == 76 || github.event.pull_request.number == 77 || github.event.pull_request.number == 79 || github.event.pull_request.number == 80 || github.event.pull_request.number == 81 || github.event.pull_request.number == 82 || github.event.pull_request.number == 83 || github.event.pull_request.number == 98 || github.event.pull_request.number == 90 || github.event.pull_request.number == 91 || github.event.pull_request.number == 92 || github.event.pull_request.number == 93 || github.event.pull_request.number == 99 || github.event.pull_request.number == 100 || github.event.pull_request.number == 101 || github.event.pull_request.number == 104 || github.event.pull_request.number == 105 || github.event.pull_request.number == 108 || github.event.pull_request.number == 110 || github.event.pull_request.number == 111 || github.event.pull_request.number == 114 || github.event.pull_request.number == 123 || github.event.pull_request.number == 126 || github.event.pull_request.number == 127 || github.event.pull_request.number == 128 || github.event.pull_request.number == 138)
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        with:
-          name: dempo-home-dock-visual-parity-${{ github.sha }}
-          path: launcher/app/build/outputs/apk/release/app-release.apk
-          if-no-files-found: error
-          retention-days: 7
       - name: Name the test APK
         run: |
           version=$(grep -m1 versionName launcher/app/build.gradle | grep -oE '[0-9]+(\.[0-9]+)+')

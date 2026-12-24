@@ -41,7 +41,9 @@ class HomeUiProportionGlassFocusContractTest(unittest.TestCase):
         self.assertNotIn("aqmangge", UPDATE)
 
     def test_manual_update_installation_pipeline_is_preserved(self):
-        self.assertIn("downloadAndInstallApk(activity, apkUrl, newVersionName)", UPDATE)
+        self.assertIn("downloadAndInstallApk(activity, apkUrl, newVersionName, versionCode, sha256)", UPDATE)
+        # The file is checked before the installer is opened.
+        self.assertLess(UPDATE.index("if (!isTheUpdate("), UPDATE.index("installApk(activity, apkFile);"))
         self.assertIn("private static void downloadAndInstallApk", UPDATE)
         self.assertIn("private static void installApk", UPDATE)
         self.assertIn("FileProvider.getUriForFile", UPDATE)

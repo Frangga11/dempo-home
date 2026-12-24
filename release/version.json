@@ -2,6 +2,7 @@
   "versionCode": 2,
   "versionName": "1.0.1",
   "apkUrl": "https://github.com/Frangga11/dempo-home/releases/download/v1.0.1/Dempo-Home-1.0.1.apk",
+  "sha256": "efccad2e33bd22887fdaed7089edf8dfe30fedfc7b41835cd6719727a9922957",
   "changelog": "Dempo Home 1.0.1: setup awal yang membimbing TV baru (bahasa, lokasi, salat, Dempo Home sebagai layar utama); jadwal salat dihitung di TV dengan metode Kemenag RI untuk 517 kab/kota, cocok dengan jadwal resmi Kemenag 2026; Mode Ramadan dengan koreksi tanggal Hijriah; kartu pojok 5 menit sebelum azan dan sebelum batas waktu menonton; ucapan ulang tahun anggota keluarga saat TV dinyalakan; kaca gelap saat efek kaca dimatikan; logo baru; cadangkan dan pulihkan pengaturan lewat QR; pembaruan hanya dipasang saat Anda memintanya; serta perbaikan remote dan tampilan.",
   "releaseDate": "2026-12-22"
 }

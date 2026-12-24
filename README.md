@@ -9,7 +9,7 @@
 <h1 align="center">Dempo Home</h1>
 
 <p align="center">
-  <b>Layar utama untuk Android TV yang tenang, jernih, dan dekat dengan keseharian keluarga.</b><br>
+  <b>Layar utama untuk Android TV yang ringan, jernih, dan dekat dengan keseharian keluarga.</b><br>
   Aplikasi, waktu salat, azan, cuaca, dan kualitas udara dalam satu tampilan kaca.<br>
   Dibuat di Pagar Alam, di kaki Gunung Dempo.
 </p>
@@ -22,8 +22,8 @@
 
 ## Kenapa Dempo Home
 
-Layar utama bawaan Android TV penuh iklan, rekomendasi yang tidak diminta, dan baris konten yang berat. Dempo
-Home menggantinya dengan satu halaman yang rapi: aplikasi Anda, informasi yang benar-benar dipakai setiap hari,
+Layar utama bawaan Android TV penuh iklan dan baris konten yang berat. Dempo Home
+menggantinya dengan satu halaman yang rapi: aplikasi Anda, informasi yang benar-benar dipakai setiap hari,
 dan pemandangan yang menenangkan di belakangnya.
 
 - **Satu tampilan, semua yang penting.** Jam, lokasi, cuaca, kualitas udara, jadwal salat, dan ayat pilihan
@@ -32,8 +32,9 @@ dan pemandangan yang menenangkan di belakangnya.
   waktu menonton untuk anak.
 - **Dibuat untuk remote.** Semua bisa dijangkau dengan tombol arah dan OK; kursor selalu tahu ke mana harus
   kembali.
-- **Ringan.** Tidak ada layanan yang terus berjalan di belakang; azan memakai alarm sistem, dan launcher diam
-  saat aplikasi lain sedang dipakai.
+- **Ringan dan bebas iklan.** Tanpa iklan yang mengganggu, hemat memori, dan responsif. Azan memakai alarm sistem, dan
+  launcher diam saat aplikasi lain dipakai. Yang tetap siaga hanya layanan yang Anda aktifkan sendiri: tombol Home,
+  tombol Input, dan judul lagu.
 
 ## Tampilan
 

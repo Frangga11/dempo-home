@@ -73,6 +73,11 @@ Indonesian `changelog`. TVs read that file: each checks quietly at most once a d
 and installs it only when someone presses Update. Publish the release soon after merging, so the file never
 points at an APK that is not there yet.
 
+`version.json` may also carry `sha256`, the released APK's SHA-256 (the `.sha256` file beside it on the release). A TV
+then installs only that very file. Leave the previous version's value out when you raise the version, add the new one
+once the APK is on the release, and change it again if the APK is ever replaced: a value that does not match stops the
+update. With or without it, the TV refuses a file that is not Dempo Home or not the announced `versionCode`.
+
 ### Prayer times
 
 No prayer timetable is bundled or downloaded: the TV works the times out by the Kemenag RI method

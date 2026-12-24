@@ -143,12 +143,6 @@ final class OnlineWallpapers {
             new WallpaperItem("https://images.unsplash.com/photo-1777047023579-5007a6d402bc?auto=format&fit=crop&w=3840&h=2160&q=80",
                     "Bumi Sabit", "Hanya tepi Bumi yang terkena cahaya Matahari.",
                     "Crescent Earth", "Only the edge of the Earth lit by the Sun.", "Space"),
-            new WallpaperItem("https://images.unsplash.com/photo-1706800696671-570820e7ff39?auto=format&fit=crop&w=3840&h=2160&q=80",
-                    "Gugus Bintang Muda", "Bintang muda bersinar di tengah awan gas berwarna.",
-                    "Young Star Cluster", "Young stars shining among coloured clouds of gas.", "Space"),
-            new WallpaperItem("https://images.unsplash.com/photo-1464802686167-b939a6910659?auto=format&fit=crop&w=3840&h=2160&q=80",
-                    "Lautan Bintang", "Ribuan bintang di sepanjang jalur Bima Sakti.",
-                    "Sea of Stars", "Thousands of stars along the Milky Way.", "Space"),
             // Laut
             new WallpaperItem("https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=3840&h=2160&q=80",
                     "Penyelam dan Ikan Kuning", "Kawanan ikan kuning berenang di dekat terumbu karang.",

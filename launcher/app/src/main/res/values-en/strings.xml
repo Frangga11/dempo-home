@@ -165,6 +165,7 @@
     <string name="download_update_title">Downloading Update (v%1$s)</string>
     <string name="download_update_message">Downloading the installation file...</string>
     <string name="download_update_error">Update download failed: %1$s</string>
+    <string name="update_wrong_file">The update file is not the right one, so it was not installed.</string>
     <string name="update_apk_missing">Update APK file not found.</string>
     <string name="install_update_error">Could not start installation: %1$s</string>
 

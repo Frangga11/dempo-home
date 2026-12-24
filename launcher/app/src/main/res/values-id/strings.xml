@@ -165,6 +165,7 @@
     <string name="download_update_title">Mengunduh Pembaruan (v%1$s)</string>
     <string name="download_update_message">Sedang mengunduh berkas instalasi...</string>
     <string name="download_update_error">Gagal mengunduh pembaruan: %1$s</string>
+    <string name="update_wrong_file">Berkas pembaruan tidak sesuai, jadi tidak dipasang.</string>
     <string name="update_apk_missing">Berkas APK pembaruan tidak ditemukan.</string>
     <string name="install_update_error">Gagal memulai instalasi: %1$s</string>
 
