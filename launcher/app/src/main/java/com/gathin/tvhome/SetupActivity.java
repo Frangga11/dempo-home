@@ -36,8 +36,7 @@ import java.util.TimeZone;
 
 /**
  * The guided setup a new TV sees once. It says what Dempo Home is, then takes one thing per screen: language,
- * internet, location, prayer, Dempo Home as the TV's Home, the optional permissions (which can be skipped), and
- * the remote; the last screen says where the TV stands and opens Home. Every
+ * internet, location, prayer, turning Dempo Home on (its optional parts can be skipped), and the remote; the last screen says where the TV stands and opens Home. Every
  * choice uses what Settings already has (the Location screen, the azan and Ramadan switches, the Home request and
  * the TV's own debugging service), so nothing here is a second way to do the same thing. Shown only after a fresh
  * install; a TV that updates from an earlier version never sees it. Settings › General opens it again.
@@ -59,7 +58,7 @@ public class SetupActivity extends Activity {
     private static final int REQUEST_LOCATION = 1;
 
     /** INTRO, WELCOME and SUMMARY fill the screen; the ones between are the numbered steps. */
-    enum Step { INTRO, WELCOME, LANGUAGE, NETWORK, LOCATION, PRAYER, READY, EXTRAS, REMOTE, SUMMARY }
+    enum Step { INTRO, WELCOME, LANGUAGE, NETWORK, LOCATION, PRAYER, READY, REMOTE, SUMMARY }
 
     /** The numbered steps: LANGUAGE to REMOTE. */
     static final int STEPS = Step.REMOTE.ordinal() - Step.LANGUAGE.ordinal() + 1;
@@ -579,7 +578,7 @@ public class SetupActivity extends Activity {
         front = new java.lang.ref.WeakReference<>(this);
         watchNetwork(true);
         // Back from Android's pages or the Location screen: show what changed, the cursor where it was.
-        if (step == Step.NETWORK || step == Step.LOCATION || step == Step.READY || step == Step.EXTRAS
+        if (step == Step.NETWORK || step == Step.LOCATION || step == Step.READY
                 || step == Step.SUMMARY) render();
     }
 
@@ -678,7 +677,6 @@ public class SetupActivity extends Activity {
             case LOCATION: location(); break;
             case PRAYER: prayer(); break;
             case READY: ready(); break;
-            case EXTRAS: extras(); break;
             case REMOTE: remote(); break;
             default: summary(); break;
         }
@@ -686,7 +684,7 @@ public class SetupActivity extends Activity {
             button(getString(R.string.setup_back), false, () -> go(-1));
             View gap = new View(this);
             footer.addView(gap, new LinearLayout.LayoutParams(0, 1, 1f));
-            button(getString(step == Step.EXTRAS && !extrasOn() ? R.string.setup_skip_optional : R.string.setup_next),
+            button(getString(step == Step.READY && !allOn() ? R.string.setup_skip_optional : R.string.setup_next),
                     true, () -> go(1));
             wireFocus();
             if (!sameStep) slideIn();
@@ -712,9 +710,9 @@ public class SetupActivity extends Activity {
 
     private static final int[] NAMES = {R.string.setup_rail_language, R.string.setup_rail_network,
             R.string.setup_rail_location, R.string.setup_rail_prayer, R.string.setup_rail_home,
-            R.string.setup_rail_extras, R.string.setup_rail_remote};
+            R.string.setup_rail_remote};
     private static final int[] ICONS = {R.drawable.ic_language, R.drawable.ic_wifi, R.drawable.ic_location,
-            R.drawable.ic_mosque, R.drawable.ic_header_home, R.drawable.ic_layers, R.drawable.ic_remote};
+            R.drawable.ic_mosque, R.drawable.ic_header_home, R.drawable.ic_remote};
 
     /** Step {@code at} of the numbered ones, from 1: its piece of the bar lit, the ones before it filled. */
     private void buildProgress(int at) {
@@ -795,7 +793,7 @@ public class SetupActivity extends Activity {
         }
     }
 
-    /** Next, or Skip on the optional step. */
+    /** Next, or Skip while something on the step is still off. */
     private View primary() {
         return footer.getChildAt(footer.getChildCount() - 1);
     }
@@ -810,13 +808,14 @@ public class SetupActivity extends Activity {
         welcomeNote.setVisibility(View.GONE);
     }
 
-    /** What Dempo Home is, in four short promises, and one way on. */
+    /** What is in Dempo Home, all of it, in four tiles; and one way on. */
     private void intro() {
         wideTop(R.string.setup_intro_title, getString(R.string.setup_intro_summary), true);
-        tile(R.drawable.ic_sparkle, getString(R.string.setup_intro_clean), getString(R.string.setup_intro_clean_text), End.NONE);
-        tile(R.drawable.ic_memory, getString(R.string.setup_intro_light), getString(R.string.setup_intro_light_text), End.NONE);
-        tile(R.drawable.ic_appearance, getString(R.string.setup_intro_yours), getString(R.string.setup_intro_yours_text), End.NONE);
+        tile(R.drawable.ic_header_home, getString(R.string.setup_intro_home),
+                getString(hasTvInputs(this) ? R.string.setup_intro_home_text_hdmi : R.string.setup_intro_home_text), End.NONE);
         tile(R.drawable.ic_mosque, getString(R.string.setup_intro_prayer), getString(R.string.setup_intro_prayer_text), End.NONE);
+        tile(R.drawable.ic_people, getString(R.string.setup_intro_family), getString(R.string.setup_intro_family_text), End.NONE);
+        tile(R.drawable.ic_wallpaper, getString(R.string.setup_intro_look), getString(R.string.setup_intro_look_text), End.NONE);
         bigButton(getString(R.string.setup_next), () -> go(1));
     }
 
@@ -985,7 +984,6 @@ public class SetupActivity extends Activity {
                     End.OPTIONAL, () -> open(tvPage(Settings.ACTION_BLUETOOTH_SETTINGS), tvPage(PAIR_ACCESSORY)));
         }
         if (!n.cable && !n.wifi) {
-            note(R.drawable.ic_ethernet, getString(R.string.setup_network_cable_hint));
             note(R.drawable.ic_info, getString(R.string.setup_network_later));
         }
     }
@@ -1075,94 +1073,81 @@ public class SetupActivity extends Activity {
     private void prayer() {
         title.setText(R.string.setup_prayer_title);
         subtitle.setText(R.string.setup_prayer_summary);
-        toggle(R.drawable.ic_azan, getString(R.string.azan_master_title), getString(R.string.azan_master_summary),
+        toggle(R.drawable.ic_azan, getString(R.string.azan_master_title), getString(R.string.setup_azan_text),
                 Azan.isMasterEnabled(this), on -> {
                     Azan.setMasterEnabled(this, on);
                     Location.Zone z = Location.chosen(this);
                     Azan.schedule(this, z == null ? "ID_PGA" : z.code);
                 });
-        toggle(R.drawable.ic_book, getString(R.string.daily_ayah_switch_title), getString(R.string.daily_ayah_switch_summary),
+        toggle(R.drawable.ic_book, getString(R.string.daily_ayah_switch_title), getString(R.string.setup_ayah_text),
                 WeeklyAyah.shown(this), on -> WeeklyAyah.setShown(this, on));
-        toggle(R.drawable.wx_moon, getString(R.string.ramadan_switch_title), getString(R.string.ramadan_switch_summary),
+        toggle(R.drawable.wx_moon, getString(R.string.ramadan_switch_title), getString(R.string.setup_ramadan_text),
                 RamadanMode.enabled(this), on -> RamadanMode.setEnabled(this, on));
     }
 
     /**
-     * Dempo Home as the TV's Home, nothing disabled, in words anyone can follow: which launcher Android opens, and
-     * the remote's Home button. With the TV's debugging on, one row does it (and the optional parts of the next
-     * step) after one question on the TV. Without debugging, the same parts are steps on Android's own pages.
-     * Last, the proof: pressing Home on the remote, which ticks its row here without leaving the setup.
+     * Turning Dempo Home on, with nothing of the TV's disabled: the launcher and the Home button, then what is
+     * optional. With the TV's debugging on, one row does it all after one question on the TV, and the rows below only
+     * say what is on. Without it, each is one short step on Android's own page. Last, pressing Home as the proof.
      */
     private void ready() {
         title.setText(R.string.setup_ready_title);
         subtitle.setText(R.string.setup_ready_summary);
         HomeChoice.setReplacesStock(this, true);
-        boolean home = isHome(this), key = homeKeyOn(this);
+        boolean home = isHome(this), key = homeKeyOn(this), overlay = CornerNotice.overApps(this);
+        boolean music = notificationsOn(this), debug = debuggingOn(this);
 
-        if (debuggingOn(this)) {
-            if (!home || !key) autoRow();
-            // Two different things, each with its own row: which launcher Android opens, and the remote's button.
-            if (home) {
-                status(R.drawable.ic_header_home, getString(R.string.setup_check_home_title),
-                        getString(R.string.setup_check_home_done), true);
-            } else {
-                row(R.drawable.ic_header_home, getString(R.string.setup_check_home_title),
-                        getString(R.string.setup_check_home_choose), End.TODO,
-                        () -> startActivity(HomeSettingsActivity.intent(this, true)));
-            }
-            status(R.drawable.ic_remote, getString(R.string.setup_check_key_title),
-                    getString(key ? R.string.setup_check_key_done : R.string.setup_check_pending), key);
-        } else {
-            manualSteps(home, key);
+        if (debug && !allOn()) {
+            row(R.drawable.ic_check, getString(R.string.setup_all_title),
+                    getString(working ? R.string.setup_working : R.string.setup_all_summary), End.NONE, this::autoSetup);
+        } else if (!debug && (!home || !key)) {
+            section(R.string.setup_quick_way);
+            debuggingRow();
+            section(R.string.setup_one_by_one);
+        }
+
+        part(R.drawable.ic_header_home, R.string.setup_check_home_title, R.string.setup_home_ask, home, End.TODO, false,
+                () -> startActivity(HomeSettingsActivity.intent(this, true)));
+        part(R.drawable.ic_remote, R.string.setup_check_key_title, R.string.setup_key_steps, key, End.TODO, debug,
+                this::openHomeKeyPage);
+        if (!debug && !key && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            row(R.drawable.ic_info, getString(R.string.setup_restricted_title), getString(R.string.setup_restricted_steps),
+                    End.OPEN, () -> open(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                            android.net.Uri.fromParts("package", getPackageName(), null))));
+        }
+        part(R.drawable.ic_layers, R.string.setup_check_overlay_title, R.string.setup_allow_step, overlay, End.OPTIONAL, debug,
+                () -> open(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, android.net.Uri.parse("package:" + getPackageName())),
+                        new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.parse("package:" + getPackageName()))));
+        part(R.drawable.ic_music, R.string.setup_check_music_title, R.string.setup_turn_on_step, music, End.OPTIONAL, debug,
+                () -> open(SystemSettingsAccess.page(this, Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)));
+        if (hasTvInputs(this)) {
+            part(R.drawable.ic_hdmi, R.string.setup_check_input_title, R.string.setup_turn_on_step, inputKeyOn(this), End.OPTIONAL,
+                    debug, () -> open(SystemSettingsAccess.page(this, Settings.ACTION_ACCESSIBILITY_SETTINGS)));
         }
 
         // The proof: pressing Home must land on Dempo Home. With the Home button on, the press is caught here.
-        boolean passed = prefs(this).getBoolean(KEY_HOME_PASSED, false);
-        if (passed) {
-            status(R.drawable.ic_check, getString(R.string.setup_test_title), getString(R.string.setup_test_done), true);
-        } else {
-            row(R.drawable.ic_play, getString(R.string.setup_test_title), getString(R.string.setup_test_steps), End.TODO, () -> {
+        if (prefs(this).getBoolean(KEY_HOME_PASSED, false)) {
+            status(R.drawable.ic_check, getString(R.string.setup_test_done), null, true);
+        } else if (home || key) {
+            row(R.drawable.ic_play, getString(R.string.setup_test_title), getString(R.string.setup_test_steps), End.OPEN, () -> {
                 prefs(this).edit().putLong(KEY_HOME_TEST, SystemClock.elapsedRealtime()).apply();
                 TvFeedback.show(this, R.string.setup_test_now, Toast.LENGTH_LONG);
             });
         }
-    }
-
-    /** One row for everything the TV's debugging service can set up. */
-    private void autoRow() {
-        row(R.drawable.ic_check, getString(R.string.setup_all_title),
-                getString(working ? R.string.setup_working : R.string.setup_all_summary), End.NONE, this::autoSetup);
-    }
-
-    /**
-     * No debugging: first the easier way (turn it on once, then one row does everything), then each part as a
-     * step on one of Android's pages, said in one sentence, for a TV where debugging cannot be turned on.
-     */
-    private void manualSteps(boolean home, boolean key) {
-        if (!home || !key) {
-            note(R.drawable.ic_info, getString(R.string.setup_auto_intro));
-            debuggingRow();
-            note(R.drawable.ic_info, getString(R.string.setup_manual_intro));
-        }
-        if (home) {
-            status(R.drawable.ic_header_home, getString(R.string.setup_home_title), getString(R.string.setup_home_done), true);
-        } else {
-            row(R.drawable.ic_header_home, getString(R.string.setup_home_title), getString(R.string.setup_home_ask),
-                    End.TODO, () -> startActivity(HomeSettingsActivity.intent(this, true)));
-        }
-        if (key) {
-            status(R.drawable.ic_remote, getString(R.string.setup_key_title), getString(R.string.setup_key_done), true);
-        } else {
-            row(R.drawable.ic_remote, getString(R.string.setup_key_title), getString(R.string.setup_key_steps),
-                    End.TODO, this::openHomeKeyPage);
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                row(R.drawable.ic_info, getString(R.string.setup_restricted_title), getString(R.string.setup_restricted_steps),
-                        End.OPEN, () -> open(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
-                                android.net.Uri.fromParts("package", getPackageName(), null))));
-            }
+        // Some TVs cut the edge off a stick's picture: see the reminder once, and lower it if it is cut.
+        if (overlay) {
+            row(R.drawable.ic_tv_display, getString(R.string.corner_check_row_title), getString(R.string.setup_corner_text),
+                    CornerNotice.checked(this) ? End.DONE : End.OPEN, () -> CornerNoticeCheck.ask(this, this::render));
         }
     }
 
+    /** On: its name and a tick. Off: how it is turned on, or only its name when the row at the top does it. */
+    private void part(int icon, int name, int how, boolean on, End off, boolean byTheRowAbove, Runnable open) {
+        if (on || byTheRowAbove) status(icon, getString(name), null, on ? End.DONE : off);
+        else row(icon, getString(name), getString(how), off, open);
+    }
+
+    /** Debugging, the quick way: turned on in two short steps, after which one row does the rest. */
     private void debuggingRow() {
         if (!developerOptionsOn(this)) {
             row(R.drawable.ic_info, getString(R.string.setup_dev_title),
@@ -1174,59 +1159,16 @@ public class SetupActivity extends Activity {
         }
     }
 
-    // ---- What can be skipped ------------------------------------------------------------------------------
-
-    /** The optional permissions this TV has a use for, and how many are on. */
-    private int[] extrasCount() {
-        int on = 0, all = 2;
-        if (CornerNotice.overApps(this)) on++;
-        if (notificationsOn(this)) on++;
-        if (hasTvInputs(this)) {
-            all++;
-            if (inputKeyOn(this)) on++;
-        }
-        return new int[]{on, all};
+    /** Everything this TV has a use for is on, the optional parts too. */
+    private boolean allOn() {
+        return isHome(this) && homeKeyOn(this) && CornerNotice.overApps(this) && notificationsOn(this)
+                && (!hasTvInputs(this) || inputKeyOn(this));
     }
 
-    private boolean extrasOn() {
-        int[] n = extrasCount();
-        return n[0] == n[1];
-    }
-
-    /**
-     * What Dempo Home does better with, and does without: each row says what it is for, none is marked as missing,
-     * and the button below skips them. The same rows are in Settings.
-     */
-    private void extras() {
-        title.setText(R.string.setup_extras_title);
-        subtitle.setText(R.string.setup_extras_summary);
-        boolean debug = debuggingOn(this), overlay = CornerNotice.overApps(this), music = notificationsOn(this);
-        if (debug && !extrasOn()) autoRow();
-        extra(R.drawable.ic_layers, R.string.setup_check_overlay_title,
-                debug || overlay ? R.string.setup_overlay_summary : R.string.setup_overlay_steps, overlay, debug,
-                new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, android.net.Uri.parse("package:" + getPackageName())),
-                new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.parse("package:" + getPackageName())));
-        extra(R.drawable.ic_music, R.string.setup_check_music_title,
-                debug || music ? R.string.setup_music_what : R.string.setup_notification_summary, music, debug,
-                SystemSettingsAccess.page(this, Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS));
-        if (hasTvInputs(this)) {
-            extra(R.drawable.ic_hdmi, R.string.setup_check_input_title,
-                    debug || inputKeyOn(this) ? R.string.setup_input_what : R.string.setup_input_steps, inputKeyOn(this), debug,
-                    SystemSettingsAccess.page(this, Settings.ACTION_ACCESSIBILITY_SETTINGS));
-        }
-        // Some TVs cut the edge off a stick's picture: see the reminder once, and lower it if it is cut.
-        if (overlay) {
-            boolean seen = CornerNotice.checked(this);
-            row(R.drawable.ic_tv_display, getString(R.string.corner_check_row_title),
-                    getString(seen ? R.string.corner_check_row_done : R.string.corner_check_row_summary),
-                    seen ? End.DONE : End.OPTIONAL, () -> CornerNoticeCheck.ask(this, this::render));
-        }
-    }
-
-    /** On: ticked. Off: what it is for; set by the row above when debugging is on, else OK opens Android's page. */
-    private void extra(int icon, int name, int what, boolean on, boolean debug, Intent... pages) {
-        if (on || debug) status(icon, getString(name), getString(what), on ? End.DONE : End.OPTIONAL);
-        else row(icon, getString(name), getString(what), End.OPTIONAL, () -> open(pages));
+    private void section(int words) {
+        TextView t = text(getString(words), 13, 0xFF7FD0E6, 650);
+        t.setPadding(dp(4), dp(list.getChildCount() == 0 ? 0 : 6), 0, dp(8));
+        list.addView(t);
     }
 
     // ---- The remote ---------------------------------------------------------------------------------------
@@ -1406,16 +1348,18 @@ public class SetupActivity extends Activity {
     /** The last screen: how the TV stands now, honestly, and one big way into Home. */
     private void summary() {
         boolean home = isHome(this) && homeKeyOn(this);
-        int[] extras = extrasCount();
-        wideTop(home ? R.string.setup_summary_title : R.string.setup_summary_almost_title, getString(home ? R.string.setup_summary_summary : R.string.setup_summary_almost), true);
+        wideTop(home ? R.string.setup_summary_title : R.string.setup_summary_almost_title,
+                getString(home ? R.string.setup_summary_summary : R.string.setup_summary_almost), true);
+        Net n = net();
+        boolean linked = n.cable || n.wifi;
+        tile(R.drawable.ic_wifi, getString(R.string.setup_rail_network), getString(n.internet ? R.string.setup_network_on
+                : linked ? R.string.setup_network_no_internet : R.string.setup_network_off), n.internet ? End.DONE : End.TODO);
         Location.Zone z = Location.chosen(this);
         tile(R.drawable.ic_location, getString(R.string.setup_location_title), placeName(z), z == null ? End.TODO : End.DONE);
         boolean azan = Azan.isMasterEnabled(this);
         tile(R.drawable.ic_mosque, getString(R.string.azan_master_title), onOff(azan), azan ? End.DONE : End.NONE);
-        tile(R.drawable.ic_header_home, getString(R.string.setup_rail_home),
+        tile(R.drawable.ic_header_home, getString(R.string.setup_check_key_title),
                 getString(home ? R.string.setup_check_key_done : R.string.setup_later), home ? End.DONE : End.TODO);
-        tile(R.drawable.ic_layers, getString(R.string.setup_rail_extras),
-                getString(R.string.setup_extras_count, extras[0], extras[1]), extras[0] == extras[1] ? End.DONE : End.OPTIONAL);
         bigButton(getString(R.string.setup_done), this::finishSetup);
         welcomeNote.setText(R.string.setup_again);
         welcomeNote.setVisibility(View.VISIBLE);

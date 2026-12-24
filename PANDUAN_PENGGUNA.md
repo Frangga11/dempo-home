@@ -112,7 +112,7 @@ alternatif tanpa menonaktifkan apa pun, nyalakan [layanan tombol Home](#13-layan
 
 Saat pertama dibuka di TV yang baru dipasang, Dempo Home menampilkan **Panduan awal**. Layar pertama mengenalkan
 Dempo Home secara singkat, lalu Anda memilih cara memulai: **Mulai**, **Pulihkan dari cadangan** (salin pengaturan TV
-lain lewat QR), atau **Lewati**. Setelah itu ada tujuh langkah, satu hal per layar, dengan bilah kemajuan di kiri:
+lain lewat QR), atau **Lewati**. Setelah itu ada enam langkah, satu hal per layar, dengan bilah kemajuan di kiri:
 
 1. **Bahasa**: Indonesia atau English.
 2. **Internet dan Bluetooth**: menunjukkan sambungan TV sekarang. Tekan OK untuk membuka halaman Wi-Fi TV; kabel LAN
@@ -121,15 +121,13 @@ lain lewat QR), atau **Lewati**. Setelah itu ada tujuh langkah, satu hal per lay
    Kemenag untuk kab/kota tempat desa itu berada, dan namanya ditampilkan. Kalau zona jam TV berbeda dengan
    zona daerah (WIB, WITA, WIT), ada tombol ke pengaturan Tanggal & waktu.
 4. **Salat**: azan, ayat harian, dan Mode Ramadan.
-5. **Jadikan layar utama**: bila debugging TV menyala, cukup satu tombol, **Atur semuanya otomatis**. TV
-   ditanya sekali "Izinkan debugging USB?" (centang *Selalu izinkan*), lalu Dempo Home mengatur sekaligus launcher
-   utama, tombol Home di remote, dan izin tambahan di langkah 6. Bila debugging belum menyala, panduan menunjukkan
-   dulu cara menyalakannya (halaman **Tentang**, tekan *Build* 7 kali, lalu **Opsi pengembang** › *Debugging USB*),
-   dan sebagai cadangan langkah satu per satu di halaman Android. Launcher bawaan TV tidak dimatikan. Terakhir,
-   **Uji tombol Home**: tekan OK lalu tombol Home di remote; barisnya langsung bercentang.
-6. **Izin tambahan**, semuanya opsional: pengingat tampil di atas tontonan, judul lagu di Beranda, dan tombol Input
-   membuka daftar HDMI (hanya di TV yang punya HDMI). Tombol **Lewati** melompatinya.
-7. **Kenali remote Anda**: gambar remote dan fungsi tombolnya. Tekan tombol arah atau tahan OK, gambarnya ikut menyala.
+5. **Aktifkan Dempo Home**: launcher utama dan tombol Home di remote, ditambah yang opsional: pengingat saat menonton,
+   judul lagu di Beranda, dan tombol Input untuk pilih HDMI (hanya di TV yang punya HDMI). Bila debugging TV menyala,
+   cukup satu tombol, **Aktifkan semua**; TV bertanya sekali "Izinkan debugging USB?" (centang *Selalu izinkan*). Bila
+   belum menyala, panduan menunjukkan **Cara cepat** (di halaman Tentang tekan *Build* 7 kali, lalu nyalakan *Debugging
+   USB*), atau tiap bagian satu per satu di halaman Android. Launcher bawaan TV tidak dimatikan. **Uji tombol Home**:
+   tekan OK lalu Home di remote; barisnya langsung bercentang. **Lewati** melompati yang belum diatur.
+6. **Kenali remote**: gambar remote dan fungsi tombolnya. Tekan tombol arah atau tahan OK, gambarnya ikut menyala.
 
 Layar terakhir merangkum keadaan TV, dengan satu tombol besar **Masuk ke Beranda**. TV yang hanya memperbarui
 Dempo Home tidak melihat panduan ini. Panduan bisa dibuka lagi kapan saja di Pengaturan › Umum › Panduan awal.

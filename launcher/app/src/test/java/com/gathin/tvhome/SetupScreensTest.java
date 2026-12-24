@@ -131,7 +131,7 @@ public class SetupScreensTest {
 
     @Test
     public void everyStepReadsWholeAndTheRemoteReachesEveryRow() throws Exception {
-        String[] steps = {"LANGUAGE", "NETWORK", "LOCATION", "PRAYER", "READY", "EXTRAS", "REMOTE"};
+        String[] steps = {"LANGUAGE", "NETWORK", "LOCATION", "PRAYER", "READY", "REMOTE"};
         shadowOf(context.getPackageManager()).setSystemFeature(android.content.pm.PackageManager.FEATURE_BLUETOOTH, true);
         for (int i = 0; i < steps.length; i++) {
             SetupActivity a = open(steps[i]);
@@ -154,11 +154,6 @@ public class SetupScreensTest {
                     text(focus(a)).contains(a.getString(R.string.setup_all_title)));
             checkWords(a);
             walk(a, "READY", "05-ready-auto");
-            SetupActivity b = open("EXTRAS");
-            idleFor(800);
-            picture(b, "07-extras-auto");
-            checkWords(b);
-            walk(b, "EXTRAS", "07-extras-auto");
         } finally {
             android.provider.Settings.Global.putInt(context.getContentResolver(), android.provider.Settings.Global.ADB_ENABLED, 0);
         }
@@ -167,7 +162,7 @@ public class SetupScreensTest {
     @Test
     public void englishReadsWholeToo() throws Exception {
         AppLanguage.setLanguage(context, AppLanguage.LANG_EN);
-        String[] steps = {"INTRO", "WELCOME", "NETWORK", "LOCATION", "READY", "EXTRAS", "REMOTE", "SUMMARY"};
+        String[] steps = {"INTRO", "WELCOME", "NETWORK", "LOCATION", "PRAYER", "READY", "REMOTE", "SUMMARY"};
         for (String step : steps) {
             SetupActivity a = open(step);
             idleFor(2500);
