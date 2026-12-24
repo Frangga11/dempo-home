@@ -57,6 +57,16 @@
         <intent>
             <action android:name="android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS" />
         </intent>
+        <!-- The guided setup's internet step: the TV's own Wi-Fi page and its remotes and accessories page. -->
+        <intent>
+            <action android:name="android.settings.WIFI_SETTINGS" />
+        </intent>
+        <intent>
+            <action android:name="android.settings.BLUETOOTH_SETTINGS" />
+        </intent>
+        <intent>
+            <action android:name="com.google.android.intent.action.CONNECT_INPUT" />
+        </intent>
         <!-- Standby › Android: the TV's own screen saver and screen-off pages, found on any TV (SettingsPages). -->
         <package android:name="com.android.tv.settings" />
         <intent>

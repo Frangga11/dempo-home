@@ -35,7 +35,9 @@ import android.widget.Toast;
 import java.util.TimeZone;
 
 /**
- * The guided setup a new TV sees once: language, location, prayer, and making Dempo Home the TV's Home. Every
+ * The guided setup a new TV sees once. It says what Dempo Home is, then takes one thing per screen: language,
+ * internet, location, prayer, Dempo Home as the TV's Home, the optional permissions (which can be skipped), and
+ * the remote; the last screen says where the TV stands and opens Home. Every
  * choice uses what Settings already has (the Location screen, the azan and Ramadan switches, the Home request and
  * the TV's own debugging service), so nothing here is a second way to do the same thing. Shown only after a fresh
  * install; a TV that updates from an earlier version never sees it. Settings › General opens it again.
@@ -46,7 +48,7 @@ public class SetupActivity extends Activity {
     static final String KEY_STEP = "step";
     static final String KEY_HOME_TEST = "home_test_at";
     static final String KEY_HOME_PASSED = "home_passed";
-    /** From Settings: starts at the language, and leaving changes nothing about whether it was done. */
+    /** From Settings: starts at the introduction, without the ways in a new TV has, and leaving changes nothing about whether it was done. */
     static final String EXTRA_FROM_SETTINGS = "from_settings";
     /** Back after the Home test: open on the Home step, wherever the setup was opened from. */
     static final String EXTRA_AT_HOME_STEP = "at_home_step";
@@ -56,11 +58,19 @@ public class SetupActivity extends Activity {
     static final long HOME_TEST_WINDOW_MS = 90_000;
     private static final int REQUEST_LOCATION = 1;
 
-    enum Step { WELCOME, LANGUAGE, LOCATION, PRAYER, READY, SUMMARY }
+    /** INTRO, WELCOME and SUMMARY fill the screen; the ones between are the numbered steps. */
+    enum Step { INTRO, WELCOME, LANGUAGE, NETWORK, LOCATION, PRAYER, READY, EXTRAS, REMOTE, SUMMARY }
+
+    /** The numbered steps: LANGUAGE to REMOTE. */
+    static final int STEPS = Step.REMOTE.ordinal() - Step.LANGUAGE.ordinal() + 1;
+
+    private static boolean wide(Step s) {
+        return s == Step.INTRO || s == Step.WELCOME || s == Step.SUMMARY;
+    }
 
     static volatile boolean showing;
 
-    private Step step = Step.WELCOME;
+    private Step step = Step.INTRO;
     private float density;
     private Typeface font;
     private TextView stepLabel, title, subtitle;
@@ -197,8 +207,9 @@ public class SetupActivity extends Activity {
     private FrameLayout root, welcomeView, stepView;
     private ImageView backdrop;
     private View blackout;
-    private LinearLayout rail, choices, hint, welcomeHint, stepHint;
-    private TextView welcomeTitle, welcomeSubtitle;
+    private LinearLayout progress, choices, action, hint, welcomeHint, stepHint;
+    private TextView welcomeTitle, welcomeSubtitle, welcomeNote, comingNext;
+    private FrameLayout mark, stepIcon;
     private ImageView welcomeLogo;
     private View welcomeGlow;
     private LinearLayout titleBlock;
@@ -226,10 +237,8 @@ public class SetupActivity extends Activity {
             try {
                 step = Step.valueOf(saved);
             } catch (IllegalArgumentException ignored) {
-                step = Step.WELCOME;
+                step = Step.INTRO;
             }
-        } else if (fromSettings) {
-            step = Step.LANGUAGE;
         }
         if (getIntent().getBooleanExtra(EXTRA_AT_HOME_STEP, false)) step = Step.READY;
 
@@ -257,7 +266,7 @@ public class SetupActivity extends Activity {
         setContentView(root);
         SoundEffects.watch(this);
         loadBackdrop();
-        boolean intro = motion && state == null && step == Step.WELCOME;
+        boolean intro = motion && state == null && step == Step.INTRO;
         render();
         if (intro) playIntro();
     }
@@ -299,7 +308,8 @@ public class SetupActivity extends Activity {
         column.setOrientation(LinearLayout.VERTICAL);
         column.setGravity(Gravity.CENTER_HORIZONTAL);
 
-        FrameLayout mark = new FrameLayout(this);
+        mark = new FrameLayout(this);
+        mark.setClipChildren(false);
         welcomeGlow = new View(this);
         GradientDrawable glow = new GradientDrawable();
         glow.setGradientType(GradientDrawable.RADIAL_GRADIENT);
@@ -320,7 +330,7 @@ public class SetupActivity extends Activity {
         welcomeSubtitle.setGravity(Gravity.CENTER);
         welcomeSubtitle.setLineSpacing(0, 1.2f);
         welcomeSubtitle.setPadding(0, dp(10), 0, 0);
-        column.addView(welcomeSubtitle, new LinearLayout.LayoutParams(dp(560), ViewGroup.LayoutParams.WRAP_CONTENT));
+        column.addView(welcomeSubtitle, new LinearLayout.LayoutParams(dp(700), ViewGroup.LayoutParams.WRAP_CONTENT));
 
         choices = new LinearLayout(this);
         choices.setOrientation(LinearLayout.HORIZONTAL);
@@ -331,8 +341,19 @@ public class SetupActivity extends Activity {
         welcomeView.setClipChildren(false);
         LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT);
-        clp.topMargin = dp(30);
+        clp.topMargin = dp(24);
         column.addView(choices, clp);
+        // The one button of the introduction and of the last screen.
+        action = new LinearLayout(this);
+        action.setGravity(Gravity.CENTER);
+        LinearLayout.LayoutParams alp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT);
+        alp.topMargin = dp(20);
+        column.addView(action, alp);
+        welcomeNote = text("", 13, TEXT_SOFT, 400);
+        welcomeNote.setGravity(Gravity.CENTER);
+        welcomeNote.setPadding(0, dp(12), 0, 0);
+        column.addView(welcomeNote);
 
         FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER);
@@ -362,14 +383,23 @@ public class SetupActivity extends Activity {
         brand.addView(name);
         left.addView(brand);
 
-        titleBlock = new LinearLayout(this);
-        titleBlock.setOrientation(LinearLayout.VERTICAL);
+        // Where in the setup this is: said in words, and as a bar with one piece per step.
         stepLabel = text("", 12, 0xFF7FD0E6, 650);
         stepLabel.setLetterSpacing(0.12f);
-        stepLabel.setPadding(0, dp(30), 0, 0);
-        titleBlock.addView(stepLabel);
+        stepLabel.setPadding(0, dp(28), 0, dp(9));
+        left.addView(stepLabel);
+        progress = new LinearLayout(this);
+        progress.setOrientation(LinearLayout.HORIZONTAL);
+        left.addView(progress, new LinearLayout.LayoutParams(dp(252), dp(5)));
+
+        titleBlock = new LinearLayout(this);
+        titleBlock.setOrientation(LinearLayout.VERTICAL);
+        stepIcon = new FrameLayout(this);
+        LinearLayout.LayoutParams silp = new LinearLayout.LayoutParams(dp(56), dp(56));
+        silp.topMargin = dp(34);
+        titleBlock.addView(stepIcon, silp);
         title = text("", 30, TvUiTokens.TEXT_PRIMARY, 650);
-        title.setPadding(0, dp(8), 0, 0);
+        title.setPadding(0, dp(16), 0, 0);
         title.setLineSpacing(0, 1.05f);
         titleBlock.addView(title);
         subtitle = text("", 14, TEXT_SOFT, 400);
@@ -378,15 +408,10 @@ public class SetupActivity extends Activity {
         titleBlock.addView(subtitle);
         left.addView(titleBlock);
 
-        rail = new LinearLayout(this);
-        rail.setOrientation(LinearLayout.VERTICAL);
-        LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT);
-        rlp.topMargin = dp(22);
-        left.addView(rail, rlp);
-
-        // The keys sit at the foot of the column, under the rail, never on top of it.
+        // What comes next and the keys sit at the foot of the column.
         left.addView(new View(this), new LinearLayout.LayoutParams(1, 0, 1f));
+        comingNext = text("", 13, TEXT_SOFT, 500);
+        left.addView(comingNext);
         stepHint = hintRow();
         LinearLayout.LayoutParams shl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -469,7 +494,8 @@ public class SetupActivity extends Activity {
         rise(welcomeTitle, ms, 750);
         rise(welcomeSubtitle, ms, 880);
         for (int i = 0; i < choices.getChildCount(); i++) rise(choices.getChildAt(i), ms, 1020 + i * 90);
-        rise(welcomeHint, ms, 1350);
+        rise(action, ms, 1400);
+        rise(welcomeHint, ms, 1500);
     }
 
     private void rise(View v, long ms, long delay) {
@@ -541,6 +567,7 @@ public class SetupActivity extends Activity {
     protected void onPause() {
         super.onPause();
         if (front != null && front.get() == this) front = null;
+        watchNetwork(false);
         // Android destroys a finished screen only when Home is idle, which on a busy TV is seconds later: Home
         // must not wait for that to know the setup has gone.
         if (isFinishing()) showing = false;
@@ -550,8 +577,10 @@ public class SetupActivity extends Activity {
     protected void onResume() {
         super.onResume();
         front = new java.lang.ref.WeakReference<>(this);
+        watchNetwork(true);
         // Back from Android's pages or the Location screen: show what changed, the cursor where it was.
-        if (step == Step.LOCATION || step == Step.READY || step == Step.SUMMARY) render();
+        if (step == Step.NETWORK || step == Step.LOCATION || step == Step.READY || step == Step.EXTRAS
+                || step == Step.SUMMARY) render();
     }
 
     @Override
@@ -564,18 +593,19 @@ public class SetupActivity extends Activity {
 
     @Override
     public void onBackPressed() {
-        if (step == Step.WELCOME || (fromSettings && step == Step.LANGUAGE)) {
+        if (step == Step.INTRO) {
             if (fromSettings) finish();
-            return; // A new TV keeps its setup on screen; Skip is one press away.
+            return; // A new TV keeps its setup on screen; Skip is on the next one.
         }
         go(-1);
     }
 
     @Override
     public boolean dispatchKeyEvent(KeyEvent e) {
+        if (step == Step.REMOTE && tryKeys(e)) return true;
         // Right on a row goes straight to Next, so a long list need not be walked to the end.
         if (e.getAction() == KeyEvent.ACTION_DOWN && e.getKeyCode() == KeyEvent.KEYCODE_DPAD_RIGHT
-                && footer.getChildCount() > 0 && step != Step.WELCOME) {
+                && footer.getChildCount() > 0) {
             View f = getWindow().getDecorView().findFocus();
             if (f != null && f.getParent() == list) {
                 primary().requestFocus();
@@ -593,6 +623,8 @@ public class SetupActivity extends Activity {
 
     private void go(int by) {
         int next = Math.max(0, Math.min(Step.values().length - 1, step.ordinal() + by));
+        // Reopened from Settings there is nothing to restore or skip: the introduction leads to the language.
+        if (fromSettings && Step.values()[next] == Step.WELCOME) next += Integer.signum(by);
         direction = Integer.signum(by);
         step = Step.values()[next];
         prefs(this).edit().putString(KEY_STEP, step.name()).apply();
@@ -614,43 +646,48 @@ public class SetupActivity extends Activity {
         String keep = had == null ? null : (String) had.getTag(R.id.setup_key);
         boolean sameStep = step == shown;
         shown = step;
+        if (!sameStep && running != null) running.end();
 
         list.removeAllViews();
         footer.removeAllViews();
         choices.removeAllViews();
+        action.removeAllViews();
         if (!sameStep) scroll.scrollTo(0, 0);
-        boolean welcome = step == Step.WELCOME;
+        boolean welcome = wide(step);
         welcomeView.setVisibility(welcome ? View.VISIBLE : View.GONE);
         stepView.setVisibility(welcome ? View.GONE : View.VISIBLE);
         fadeSteps = !welcome && !sameStep && previousWasWelcome && shownBefore;
         stepView.setAlpha(1f);
-        if (welcome && motion && direction < 0) {
-            // Back to the welcome: it rises in again, quickly, without the dark opening.
-            for (int i = 0; i < choices.getChildCount(); i++) choices.getChildAt(i).setAlpha(1f);
+        welcomeView.animate().cancel();
+        welcomeView.setAlpha(1f);
+        if (welcome && motion && direction != 0) {
+            // A full screen reached by the remote comes in quickly, without the dark opening.
             welcomeView.setAlpha(0f);
             welcomeView.animate().alpha(1f).setDuration(280).start();
         }
         previousWasWelcome = welcome;
         shownBefore = true;
-        int count = Step.values().length - 1; // the welcome is not counted
-        stepLabel.setText(welcome ? "" : getString(R.string.setup_step_of, step.ordinal(), count));
-        buildRail(count);
+        if (!welcome) buildProgress(step.ordinal() - Step.LANGUAGE.ordinal() + 1);
         buildHint(welcome);
 
         switch (step) {
+            case INTRO: intro(); break;
             case WELCOME: welcome(); break;
             case LANGUAGE: language(); break;
+            case NETWORK: network(); break;
             case LOCATION: location(); break;
             case PRAYER: prayer(); break;
             case READY: ready(); break;
+            case EXTRAS: extras(); break;
+            case REMOTE: remote(); break;
             default: summary(); break;
         }
         if (!welcome) {
             button(getString(R.string.setup_back), false, () -> go(-1));
             View gap = new View(this);
             footer.addView(gap, new LinearLayout.LayoutParams(0, 1, 1f));
-            if (step == Step.SUMMARY) button(getString(R.string.setup_done), true, this::finishSetup);
-            else button(getString(R.string.setup_next), true, () -> go(1));
+            button(getString(step == Step.EXTRAS && !extrasOn() ? R.string.setup_skip_optional : R.string.setup_next),
+                    true, () -> go(1));
             wireFocus();
             if (!sameStep) slideIn();
         }
@@ -663,7 +700,7 @@ public class SetupActivity extends Activity {
     private boolean previousWasWelcome, shownBefore;
 
     private View findKey(String key) {
-        ViewGroup[] places = {list, footer, choices};
+        ViewGroup[] places = {list, footer, choices, action};
         for (ViewGroup g : places) {
             for (int i = 0; i < g.getChildCount(); i++) {
                 View c = g.getChildAt(i);
@@ -673,48 +710,27 @@ public class SetupActivity extends Activity {
         return null;
     }
 
-    /** The five steps down the left: done ones ticked, the current one lit, the rest waiting. */
-    private void buildRail(int count) {
-        rail.removeAllViews();
-        int[] names = {R.string.setup_rail_language, R.string.setup_rail_location, R.string.setup_rail_prayer,
-                R.string.setup_rail_home, R.string.setup_rail_summary};
-        for (int i = 1; i <= count; i++) {
-            boolean done = i < step.ordinal(), now = i == step.ordinal();
-            LinearLayout item = new LinearLayout(this);
-            item.setOrientation(LinearLayout.HORIZONTAL);
-            item.setGravity(Gravity.CENTER_VERTICAL);
-            item.setPadding(dp(6), dp(4), dp(14), dp(4));
-            if (now) item.setBackground(rounded(0x1FFFFFFF, dp(19), 0, 0));
+    private static final int[] NAMES = {R.string.setup_rail_language, R.string.setup_rail_network,
+            R.string.setup_rail_location, R.string.setup_rail_prayer, R.string.setup_rail_home,
+            R.string.setup_rail_extras, R.string.setup_rail_remote};
+    private static final int[] ICONS = {R.drawable.ic_language, R.drawable.ic_wifi, R.drawable.ic_location,
+            R.drawable.ic_mosque, R.drawable.ic_header_home, R.drawable.ic_layers, R.drawable.ic_remote};
 
-            FrameLayout dot = new FrameLayout(this);
-            dot.setBackground(now ? rounded(TvUiTokens.TEXT_PRIMARY, dp(14), 0, 0)
-                    : done ? rounded(0xFF3E93AC, dp(14), 0, 0) : rounded(0, dp(14), dp(1.5f), 0x66FFFFFF));
-            if (done) {
-                ImageView tick = new ImageView(this);
-                tick.setImageResource(R.drawable.ic_check);
-                tick.setImageTintList(ColorStateList.valueOf(TvUiTokens.TEXT_PRIMARY));
-                dot.addView(tick, new FrameLayout.LayoutParams(dp(14), dp(14), Gravity.CENTER));
-            } else {
-                TextView n = text(String.valueOf(i), 12, now ? INK : TEXT_DIM, 700);
-                dot.addView(n, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
-                        ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER));
-            }
-            item.addView(dot, new LinearLayout.LayoutParams(dp(26), dp(26)));
-            TextView label = text(getString(names[i - 1]), 14, now ? TvUiTokens.TEXT_PRIMARY : done ? TEXT_SOFT : TEXT_DIM,
-                    now ? 650 : 500);
-            label.setPadding(dp(12), 0, 0, 0);
-            item.addView(label);
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
-                    ViewGroup.LayoutParams.WRAP_CONTENT);
-            rail.addView(item, lp);
-            if (i < count) {
-                View link = new View(this);
-                link.setBackgroundColor(done ? 0xAA3E93AC : 0x26FFFFFF);
-                LinearLayout.LayoutParams llp = new LinearLayout.LayoutParams(dp(2), dp(6));
-                llp.leftMargin = dp(18);
-                rail.addView(link, llp);
-            }
+    /** Step {@code at} of the numbered ones, from 1: its piece of the bar lit, the ones before it filled. */
+    private void buildProgress(int at) {
+        stepLabel.setText(getString(R.string.setup_step_of, at, STEPS));
+        progress.removeAllViews();
+        for (int i = 1; i <= STEPS; i++) {
+            View piece = new View(this);
+            piece.setBackground(rounded(i < at ? 0xFF3E93AC : i == at ? TvUiTokens.TEXT_PRIMARY : 0x33FFFFFF, dp(3), 0, 0));
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f);
+            if (i > 1) lp.setMarginStart(dp(5));
+            progress.addView(piece, lp);
         }
+        stepIcon.removeAllViews();
+        stepIcon.addView(iconTile(ICONS[at - 1], 0x404CA9C4, dp(56)), new FrameLayout.LayoutParams(dp(56), dp(56)));
+        comingNext.setText(at < STEPS ? getString(R.string.setup_coming_next, getString(NAMES[at]))
+                : getString(R.string.setup_coming_last));
     }
 
     /** The remote's keys as small caps along the bottom; Back only where it does something. */
@@ -724,7 +740,7 @@ public class SetupActivity extends Activity {
         hint = welcome ? welcomeHint : stepHint;
         keycap("OK", getString(R.string.setup_hint_ok));
         keycap("◀▶▲▼", getString(R.string.setup_hint_move));
-        if (!welcome) keycap(getString(R.string.setup_hint_back_key), getString(R.string.setup_hint_back));
+        if (step != Step.INTRO || fromSettings) keycap(getString(R.string.setup_hint_back_key), getString(R.string.setup_hint_back));
     }
 
     private void keycap(String key, String what) {
@@ -779,14 +795,69 @@ public class SetupActivity extends Activity {
         }
     }
 
-    /** Next, or Done on the last step. */
+    /** Next, or Skip on the optional step. */
     private View primary() {
         return footer.getChildAt(footer.getChildCount() - 1);
     }
 
+    /** The full screens' mark, words and room; {@code compact} leaves more of it to the tiles. */
+    private void wideTop(int heading, CharSequence words, boolean compact) {
+        mark.getLayoutParams().height = dp(compact ? 118 : 150);
+        mark.requestLayout();
+        welcomeTitle.setText(heading);
+        welcomeSubtitle.setText(words);
+        action.setVisibility(compact ? View.VISIBLE : View.GONE);
+        welcomeNote.setVisibility(View.GONE);
+    }
+
+    /** What Dempo Home is, in four short promises, and one way on. */
+    private void intro() {
+        wideTop(R.string.setup_intro_title, getString(R.string.setup_intro_summary), true);
+        tile(R.drawable.ic_sparkle, getString(R.string.setup_intro_clean), getString(R.string.setup_intro_clean_text), End.NONE);
+        tile(R.drawable.ic_memory, getString(R.string.setup_intro_light), getString(R.string.setup_intro_light_text), End.NONE);
+        tile(R.drawable.ic_appearance, getString(R.string.setup_intro_yours), getString(R.string.setup_intro_yours_text), End.NONE);
+        tile(R.drawable.ic_mosque, getString(R.string.setup_intro_prayer), getString(R.string.setup_intro_prayer_text), End.NONE);
+        bigButton(getString(R.string.setup_intro_go), () -> go(1));
+    }
+
+    /** One fact on a full screen, to read, not to press; with a tick or a word when it reports how things stand. */
+    private void tile(int icon, String name, String words, End end) {
+        LinearLayout card = new LinearLayout(this);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setPadding(dp(16), dp(14), dp(14), dp(14));
+        card.setMinimumHeight(dp(122));
+        card.setBackground(rounded(0x1FFFFFFF, dp(TvUiTokens.ROW_RADIUS_DP), dp(1), 0x33DCE5ED));
+        FrameLayout top = new FrameLayout(this);
+        top.addView(iconTile(icon, 0x1AFFFFFF, dp(34)), new FrameLayout.LayoutParams(dp(34), dp(34)));
+        View state = endView(end);
+        if (state != null) top.addView(state, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.END | Gravity.CENTER_VERTICAL));
+        card.addView(top, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(34)));
+        TextView t = text(name, 15, TvUiTokens.TEXT_PRIMARY, 650);
+        t.setPadding(0, dp(10), 0, 0);
+        card.addView(t);
+        TextView s = text(words, 13, TEXT_SOFT, 400);
+        s.setPadding(0, dp(4), 0, 0);
+        s.setLineSpacing(0, 1.15f);
+        card.addView(s);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(200), ViewGroup.LayoutParams.MATCH_PARENT);
+        if (choices.getChildCount() > 0) lp.setMarginStart(dp(12));
+        choices.addView(card, lp);
+    }
+
+    private void bigButton(String words, Runnable run) {
+        TextView b = button(action, words, true, run);
+        b.setTextSize(17);
+        b.setMinWidth(dp(250));
+        b.getLayoutParams().height = dp(50);
+        b.setNextFocusUpId(b.getId());
+        b.setNextFocusDownId(b.getId());
+        b.setNextFocusLeftId(b.getId());
+        b.setNextFocusRightId(b.getId());
+    }
+
     private void welcome() {
-        welcomeTitle.setText(R.string.setup_welcome_title);
-        welcomeSubtitle.setText(R.string.setup_welcome_summary);
+        wideTop(R.string.setup_welcome_title, getString(R.string.setup_welcome_summary), false);
         View start = choiceCard(R.drawable.ic_sparkle, getString(R.string.setup_start),
                 getString(R.string.setup_start_summary), true, () -> go(1));
         View restore = choiceCard(R.drawable.ic_upload, getString(R.string.setup_restore),
@@ -851,9 +922,117 @@ public class SetupActivity extends Activity {
         WeeklyAyah.setEnglish(this, AppLanguage.LANG_EN.equals(lang));
         WeeklyAyah.clearCache(this);
         // The setup's own words follow at once; it opens again on the next step in the new language.
-        step = Step.LOCATION;
+        step = Step.NETWORK;
         prefs(this).edit().putString(KEY_STEP, step.name()).apply();
         recreate();
+    }
+
+    // ---- Internet and Bluetooth ---------------------------------------------------------------------------
+
+    /** How the TV is connected: by cable, by Wi-Fi (its name when Android tells it), and whether the internet answers. */
+    private static final class Net {
+        boolean cable, wifi, internet;
+        String name = "";
+
+        String key() {
+            return cable + "|" + wifi + "|" + internet + "|" + name;
+        }
+    }
+
+    private Net net() {
+        Net n = new Net();
+        try {
+            ConnectivityManager cm = getSystemService(ConnectivityManager.class);
+            // All networks, not just the active one: with a VPN on, the active one is the VPN itself.
+            for (android.net.Network network : cm != null ? cm.getAllNetworks() : new android.net.Network[0]) {
+                NetworkCapabilities caps = cm.getNetworkCapabilities(network);
+                if (caps == null || caps.hasTransport(NetworkCapabilities.TRANSPORT_VPN)
+                        || !caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)) continue;
+                n.cable |= caps.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET);
+                n.wifi |= caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI);
+                n.internet |= caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED);
+            }
+            if (n.wifi) {
+                android.net.wifi.WifiManager wm = getApplicationContext().getSystemService(android.net.wifi.WifiManager.class);
+                android.net.wifi.WifiInfo info = wm == null ? null : wm.getConnectionInfo();
+                String name = info == null || info.getSSID() == null ? "" : info.getSSID().replace("\"", "").trim();
+                if (!name.contains("unknown") && !name.equals("0x")) n.name = name;
+            }
+        } catch (RuntimeException unavailable) {
+            // Shown as not connected; the button still opens the TV's own page.
+        }
+        return n;
+    }
+
+    private void network() {
+        title.setText(R.string.setup_network_title);
+        subtitle.setText(R.string.setup_network_summary);
+        Net n = net();
+        netShown = n.key();
+        if (n.cable) {
+            status(R.drawable.ic_ethernet, getString(R.string.setup_network_cable),
+                    getString(n.internet ? R.string.setup_network_on : R.string.setup_network_no_internet), n.internet);
+        }
+        String wifi = n.wifi ? getString(n.internet ? R.string.setup_network_on : R.string.setup_network_no_internet)
+                + (n.name.isEmpty() ? "" : "\n" + getString(R.string.setup_network_name, n.name))
+                : getString(n.cable ? R.string.setup_network_wifi_spare : R.string.setup_network_wifi_steps);
+        row(R.drawable.ic_wifi, getString(R.string.setup_network_wifi), wifi,
+                n.wifi ? n.internet ? End.DONE : End.TODO : n.cable ? End.OPTIONAL : End.TODO,
+                () -> open(tvPage(Settings.ACTION_WIFI_SETTINGS), new Intent(Settings.ACTION_WIFI_SETTINGS)));
+        if (getPackageManager().hasSystemFeature(android.content.pm.PackageManager.FEATURE_BLUETOOTH)) {
+            // Android TV's own "Remotes & accessories" page; its pairing screen where that page is missing.
+            row(R.drawable.ic_bluetooth, getString(R.string.setup_bluetooth_title), getString(R.string.setup_bluetooth_steps),
+                    End.OPTIONAL, () -> open(tvPage(Settings.ACTION_BLUETOOTH_SETTINGS), tvPage(PAIR_ACCESSORY)));
+        }
+        if (!n.cable && !n.wifi) {
+            note(R.drawable.ic_ethernet, getString(R.string.setup_network_cable_hint));
+            note(R.drawable.ic_info, getString(R.string.setup_network_later));
+        }
+    }
+
+    private static final String PAIR_ACCESSORY = "com.google.android.intent.action.CONNECT_INPUT";
+
+    /** The TV's real page for {@code action}, or null: some TVs only have a stand-in that says it cannot open. */
+    private Intent tvPage(String action) {
+        Intent page = SystemSettingsAccess.page(this, action);
+        ComponentName at = page == null ? null : page.getComponent();
+        return at == null || at.getPackageName().contains("frameworkpackagestubs") ? null : page;
+    }
+
+    private String netShown = "";
+    private ConnectivityManager.NetworkCallback netWatch;
+
+    /** While the setup is in front, the internet step follows the connection by itself. */
+    private void watchNetwork(boolean on) {
+        ConnectivityManager cm = getSystemService(ConnectivityManager.class);
+        if (cm == null) return;
+        try {
+            if (on && netWatch == null) {
+                ConnectivityManager.NetworkCallback watch = new ConnectivityManager.NetworkCallback() {
+                    @Override public void onCapabilitiesChanged(android.net.Network network, NetworkCapabilities caps) {
+                        changed();
+                    }
+
+                    @Override public void onLost(android.net.Network network) {
+                        changed();
+                    }
+
+                    private void changed() {
+                        runOnUiThread(() -> {
+                            if (netWatch != null && step == Step.NETWORK && !isFinishing() && !net().key().equals(netShown)) render();
+                        });
+                    }
+                };
+                cm.registerDefaultNetworkCallback(watch);
+                netWatch = watch;
+            } else if (!on && netWatch != null) {
+                ConnectivityManager.NetworkCallback watch = netWatch;
+                netWatch = null;
+                cm.unregisterNetworkCallback(watch);
+            }
+        } catch (RuntimeException unavailable) {
+            // The step still refreshes when the setup comes back to the front.
+        }
     }
 
     private void location() {
@@ -909,28 +1088,19 @@ public class SetupActivity extends Activity {
     }
 
     /**
-     * Dempo Home as the TV's Home, nothing disabled, in words anyone can follow. With the TV's debugging on, one
-     * row does all of it at once (one question on the TV): Android's choice of Home, the Home button, the Input
-     * button on a TV with HDMI, showing over other apps, and song titles. Below it, what each part means, ticked
-     * when done. Without debugging, the same parts are steps on Android's own pages. Last, the proof: pressing
-     * Home on the remote, which ticks its row here without leaving the setup.
+     * Dempo Home as the TV's Home, nothing disabled, in words anyone can follow: which launcher Android opens, and
+     * the remote's Home button. With the TV's debugging on, one row does it (and the optional parts of the next
+     * step) after one question on the TV. Without debugging, the same parts are steps on Android's own pages.
+     * Last, the proof: pressing Home on the remote, which ticks its row here without leaving the setup.
      */
     private void ready() {
         title.setText(R.string.setup_ready_title);
         subtitle.setText(R.string.setup_ready_summary);
         HomeChoice.setReplacesStock(this, true);
-        boolean home = isHome(this), key = homeKeyOn(this), debug = debuggingOn(this);
-        boolean inputs = hasTvInputs(this), input = !inputs || inputKeyOn(this);
-        boolean overlay = CornerNotice.overApps(this), music = notificationsOn(this);
-        boolean all = home && key && input && overlay && music;
+        boolean home = isHome(this), key = homeKeyOn(this);
 
-        if (debug) {
-            if (!all) {
-                row(R.drawable.ic_check, getString(R.string.setup_all_title),
-                        getString(working ? R.string.setup_working : R.string.setup_all_summary), End.NONE,
-                        this::autoSetup);
-            }
-            String pending = getString(R.string.setup_check_pending);
+        if (debuggingOn(this)) {
+            if (!home || !key) autoRow();
             // Two different things, each with its own row: which launcher Android opens, and the remote's button.
             if (home) {
                 status(R.drawable.ic_header_home, getString(R.string.setup_check_home_title),
@@ -941,26 +1111,9 @@ public class SetupActivity extends Activity {
                         () -> startActivity(HomeSettingsActivity.intent(this, true)));
             }
             status(R.drawable.ic_remote, getString(R.string.setup_check_key_title),
-                    key ? getString(R.string.setup_check_key_done) : pending, key);
-            if (inputs) {
-                status(R.drawable.ic_remote, getString(R.string.setup_check_input_title),
-                        input ? getString(R.string.setup_check_input_done) : pending, input);
-            }
-            status(R.drawable.ic_layers, getString(R.string.setup_check_overlay_title),
-                    overlay ? getString(R.string.setup_check_overlay_done) : pending, overlay);
-            status(R.drawable.ic_music, getString(R.string.setup_check_music_title),
-                    music ? getString(R.string.setup_check_music_done) : pending,
-                    music ? End.DONE : End.OPTIONAL);
+                    getString(key ? R.string.setup_check_key_done : R.string.setup_check_pending), key);
         } else {
-            manualSteps(home, key, overlay, music);
-        }
-
-        // Some TVs cut the edge off a stick's picture: see the reminder once, and lower it if it is cut.
-        if (overlay) {
-            boolean seen = CornerNotice.checked(this);
-            row(R.drawable.ic_layers, getString(R.string.corner_check_row_title),
-                    getString(seen ? R.string.corner_check_row_done : R.string.corner_check_row_summary),
-                    seen ? End.DONE : End.OPTIONAL, () -> CornerNoticeCheck.ask(this, this::render));
+            manualSteps(home, key);
         }
 
         // The proof: pressing Home must land on Dempo Home. With the Home button on, the press is caught here.
@@ -975,21 +1128,22 @@ public class SetupActivity extends Activity {
         }
     }
 
+    /** One row for everything the TV's debugging service can set up. */
+    private void autoRow() {
+        row(R.drawable.ic_check, getString(R.string.setup_all_title),
+                getString(working ? R.string.setup_working : R.string.setup_all_summary), End.NONE, this::autoSetup);
+    }
+
     /**
      * No debugging: first the easier way (turn it on once, then one row does everything), then each part as a
      * step on one of Android's pages, said in one sentence, for a TV where debugging cannot be turned on.
      */
-    private void manualSteps(boolean home, boolean key, boolean overlay, boolean music) {
-        note(R.drawable.ic_info, getString(R.string.setup_auto_intro));
-        if (!developerOptionsOn(this)) {
-            row(R.drawable.ic_info, getString(R.string.setup_dev_title),
-                    getString(googleTv(this) ? R.string.setup_dev_steps_google : R.string.setup_dev_steps),
-                    End.OPEN, () -> open(new Intent(Settings.ACTION_DEVICE_INFO_SETTINGS)));
-        } else {
-            row(R.drawable.ic_settings, getString(R.string.setup_debug_title), getString(R.string.setup_debug_steps),
-                    End.OPEN, () -> open(new Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS)));
+    private void manualSteps(boolean home, boolean key) {
+        if (!home || !key) {
+            note(R.drawable.ic_info, getString(R.string.setup_auto_intro));
+            debuggingRow();
+            note(R.drawable.ic_info, getString(R.string.setup_manual_intro));
         }
-        note(R.drawable.ic_info, getString(R.string.setup_manual_intro));
         if (home) {
             status(R.drawable.ic_header_home, getString(R.string.setup_home_title), getString(R.string.setup_home_done), true);
         } else {
@@ -1007,23 +1161,170 @@ public class SetupActivity extends Activity {
                                 android.net.Uri.fromParts("package", getPackageName(), null))));
             }
         }
+    }
+
+    private void debuggingRow() {
+        if (!developerOptionsOn(this)) {
+            row(R.drawable.ic_info, getString(R.string.setup_dev_title),
+                    getString(googleTv(this) ? R.string.setup_dev_steps_google : R.string.setup_dev_steps),
+                    End.OPEN, () -> open(new Intent(Settings.ACTION_DEVICE_INFO_SETTINGS)));
+        } else {
+            row(R.drawable.ic_settings, getString(R.string.setup_debug_title), getString(R.string.setup_debug_steps),
+                    End.OPEN, () -> open(new Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS)));
+        }
+    }
+
+    // ---- What can be skipped ------------------------------------------------------------------------------
+
+    /** The optional permissions this TV has a use for, and how many are on. */
+    private int[] extrasCount() {
+        int on = 0, all = 2;
+        if (CornerNotice.overApps(this)) on++;
+        if (notificationsOn(this)) on++;
+        if (hasTvInputs(this)) {
+            all++;
+            if (inputKeyOn(this)) on++;
+        }
+        return new int[]{on, all};
+    }
+
+    private boolean extrasOn() {
+        int[] n = extrasCount();
+        return n[0] == n[1];
+    }
+
+    /**
+     * What Dempo Home does better with, and does without: each row says what it is for, none is marked as missing,
+     * and the button below skips them. The same rows are in Settings.
+     */
+    private void extras() {
+        title.setText(R.string.setup_extras_title);
+        subtitle.setText(R.string.setup_extras_summary);
+        boolean debug = debuggingOn(this), overlay = CornerNotice.overApps(this), music = notificationsOn(this);
+        if (debug && !extrasOn()) autoRow();
+        extra(R.drawable.ic_layers, R.string.setup_check_overlay_title, R.string.setup_overlay_summary, overlay, debug,
+                new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, android.net.Uri.parse("package:" + getPackageName())),
+                new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.parse("package:" + getPackageName())));
+        extra(R.drawable.ic_music, R.string.setup_check_music_title,
+                debug ? R.string.setup_music_what : R.string.setup_notification_summary, music, debug,
+                SystemSettingsAccess.page(this, Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS));
+        if (hasTvInputs(this)) {
+            extra(R.drawable.ic_hdmi, R.string.setup_check_input_title,
+                    debug ? R.string.setup_input_what : R.string.setup_input_steps, inputKeyOn(this), debug,
+                    SystemSettingsAccess.page(this, Settings.ACTION_ACCESSIBILITY_SETTINGS));
+        }
+        // Some TVs cut the edge off a stick's picture: see the reminder once, and lower it if it is cut.
         if (overlay) {
-            status(R.drawable.ic_layers, getString(R.string.setup_check_overlay_title),
-                    getString(R.string.setup_check_overlay_done), true);
-        } else {
-            row(R.drawable.ic_layers, getString(R.string.setup_check_overlay_title), getString(R.string.setup_overlay_summary),
-                    End.TODO, () -> open(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
-                                    android.net.Uri.parse("package:" + getPackageName())),
-                            new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
-                                    android.net.Uri.parse("package:" + getPackageName()))));
+            boolean seen = CornerNotice.checked(this);
+            row(R.drawable.ic_tv_display, getString(R.string.corner_check_row_title),
+                    getString(seen ? R.string.corner_check_row_done : R.string.corner_check_row_summary),
+                    seen ? End.DONE : End.OPTIONAL, () -> CornerNoticeCheck.ask(this, this::render));
         }
-        if (music) {
-            status(R.drawable.ic_music, getString(R.string.setup_check_music_title),
-                    getString(R.string.setup_check_music_done), true);
-        } else {
-            row(R.drawable.ic_music, getString(R.string.setup_check_music_title), getString(R.string.setup_notification_summary),
-                    End.OPTIONAL, () -> open(SystemSettingsAccess.page(this, Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)));
+    }
+
+    /** On: ticked. Off: what it is for; set by the row above when debugging is on, else OK opens Android's page. */
+    private void extra(int icon, int name, int what, boolean on, boolean debug, Intent... pages) {
+        if (on || debug) status(icon, getString(name), getString(what), on ? End.DONE : End.OPTIONAL);
+        else row(icon, getString(name), getString(what), End.OPTIONAL, () -> open(pages));
+    }
+
+    // ---- The remote ---------------------------------------------------------------------------------------
+
+    private SetupRemoteView remotePicture;
+    private final java.util.Map<SetupRemoteView.Key, View> remoteRows = new java.util.EnumMap<>(SetupRemoteView.Key.class);
+    private boolean okHeld;
+    private final Runnable keysOut = () -> light(null);
+
+    /** The remote drawn beside what its keys do; pressing a key lights it, so they can be tried right here. */
+    private void remote() {
+        title.setText(R.string.setup_remote_title);
+        subtitle.setText(R.string.setup_remote_summary);
+        okHeld = false;
+        LinearLayout both = new LinearLayout(this);
+        both.setOrientation(LinearLayout.HORIZONTAL);
+        both.setGravity(Gravity.CENTER_VERTICAL);
+        remotePicture = new SetupRemoteView(this);
+        both.addView(remotePicture, new LinearLayout.LayoutParams(dp(112), dp(330)));
+        LinearLayout keys = new LinearLayout(this);
+        keys.setOrientation(LinearLayout.VERTICAL);
+        LinearLayout.LayoutParams klp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        klp.setMarginStart(dp(16));
+        both.addView(keys, klp);
+        remoteRows.clear();
+        keyRow(keys, SetupRemoteView.Key.ARROWS, R.string.setup_remote_arrows, getString(R.string.setup_remote_arrows_text));
+        keyRow(keys, SetupRemoteView.Key.OK, R.string.setup_remote_ok, getString(R.string.setup_remote_ok_text));
+        keyRow(keys, SetupRemoteView.Key.HOLD, R.string.setup_remote_hold, getString(R.string.setup_remote_hold_text));
+        keyRow(keys, SetupRemoteView.Key.BACK, R.string.setup_remote_back, getString(R.string.setup_remote_back_text));
+        // Holding Home opens Settings only through the Home button service: said only where it is on.
+        keyRow(keys, SetupRemoteView.Key.HOME, R.string.setup_remote_home, getString(homeKeyOn(this)
+                ? R.string.setup_remote_home_text_hold : R.string.setup_remote_home_text));
+        list.addView(both);
+    }
+
+    private void keyRow(LinearLayout into, SetupRemoteView.Key key, int name, String words) {
+        LinearLayout r = new LinearLayout(this);
+        r.setOrientation(LinearLayout.HORIZONTAL);
+        r.setGravity(Gravity.CENTER_VERTICAL);
+        r.setPadding(dp(10), dp(6), dp(10), dp(6));
+        r.setMinimumHeight(dp(60));
+        r.setBackground(rounded(0x14FFFFFF, dp(12), dp(1), 0x1FFFFFFF));
+        SetupRemoteView glyph = new SetupRemoteView(this, key);
+        LinearLayout.LayoutParams glp = new LinearLayout.LayoutParams(dp(34), dp(34));
+        glp.setMarginEnd(dp(12));
+        r.addView(glyph, glp);
+        LinearLayout both = new LinearLayout(this);
+        both.setOrientation(LinearLayout.VERTICAL);
+        both.addView(text(getString(name), 15, TvUiTokens.TEXT_PRIMARY, 650));
+        TextView s = text(words, 13, TEXT_SOFT, 400);
+        s.setPadding(0, dp(2), 0, 0);
+        s.setLineSpacing(0, 1.08f);
+        both.addView(s);
+        r.addView(both, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT);
+        if (into.getChildCount() > 0) lp.topMargin = dp(6);
+        into.addView(r, lp);
+        remoteRows.put(key, r);
+    }
+
+    /** Lights a key on the picture and its row, for a moment; null puts them out. */
+    private void light(SetupRemoteView.Key key) {
+        root.removeCallbacks(keysOut);
+        if (remotePicture != null) remotePicture.light(key);
+        for (java.util.Map.Entry<SetupRemoteView.Key, View> r : remoteRows.entrySet()) {
+            boolean lit = r.getKey() == key;
+            r.getValue().setBackground(rounded(lit ? 0x404CA9C4 : 0x14FFFFFF, dp(12), dp(1), lit ? 0xFF7FD0E6 : 0x1FFFFFFF));
         }
+        if (key != null) root.postDelayed(keysOut, 1200);
+    }
+
+    /** Shows which key was pressed; a held OK is only shown, and does not press the button under it. */
+    private boolean tryKeys(KeyEvent e) {
+        int code = e.getKeyCode();
+        boolean down = e.getAction() == KeyEvent.ACTION_DOWN;
+        if (code >= KeyEvent.KEYCODE_DPAD_UP && code <= KeyEvent.KEYCODE_DPAD_RIGHT) {
+            if (down) light(SetupRemoteView.Key.ARROWS);
+            return false;
+        }
+        if (code != KeyEvent.KEYCODE_DPAD_CENTER && code != KeyEvent.KEYCODE_ENTER
+                && code != KeyEvent.KEYCODE_NUMPAD_ENTER) return false;
+        if (down && e.getRepeatCount() == 0) {
+            okHeld = false;
+            light(SetupRemoteView.Key.OK);
+            return false;
+        }
+        if (down) {
+            if (!okHeld && e.getEventTime() - e.getDownTime() >= 400) {
+                okHeld = true;
+                light(SetupRemoteView.Key.HOLD);
+            }
+            return true;
+        }
+        if (!okHeld) return false;
+        okHeld = false;
+        View f = getWindow().getDecorView().findFocus();
+        if (f != null) f.setPressed(false);
+        return true;
     }
 
     static boolean inputKeyOn(Context c) {
@@ -1093,16 +1394,6 @@ public class SetupActivity extends Activity {
         }
     }
 
-    private void runShell(String command) {
-        if (command == null || working) return;
-        working = true;
-        TvFeedback.show(this, R.string.setup_allow_debugging, Toast.LENGTH_LONG);
-        CacheCleaner.run(this, command, result -> {
-            working = false;
-            if (!isFinishing() && !isDestroyed()) render();
-        });
-    }
-
     /** The Home button service's own page where Android has one, else the accessibility list. */
     private void openHomeKeyPage() {
         String component = new ComponentName(this, HomeKeyService.class).flattenToString();
@@ -1111,30 +1402,22 @@ public class SetupActivity extends Activity {
         open(details, SystemSettingsAccess.page(this, Settings.ACTION_ACCESSIBILITY_SETTINGS));
     }
 
+    /** The last screen: how the TV stands now, honestly, and one big way into Home. */
     private void summary() {
-        title.setText(R.string.setup_summary_title);
-        subtitle.setText(R.string.setup_summary_summary);
-        boolean en = AppLanguage.LANG_EN.equals(AppLanguage.getLanguage(this));
-        status(R.drawable.ic_language, getString(R.string.app_language_title), en ? "English" : "Bahasa Indonesia", End.DONE);
-        KemenagPlaces.Point point = PrayerTimes.point(this);
+        boolean home = isHome(this) && homeKeyOn(this);
+        int[] extras = extrasCount();
+        wideTop(R.string.setup_summary_title, getString(home ? R.string.setup_summary_summary : R.string.setup_summary_almost), true);
         Location.Zone z = Location.chosen(this);
-        status(R.drawable.ic_location, getString(R.string.setup_location_title),
-                placeName(z) + (point == null ? "" : "\n" + getString(R.string.setup_location_prayer, point.title())),
-                z == null ? End.TODO : End.DONE);
-        status(R.drawable.ic_azan, getString(R.string.azan_master_title), onOff(Azan.isMasterEnabled(this)), Azan.isMasterEnabled(this) ? End.DONE : End.NONE);
-        status(R.drawable.ic_book, getString(R.string.daily_ayah_switch_title), onOff(WeeklyAyah.shown(this)), WeeklyAyah.shown(this) ? End.DONE : End.NONE);
-        status(R.drawable.wx_moon, getString(R.string.ramadan_switch_title), onOff(RamadanMode.enabled(this)), RamadanMode.enabled(this) ? End.DONE : End.NONE);
-        boolean home = isHome(this), key = homeKeyOn(this);
-        status(R.drawable.ic_header_home, getString(R.string.setup_home_title),
-                getString(home ? R.string.setup_home_done : R.string.setup_later), home);
-        status(R.drawable.ic_remote, getString(R.string.home_key_status_title),
-                getString(key ? R.string.setup_key_done : R.string.setup_later), key);
-        boolean listen = notificationsOn(this);
-        status(R.drawable.ic_music, getString(R.string.notification_access_title),
-                getString(listen ? R.string.setup_optional_on : R.string.setup_later), listen ? End.DONE : End.OPTIONAL);
-        boolean over = CornerNotice.overApps(this);
-        status(R.drawable.ic_layers, getString(R.string.overlay_title),
-                getString(over ? R.string.setup_overlay_on : R.string.setup_later), over);
+        tile(R.drawable.ic_location, getString(R.string.setup_location_title), placeName(z), z == null ? End.TODO : End.DONE);
+        boolean azan = Azan.isMasterEnabled(this);
+        tile(R.drawable.ic_mosque, getString(R.string.azan_master_title), onOff(azan), azan ? End.DONE : End.NONE);
+        tile(R.drawable.ic_header_home, getString(R.string.setup_rail_home),
+                getString(home ? R.string.setup_check_key_done : R.string.setup_later), home ? End.DONE : End.TODO);
+        tile(R.drawable.ic_layers, getString(R.string.setup_rail_extras),
+                getString(R.string.setup_extras_count, extras[0], extras[1]), extras[0] == extras[1] ? End.DONE : End.OPTIONAL);
+        bigButton(getString(R.string.setup_done), this::finishSetup);
+        welcomeNote.setText(R.string.setup_again);
+        welcomeNote.setVisibility(View.VISIBLE);
     }
 
     private String onOff(boolean on) {
@@ -1142,7 +1425,7 @@ public class SetupActivity extends Activity {
     }
 
     private void open(Intent... intents) {
-        for (Intent i : intents) {
+        for (Intent i : intents == null ? new Intent[0] : intents) {
             if (i == null) continue;
             try {
                 if (i.resolveActivity(getPackageManager()) == null) continue;
@@ -1350,7 +1633,11 @@ public class SetupActivity extends Activity {
         list.addView(box, lp);
     }
 
-    private void button(String words, boolean lead, Runnable action) {
+    private void button(String words, boolean lead, Runnable run) {
+        button(footer, words, lead, run);
+    }
+
+    private TextView button(LinearLayout into, String words, boolean lead, Runnable action) {
         TextView b = text(words, 15, 0, 650);
         b.setTextColor(new ColorStateList(new int[][]{{android.R.attr.state_focused}, {}},
                 new int[]{INK, TvUiTokens.TEXT_PRIMARY}));
@@ -1378,12 +1665,13 @@ public class SetupActivity extends Activity {
         b.setId(View.generateViewId());
         b.setTag(R.id.setup_key, "footer:" + lead);
         b.setOnClickListener(v -> action.run());
-        footer.addView(b, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(44)));
+        into.addView(b, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(44)));
+        return b;
     }
 
     /** Puts the focus on the chosen row, else the first; package-private for the tests. */
     void focusFirst() {
-        ViewGroup in = step == Step.WELCOME ? choices : list;
+        ViewGroup in = !wide(step) ? list : step == Step.WELCOME ? choices : action;
         View first = null, chosen = null;
         for (int i = 0; i < in.getChildCount(); i++) {
             View c = in.getChildAt(i);

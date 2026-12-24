@@ -82,19 +82,27 @@ public class SetupActivityTest {
         assertNotNull(find(focus, a.getString(R.string.setup_start)));
         focus.performClick();
         tv(a);
-        String[] titles = {a.getString(R.string.setup_language_title), a.getString(R.string.setup_location_title),
-                a.getString(R.string.setup_prayer_title), a.getString(R.string.setup_ready_title),
-                a.getString(R.string.setup_summary_title)};
+        String[] titles = {a.getString(R.string.setup_language_title), a.getString(R.string.setup_network_title),
+                a.getString(R.string.setup_location_title), a.getString(R.string.setup_prayer_title),
+                a.getString(R.string.setup_ready_title), a.getString(R.string.setup_extras_title),
+                a.getString(R.string.setup_remote_title)};
+        assertEquals("one title per numbered step", SetupActivity.STEPS, titles.length);
         for (int i = 0; i < titles.length; i++) {
             View root = a.getWindow().getDecorView();
             assertNotNull("step " + (i + 1) + " shows " + titles[i], find(root, titles[i]));
-            assertNotNull(find(root, a.getString(R.string.setup_step_of, i + 1, 5)));
+            assertNotNull(find(root, a.getString(R.string.setup_step_of, i + 1, titles.length)));
             assertNotNull("a row or button holds the focus on step " + (i + 1), focus(a));
-            View primary = find(root, a.getString(i == titles.length - 1 ? R.string.setup_done : R.string.setup_next));
-            assertNotNull(primary);
+            boolean optional = titles[i].equals(a.getString(R.string.setup_extras_title));
+            View primary = find(root, a.getString(optional ? R.string.setup_skip_optional : R.string.setup_next));
+            assertNotNull("the way on from step " + (i + 1), primary);
             primary.performClick();
-            if (!a.isFinishing()) tv(a);
+            tv(a);
         }
+        View root = a.getWindow().getDecorView();
+        assertNotNull("the last screen says how to open the guide again", find(root, a.getString(R.string.setup_again)));
+        View done = focus(a);
+        assertEquals(a.getString(R.string.setup_done), ((TextView) done).getText().toString());
+        done.performClick();
         assertTrue(a.isFinishing());
         assertTrue(SetupActivity.prefs(context).getBoolean(SetupActivity.KEY_DONE, false));
         assertFalse(SetupActivity.due(context));
@@ -123,11 +131,17 @@ public class SetupActivityTest {
     }
 
     @Test
-    public void fromSettingsItStartsAtTheLanguageAndBackLeaves() {
+    public void fromSettingsItStartsAtTheIntroductionAndBackLeaves() {
         SetupActivity.prefs(context).edit().putBoolean(SetupActivity.KEY_DONE, true).commit();
         Intent open = new Intent(context, SetupActivity.class).putExtra(SetupActivity.EXTRA_FROM_SETTINGS, true);
         SetupActivity a = start(open);
-        assertNotNull(find(a.getWindow().getDecorView(), a.getString(R.string.setup_language_title)));
+        assertNotNull(find(a.getWindow().getDecorView(), a.getString(R.string.setup_intro_title)));
+        find(a.getWindow().getDecorView(), a.getString(R.string.setup_intro_go)).performClick();
+        idle();
+        assertNotNull("no restore or skip to choose from: straight to the language",
+                find(a.getWindow().getDecorView(), a.getString(R.string.setup_language_title)));
+        a.onBackPressed();
+        assertNotNull(find(a.getWindow().getDecorView(), a.getString(R.string.setup_intro_title)));
         a.onBackPressed();
         assertTrue(a.isFinishing());
         assertFalse(SetupActivity.due(context));
@@ -165,15 +179,65 @@ public class SetupActivityTest {
         assertNotNull("one row does it all", find(root, a.getString(R.string.setup_all_title)));
         assertNotNull(find(root, a.getString(R.string.setup_check_home_title)));
         assertNotNull("the remote's button is a row of its own", find(root, a.getString(R.string.setup_check_key_title)));
-        assertNotNull(find(root, a.getString(R.string.setup_check_overlay_title)));
-        assertNotNull(find(root, a.getString(R.string.setup_check_music_title)));
+        assertTrue("what is optional waits on its own step", find(root, a.getString(R.string.setup_check_music_title)) == null);
         assertTrue("nothing claimed before it is done", find(root, a.getString(R.string.setup_check_key_done)) == null);
         assertEquals("the launcher row says what Android says", SetupActivity.isHome(a),
                 find(root, a.getString(R.string.setup_check_home_done)) != null);
-        assertTrue("a stick has no HDMI: no Input row", SetupActivity.hasTvInputs(a)
-                || find(root, a.getString(R.string.setup_check_input_title)) == null);
         assertTrue("no separate jargon rows", find(root, a.getString(R.string.home_key_status_title)) == null);
         android.provider.Settings.Global.putInt(context.getContentResolver(), android.provider.Settings.Global.ADB_ENABLED, 0);
+    }
+
+    @Test
+    public void aNewTvStartsWithWhatDempoHomeIs() {
+        SetupActivity a = start(null);
+        tv(a);
+        View root = a.getWindow().getDecorView();
+        assertNotNull(find(root, a.getString(R.string.setup_intro_title)));
+        assertNotNull(find(root, a.getString(R.string.setup_intro_clean)));
+        a.onBackPressed();
+        assertFalse(a.isFinishing());
+        focus(a).performClick();
+        tv(a);
+        assertNotNull("then the ways in", find(root, a.getString(R.string.setup_restore)));
+        a.onBackPressed();
+        assertNotNull(find(root, a.getString(R.string.setup_intro_title)));
+    }
+
+    @Test
+    public void theOptionalStepSkipsWithoutChangingAnything() {
+        SetupActivity.prefs(context).edit().putString(SetupActivity.KEY_STEP, "EXTRAS").commit();
+        SetupActivity a = start(null);
+        View root = a.getWindow().getDecorView();
+        assertNotNull(find(root, a.getString(R.string.setup_check_overlay_title)));
+        assertNotNull(find(root, a.getString(R.string.setup_check_music_title)));
+        assertTrue("a stick has no HDMI: no Input row", SetupActivity.hasTvInputs(a)
+                || find(root, a.getString(R.string.setup_check_input_title)) == null);
+        assertTrue("nothing optional is called missing", find(root, a.getString(R.string.setup_badge_todo)) == null);
+        find(root, a.getString(R.string.setup_skip_optional)).performClick();
+        idle();
+        assertNotNull(find(root, a.getString(R.string.setup_remote_title)));
+        assertFalse(SetupActivity.notificationsOn(a));
+    }
+
+    @Test
+    public void holdingOkOnTheRemoteStepOnlyShowsTheKey() {
+        SetupActivity.prefs(context).edit().putString(SetupActivity.KEY_STEP, "REMOTE").commit();
+        SetupActivity a = start(null);
+        tv(a);
+        View next = focus(a);
+        assertEquals(a.getString(R.string.setup_next), ((TextView) next).getText().toString());
+        long t = SystemClock.uptimeMillis();
+        a.dispatchKeyEvent(new KeyEvent(t, t, KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DPAD_CENTER, 0));
+        for (int i = 1; i < 12; i++) {
+            a.dispatchKeyEvent(new KeyEvent(t, t + i * 60, KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DPAD_CENTER, i));
+        }
+        a.dispatchKeyEvent(new KeyEvent(t, t + 720, KeyEvent.ACTION_UP, KeyEvent.KEYCODE_DPAD_CENTER, 0));
+        idle();
+        assertNotNull("still here", find(a.getWindow().getDecorView(), a.getString(R.string.setup_remote_title)));
+        a.dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DPAD_CENTER));
+        a.dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_DPAD_CENTER));
+        idle();
+        assertNotNull("a short press goes on", find(a.getWindow().getDecorView(), a.getString(R.string.setup_done)));
     }
 
     @Test

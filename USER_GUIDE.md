@@ -110,26 +110,29 @@ anything, turn on the [Home button service](#13-the-home-button-service) instead
 
 ### 3.6 First start
 
-On a newly installed TV, Dempo Home first shows a five-step **Guided setup**, all done with the remote; every
-button opens the right page directly:
+On a newly installed TV, Dempo Home first shows a **Guided setup**. The first screen says briefly what Dempo Home is;
+then you choose how to begin: **Begin**, **Restore from a backup** (copy another TV's settings by QR) or **Skip**.
+Seven steps follow, one thing per screen, with a progress bar on the left:
 
 1. **Language**: Indonesian or English.
-2. **TV location**: type the village or kelurahan and pick it. Prayer times follow Kemenag's official schedule
+2. **Internet and Bluetooth**: shows how the TV is connected now. OK opens the TV's Wi-Fi page; a network cable is
+   noticed by itself. Bluetooth (remote, speaker, headset, gamepad) is optional. You can go on without internet.
+3. **TV location**: type the village or kelurahan and pick it. Prayer times follow Kemenag's official schedule
    for the kab/kota that village is in, and its name is shown. If the TV clock is on another zone than the area
    (WIB, WITA, WIT), a button opens Date & time.
-3. **Prayer**: azan, the daily verse and Ramadan mode.
-4. **Set as home screen**: with the TV's debugging on, one button does it, **Atur semuanya otomatis** (Set
-   everything up automatically). The TV asks once "Allow USB debugging?" (tick *Always allow*), and Dempo Home
-   sets up together: Dempo Home as the main launcher, the remote's Home button, the Input button opens the HDMI list (only on a TV with
-   HDMI), reminders show over what you watch, and song titles on Home. Each part below it is ticked ✓ when done.
-   With debugging off, the setup first shows how to turn it on (**About**, press *Build* 7 times, then
-   **Developer options** › *USB debugging*), and as a fallback the steps one by one on Android's pages. The TV's
-   own launcher is not turned off. Last, **Uji tombol Home** (Test the Home button): press OK, then Home on the
-   remote; its row is ticked at once and the setup stays where it is.
-5. **Summary**, then **Done**.
+4. **Prayer**: azan, the daily verse and Ramadan mode.
+5. **Set as home screen**: with the TV's debugging on, one button does it, **Atur semuanya otomatis** (Set
+   everything up automatically). The TV asks once "Allow USB debugging?" (tick *Always allow*), and Dempo Home sets up
+   the main launcher, the remote's Home button and the optional permissions of step 6 together. With debugging off,
+   the setup first shows how to turn it on (**About**, press *Build* 7 times, then **Developer options** › *USB
+   debugging*), and as a fallback the steps one by one on Android's pages. The TV's own launcher is not turned off.
+   Last, **Uji tombol Home** (Test the Home button): press OK, then Home on the remote; its row is ticked at once.
+6. **Optional permissions**: reminders over what you watch, song titles on Home, and the Input button opening the HDMI
+   list (only on a TV with HDMI). **Skip** passes over them.
+7. **Know your remote**: a picture of a remote and what its keys do. Press an arrow or hold OK and the picture lights up.
 
-The welcome screen also offers **Restore from a backup** (copy another TV's settings by QR) and **Skip**. A TV
-that only updates Dempo Home never sees the setup. Settings › General › Guided setup opens it again.
+The last screen sums up where the TV stands, with one large **Go to Home** button. A TV that only updates Dempo Home
+never sees the setup. Settings › General › Guided setup opens it again at any time.
 
 ### 3.7 Updating to a new version
 
