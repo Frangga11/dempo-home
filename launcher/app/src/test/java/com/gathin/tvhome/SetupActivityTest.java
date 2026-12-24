@@ -53,9 +53,6 @@ public class SetupActivityTest {
     public void clean() throws Exception {
         context = RuntimeEnvironment.getApplication();
         // The sounds are the app's, not a screen's: each test counts from none.
-        java.lang.reflect.Field bells = SoundEffects.class.getDeclaredField("guidePool");
-        bells.setAccessible(true);
-        bells.set(null, null);
         SoundEffects.release();
         SetupActivity.prefs(context).edit().clear().commit();
         AppLanguage.setLanguage(context, AppLanguage.LANG_ID);
@@ -268,45 +265,17 @@ public class SetupActivityTest {
     }
 
     @Test
-    public void everyStepRingsItsBellsAndHomeGetsItsOwnSoundsBack() throws Exception {
+    public void theGuideSoundsLikeTheLauncher() throws Exception {
         SetupActivity a = start(null);
+        org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idleFor(java.time.Duration.ofSeconds(2));
+        assertHeard("as it comes up", R.raw.ps5_launch, 1);
         tv(a);
         press(a, KeyEvent.KEYCODE_DPAD_CENTER);
-        assertHeard("on to the next screen", R.raw.guide_next, 1);
+        assertHeard("on to the next screen, as the Settings panel opens", R.raw.ps5_side_open, 1);
         press(a, KeyEvent.KEYCODE_BACK);
-        assertHeard("and back", R.raw.guide_back, 1);
-        assertHeard("one press, one sound: no click of the cursor with it", R.raw.guide_move, 0);
-        java.lang.reflect.Field guiding = SoundEffects.class.getDeclaredField("guiding");
-        guiding.setAccessible(true);
-        assertTrue(guiding.getBoolean(null));
-        SoundEffects.guide(a, false);
-        assertFalse(guiding.getBoolean(null));
-        org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idleFor(java.time.Duration.ofSeconds(4));
-        assertTrue("let go once it has rung out", guidePool() == null);
-    }
-
-    @Test
-    public void bellsRingAsTheSetupComesUpButOnlyTheFirstTime() throws Exception {
-        SetupActivity a = start(null);
-        org.robolectric.shadows.ShadowSoundPool sounds = org.robolectric.Shadows.shadowOf(guidePool());
-        org.robolectric.shadows.ShadowLooper main =
-                org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper());
-        // The setup asked for it by itself (this throws if it had not), but here its opening has already run to the
-        // end: too late to ring.
-        main.idleFor(java.time.Duration.ofSeconds(3));
-        sounds.notifyResourceLoaded(R.raw.guide_opening, true);
-        main.idleFor(java.time.Duration.ofMillis(400));
-        assertHeard("ready only after the opening", R.raw.guide_opening, 0);
-        // Ready in time, as on a TV.
-        SoundEffects.playGuideOpening(a);
-        sounds.notifyResourceLoaded(R.raw.guide_opening, true);
-        assertHeard("not before the mark", R.raw.guide_opening, 0);
-        main.idleFor(java.time.Duration.ofMillis(400));
-        assertHeard("with the mark", R.raw.guide_opening, 1);
-        tv(a);
-        press(a, KeyEvent.KEYCODE_DPAD_CENTER);
-        press(a, KeyEvent.KEYCODE_BACK);
-        assertHeard("coming back to the first screen is only a step back", R.raw.guide_opening, 1);
+        assertHeard("and back", R.raw.ps5_back, 1);
+        assertHeard("one press, one sound: no click of the cursor with it", R.raw.ps5_navigation, 0);
+        assertHeard("the first screen again is only a step back", R.raw.ps5_launch, 1);
     }
 
     @Test
@@ -316,10 +285,8 @@ public class SetupActivityTest {
         tv(a);
         press(a, KeyEvent.KEYCODE_DPAD_CENTER);
         assertTrue(a.isFinishing());
-        java.lang.reflect.Field pool = SoundEffects.class.getDeclaredField("pool");
-        pool.setAccessible(true);
-        assertEquals(1, org.robolectric.Shadows.shadowOf((android.media.SoundPool) pool.get(null))
-                .getResourcePlaybacks(R.raw.ps5_side_close).size());
+        assertHeard("into Home", R.raw.ps5_side_close, 1);
+        assertHeard("no welcome past the first screen", R.raw.ps5_launch, 0);
     }
 
     private void press(SetupActivity a, int key) {
@@ -329,14 +296,11 @@ public class SetupActivityTest {
         org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(200));
     }
 
-    private static android.media.SoundPool guidePool() throws Exception {
-        java.lang.reflect.Field pool = SoundEffects.class.getDeclaredField("guidePool");
-        pool.setAccessible(true);
-        return (android.media.SoundPool) pool.get(null);
-    }
-
     private static void assertHeard(String what, int sound, int times) throws Exception {
-        assertEquals(what, times, org.robolectric.Shadows.shadowOf(guidePool()).getResourcePlaybacks(sound).size());
+        java.lang.reflect.Field pool = SoundEffects.class.getDeclaredField("pool");
+        pool.setAccessible(true);
+        assertEquals(what, times, org.robolectric.Shadows.shadowOf((android.media.SoundPool) pool.get(null))
+                .getResourcePlaybacks(sound).size());
     }
 
     @Test

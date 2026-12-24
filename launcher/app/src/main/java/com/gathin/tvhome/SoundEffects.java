@@ -62,33 +62,12 @@ final class SoundEffects {
             {R.raw.switch_navigation, R.raw.switch_confirm, R.raw.switch_back, R.raw.switch_launch, R.raw.switch_open, R.raw.switch_close, R.raw.switch_side_open, R.raw.switch_side_close, R.raw.switch_on, R.raw.switch_off, R.raw.switch_tab, R.raw.switch_volume, R.raw.switch_bump}
     };
 
-    /**
-     * The guided setup's own set, whatever pack is chosen: small bells, two rising for the next step, two falling for
-     * the one before (tools/guide-sounds). Loaded only while the setup is open.
-     */
-    private static final int[] GUIDE = {R.raw.guide_move, R.raw.guide_choose, R.raw.guide_back, R.raw.guide_next,
-            R.raw.guide_choose, R.raw.guide_back, R.raw.guide_next, R.raw.guide_back, R.raw.guide_on, R.raw.guide_off,
-            R.raw.guide_next, R.raw.guide_move, R.raw.guide_bump};
-    private static SoundPool guidePool;
-    private static final int[] guideSounds = new int[GUIDE.length];
-    private static boolean guiding;
-    private static int guideOpening;
-    /** When the setup's mark appears, and the latest its bells may still follow it. */
-    private static final long GUIDE_OPENING_MS = 350, GUIDE_OPENING_LATEST_MS = 1_500;
-    /** Leaving the setup, its last bells ring out before its sounds are let go. */
-    private static final long GUIDE_RINGS_MS = 3_000;
-    private static final Runnable LET_GUIDE_GO = () -> {
-        if (guidePool != null) guidePool.release();
-        guidePool = null;
-    };
-
     private static SoundPool pool;
     private static String activeTheme = THEME_PS5;
     private static String loaded = "";
     private static int volume = 70;
     private static final int[] sounds = new int[13];
     private static int stream;
-    private static SoundPool streamOf;
     private static int lastKind = -1;
     private static long lastSound = -1000, lastAction = -1000;
     private static int pending = -1;
@@ -136,7 +115,9 @@ final class SoundEffects {
         if (THEME_OFF.equals(activeTheme) || context == null) return;
         loaded = activeTheme;
         try {
-            pool = newPool();
+            pool = new SoundPool.Builder().setMaxStreams(2).setAudioAttributes(new AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_ASSISTANCE_SONIFICATION)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build()).build();
             int[] resources = RESOURCES[index(activeTheme)];
             for (int i = 0; i < resources.length; i++) sounds[i] = pool.load(context, resources[i], 1);
         } catch (RuntimeException ignored) {
@@ -144,51 +125,24 @@ final class SoundEffects {
         }
     }
 
-    /** The guided setup is in front ({@code on}) or not: its bells instead of the chosen pack. Off stays off. */
-    static void guide(Context context, boolean on) {
-        MAIN.removeCallbacks(LET_GUIDE_GO);
-        guiding = on;
-        if (!on) {
-            MAIN.postDelayed(LET_GUIDE_GO, GUIDE_RINGS_MS);
-            return;
-        }
-        if (guidePool != null || THEME_OFF.equals(activeTheme)) return;
-        try {
-            guidePool = newPool();
-            for (int i = 0; i < GUIDE.length; i++) {
-                int same = i;
-                for (int j = 0; j < i; j++) if (GUIDE[j] == GUIDE[i]) { same = j; break; }
-                guideSounds[i] = same < i ? guideSounds[same] : guidePool.load(context.getApplicationContext(), GUIDE[i], 1);
+    /** When the guided setup's mark appears, and how long its sound may wait for the pack to load. */
+    private static final long WELCOME_MS = 350, WELCOME_LATEST_MS = 1_500, WELCOME_RETRY_MS = 100;
+
+    /** The guided setup coming up, with no key pressed: the pack's launch sound, unless another was heard first. */
+    static void playWelcome() {
+        final long heard = lastSound;
+        final long asked = SystemClock.uptimeMillis();
+        MAIN.postDelayed(new Runnable() {
+            @Override public void run() {
+                if (pool == null || THEME_OFF.equals(activeTheme) || volume == 0 || lastSound != heard) return;
+                float gain = volume / 100f;
+                // 0: this sound is not loaded yet.
+                if (pool.play(sounds[LAUNCH], gain, gain, 1, 0, 1f) == 0
+                        && SystemClock.uptimeMillis() - asked < WELCOME_LATEST_MS) {
+                    MAIN.postDelayed(this, WELCOME_RETRY_MS);
+                }
             }
-        } catch (RuntimeException unavailable) {
-            LET_GUIDE_GO.run();
-        }
-    }
-
-    /**
-     * The setup coming up: soft bells as the mark appears. It rings under the sounds of the keys, and is left out if
-     * the sound is ready only after the opening is over or a key was already heard.
-     */
-    static void playGuideOpening(Context context) {
-        SoundPool from = guidePool;
-        if (from == null || THEME_OFF.equals(activeTheme) || volume == 0) return;
-        long shown = SystemClock.uptimeMillis(), heard = lastSound;
-        from.setOnLoadCompleteListener((loadedPool, sample, status) -> {
-            if (sample != guideOpening || status != 0) return;
-            long late = SystemClock.uptimeMillis() - shown;
-            if (late > GUIDE_OPENING_LATEST_MS) return;
-            MAIN.postDelayed(() -> {
-                if (!guiding || guidePool != from || lastSound != heard) return;
-                from.play(guideOpening, volume / 100f, volume / 100f, 1, 0, 1f);
-            }, Math.max(0, GUIDE_OPENING_MS - late));
-        });
-        guideOpening = from.load(context.getApplicationContext(), R.raw.guide_opening, 1);
-    }
-
-    private static SoundPool newPool() {
-        return new SoundPool.Builder().setMaxStreams(2).setAudioAttributes(new AudioAttributes.Builder()
-                .setUsage(AudioAttributes.USAGE_ASSISTANCE_SONIFICATION)
-                .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build()).build();
+        }, WELCOME_MS);
     }
 
     static void setTheme(Context context, String theme) {
@@ -294,8 +248,7 @@ final class SoundEffects {
     private static void sound(int kind) {
         boolean force = forced;
         forced = false;
-        SoundPool from = guiding && guidePool != null ? guidePool : pool;
-        if (kind < 0 || THEME_OFF.equals(activeTheme) || volume == 0 || from == null) return;
+        if (kind < 0 || THEME_OFF.equals(activeTheme) || volume == 0 || pool == null) return;
         long now = SystemClock.uptimeMillis();
         if (now < lastSound || now < lastAction) lastSound = lastAction = -1000;  // the clock started again
         if (now < pressAt) pressAt = -10000;
@@ -312,9 +265,8 @@ final class SoundEffects {
         if (kind != NAV && kind != VOLUME && kind != BUMP) lastAction = now;
         float gain = volume / 100f * (kind == NAV || kind == BUMP ? 0.8f : 1f);
         try {
-            if (stream != 0 && streamOf == from) from.stop(stream);
-            stream = from.play((from == pool ? sounds : guideSounds)[kind], gain, gain, 1, 0, 1f);
-            streamOf = from;
+            if (stream != 0) pool.stop(stream);
+            stream = pool.play(sounds[kind], gain, gain, 1, 0, 1f);
         } catch (RuntimeException ignored) { }
     }
 

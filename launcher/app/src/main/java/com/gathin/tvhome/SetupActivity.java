@@ -607,7 +607,6 @@ public class SetupActivity extends Activity {
     protected void onPause() {
         super.onPause();
         if (front != null && front.get() == this) front = null;
-        SoundEffects.guide(this, false);
         watchNetwork(false);
         // Android destroys a finished screen only when Home is idle, which on a busy TV is seconds later: Home
         // must not wait for that to know the setup has gone.
@@ -618,8 +617,7 @@ public class SetupActivity extends Activity {
     protected void onResume() {
         super.onResume();
         front = new java.lang.ref.WeakReference<>(this);
-        SoundEffects.guide(this, true);
-        if (openingSound) SoundEffects.playGuideOpening(this);
+        if (openingSound) SoundEffects.playWelcome();
         openingSound = false;
         watchNetwork(true);
         // Back from Android's pages or the Location screen: show what changed, the cursor where it was.
@@ -639,7 +637,7 @@ public class SetupActivity extends Activity {
     public void onBackPressed() {
         if (step == Step.INTRO) {
             if (fromSettings) {
-                SoundEffects.playSideClose();
+                SoundEffects.playBack();
                 finish();
             }
             return; // A new TV keeps its setup on screen; Skip is on the next one.
@@ -675,20 +673,16 @@ public class SetupActivity extends Activity {
         direction = Integer.signum(by);
         step = Step.values()[next];
         if (by > 0) SoundEffects.playSideOpen();
-        else SoundEffects.playSideClose();
+        else SoundEffects.playBack();
         prefs(this).edit().putString(KEY_STEP, step.name()).apply();
         render();
         direction = 0;
     }
 
     private void finishSetup() {
-        if (step == Step.SUMMARY) {
-            // Into Home with Home's own sound: the one its Settings panel closes with, in the chosen pack.
-            SoundEffects.guide(this, false);
-            SoundEffects.playSideClose();
-        } else {
-            SoundEffects.playSelect();
-        }
+        // Into Home as out of the Settings panel; skipping the setup is just a press.
+        if (step == Step.SUMMARY) SoundEffects.playSideClose();
+        else SoundEffects.playSelect();
         markDone(this);
         setResult(RESULT_OK);
         finish();
