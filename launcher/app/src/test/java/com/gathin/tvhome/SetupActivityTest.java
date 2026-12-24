@@ -280,6 +280,19 @@ public class SetupActivityTest {
         assertTrue("let go once it has rung out", guidePool() == null);
     }
 
+    @Test
+    public void intoHomeSoundsLikeTheSettingsPanelOpening() throws Exception {
+        SetupActivity.prefs(context).edit().putString(SetupActivity.KEY_STEP, "SUMMARY").commit();
+        SetupActivity a = start(null);
+        tv(a);
+        press(a, KeyEvent.KEYCODE_DPAD_CENTER);
+        assertTrue(a.isFinishing());
+        java.lang.reflect.Field pool = SoundEffects.class.getDeclaredField("pool");
+        pool.setAccessible(true);
+        assertEquals(1, org.robolectric.Shadows.shadowOf((android.media.SoundPool) pool.get(null))
+                .getResourcePlaybacks(R.raw.ps5_side_open).size());
+    }
+
     private void press(SetupActivity a, int key) {
         org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(900));
         a.getWindow().getCallback().dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, key));

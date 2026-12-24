@@ -679,9 +679,13 @@ public class SetupActivity extends Activity {
     }
 
     private void finishSetup() {
-        // The whole chord only for a setup gone through; skipping it is just a press.
-        if (step == Step.SUMMARY) SoundEffects.playLaunch();
-        else SoundEffects.playSelect();
+        if (step == Step.SUMMARY) {
+            // Into Home with Home's own sound: the one its Settings panel opens with, in the chosen pack.
+            SoundEffects.guide(this, false);
+            SoundEffects.playSideOpen();
+        } else {
+            SoundEffects.playSelect();
+        }
         markDone(this);
         setResult(RESULT_OK);
         finish();

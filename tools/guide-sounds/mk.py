@@ -40,13 +40,11 @@ S['next']=save('next',room(mix(1.15,(0,.8,bell(N('E6'),1.1,.26)),(.095,1,bell(N(
 S['back']=save('back',room(mix(.9,(0,.8,bell(N('B6'),.8,.16,.7)),(.095,.9,bell(N('E6'),.8,.22,.7)))),-6)
 S['on']=save('on',room(mix(.6,(0,.7,bell(N('B5'),.5,.12)),(.065,1,bell(N('Fs6'),.5,.17)))),-5)
 S['off']=save('off',room(mix(.55,(0,.8,bell(N('Fs6'),.45,.1,.6)),(.065,.8,bell(N('B5'),.45,.14,.6)))),-7)
-S['done']=save('done',room(mix(2.0,(0,.7,bell(N('E6'),1.6,.4)),(.11,.75,bell(N('Gs6'),1.6,.4)),(.22,.8,bell(N('B6'),1.6,.42)),(.36,1,bell(N('E7'),1.6,.5)),(.36,.45,bell(N('E5'),1.6,.6))),.2,.8),-5)
 gap=lambda s:np.zeros(int(s*SR)); g=.8
 seq=[]
 for k in ('move','move','move'): seq+=[S[k]*g,gap(.18)]
 seq+=[gap(.35)]
 for k in ('next','next','back','choose','on','off'): seq+=[S[k],gap(.35)]
-seq+=[gap(.2),S['done']]
 x=np.concatenate(seq)
 if len(sys.argv)>2:
   with wave.open(sys.argv[2],'wb') as w: w.setnchannels(1);w.setsampwidth(2);w.setframerate(SR);w.writeframes((x*32767).astype('<i2').tobytes())

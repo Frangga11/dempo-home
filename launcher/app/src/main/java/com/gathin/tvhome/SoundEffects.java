@@ -66,7 +66,7 @@ final class SoundEffects {
      * The guided setup's own set, whatever pack is chosen: small bells, two rising for the next step, two falling for
      * the one before (tools/guide-sounds). Loaded only while the setup is open.
      */
-    private static final int[] GUIDE = {R.raw.guide_move, R.raw.guide_choose, R.raw.guide_back, R.raw.guide_done,
+    private static final int[] GUIDE = {R.raw.guide_move, R.raw.guide_choose, R.raw.guide_back, R.raw.guide_next,
             R.raw.guide_choose, R.raw.guide_back, R.raw.guide_next, R.raw.guide_back, R.raw.guide_on, R.raw.guide_off,
             R.raw.guide_next, R.raw.guide_move, R.raw.guide_bump};
     private static SoundPool guidePool;
