@@ -289,9 +289,19 @@ public class SetupActivityTest {
     public void bellsRingAsTheSetupComesUpButOnlyTheFirstTime() throws Exception {
         SetupActivity a = start(null);
         org.robolectric.shadows.ShadowSoundPool sounds = org.robolectric.Shadows.shadowOf(guidePool());
-        assertHeard("not before it is loaded", R.raw.guide_opening, 0);
+        org.robolectric.shadows.ShadowLooper main =
+                org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper());
+        // The setup asked for it by itself (this throws if it had not), but here its opening has already run to the
+        // end: too late to ring.
+        main.idleFor(java.time.Duration.ofSeconds(3));
         sounds.notifyResourceLoaded(R.raw.guide_opening, true);
-        org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(400));
+        main.idleFor(java.time.Duration.ofMillis(400));
+        assertHeard("ready only after the opening", R.raw.guide_opening, 0);
+        // Ready in time, as on a TV.
+        SoundEffects.playGuideOpening(a);
+        sounds.notifyResourceLoaded(R.raw.guide_opening, true);
+        assertHeard("not before the mark", R.raw.guide_opening, 0);
+        main.idleFor(java.time.Duration.ofMillis(400));
         assertHeard("with the mark", R.raw.guide_opening, 1);
         tv(a);
         press(a, KeyEvent.KEYCODE_DPAD_CENTER);
