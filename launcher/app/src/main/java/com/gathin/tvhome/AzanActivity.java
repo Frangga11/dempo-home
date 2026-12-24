@@ -4,9 +4,7 @@ import android.app.Activity;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.media.AudioAttributes;
-import android.media.AudioFocusRequest;
 import android.media.AudioManager;
-import android.media.MediaPlayer;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -35,9 +33,7 @@ public class AzanActivity extends Activity {
     /** Show the reminder without any sound. */
     static final String EXTRA_QUIET = "quiet";
     private final Handler handler = new Handler(Looper.getMainLooper());
-    private MediaPlayer player;
-    private AudioManager audio;
-    private AudioFocusRequest focus;
+    private CardSound player;
     private float density;
     private TextView hint;
     /** True once the card has been on screen: until then a stop is the screensaver going, not the owner. */
@@ -159,55 +155,21 @@ public class AzanActivity extends Activity {
     }
 
     private void playChime() {
-        audio = getSystemService(AudioManager.class);
-        AudioAttributes attrs = new AudioAttributes.Builder()
-                .setUsage(AudioAttributes.USAGE_MEDIA)
-                .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-                .build();
-        focus = new AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK)
-                .setAudioAttributes(attrs)
-                .setOnAudioFocusChangeListener(change -> { })
-                .build();
-        audio.requestAudioFocus(focus);
-        try {
-            player = MediaPlayer.create(this, R.raw.ps5_confirm);
-            if (player != null) {
-                player.setOnCompletionListener(mp -> handler.postDelayed(this::finish, 5000));
-                player.start();
-            } else {
-                handler.postDelayed(this::finish, 8000);
+        player = new CardSound(this, "chime");
+        android.content.res.Resources resources = getApplicationContext().getResources();
+        player.play(p -> {
+            try (android.content.res.AssetFileDescriptor chime = resources.openRawResourceFd(R.raw.ps5_confirm)) {
+                p.setDataSource(chime.getFileDescriptor(), chime.getStartOffset(), chime.getLength());
             }
-        } catch (Exception e) {
-            handler.postDelayed(this::finish, 8000);
-        }
+        }, AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK, AudioAttributes.CONTENT_TYPE_SONIFICATION,
+                () -> handler.postDelayed(this::finish, 5000), () -> handler.postDelayed(this::finish, 8000));
     }
 
     private void play(File file, String soundChoice) {
-        audio = getSystemService(AudioManager.class);
-        AudioAttributes attrs = new AudioAttributes.Builder()
-                .setUsage(AudioAttributes.USAGE_MEDIA)
-                .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
-                .build();
+        player = new CardSound(this, "azan " + soundChoice);
         // Transient focus: Spotify and video players pause now and carry on when the azan is over.
-        focus = new AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT)
-                .setAudioAttributes(attrs)
-                .setOnAudioFocusChangeListener(change -> { })
-                .build();
-        audio.requestAudioFocus(focus);
-        try {
-            player = new MediaPlayer();
-            player.setAudioAttributes(attrs);
-            player.setDataSource(file.getPath());
-            player.setOnCompletionListener(mp -> finish());
-            player.setOnErrorListener((mp, what, extra) -> {
-                recordingFailed(soundChoice);
-                return true;
-            });
-            player.prepare();
-            player.start();
-        } catch (Exception e) {
-            recordingFailed(soundChoice);
-        }
+        player.play(p -> p.setDataSource(file.getPath()), AudioManager.AUDIOFOCUS_GAIN_TRANSIENT,
+                AudioAttributes.CONTENT_TYPE_SPEECH, this::finish, () -> recordingFailed(soundChoice));
     }
 
     /**
@@ -216,10 +178,7 @@ public class AzanActivity extends Activity {
      */
     private void recordingFailed(String soundChoice) {
         android.util.Log.w("TvHome.Azan", "recording would not play: " + soundChoice);
-        if (player != null) {
-            try { player.release(); } catch (RuntimeException ignored) { }
-            player = null;
-        }
+        if (player != null) player.close();
         Azan.forget(this, soundChoice);
         Azan.fetch(this, soundChoice);
         if (hint != null) hint.setText(AppLanguage.strAzanPopupDownloadingHint(this, Azan.soundLabel(this, soundChoice)));
@@ -247,7 +206,7 @@ public class AzanActivity extends Activity {
             // (its repeats and release) to Home, which took it as Back and emptied the screen.
             View content = findViewById(android.R.id.content);
             if (content != null) content.setAlpha(0f);
-            if (player != null) player.setVolume(0f, 0f);
+            if (player != null) player.mute();
             handler.postDelayed(this::finish, 1_000); // In case the release never comes.
         }
         return true;
@@ -257,6 +216,7 @@ public class AzanActivity extends Activity {
     @Override
     public void finish() {
         Azan.cancelNotification(this);
+        if (player != null) player.close();
         super.finish();
     }
 
@@ -280,11 +240,7 @@ public class AzanActivity extends Activity {
     protected void onDestroy() {
         super.onDestroy();
         handler.removeCallbacksAndMessages(null);
-        if (player != null) {
-            player.release();
-            player = null;
-        }
-        if (audio != null && focus != null) audio.abandonAudioFocusRequest(focus);
+        if (player != null) player.close();
     }
 
     private TextView text(String s, Typeface font, float sp, int color, int weight) {

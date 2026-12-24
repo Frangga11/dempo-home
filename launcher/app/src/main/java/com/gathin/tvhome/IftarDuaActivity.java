@@ -6,9 +6,7 @@ import android.content.res.AssetFileDescriptor;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.media.AudioAttributes;
-import android.media.AudioFocusRequest;
 import android.media.AudioManager;
-import android.media.MediaPlayer;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -50,9 +48,7 @@ public class IftarDuaActivity extends Activity {
 
     private final Handler handler = new Handler(Looper.getMainLooper());
     private float density;
-    private MediaPlayer player;
-    private AudioManager audio;
-    private AudioFocusRequest focus;
+    private CardSound player;
     private boolean shown;
     private boolean pressedHere;
     private LinearLayout panel;
@@ -223,39 +219,30 @@ public class IftarDuaActivity extends Activity {
 
     /** The recitation, once, if the app carries one; the card is whole without it. */
     private boolean recite() {
-        try (AssetFileDescriptor file = getAssets().openFd(RECITATION)) {
-            AudioAttributes attributes = new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA)
-                    .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build();
-            player = new MediaPlayer();
-            player.setAudioAttributes(attributes);
-            player.setDataSource(file.getFileDescriptor(), file.getStartOffset(), file.getLength());
-            player.prepare();
-            audio = getSystemService(AudioManager.class);
-            focus = new AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT).setAudioAttributes(attributes)
-                    .setOnAudioFocusChangeListener(change -> { }).build();
-            audio.requestAudioFocus(focus);
-            player.setOnCompletionListener(p -> {
-                stopReciting();
-                handler.postDelayed(this::callAzan, BREATH_MS);
-            });
-            player.setOnErrorListener((p, what, extra) -> {
-                stopReciting();
-                handler.postDelayed(this::callAzan, READING_MS);
-                return true;
-            });
-            player.start();
-            return true;
-        } catch (IOException | RuntimeException none) {
-            stopReciting();
+        android.content.res.AssetManager assets = getApplicationContext().getAssets();
+        try (AssetFileDescriptor file = assets.openFd(RECITATION)) {
+            if (file.getLength() == 0) return false;
+        } catch (IOException none) {
             return false;
         }
+        player = new CardSound(this, "iftar prayer");
+        player.play(p -> {
+            try (AssetFileDescriptor file = assets.openFd(RECITATION)) {
+                p.setDataSource(file.getFileDescriptor(), file.getStartOffset(), file.getLength());
+            }
+        }, AudioManager.AUDIOFOCUS_GAIN_TRANSIENT, AudioAttributes.CONTENT_TYPE_SPEECH, () -> {
+            stopReciting();
+            handler.postDelayed(this::callAzan, BREATH_MS);
+        }, () -> {
+            stopReciting();
+            handler.postDelayed(this::callAzan, READING_MS);
+        });
+        return true;
     }
 
     private void stopReciting() {
-        if (player != null) player.release();
+        if (player != null) player.close();
         player = null;
-        if (audio != null && focus != null) audio.abandonAudioFocusRequest(focus);
-        focus = null;
     }
 
     /** Down to TUTUP. OK, as the card says, or Back closes it on the key's release, which would otherwise reach the app under it. */

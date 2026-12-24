@@ -286,8 +286,26 @@ public class IftarDuaTest {
         a.dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_UP, code));
     }
 
+    /** Time passes, for the card's sound on its own thread too. */
     private static void idle(long ms) {
-        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(ms));
+        for (long left = ms; left > 0; left -= 500) {
+            sounds();
+            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(Math.min(500, left)));
+        }
+        sounds();
+        shadowOf(Looper.getMainLooper()).idle();
+    }
+
+    private static void sounds() {
+        for (Thread t : Thread.getAllStackTraces().keySet()) {
+            if (!t.getName().equals("card-sound") || !(t instanceof android.os.HandlerThread)) continue;
+            Looper looper = ((android.os.HandlerThread) t).getLooper();
+            try {
+                if (looper != null) shadowOf(looper).idle();
+            } catch (RuntimeException ended) {
+                // The sound was let go meanwhile.
+            }
+        }
     }
 
     private static void picture(View card, String name) throws Exception {
