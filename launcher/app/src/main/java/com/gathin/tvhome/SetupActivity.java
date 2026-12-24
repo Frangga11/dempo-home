@@ -139,6 +139,7 @@ public class SetupActivity extends Activity {
         prefs(c).edit().putBoolean(KEY_HOME_PASSED, true).remove(KEY_HOME_TEST).commit();
         shown.runOnUiThread(() -> {
             if (shown.isFinishing() || shown.isDestroyed()) return;
+            SoundEffects.playToggle(true);
             TvFeedback.show(shown, R.string.setup_test_done, Toast.LENGTH_SHORT);
             shown.render();
         });
@@ -605,6 +606,7 @@ public class SetupActivity extends Activity {
     protected void onPause() {
         super.onPause();
         if (front != null && front.get() == this) front = null;
+        SoundEffects.guide(this, false);
         watchNetwork(false);
         // Android destroys a finished screen only when Home is idle, which on a busy TV is seconds later: Home
         // must not wait for that to know the setup has gone.
@@ -615,6 +617,7 @@ public class SetupActivity extends Activity {
     protected void onResume() {
         super.onResume();
         front = new java.lang.ref.WeakReference<>(this);
+        SoundEffects.guide(this, true);
         watchNetwork(true);
         // Back from Android's pages or the Location screen: show what changed, the cursor where it was.
         if (step == Step.NETWORK || step == Step.LOCATION || step == Step.READY
@@ -632,7 +635,10 @@ public class SetupActivity extends Activity {
     @Override
     public void onBackPressed() {
         if (step == Step.INTRO) {
-            if (fromSettings) finish();
+            if (fromSettings) {
+                SoundEffects.playSideClose();
+                finish();
+            }
             return; // A new TV keeps its setup on screen; Skip is on the next one.
         }
         go(-1);
@@ -665,12 +671,17 @@ public class SetupActivity extends Activity {
         if (fromSettings && Step.values()[next] == Step.WELCOME) next += Integer.signum(by);
         direction = Integer.signum(by);
         step = Step.values()[next];
+        if (by > 0) SoundEffects.playSideOpen();
+        else SoundEffects.playSideClose();
         prefs(this).edit().putString(KEY_STEP, step.name()).apply();
         render();
         direction = 0;
     }
 
     private void finishSetup() {
+        // The whole chord only for a setup gone through; skipping it is just a press.
+        if (step == Step.SUMMARY) SoundEffects.playLaunch();
+        else SoundEffects.playSelect();
         markDone(this);
         setResult(RESULT_OK);
         finish();
@@ -937,7 +948,10 @@ public class SetupActivity extends Activity {
         card.setClickable(true);
         card.setId(View.generateViewId());
         card.setTag(R.id.setup_key, "welcome:" + name);
-        card.setOnClickListener(v -> action.run());
+        card.setOnClickListener(v -> {
+            SoundEffects.playSelect();
+            action.run();
+        });
         card.addView(iconTile(icon, lead ? 0x404CA9C4 : 0x1AFFFFFF, dp(42)));
         TextView t = text(name, 17, TvUiTokens.TEXT_PRIMARY, 650);
         t.setPadding(0, dp(14), 0, 0);
@@ -971,6 +985,7 @@ public class SetupActivity extends Activity {
         WeeklyAyah.clearCache(this);
         // The setup's own words follow at once; it opens again on the next step in the new language.
         step = Step.NETWORK;
+        SoundEffects.playSideOpen();
         prefs(this).edit().putString(KEY_STEP, step.name()).apply();
         recreate();
     }
@@ -1226,6 +1241,7 @@ public class SetupActivity extends Activity {
             go(1);
             return;
         }
+        SoundEffects.playToggle(false);
         TvFeedback.show(this, R.string.setup_ready_first, Toast.LENGTH_LONG);
         for (int i = 0; i < list.getChildCount(); i++) {
             if (list.getChildAt(i).isFocusable()) {
@@ -1316,7 +1332,10 @@ public class SetupActivity extends Activity {
         int code = e.getKeyCode();
         boolean down = e.getAction() == KeyEvent.ACTION_DOWN;
         if (code >= KeyEvent.KEYCODE_DPAD_UP && code <= KeyEvent.KEYCODE_DPAD_RIGHT) {
-            if (down) light(SetupRemoteView.Key.ARROWS);
+            if (down) {
+                light(SetupRemoteView.Key.ARROWS);
+                SoundEffects.playNav();
+            }
             return false;
         }
         if (code != KeyEvent.KEYCODE_DPAD_CENTER && code != KeyEvent.KEYCODE_ENTER
@@ -1330,6 +1349,7 @@ public class SetupActivity extends Activity {
             if (!okHeld && e.getEventTime() - e.getDownTime() >= 400) {
                 okHeld = true;
                 light(SetupRemoteView.Key.HOLD);
+                SoundEffects.playSelect();
             }
             return true;
         }
@@ -1484,7 +1504,10 @@ public class SetupActivity extends Activity {
         r.setFocusable(true);
         r.setClickable(true);
         r.setTag(R.id.setup_key, name);
-        r.setOnClickListener(v -> action.run());
+        r.setOnClickListener(v -> {
+            SoundEffects.playSelect();
+            action.run();
+        });
         list.addView(r, rowLp());
     }
 
@@ -1512,6 +1535,7 @@ public class SetupActivity extends Activity {
         r.setContentDescription(name + ", " + onOff(on));
         r.setOnClickListener(v -> {
             state[0] = !state[0];
+            SoundEffects.playToggle(state[0]);
             flip.to(state[0]);
             sw.set(state[0], motion);
             word.setText(onOff(state[0]));

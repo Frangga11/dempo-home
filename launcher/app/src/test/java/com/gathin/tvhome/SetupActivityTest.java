@@ -263,6 +263,41 @@ public class SetupActivityTest {
     }
 
     @Test
+    public void everyStepRingsItsBellsAndHomeGetsItsOwnSoundsBack() throws Exception {
+        SetupActivity a = start(null);
+        tv(a);
+        press(a, KeyEvent.KEYCODE_DPAD_CENTER);
+        assertHeard("on to the next screen", R.raw.guide_next, 1);
+        press(a, KeyEvent.KEYCODE_BACK);
+        assertHeard("and back", R.raw.guide_back, 1);
+        assertHeard("one press, one sound: no click of the cursor with it", R.raw.guide_move, 0);
+        java.lang.reflect.Field guiding = SoundEffects.class.getDeclaredField("guiding");
+        guiding.setAccessible(true);
+        assertTrue(guiding.getBoolean(null));
+        SoundEffects.guide(a, false);
+        assertFalse(guiding.getBoolean(null));
+        org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idleFor(java.time.Duration.ofSeconds(4));
+        assertTrue("let go once it has rung out", guidePool() == null);
+    }
+
+    private void press(SetupActivity a, int key) {
+        org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(900));
+        a.getWindow().getCallback().dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, key));
+        a.getWindow().getCallback().dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_UP, key));
+        org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(200));
+    }
+
+    private static android.media.SoundPool guidePool() throws Exception {
+        java.lang.reflect.Field pool = SoundEffects.class.getDeclaredField("guidePool");
+        pool.setAccessible(true);
+        return (android.media.SoundPool) pool.get(null);
+    }
+
+    private static void assertHeard(String what, int sound, int times) throws Exception {
+        assertEquals(what, times, org.robolectric.Shadows.shadowOf(guidePool()).getResourcePlaybacks(sound).size());
+    }
+
+    @Test
     public void whileItIsOnScreenOnlyItsOwnKeysAndTheTvsWork() {
         SetupActivity a = start(null);
         HomeKeyService service = Robolectric.buildService(HomeKeyService.class).create().get();

@@ -41,6 +41,8 @@ by this project's licence.
 
 ## Interface sounds
 
+The guided setup's bells (`guide_*.ogg`) are synthesised for this project by `tools/guide-sounds/mk.py`.
+
 The three sound packs (PlayStation 5, PS2 System and Nintendo Switch) were taken from TV Home Universal by Mihir Gupta and trimmed, levelled and converted to Ogg for Dempo Home. Their
 source files are listed in [docs/SOUND-SOURCES.json](docs/SOUND-SOURCES.json). These recordings, and the console
 and game names and trademarks, remain with their respective rights holders; they are not covered by this
