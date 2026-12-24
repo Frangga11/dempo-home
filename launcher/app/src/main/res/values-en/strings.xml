@@ -1201,9 +1201,7 @@ adb shell pm disable-user --user 0 %1$s</string>
     <string name="setup_ramadan_text">Counts down to imsak and iftar.</string>
     <string name="setup_quick_way">The quick way</string>
     <string name="setup_one_by_one">Or one by one</string>
-    <string name="setup_allow_step">Press OK, then allow it.</string>
     <string name="setup_turn_on_step">Press OK, then turn on Dempo Home.</string>
-    <string name="setup_corner_text">Make sure it is not cut off.</string>
     <string name="setup_intro_summary">A tidy, light TV home screen, comfortable for the whole family.</string>
     <string name="setup_intro_clean">Light and ad-free</string>
     <string name="setup_intro_clean_text">No ads in the way, easy on memory, and responsive.</string>
@@ -1214,6 +1212,7 @@ adb shell pm disable-user --user 0 %1$s</string>
     <string name="setup_intro_family">Family friendly</string>
     <string name="setup_intro_family_text">Profiles, Child Mode, watch time limit, and birthday greetings.</string>
     <string name="setup_ready_first">Dempo Home is not on yet. Set it up first, or choose Skip.</string>
+    <string name="setup_music_what">So song titles show on Home.</string>
     <string name="setup_step_of">STEP %1$d OF %2$d</string>
     <string name="setup_back">Back</string>
     <string name="setup_next">Next</string>
@@ -1265,7 +1264,7 @@ adb shell pm disable-user --user 0 %1$s</string>
     <string name="prayer_soon_title">%1$s azan in %2$d minutes, at %3$s</string>
     <string name="azan_soon_title">Reminder before the azan</string>
     <string name="azan_soon_summary">A small corner card, 5 minutes before.</string>
-    <string name="azan_soon_test_title">Try the reminder</string>
+    <string name="azan_soon_test_title">Reminder position</string>
     <string name="corner_check_title">Do you see the whole reminder?</string>
     <string name="corner_check_summary">Look at the example in the top-right corner.</string>
     <string name="corner_check_whole">Yes, all of it</string>
@@ -1273,9 +1272,7 @@ adb shell pm disable-user --user 0 %1$s</string>
     <string name="corner_check_cut_summary">It moves down level with the Wi-Fi capsule, and shows again.</string>
     <string name="corner_check_raise">Move it back up</string>
     <string name="corner_check_raise_summary">Above the Wi-Fi capsule again.</string>
-    <string name="corner_check_row_title">Try the reminder</string>
     <string name="corner_check_row_summary">Make sure its words are not cut off on this TV.</string>
-    <string name="corner_check_row_done">Seen whole on this TV.</string>
     <string name="overlay_title">Show over other apps</string>
     <string name="overlay_summary">So reminders show over what is playing.</string>
     <string name="overlay_allowed">Allowed</string>
@@ -1355,6 +1352,5 @@ adb shell pm disable-user --user 0 %1$s</string>
     <string name="setup_check_key_title">Home button</string>
     <string name="setup_check_key_done">Opens Dempo Home</string>
     <string name="setup_check_input_title">Input button for HDMI</string>
-    <string name="setup_check_overlay_title">Reminders while watching</string>
-    <string name="setup_check_music_title">Song titles on Home</string>
+    <string name="setup_check_music_title">Notification access</string>
 </resources>

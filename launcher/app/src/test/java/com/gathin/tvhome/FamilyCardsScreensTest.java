@@ -300,6 +300,28 @@ public class FamilyCardsScreensTest {
     }
 
     @Test
+    public void withTheHomeButtonOnRemindersNeedNoOtherPermission() throws Exception {
+        ShadowSettings.setCanDrawOverlays(false);
+        long soon = System.currentTimeMillis() + 5 * 60_000L;
+        assertFalse("neither the permission nor the service", PrayerSoonReceiver.show(context, 4, soon));
+        org.robolectric.android.controller.ServiceController<HomeKeyService> service =
+                Robolectric.buildService(HomeKeyService.class).create();
+        service.get().onServiceConnected();
+        assertTrue(PrayerSoonReceiver.show(context, 4, soon));
+        idleFor(400);
+        assertTrue(CornerNotice.showing(CornerNotice.PRAYER_SOON));
+        assertEquals("a window of the service's", android.view.WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
+                ((android.view.WindowManager.LayoutParams) CornerNotice.windowForTests().getLayoutParams()).type);
+        member("Ibu Siti Aminah", Family.WOMAN, "Sehat selalu, Bu.");
+        assertTrue("the birthday card too", Family.showIfDue(context));
+        service.destroy();
+        idleFor(300);
+        assertEquals("its windows go with it", null, CornerNotice.windowForTests());
+        assertFalse(BirthdayCard.showing());
+        assertFalse("and it cannot show without either", PrayerSoonReceiver.show(context, 4, soon));
+    }
+
+    @Test
     public void theWiderFamilyHasItsOwnSubtabOnceItHasSomeone() throws Exception {
         ActivityController<HomeModesIntegrationTest.FocusReportingHome> c =
                 Robolectric.buildActivity(HomeModesIntegrationTest.FocusReportingHome.class).setup();

@@ -80,9 +80,36 @@ final class CornerNotice {
 
     private CornerNotice() { }
 
-    /** Whether cards can show over other apps. */
+    /**
+     * Whether cards can show over other apps: with Android's permission for it, or through the Home button
+     * service, which may show its own windows without that permission. So turning the Home button on is enough.
+     */
     static boolean overApps(Context context) {
+        return permitted(context) || HomeKeyService.host() != null;
+    }
+
+    /** Android's own "display over other apps" permission. */
+    static boolean permitted(Context context) {
         return Build.VERSION.SDK_INT < 23 || Settings.canDrawOverlays(context);
+    }
+
+    /** The window manager that shows a card over other apps; ask {@link #overApps} first. */
+    static WindowManager managerOverApps(Context app) {
+        Context service = permitted(app) ? null : HomeKeyService.host();
+        return (service != null ? service : app).getSystemService(WindowManager.class);
+    }
+
+    static int typeOverApps(Context app) {
+        if (!permitted(app)) return WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY;
+        return Build.VERSION.SDK_INT >= 26 ? WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
+                : WindowManager.LayoutParams.TYPE_PHONE;
+    }
+
+    /** The Home button service stops, and Android takes its windows away: forget the ones that were its. */
+    static void hostGone(Context app) {
+        if (permitted(app)) return;
+        if (owner == null) clear();
+        BirthdayCard.hostGone();
     }
 
     /**
@@ -154,9 +181,8 @@ final class CornerNotice {
         WindowManager wm;
         Activity home = null;
         if (overApps(app)) {
-            wm = app.getSystemService(WindowManager.class);
-            p = params(Build.VERSION.SDK_INT >= 26 ? WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
-                    : WindowManager.LayoutParams.TYPE_PHONE);
+            wm = managerOverApps(app);
+            p = params(typeOverApps(app));
         } else {
             home = MainActivity.isForeground() ? MainActivity.getInstance() : null;
             if (home == null) return false;

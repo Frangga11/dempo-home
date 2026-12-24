@@ -69,6 +69,9 @@ public class SetupActivity extends Activity {
 
     static volatile boolean showing;
 
+    /** The panel's rows: small enough to read as a list, large enough for the remote's cursor. */
+    private static final int ROW_DP = 48;
+
     private Step step = Step.INTRO;
     private float density;
     private Typeface font;
@@ -140,6 +143,42 @@ public class SetupActivity extends Activity {
             shown.render();
         });
         return true;
+    }
+
+    /**
+     * Whether the setup, on screen, keeps this key from doing anything: every key but the ones it is used with
+     * (arrows, OK, Back) and those of the TV itself (volume, power). So nobody leaves it half done by accident.
+     */
+    static boolean keepsRemoteFrom(android.view.KeyEvent event) {
+        SetupActivity shown = front == null ? null : front.get();
+        if (shown == null || shown.isFinishing()) return false;
+        switch (event.getKeyCode()) {
+            case KeyEvent.KEYCODE_DPAD_UP:
+            case KeyEvent.KEYCODE_DPAD_DOWN:
+            case KeyEvent.KEYCODE_DPAD_LEFT:
+            case KeyEvent.KEYCODE_DPAD_RIGHT:
+            case KeyEvent.KEYCODE_DPAD_CENTER:
+            case KeyEvent.KEYCODE_ENTER:
+            case KeyEvent.KEYCODE_NUMPAD_ENTER:
+            case KeyEvent.KEYCODE_BUTTON_A:
+            case KeyEvent.KEYCODE_BUTTON_B:
+            case KeyEvent.KEYCODE_BACK:
+            case KeyEvent.KEYCODE_ESCAPE:
+            case KeyEvent.KEYCODE_VOLUME_UP:
+            case KeyEvent.KEYCODE_VOLUME_DOWN:
+            case KeyEvent.KEYCODE_VOLUME_MUTE:
+            case KeyEvent.KEYCODE_MUTE:
+            case KeyEvent.KEYCODE_POWER:
+            case KeyEvent.KEYCODE_TV_POWER:
+            case KeyEvent.KEYCODE_STB_POWER:
+            case KeyEvent.KEYCODE_AVR_POWER:
+            case KeyEvent.KEYCODE_SLEEP:
+            case KeyEvent.KEYCODE_SOFT_SLEEP:
+            case KeyEvent.KEYCODE_WAKEUP:
+                return false;
+            default:
+                return true;
+        }
     }
 
     /** Whether Home should bring the setup back now, after the Home test took it off screen. */
@@ -1104,7 +1143,7 @@ public class SetupActivity extends Activity {
         title.setText(R.string.setup_ready_title);
         subtitle.setText(R.string.setup_ready_summary);
         HomeChoice.setReplacesStock(this, true);
-        boolean home = isHome(this), key = homeKeyOn(this), overlay = CornerNotice.overApps(this);
+        boolean home = isHome(this), key = homeKeyOn(this);
         boolean music = notificationsOn(this), debug = debuggingOn(this);
 
         if (debug && !allOn()) {
@@ -1125,29 +1164,25 @@ public class SetupActivity extends Activity {
                     End.OPEN, () -> open(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
                             android.net.Uri.fromParts("package", getPackageName(), null))));
         }
-        part(R.drawable.ic_layers, R.string.setup_check_overlay_title, R.string.setup_allow_step, overlay, End.OPTIONAL, debug,
-                () -> open(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, android.net.Uri.parse("package:" + getPackageName())),
-                        new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.parse("package:" + getPackageName()))));
-        part(R.drawable.ic_music, R.string.setup_check_music_title, R.string.setup_turn_on_step, music, End.OPTIONAL, debug,
-                () -> open(SystemSettingsAccess.page(this, Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)));
+        // Reminders over what is being watched need nothing here: the Home button service shows them.
+        if (music) {
+            status(R.drawable.ic_music, getString(R.string.setup_check_music_title), null, true);
+        } else {
+            row(R.drawable.ic_music, getString(R.string.setup_check_music_title), getString(R.string.setup_music_what), End.OPTIONAL,
+                    () -> open(SystemSettingsAccess.page(this, Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)));
+        }
         if (hasTvInputs(this)) {
             part(R.drawable.ic_hdmi, R.string.setup_check_input_title, R.string.setup_turn_on_step, inputKeyOn(this), End.OPTIONAL,
                     debug, () -> open(SystemSettingsAccess.page(this, Settings.ACTION_ACCESSIBILITY_SETTINGS)));
         }
 
-        // The proof: pressing Home must land on Dempo Home. With the Home button on, the press is caught here.
-        if (prefs(this).getBoolean(KEY_HOME_PASSED, false)) {
-            status(R.drawable.ic_check, getString(R.string.setup_test_done), null, true);
-        } else if (home || key) {
+        // The proof, until it is given: pressing Home must land on Dempo Home. With the Home button on, the press
+        // is caught here.
+        if (!prefs(this).getBoolean(KEY_HOME_PASSED, false) && (home || key)) {
             row(R.drawable.ic_play, getString(R.string.setup_test_title), getString(R.string.setup_test_steps), End.OPEN, () -> {
                 prefs(this).edit().putLong(KEY_HOME_TEST, SystemClock.elapsedRealtime()).apply();
                 TvFeedback.show(this, R.string.setup_test_now, Toast.LENGTH_LONG);
             });
-        }
-        // Some TVs cut the edge off a stick's picture: see the reminder once, and lower it if it is cut.
-        if (overlay) {
-            row(R.drawable.ic_tv_display, getString(R.string.corner_check_row_title), getString(R.string.setup_corner_text),
-                    CornerNotice.checked(this) ? End.DONE : End.OPEN, () -> CornerNoticeCheck.ask(this, this::render));
         }
     }
 
@@ -1171,7 +1206,7 @@ public class SetupActivity extends Activity {
 
     /** Everything this TV has a use for is on, the optional parts too. */
     private boolean allOn() {
-        return isHome(this) && homeKeyOn(this) && CornerNotice.overApps(this) && notificationsOn(this)
+        return isHome(this) && homeKeyOn(this) && notificationsOn(this)
                 && (!hasTvInputs(this) || inputKeyOn(this));
     }
 
@@ -1179,8 +1214,8 @@ public class SetupActivity extends Activity {
     private void skipButton() {
         TextView b = button(footer, getString(R.string.setup_skip_optional), false, () -> go(1));
         b.setCompoundDrawablesRelative(null, null, null, null);
-        b.setPadding(dp(20), dp(10), dp(20), dp(10));
-        b.setMinWidth(dp(104));
+        b.setPadding(dp(17), dp(8), dp(17), dp(8));
+        b.setMinWidth(dp(88));
         b.setTag(R.id.setup_key, "footer:skip");
         ((LinearLayout.LayoutParams) b.getLayoutParams()).setMarginEnd(dp(10));
     }
@@ -1201,7 +1236,7 @@ public class SetupActivity extends Activity {
     }
 
     private void section(int words) {
-        TextView t = text(getString(words), 13, 0xFF7FD0E6, 650);
+        TextView t = text(getString(words), 12, 0xFF7FD0E6, 650);
         t.setPadding(dp(4), dp(list.getChildCount() == 0 ? 0 : 6), 0, dp(8));
         list.addView(t);
     }
@@ -1244,16 +1279,16 @@ public class SetupActivity extends Activity {
         r.setOrientation(LinearLayout.HORIZONTAL);
         r.setGravity(Gravity.CENTER_VERTICAL);
         r.setPadding(dp(10), dp(6), dp(10), dp(6));
-        r.setMinimumHeight(dp(60));
+        r.setMinimumHeight(dp(52));
         r.setBackground(rounded(0x14FFFFFF, dp(12), dp(1), 0x1FFFFFFF));
         SetupRemoteView glyph = new SetupRemoteView(this, key);
-        LinearLayout.LayoutParams glp = new LinearLayout.LayoutParams(dp(34), dp(34));
+        LinearLayout.LayoutParams glp = new LinearLayout.LayoutParams(dp(30), dp(30));
         glp.setMarginEnd(dp(12));
         r.addView(glyph, glp);
         LinearLayout both = new LinearLayout(this);
         both.setOrientation(LinearLayout.VERTICAL);
-        both.addView(text(getString(name), 15, TvUiTokens.TEXT_PRIMARY, 650));
-        TextView s = text(words, 13, TEXT_SOFT, 400);
+        both.addView(text(getString(name), 14, TvUiTokens.TEXT_PRIMARY, 650));
+        TextView s = text(words, 12, TEXT_SOFT, 400);
         s.setPadding(0, dp(2), 0, 0);
         s.setLineSpacing(0, 1.08f);
         both.addView(s);
@@ -1466,7 +1501,7 @@ public class SetupActivity extends Activity {
         boolean[] state = {on};
         LinearLayout r = rowView(icon, 0, name, summary, End.NONE);
         Switch sw = new Switch(this, on);
-        TextView word = text(onOff(on), 13, on ? TvUiTokens.TEXT_PRIMARY : TEXT_DIM, 600);
+        TextView word = text(onOff(on), 12, on ? TvUiTokens.TEXT_PRIMARY : TEXT_DIM, 600);
         word.setPadding(dp(10), 0, dp(10), 0);
         r.addView(word);
         r.addView(sw, new LinearLayout.LayoutParams(dp(40), dp(22)));
@@ -1489,7 +1524,7 @@ public class SetupActivity extends Activity {
     private LinearLayout.LayoutParams rowLp() {
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT);
-        lp.bottomMargin = dp(8);
+        lp.bottomMargin = dp(7);
         return lp;
     }
 
@@ -1497,23 +1532,23 @@ public class SetupActivity extends Activity {
         LinearLayout r = new LinearLayout(this);
         r.setOrientation(LinearLayout.HORIZONTAL);
         r.setGravity(Gravity.CENTER_VERTICAL);
-        r.setPadding(dp(12), dp(11), dp(14), dp(11));
-        r.setMinimumHeight(dp(TvUiTokens.MIN_DPAD_TARGET_DP));
+        r.setPadding(dp(10), dp(8), dp(12), dp(8));
+        r.setMinimumHeight(dp(ROW_DP));
         r.setBackground(card());
         r.setId(View.generateViewId());
         if (icon != 0) {
-            View tile = iconTile(icon, tint == 0 ? 0x1AFFFFFF : (tint & 0x00FFFFFF) | 0x33000000, dp(36));
+            View tile = iconTile(icon, tint == 0 ? 0x1AFFFFFF : (tint & 0x00FFFFFF) | 0x33000000, dp(30));
             if (tint != 0) ((ImageView) ((ViewGroup) tile).getChildAt(0)).setImageTintList(ColorStateList.valueOf(tint));
-            LinearLayout.LayoutParams ilp = new LinearLayout.LayoutParams(dp(36), dp(36));
-            ilp.setMarginEnd(dp(14));
+            LinearLayout.LayoutParams ilp = new LinearLayout.LayoutParams(dp(30), dp(30));
+            ilp.setMarginEnd(dp(12));
             r.addView(tile, ilp);
         }
         LinearLayout words = new LinearLayout(this);
         words.setOrientation(LinearLayout.VERTICAL);
-        words.addView(text(name, 16, TvUiTokens.TEXT_PRIMARY, 600));
+        words.addView(text(name, 14, TvUiTokens.TEXT_PRIMARY, 600));
         if (summary != null && !summary.isEmpty()) {
-            TextView s = text(summary, 13, TEXT_SOFT, 400);
-            s.setPadding(0, dp(3), 0, 0);
+            TextView s = text(summary, 12, TEXT_SOFT, 400);
+            s.setPadding(0, dp(2), 0, 0);
             s.setLineSpacing(0, 1.15f);
             words.addView(s);
         }
@@ -1537,10 +1572,10 @@ public class SetupActivity extends Activity {
                 ImageView tick = new ImageView(this);
                 tick.setImageResource(R.drawable.ic_check);
                 tick.setImageTintList(ColorStateList.valueOf(TvUiTokens.TEXT_PRIMARY));
-                dot.addView(tick, new FrameLayout.LayoutParams(dp(14), dp(14), Gravity.CENTER));
-                dot.setLayoutParams(new LinearLayout.LayoutParams(dp(24), dp(24)));
-                dot.setMinimumWidth(dp(24));
-                dot.setMinimumHeight(dp(24));
+                dot.addView(tick, new FrameLayout.LayoutParams(dp(12), dp(12), Gravity.CENTER));
+                dot.setLayoutParams(new LinearLayout.LayoutParams(dp(20), dp(20)));
+                dot.setMinimumWidth(dp(20));
+                dot.setMinimumHeight(dp(20));
                 dot.setContentDescription(getString(R.string.setup_badge_done));
                 return dot;
             }
@@ -1573,8 +1608,8 @@ public class SetupActivity extends Activity {
     }
 
     private TextView pill(String words, int color, int fill) {
-        TextView p = text(words, 12, color, 650);
-        p.setPadding(dp(10), dp(4), dp(10), dp(4));
+        TextView p = text(words, 11, color, 650);
+        p.setPadding(dp(9), dp(3), dp(9), dp(3));
         p.setBackground(rounded(fill, dp(11), 0, 0));
         return p;
     }
@@ -1605,7 +1640,7 @@ public class SetupActivity extends Activity {
         ilp.topMargin = dp(2);
         ilp.setMarginEnd(dp(10));
         box.addView(i, ilp);
-        TextView t = text(words, 13, 0xD9FFFFFF, 400);
+        TextView t = text(words, 12, 0xD9FFFFFF, 400);
         t.setLineSpacing(0, 1.18f);
         box.addView(t, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         LinearLayout.LayoutParams lp = rowLp();
@@ -1618,12 +1653,12 @@ public class SetupActivity extends Activity {
     }
 
     private TextView button(LinearLayout into, String words, boolean lead, Runnable action) {
-        TextView b = text(words, 15, 0, 650);
+        TextView b = text(words, 14, 0, 650);
         b.setTextColor(new ColorStateList(new int[][]{{android.R.attr.state_focused}, {}},
                 new int[]{INK, TvUiTokens.TEXT_PRIMARY}));
         b.setGravity(Gravity.CENTER);
-        b.setPadding(dp(lead ? 24 : 18), dp(10), dp(lead ? 20 : 22), dp(10));
-        b.setMinWidth(dp(lead ? 150 : 120));
+        b.setPadding(dp(lead ? 20 : 15), dp(8), dp(lead ? 17 : 19), dp(8));
+        b.setMinWidth(dp(lead ? 128 : 102));
         b.setFocusable(true);
         b.setClickable(true);
         android.graphics.drawable.Drawable arrow = getDrawable(lead ? R.drawable.ic_chevron_right : R.drawable.ic_chevron_left);
@@ -1645,7 +1680,7 @@ public class SetupActivity extends Activity {
         b.setId(View.generateViewId());
         b.setTag(R.id.setup_key, "footer:" + lead);
         b.setOnClickListener(v -> action.run());
-        into.addView(b, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(44)));
+        into.addView(b, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(38)));
         return b;
     }
 

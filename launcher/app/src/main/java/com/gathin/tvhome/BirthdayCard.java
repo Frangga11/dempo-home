@@ -15,7 +15,6 @@ import android.media.AudioAttributes;
 import android.media.AudioFocusRequest;
 import android.media.AudioManager;
 import android.media.MediaPlayer;
-import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
 import android.util.Log;
@@ -87,9 +86,8 @@ final class BirthdayCard {
         Activity home = null;
         int type;
         if (CornerNotice.overApps(app)) {
-            wm = app.getSystemService(WindowManager.class);
-            type = Build.VERSION.SDK_INT >= 26 ? WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
-                    : WindowManager.LayoutParams.TYPE_PHONE;
+            wm = CornerNotice.managerOverApps(app);
+            type = CornerNotice.typeOverApps(app);
         } else {
             home = MainActivity.isForeground() ? MainActivity.getInstance() : null;
             if (home == null || home.getWindow().getDecorView().getWindowToken() == null) return false;
@@ -126,6 +124,11 @@ final class BirthdayCard {
     /** Home leaves the screen: a card living in Home's own window goes with it, and shows again next time. */
     static void homeHidden(Activity home) {
         if (current != null && current.owner == home) current.remove();
+    }
+
+    /** The service whose window this card may be in has stopped. */
+    static void hostGone() {
+        if (current != null && current.owner == null) current.remove();
     }
 
     // ---- For the tests ----------------------------------------------------------------------------------------

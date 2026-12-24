@@ -121,14 +121,17 @@ Six steps follow, one thing per screen, with a progress bar on the left:
    for the kab/kota that village is in, and its name is shown. If the TV clock is on another zone than the area
    (WIB, WITA, WIT), a button opens Date & time.
 4. **Prayer**: azan, the daily verse and Ramadan mode.
-5. **Turn on Dempo Home**: the main launcher and the remote's Home button, plus what is optional: reminders while
-   watching, song titles on Home, and the Input button for HDMI (only on a TV with HDMI). With the TV's debugging on, one
-   button does it, **Aktifkan semua** (Turn everything on); the TV asks once "Allow USB debugging?" (tick *Always allow*).
-   With debugging off, the setup shows the quick way (on the About page press *Build* 7 times, then turn on *USB
-   debugging*), or each part one by one on Android's pages. The TV's own launcher is not turned off. **Uji tombol Home**
-   (Test the Home button): press OK, then Home on the remote; its row is ticked at once. **Skip** passes over the rest;
-   **Next** reminds you first when the Home button is not on yet.
+5. **Turn on Dempo Home**: the main launcher and the remote's Home button. Optional: **Izin akses notifikasi**
+   (Notification access: song titles show on Home) and the Input button for HDMI (only on a TV with HDMI). With the TV's
+   debugging on, one button does it, **Aktifkan semua** (Turn everything on); the TV asks once "Allow USB debugging?"
+   (tick *Always allow*). With debugging off, the setup shows the quick way (on the About page press *Build* 7 times, then
+   turn on *USB debugging*), or each part one by one on Android's pages. The TV's own launcher is not turned off. **Uji
+   tombol Home** (Test the Home button): press OK, then Home on the remote; its row goes once it works. **Skip** passes
+   over the rest; **Next** reminds you first when the Home button is not on yet.
 6. **Know your remote**: a picture of a remote and what its keys do. Press an arrow or hold OK and the picture lights up.
+
+While the setup shows, only the arrows, OK, Back, volume and power work. Before the Home button is on, pressing Home can
+close the setup, but it opens again on the same step as soon as Dempo Home shows.
 
 The last screen sums up where the TV stands, with one large **Go to Home** button. A TV that only updates Dempo Home
 never sees the setup. Settings › General › Guided setup opens it again at any time.
@@ -234,17 +237,17 @@ hardware, storage, network and uptime, read from the TV when opened.
   explanation.
 - **Azan and reminders** (Home screen tab → Azan dan pengingat): the azan card shows over any app and closes
   with OK or Back. Pick its sound: Masjidil Haram (Makkah), Masjid Nabawi (Madinah), a short tone,
-  or silent. Each prayer can be switched on or off on its own, and **Coba pengingat** (Try the
-  reminder) plays an example.
+  or silent. Each prayer can be switched on or off on its own, and a button plays
+  the azan to try it.
 - **5 minutes before the azan** (same page, on by default): a small card shows in the top-right corner, just
   above the Wi-Fi and mic capsules without covering them, for example "Azan Maghrib 5 menit lagi, pukul 18.24", and goes by itself after 10 seconds. It does not take the remote, so the show
-  carries on. If the watch time warning shows at the same time, the earlier card slides to the left. **Coba
-  pengingat** (Try the reminder) shows an example and asks whether you see it whole. If the TV cuts off the edge of
+  carries on. If the watch time warning shows at the same time, the earlier card slides to the left. **Posisi
+  pengingat** (Reminder position) shows an example and asks whether you see it whole. If the TV cuts off the edge of
   the picture, choose **Tidak, tepinya terpotong** (No, its edge is cut off): it moves down level with the Wi-Fi
-  capsule. The first setup offers the same check.
-- **Show over other apps**: the Android permission the corner cards need to be seen over YouTube, Netflix and
-  the rest. First-run setup grants it through the built-in debugging; the **Izin tampil di atas aplikasi** row on
-  the azan page can do it too. Without it, the 5-minute card shows only on the home screen, and the watch time
+  capsule.
+- **Show over other apps**: the reminder capsules and the birthday card show over YouTube, Netflix and the rest as soon
+  as the Home button service is on, with no other permission. With it off, the **Izin tampil di atas aplikasi** row on
+  the azan page can do it too. Without either, the capsules show only on the home screen, and the watch time
   warning uses its older card.
 - **Daily verse and prayer**: changes every day, with a translation. It shows inside the prayer times panel,
   so that panel has to be on.

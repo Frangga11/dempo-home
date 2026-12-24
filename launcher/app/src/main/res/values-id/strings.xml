@@ -1196,9 +1196,7 @@ adb shell pm disable-user --user 0 %1$s</string>
     <string name="setup_ramadan_text">Hitung mundur imsak dan berbuka.</string>
     <string name="setup_quick_way">Cara cepat</string>
     <string name="setup_one_by_one">Atau satu per satu</string>
-    <string name="setup_allow_step">Tekan OK, lalu izinkan.</string>
     <string name="setup_turn_on_step">Tekan OK, lalu nyalakan Dempo Home.</string>
-    <string name="setup_corner_text">Pastikan tidak terpotong di layar.</string>
     <string name="setup_intro_summary">Layar utama TV yang rapi, ringan, dan nyaman untuk seluruh keluarga.</string>
     <string name="setup_intro_clean">Ringan dan bebas iklan</string>
     <string name="setup_intro_clean_text">Tanpa iklan yang mengganggu, hemat memori, dan responsif.</string>
@@ -1209,6 +1207,7 @@ adb shell pm disable-user --user 0 %1$s</string>
     <string name="setup_intro_family">Ramah keluarga</string>
     <string name="setup_intro_family_text">Profil, Mode Anak, batas waktu menonton, dan sapaan ulang tahun.</string>
     <string name="setup_ready_first">Dempo Home belum aktif. Atur dulu, atau pilih Lewati.</string>
+    <string name="setup_music_what">Agar judul lagu tampil di Beranda.</string>
     <string name="setup_step_of">LANGKAH %1$d DARI %2$d</string>
     <string name="setup_back">Kembali</string>
     <string name="setup_next">Lanjut</string>
@@ -1260,7 +1259,7 @@ adb shell pm disable-user --user 0 %1$s</string>
     <string name="prayer_soon_title">Azan %1$s %2$d menit lagi, pukul %3$s</string>
     <string name="azan_soon_title">Pengingat sebelum azan</string>
     <string name="azan_soon_summary">Kartu kecil di pojok, 5 menit sebelumnya.</string>
-    <string name="azan_soon_test_title">Coba pengingat</string>
+    <string name="azan_soon_test_title">Posisi pengingat</string>
     <string name="corner_check_title">Apakah pengingatnya terlihat utuh?</string>
     <string name="corner_check_summary">Lihat contohnya di sudut kanan atas layar.</string>
     <string name="corner_check_whole">Ya, terlihat utuh</string>
@@ -1268,9 +1267,7 @@ adb shell pm disable-user --user 0 %1$s</string>
     <string name="corner_check_cut_summary">Pengingat diturunkan sejajar kapsul Wi-Fi, lalu dicoba lagi.</string>
     <string name="corner_check_raise">Naikkan lagi</string>
     <string name="corner_check_raise_summary">Kembali ke atas kapsul Wi-Fi.</string>
-    <string name="corner_check_row_title">Coba pengingat</string>
     <string name="corner_check_row_summary">Pastikan tulisannya tidak terpotong di TV ini.</string>
-    <string name="corner_check_row_done">Terlihat utuh di TV ini.</string>
     <string name="overlay_title">Tampil di atas aplikasi lain</string>
     <string name="overlay_summary">Agar pengingat tampil di atas tontonan.</string>
     <string name="overlay_allowed">Diizinkan</string>
@@ -1350,6 +1347,5 @@ adb shell pm disable-user --user 0 %1$s</string>
     <string name="setup_check_key_title">Tombol Home</string>
     <string name="setup_check_key_done">Membuka Dempo Home</string>
     <string name="setup_check_input_title">Tombol Input untuk pilih HDMI</string>
-    <string name="setup_check_overlay_title">Pengingat saat menonton</string>
-    <string name="setup_check_music_title">Judul lagu di Beranda</string>
+    <string name="setup_check_music_title">Izin akses notifikasi</string>
 </resources>

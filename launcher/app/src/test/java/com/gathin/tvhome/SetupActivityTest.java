@@ -210,7 +210,7 @@ public class SetupActivityTest {
         SetupActivity.prefs(context).edit().putString(SetupActivity.KEY_STEP, "READY").commit();
         SetupActivity a = start(null);
         View root = a.getWindow().getDecorView();
-        assertNotNull(find(root, a.getString(R.string.setup_check_overlay_title)));
+        assertNotNull("said even before it is on: what it is for", find(root, a.getString(R.string.setup_music_what)));
         assertNotNull(find(root, a.getString(R.string.setup_check_music_title)));
         assertTrue("a stick has no HDMI: no Input row", SetupActivity.hasTvInputs(a)
                 || find(root, a.getString(R.string.setup_check_input_title)) == null);
@@ -263,6 +263,29 @@ public class SetupActivityTest {
     }
 
     @Test
+    public void whileItIsOnScreenOnlyItsOwnKeysAndTheTvsWork() {
+        SetupActivity a = start(null);
+        HomeKeyService service = Robolectric.buildService(HomeKeyService.class).create().get();
+        while (org.robolectric.Shadows.shadowOf(service).getNextStartedActivity() != null) { }
+        for (int key : new int[]{KeyEvent.KEYCODE_HOME, KeyEvent.KEYCODE_ALL_APPS, KeyEvent.KEYCODE_SETTINGS,
+                KeyEvent.KEYCODE_APP_SWITCH, KeyEvent.KEYCODE_SEARCH, KeyEvent.KEYCODE_ASSIST, KeyEvent.KEYCODE_TV_INPUT}) {
+            assertTrue("kept: " + key, service.onKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, key)));
+            assertTrue(service.onKeyEvent(new KeyEvent(KeyEvent.ACTION_UP, key)));
+        }
+        idle();
+        org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idleFor(java.time.Duration.ofSeconds(2));
+        assertTrue("nothing opened", org.robolectric.Shadows.shadowOf(service).getNextStartedActivity() == null);
+        assertFalse(a.isFinishing());
+        for (int key : new int[]{KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_BACK,
+                KeyEvent.KEYCODE_VOLUME_UP, KeyEvent.KEYCODE_POWER}) {
+            assertFalse("left alone: " + key, service.onKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, key)));
+        }
+        a.finish();
+        assertFalse("the setup gone, Home is Home again",
+                SetupActivity.keepsRemoteFrom(new KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_HOME)));
+    }
+
+    @Test
     public void theHomeButtonServiceCatchesTheTestAndTheSetupStays() {
         SetupActivity.prefs(context).edit().putString(SetupActivity.KEY_STEP, "READY").commit();
         SetupActivity a = start(null);
@@ -271,7 +294,8 @@ public class SetupActivityTest {
         assertTrue(SetupActivity.catchHomeTest(context));
         idle();
         assertFalse("the setup did not go away", a.isFinishing());
-        assertNotNull("its row is ticked in place", find(a.getWindow().getDecorView(), a.getString(R.string.setup_test_done)));
+        assertTrue("done, its row is gone", find(a.getWindow().getDecorView(), a.getString(R.string.setup_test_title)) == null);
+        assertTrue(SetupActivity.prefs(context).getBoolean(SetupActivity.KEY_HOME_PASSED, false));
     }
 
     @Test

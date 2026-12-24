@@ -6639,7 +6639,12 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
      */
     /** A new TV opens the guided setup once (SetupActivity.due); a Home press during its test lands here first. */
     private void openSetupIfDue() {
-        if (!activityResumed || isFinishing() || isDestroyed() || SetupActivity.showing) return;
+        if (!activityResumed || isFinishing() || isDestroyed()) return;
+        if (SetupActivity.showing) {
+            // Home took an unfinished setup away and Android has not let go of it yet: look again shortly.
+            if (SetupActivity.due(this)) handler.postDelayed(this::openSetupIfDue, 500);
+            return;
+        }
         // The Home test took the setup off screen (Android's own Home, no Home button service): straight back.
         if (SetupActivity.reopenAfterHomeTest(this)) {
             languageAtSetup = AppLanguage.getLanguage(this);

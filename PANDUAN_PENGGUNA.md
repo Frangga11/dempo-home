@@ -121,14 +121,17 @@ lain lewat QR), atau **Lewati**. Setelah itu ada enam langkah, satu hal per laya
    Kemenag untuk kab/kota tempat desa itu berada, dan namanya ditampilkan. Kalau zona jam TV berbeda dengan
    zona daerah (WIB, WITA, WIT), ada tombol ke pengaturan Tanggal & waktu.
 4. **Salat**: azan, ayat harian, dan Mode Ramadan.
-5. **Aktifkan Dempo Home**: launcher utama dan tombol Home di remote, ditambah yang opsional: pengingat saat menonton,
-   judul lagu di Beranda, dan tombol Input untuk pilih HDMI (hanya di TV yang punya HDMI). Bila debugging TV menyala,
+5. **Aktifkan Dempo Home**: launcher utama dan tombol Home di remote. Yang opsional: **Izin akses notifikasi** (judul
+   lagu tampil di Beranda) dan tombol Input untuk pilih HDMI (hanya di TV yang punya HDMI). Bila debugging TV menyala,
    cukup satu tombol, **Aktifkan semua**; TV bertanya sekali "Izinkan debugging USB?" (centang *Selalu izinkan*). Bila
    belum menyala, panduan menunjukkan **Cara cepat** (di halaman Tentang tekan *Build* 7 kali, lalu nyalakan *Debugging
    USB*), atau tiap bagian satu per satu di halaman Android. Launcher bawaan TV tidak dimatikan. **Uji tombol Home**:
-   tekan OK lalu Home di remote; barisnya langsung bercentang. **Lewati** melompati yang belum diatur;
+   tekan OK lalu Home di remote; barisnya hilang setelah berhasil. **Lewati** melompati yang belum diatur;
    **Lanjut** mengingatkan dulu bila tombol Home belum aktif.
 6. **Kenali remote**: gambar remote dan fungsi tombolnya. Tekan tombol arah atau tahan OK, gambarnya ikut menyala.
+
+Selama panduan tampil, hanya tombol arah, OK, Kembali, volume, dan daya yang bekerja. Sebelum tombol Home aktif, menekan
+Home bisa menutup panduan, tetapi panduan terbuka lagi di langkah yang sama begitu Dempo Home tampil.
 
 Layar terakhir merangkum keadaan TV, dengan satu tombol besar **Masuk ke Beranda**. TV yang hanya memperbarui
 Dempo Home tidak melihat panduan ini. Panduan bisa dibuka lagi kapan saja di Pengaturan › Umum › Panduan awal.
@@ -233,16 +236,16 @@ keras, penyimpanan, jaringan, dan lama TV menyala, dibaca langsung dari TV saat 
 - **Azan dan pengingat** (tab Layar Utama → Azan dan pengingat): kartu azan muncul di atas aplikasi apa pun dan
   ditutup dengan OK atau Kembali. Pilih suaranya: Masjidil Haram (Makkah), Masjid Nabawi (Madinah), nada
   pendek, atau tanpa suara. Setiap waktu salat bisa dinyalakan atau dimatikan sendiri,
-  dan **Coba pengingat** memutar contohnya.
+  dan ada tombol untuk mencoba azannya.
 - **5 menit sebelum azan** (di halaman yang sama, menyala bawaan): kartu kecil muncul di pojok kanan atas,
   tepat di atas kapsul Wi-Fi dan mic tanpa menutupinya, misalnya "Azan Maghrib 5 menit lagi, pukul 18.24", lalu hilang sendiri setelah 10 detik. Kartu ini tidak mengambil remote, jadi
   tontonan tidak terganggu. Kalau peringatan batas waktu menonton muncul bersamaan, kartu yang lebih dulu
-  bergeser ke kiri. **Coba pengingat** menampilkan contohnya dan menanyakan
+  bergeser ke kiri. **Posisi pengingat** menampilkan contohnya dan menanyakan
   apakah tulisannya terlihat utuh. Kalau TV memotong tepi layar, pilih **Tidak, tepinya terpotong**: pengingat turun
-  sejajar kapsul Wi-Fi. Panduan awal menawarkan percobaan yang sama.
-- **Tampil di atas aplikasi lain**: izin Android yang dibutuhkan kartu pojok agar terlihat di atas YouTube,
-  Netflix, dan lainnya. Setup awal memberikannya lewat debugging bawaan; bisa juga dari baris **Izin tampil di
-  atas aplikasi** di halaman Azan dan pengingat. Tanpa izin ini, kartu 5 menit hanya tampil di layar utama, dan
+  sejajar kapsul Wi-Fi.
+- **Tampil di atas aplikasi lain**: kapsul pengingat dan ucapan ulang tahun tampil di atas YouTube, Netflix, dan lainnya
+  begitu [layanan tombol Home](#13-layanan-tombol-home) aktif, tanpa izin tambahan. Bila layanan itu mati, bisa juga
+  lewat baris **Izin tampil di atas aplikasi** di halaman Azan dan pengingat. Tanpa keduanya, kapsul hanya tampil di layar utama, dan
   peringatan batas waktu memakai kartu lamanya.
 - **Ayat dan doa harian**: berganti setiap hari, dengan terjemahan. Ayat tampil di dalam panel jadwal salat,
   jadi panel itu harus aktif.
