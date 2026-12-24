@@ -811,7 +811,7 @@ public class SetupActivity extends Activity {
 
     /** The full screens' mark, words and room; {@code compact} leaves more of it to the tiles. */
     private void wideTop(int heading, CharSequence words, boolean compact) {
-        mark.getLayoutParams().height = dp(step == Step.INTRO ? 100 : compact ? 118 : 150);
+        mark.getLayoutParams().height = dp(compact ? 118 : 150);
         mark.requestLayout();
         welcomeTitle.setText(heading);
         welcomeSubtitle.setText(words);
@@ -819,11 +819,10 @@ public class SetupActivity extends Activity {
         welcomeNote.setVisibility(View.GONE);
     }
 
-    /** What Dempo Home gives, in five tiles, and one way on. */
+    /** What Dempo Home gives, in four tiles, and one way on. */
     private void intro() {
         wideTop(R.string.setup_intro_title, getString(R.string.setup_intro_summary), true);
         tile(R.drawable.ic_sparkle, getString(R.string.setup_intro_clean), getString(R.string.setup_intro_clean_text), End.NONE);
-        tile(R.drawable.ic_memory, getString(R.string.setup_intro_light), getString(R.string.setup_intro_light_text), End.NONE);
         tile(R.drawable.ic_appearance, getString(R.string.setup_intro_yours), getString(R.string.setup_intro_yours_text), End.NONE);
         tile(R.drawable.ic_mosque, getString(R.string.setup_intro_prayer), getString(R.string.setup_intro_prayer_text), End.NONE);
         tile(R.drawable.ic_people, getString(R.string.setup_intro_family), getString(R.string.setup_intro_family_text), End.NONE);
@@ -834,8 +833,7 @@ public class SetupActivity extends Activity {
     private void tile(int icon, String name, String words, End end) {
         LinearLayout card = new LinearLayout(this);
         card.setOrientation(LinearLayout.VERTICAL);
-        boolean five = step == Step.INTRO;
-        card.setPadding(dp(five ? 14 : 16), dp(14), dp(five ? 10 : 14), dp(14));
+        card.setPadding(dp(16), dp(14), dp(14), dp(14));
         card.setMinimumHeight(dp(122));
         card.setBackground(rounded(0x1FFFFFFF, dp(TvUiTokens.ROW_RADIUS_DP), dp(1), 0x33DCE5ED));
         FrameLayout top = new FrameLayout(this);
@@ -851,8 +849,8 @@ public class SetupActivity extends Activity {
         s.setPadding(0, dp(4), 0, 0);
         s.setLineSpacing(0, 1.15f);
         card.addView(s);
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(five ? 170 : 200), ViewGroup.LayoutParams.MATCH_PARENT);
-        if (choices.getChildCount() > 0) lp.setMarginStart(dp(five ? 10 : 12));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(212), ViewGroup.LayoutParams.MATCH_PARENT);
+        if (choices.getChildCount() > 0) lp.setMarginStart(dp(12));
         choices.addView(card, lp);
     }
 

@@ -1205,14 +1205,12 @@ adb shell pm disable-user --user 0 %1$s</string>
     <string name="setup_turn_on_step">Press OK, then turn on Dempo Home.</string>
     <string name="setup_corner_text">Make sure it is not cut off.</string>
     <string name="setup_intro_summary">A tidy, light TV home screen, comfortable for the whole family.</string>
-    <string name="setup_intro_clean">No ads</string>
-    <string name="setup_intro_clean_text">A clean screen, without ads or suggestions in the way.</string>
-    <string name="setup_intro_light">Light</string>
-    <string name="setup_intro_light_text">Easy on memory, and smooth on all kinds of Android TV devices.</string>
+    <string name="setup_intro_clean">Light and ad-free</string>
+    <string name="setup_intro_clean_text">No ads in the way, easy on memory, and responsive.</string>
     <string name="setup_intro_yours">Easy to arrange</string>
     <string name="setup_intro_yours_text">Set out apps, wallpaper and sound effects as you like.</string>
     <string name="setup_intro_prayer">Prayer companion</string>
-    <string name="setup_intro_prayer_text">A daily verse and dua, Ramadan mode, prayer times and azan for your location.</string>
+    <string name="setup_intro_prayer_text">Prayer times, azan, a daily verse and dua, and Ramadan mode.</string>
     <string name="setup_intro_family">Family friendly</string>
     <string name="setup_intro_family_text">Profiles, Child Mode, watch time limit, and birthday greetings.</string>
     <string name="setup_ready_first">Dempo Home is not on yet. Set it up first, or choose Skip.</string>

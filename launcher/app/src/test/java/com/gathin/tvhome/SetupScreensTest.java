@@ -103,6 +103,11 @@ public class SetupScreensTest {
         assertTrue(text(focus).contains(a.getString(R.string.setup_next)));
         picture(a, "00-intro");
         checkWords(a);
+        for (int name : new int[]{R.string.setup_intro_clean, R.string.setup_intro_yours, R.string.setup_intro_prayer,
+                R.string.setup_intro_family}) {
+            assertEquals("a tile's name stays on one line: " + a.getString(name), 1,
+                    ((TextView) find(a.getWindow().getDecorView(), a.getString(name))).getLayout().getLineCount());
+        }
         for (int key : new int[]{KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_DPAD_RIGHT, KeyEvent.KEYCODE_DPAD_UP,
                 KeyEvent.KEYCODE_DPAD_DOWN}) {
             press(a, key);

@@ -1202,14 +1202,12 @@ adb shell pm disable-user --user 0 %1$s</string>
     <string name="setup_turn_on_step">Tekan OK, lalu nyalakan Dempo Home.</string>
     <string name="setup_corner_text">Pastikan tidak terpotong di layar.</string>
     <string name="setup_intro_summary">Layar utama TV yang rapi, ringan, dan nyaman untuk seluruh keluarga.</string>
-    <string name="setup_intro_clean">Bebas iklan</string>
-    <string name="setup_intro_clean_text">Tampilan bersih tanpa iklan maupun rekomendasi yang mengganggu.</string>
-    <string name="setup_intro_light">Ringan</string>
-    <string name="setup_intro_light_text">Hemat memori dan tetap lancar di berbagai perangkat Android TV.</string>
+    <string name="setup_intro_clean">Ringan dan bebas iklan</string>
+    <string name="setup_intro_clean_text">Tanpa iklan yang mengganggu, hemat memori, dan responsif.</string>
     <string name="setup_intro_yours">Mudah diatur</string>
     <string name="setup_intro_yours_text">Susun aplikasi, wallpaper, dan efek suara sesuai selera.</string>
     <string name="setup_intro_prayer">Teman ibadah</string>
-    <string name="setup_intro_prayer_text">Ayat dan doa harian, Mode Ramadan, jadwal salat, dan azan sesuai lokasi Anda.</string>
+    <string name="setup_intro_prayer_text">Jadwal salat, azan, ayat dan doa harian, serta Mode Ramadan.</string>
     <string name="setup_intro_family">Ramah keluarga</string>
     <string name="setup_intro_family_text">Profil, Mode Anak, batas waktu menonton, dan sapaan ulang tahun.</string>
     <string name="setup_ready_first">Dempo Home belum aktif. Atur dulu, atau pilih Lewati.</string>
