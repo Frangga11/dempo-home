@@ -2,6 +2,7 @@
   "versionCode": 3,
   "versionName": "1.0.2",
   "apkUrl": "https://github.com/Frangga11/dempo-home/releases/download/v1.0.2/Dempo-Home-1.0.2.apk",
+  "sha256": "69ec8321a5a4cf72afb70d5906838b81b72d1e118718a70110de4be48a9603b8",
   "changelog": "Dempo Home 1.0.2: kartu doa berbuka puasa sebelum azan Magrib di bulan Ramadan; panduan awal yang lebih ringkas dan bersuara; data keluarga dengan sebutan dan urutan umur; kartu ulang tahun baru; koleksi foto daring dipilih ulang dengan judul yang sesuai; kaca gelap juga untuk popup; pembaruan diperiksa sebelum dipasang; serta perbaikan macet, layar yang tertutup sendiri di Android 8.0, dan data sisa di TV.",
   "releaseDate": "2026-12-25"
 }
