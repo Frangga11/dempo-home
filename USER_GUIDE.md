@@ -48,8 +48,8 @@ What matters is the operating system, not the brand. Open **Settings → Device 
 | Android TV 5, 6 or 7 | No (needs Android 8) |
 | Samsung (Tizen), LG (webOS), VIDAA, Roku, Fire TV | No |
 
-A TV that cannot run it can still get Dempo Home through an **Android TV box** in its HDMI port, such as a
-Xiaomi TV Box S. That is how its maker uses it every day: a Xiaomi TV Box S (MiTV-AYFR0) on an LG TV. Tested
+A TV that cannot run it can still get Dempo Home through an **Android TV box or stick** in its HDMI port, such
+as a Xiaomi TV Stick 4K. That is how its maker uses it every day: a Xiaomi TV Stick 4K (MiTV-AYFR0) on an LG TV. Tested
 devices are listed in [docs/DEVICES.md](docs/DEVICES.md).
 
 Dempo Home adapts itself to 720p, 1080p and 4K screens.

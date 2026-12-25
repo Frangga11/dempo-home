@@ -137,7 +137,7 @@ ada di [docs/CLEANYOURTV-README.md](docs/CLEANYOURTV-README.md).
 
 | Perangkat | Sistem | Status |
 |---|---|---|
-| Xiaomi TV Box S (MiTV-AYFR0) pada TV LG | Android TV 11, 2 GB RAM | Dipakai sehari-hari |
+| Xiaomi TV Stick 4K (MiTV-AYFR0) pada TV LG | Android TV 11, 2 GB RAM | Dipakai sehari-hari |
 | Polytron Android TV | Android TV, dengan input HDMI | Diuji |
 
 Dempo Home menyesuaikan diri dengan layar 720p, 1080p, dan 4K. Ia tidak berjalan di TV Samsung (Tizen), LG

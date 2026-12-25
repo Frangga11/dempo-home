@@ -47,8 +47,8 @@ di TV.
 | Android TV 5, 6, atau 7 | Tidak bisa (perlu Android 8) |
 | Samsung (Tizen), LG (webOS), VIDAA, Roku, Fire TV | Tidak bisa |
 
-TV yang tidak bisa tetap bisa memakai Dempo Home lewat **box Android TV** di port HDMI-nya, misalnya Xiaomi TV
-Box S. Begitulah Dempo Home dipakai sehari-hari oleh pembuatnya: Xiaomi TV Box S (MiTV-AYFR0) di TV LG.
+TV yang tidak bisa tetap bisa memakai Dempo Home lewat **box atau stick Android TV** di port HDMI-nya, misalnya
+Xiaomi TV Stick 4K. Begitulah Dempo Home dipakai sehari-hari oleh pembuatnya: Xiaomi TV Stick 4K (MiTV-AYFR0) di TV LG.
 Daftar perangkat yang sudah diuji ada di [docs/DEVICES.md](docs/DEVICES.md).
 
 Dempo Home menyesuaikan diri dengan layar 720p, 1080p, dan 4K.

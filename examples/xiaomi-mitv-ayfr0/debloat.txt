@@ -1,0 +1,52 @@
+# Xiaomi TV Stick 4K (MDZ-27-AA / MiTV-AYFR0, codename soul, Amlogic S905Y4), Android TV 11 (SDK 30),
+# build RTT0.211222.001.1546 release-keys, security patch 1 August 2025.
+#
+# Apply:   TV_HOST=<stick ip> tools/disable.sh examples/xiaomi-mitv-ayfr0/debloat.txt
+# Undo:    TV_HOST=<stick ip> tools/restore.sh examples/xiaomi-mitv-ayfr0/debloat.txt
+# From a phone (Bugjaeger or another ADB app): one `pm disable-user --user 0 <package>` per line.
+# Everything is DISABLED, not uninstalled.
+#
+# Lived with every day on an LG TV, with Dempo Home as Home, set up from a phone. Checked after the last batch:
+# Home, the remote, Wi-Fi, playing a video. Then Dempo Home 1.0.1 reinstalled over a test build: Home, both
+# accessibility services and the overlay permission came back through the guided setup.
+#
+# Notes from this stick:
+# - The stock launcher is com.google.android.tvlauncher; launcher/build-and-install.sh disables it, so it is
+#   not in this list. With it gone the Home list holds Dempo Home and Settings' FallbackHome only.
+# - setupwraith stays on here: on this Android TV 11 build it does not claim Home.
+# - Voice works with this list: katniss holds RECORD_AUDIO, and settings secure `assistant` and
+#   `voice_interaction_service` both point at katniss, for the remote's mic button and Dempo Home's.
+# - Leave alone: mitv.service, com.droidlogic*, com.mi.bluetooth (remote pairing),
+#   com.google.android.tv.remote.service, com.xiaomi.android.tvsetup.partnercustomizer,
+#   com.xiaomi.mitv.updateservice (firmware updates).
+
+# Xiaomi and Google telemetry
+com.miui.tv.analytics
+com.xiaomi.statistic
+com.google.android.feedback
+
+# PatchWall, content rows, promos, auto-installs
+com.mitv.tvhome.atv
+com.mitv.tvhome.michannel
+com.mitv.tvhome.mitvplus
+com.google.android.tvrecommendations
+com.xm.webcontent                               # Xiaomi promo web content; fetches screensaver ads too
+android.autoinstalls.config.xiaomi.mibox3       # Play auto-install of partner apps
+android.autoinstalls.config.xioami.mibox3       # same, misspelled duplicate (sic, "xioami")
+com.xiaomo.tv.milegal                           # Xiaomi legal / privacy screens
+
+# Preloaded apps and services not used here
+com.mitv.dream                                  # Xiaomi screensaver
+com.mitv.videoplayer                            # USB media player
+com.android.printspooler
+com.google.android.syncadapters.calendar
+com.google.android.play.games
+com.google.android.youtube.tvmusic
+com.amazon.amazonvideo.livingroom               # Prime Video
+com.google.android.marvin.talkback              # TalkBack and Switch Access; take Switch Access out of
+                                                # enabled_accessibility_services first, keeping Dempo Home's two
+
+# Personal choice: no casting to this stick (re-enable all three to cast or mirror from a phone)
+com.google.android.apps.mediashell              # Chromecast built-in
+com.xiaomi.mitv.smartshare                      # Mi Cast / Miracast screen
+com.xiaomi.wfdsinkhelperservice                 # Miracast (Wi-Fi Display) sink
