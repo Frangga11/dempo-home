@@ -74,6 +74,47 @@ public class SettingsPopupTest {
         walkEveryPage("");
     }
 
+    @Test public void theFamilysTwoGroupsStandSideBySideForTheRemote() throws Exception {
+        Object[][] people = {{"Aisyah", "Anak ke-1", Family.WOMAN, 2012}, {"Haji Hasan", "Kakek", Family.MAN, 1950},
+                {"Ahmad", "Ayah", Family.MAN, 1985}};
+        for (Object[] who : people) {
+            assertTrue(Family.save(home, Family.parse(new org.json.JSONObject().put("name", who[0]).put("relation", who[1])
+                    .put("gender", who[2]).put("year", who[3]).put("month", 5).put("day", 17), java.util.Calendar.getInstance())));
+        }
+        List<Family.Member> all = Family.all(home);
+        String grandpa = "family.member." + all.get(0).id, father = "family.member." + all.get(1).id;
+        View popup = open(NavigationState.TAB_PROFILE, 5);
+        AlertDialog dialog = (AlertDialog) ShadowAlertDialog.getLatestAlertDialog();
+        String core = FamilySettings.GROUP_TAB + 0, wide = FamilySettings.GROUP_TAB + 1;
+        assertTrue(popup.findViewWithTag("family.add").requestFocus());
+        press(dialog, KeyEvent.KEYCODE_DPAD_DOWN);
+        assertEquals("down from Add: the group showing", core, focusTag(popup));
+        press(dialog, KeyEvent.KEYCODE_DPAD_DOWN);
+        assertEquals("then its oldest", father, focusTag(popup));
+        press(dialog, KeyEvent.KEYCODE_DPAD_UP);
+        assertEquals(core, focusTag(popup));
+        press(dialog, KeyEvent.KEYCODE_DPAD_RIGHT);
+        assertEquals(wide, focusTag(popup));
+        press(dialog, KeyEvent.KEYCODE_DPAD_CENTER);
+        settle();
+        assertEquals("the cursor stays on the group just opened", wide, focusTag(popup));
+        assertNotNull(popup.findViewWithTag(grandpa));
+        assertTrue("one group at a time", popup.findViewWithTag(father) == null);
+        popup.measure(View.MeasureSpec.makeMeasureSpec(popup.getWidth(), View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(popup.getHeight(), View.MeasureSpec.EXACTLY));
+        popup.layout(0, 0, popup.getMeasuredWidth(), popup.getMeasuredHeight());
+        popup.getViewTreeObserver().dispatchOnPreDraw();
+        File pictures = new File("build/test-results/testReleaseUnitTest/setup");
+        pictures.mkdirs();
+        picture(popup, new File(pictures, "family-11-popup-wide.png"));
+        press(dialog, KeyEvent.KEYCODE_DPAD_DOWN);
+        assertEquals(grandpa, focusTag(popup));
+        press(dialog, KeyEvent.KEYCODE_DPAD_UP);
+        assertEquals(wide, focusTag(popup));
+        press(dialog, KeyEvent.KEYCODE_DPAD_UP);
+        assertEquals("family.add", focusTag(popup));
+    }
+
     @Test public void englishFitsToo() throws Exception {
         closeHome();
         AppLanguage.setLanguage(home, AppLanguage.LANG_EN);
@@ -756,10 +797,18 @@ public class SettingsPopupTest {
         settle();
         View decor = ShadowAlertDialog.getLatestAlertDialog().getWindow().getDecorView();
         if (tab == NavigationState.TAB_PROFILE && page > 0) {
-            View row = decor.findViewWithTag(ModernSettingsDialog.PROFILE_PAGE_ROWS[page]);
+            // The family is Daftar profil's second subtab, not a page of its own.
+            boolean family = page >= ModernSettingsDialog.PROFILE_PAGE_ROWS.length;
+            View row = decor.findViewWithTag(ModernSettingsDialog.PROFILE_PAGE_ROWS[family ? 2 : page]);
             row.requestFocus();
             row.performClick();
             settle();
+            if (family) {
+                View subtab = findText(decor, home.getString(R.string.family_title));
+                assertNotNull("the family subtab", subtab);
+                subtab.performClick();
+                settle();
+            }
         }
         decor.measure(View.MeasureSpec.makeMeasureSpec(TvDialogStyle.resolveWidthPx(1920, 2f, TvUiTokens.SETTINGS_POPUP_WIDTH_DP), View.MeasureSpec.EXACTLY),
                 View.MeasureSpec.makeMeasureSpec(TvDialogStyle.resolveHeightPx(1080, 2f, TvUiTokens.SETTINGS_POPUP_HEIGHT_DP), View.MeasureSpec.EXACTLY));
@@ -787,5 +836,17 @@ public class SettingsPopupTest {
         try (FileOutputStream out = new FileOutputStream(file)) {
             bitmap.compress(Bitmap.CompressFormat.PNG, 100, out);
         }
+    }
+
+    private static View findText(View v, String text) {
+        if (v instanceof android.widget.TextView && text.contentEquals(((android.widget.TextView) v).getText())) return v;
+        if (v instanceof android.view.ViewGroup) {
+            android.view.ViewGroup g = (android.view.ViewGroup) v;
+            for (int i = 0; i < g.getChildCount(); i++) {
+                View found = findText(g.getChildAt(i), text);
+                if (found != null) return found;
+            }
+        }
+        return null;
     }
 }

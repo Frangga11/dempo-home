@@ -59,12 +59,18 @@ public class FamilyCardsScreensTest {
         Family.prefs(context).edit().clear().commit();
         AppLanguage.setLanguage(context, AppLanguage.LANG_ID);
         CornerNotice.clear();
+        BirthdayCard.dismiss();
         PICTURES.mkdirs();
+        // Robolectric plays no sound: it is told the tune is a 13-second piece that is ready at once.
+        org.robolectric.shadows.ShadowMediaPlayer.setMediaInfoProvider(
+                source -> new org.robolectric.shadows.ShadowMediaPlayer.MediaInfo(13_300, 0));
     }
 
     @After
     public void close() {
         CornerNotice.clear();
+        BirthdayCard.dismiss();
+        idleFor(50);
         for (ActivityController<?> c : opened) {
             try {
                 c.pause().stop().destroy();
@@ -88,65 +94,114 @@ public class FamilyCardsScreensTest {
 
     @Test
     public void twoBirthdaysTodayShowOneAfterTheOtherThenClose() throws Exception {
+        ShadowSettings.setCanDrawOverlays(true);
         member("Ibu Siti Aminah", Family.WOMAN,
                 "Semoga Ibu selalu sehat, panjang umur, dan bahagia bersama cucu-cucu. Kami sayang Ibu.");
         member("Bapak Ahmad", Family.MAN, null);
-        BirthdayActivity a = open(new Intent(context, BirthdayActivity.class));
-        assertEquals("Ibu Siti Aminah", name(a));
-        picture(a, "family-01-birthday-woman");
-        checkWords(a);
-        View ok = a.getWindow().getDecorView().findFocus();
+        assertTrue("shown at once, over whatever is on screen", Family.showIfDue(context));
+        View card = openCard();
+        assertEquals("Ibu Siti Aminah", name(card));
+        assertTrue("the tune plays while the card shows", BirthdayCard.tunePlayingForTests());
+        picture(card, "family-01-birthday-woman");
+        checkWords(card);
+        View ok = card.findFocus();
         assertNotNull("the remote starts on OK", ok);
         assertEquals("birthday_ok", ok.getTag());
-        assertEquals(a.getString(R.string.birthday_next), ((TextView) ok).getText().toString());
-        press(a, KeyEvent.KEYCODE_DPAD_LEFT);
-        press(a, KeyEvent.KEYCODE_DPAD_UP);
-        assertEquals("nothing else takes the cursor", "birthday_ok", a.getWindow().getDecorView().findFocus().getTag());
-        press(a, KeyEvent.KEYCODE_DPAD_CENTER);
-        assertEquals("OK shows the next one", "Bapak Ahmad", name(a));
-        TextView words = a.getWindow().getDecorView().findViewWithTag("birthday_message");
-        assertEquals("no words written: the default wish", a.getString(R.string.birthday_default_message),
+        assertEquals(LocaleContext.wrap(context).getString(R.string.birthday_next), ((TextView) ok).getText().toString());
+        press(card, KeyEvent.KEYCODE_DPAD_LEFT);
+        press(card, KeyEvent.KEYCODE_DPAD_UP);
+        assertEquals("nothing else takes the cursor", "birthday_ok", card.findFocus().getTag());
+        press(card, KeyEvent.KEYCODE_DPAD_CENTER);
+        idleFor(500);
+        layOut(card);
+        assertEquals("one OK shows the next one", "Bapak Ahmad", name(card));
+        TextView words = card.findViewWithTag("birthday_message");
+        assertEquals("no words written: the default wish",
+                LocaleContext.wrap(context).getString(R.string.birthday_default_message),
                 words.getText().toString());
-        picture(a, "family-02-birthday-man");
-        checkWords(a);
-        press(a, KeyEvent.KEYCODE_DPAD_CENTER);
-        assertTrue("OK on the last one closes it", a.isFinishing());
+        picture(card, "family-02-birthday-man");
+        checkWords(card);
+        press(card, KeyEvent.KEYCODE_DPAD_CENTER);
+        idleFor(700);
+        assertFalse("one OK on the last one closes it", BirthdayCard.showing());
+        assertFalse("and the tune stops with it", BirthdayCard.tunePlayingForTests());
     }
 
     @Test
-    public void backClosesAndTheCardIsNotDueAgainUntilTheTvIsTurnedOn() throws Exception {
+    public void backClosesAndTheCardComesAgainOnlyWhenTheTvIsTurnedOnAgain() throws Exception {
+        ShadowSettings.setCanDrawOverlays(true);
+        member("Ibu Siti Aminah", Family.WOMAN, "Sehat selalu, Bu.");
+        Family.screenOn(context);
+        View card = openCard();
+        assertTrue("Home coming up after the wake adds no second card", Family.showIfDue(context));
+        assertEquals("still the one card", card, BirthdayCard.windowForTests());
+        press(card, KeyEvent.KEYCODE_BACK);
+        idleFor(700);
+        assertFalse(BirthdayCard.showing());
+        assertFalse("Home after it: not again", Family.showIfDue(context));
+        Family.screenOn(context);
+        assertFalse("the same wake told twice: not again", BirthdayCard.showing());
+        Family.screenOff(context);
+        Family.screenOn(context);
+        assertTrue("turned off and on: again", BirthdayCard.showing());
+        BirthdayCard.dismiss();
+        idleFor(100);
+    }
+
+    @Test
+    public void theScreenGoingOffTakesTheCardAndItsTune() throws Exception {
+        ShadowSettings.setCanDrawOverlays(true);
         member("Ibu Siti Aminah", Family.WOMAN, "Sehat selalu, Bu.");
         assertTrue(Family.showIfDue(context));
-        Intent started = shadowOf(RuntimeEnvironment.getApplication()).getNextStartedActivity();
-        assertNotNull(started);
-        assertEquals(BirthdayActivity.class.getName(), started.getComponent().getClassName());
-        assertFalse("shown once since the TV came on", Family.showIfDue(context));
-        BirthdayActivity a = open(started);
-        a.onBackPressed();
-        assertTrue(a.isFinishing());
-        Thread.sleep(5);
-        Family.screenOn(context);
-        assertNotNull("turned on again: shown again",
-                shadowOf(RuntimeEnvironment.getApplication()).getNextStartedActivity());
+        openCard();
+        assertTrue(BirthdayCard.tunePlayingForTests());
+        Family.screenOff(context);
+        idleFor(100);
+        assertFalse(BirthdayCard.showing());
+        assertFalse(BirthdayCard.tunePlayingForTests());
     }
+
+    @Test
+    public void withTheMusicOffNoTunePlays() throws Exception {
+        ShadowSettings.setCanDrawOverlays(true);
+        Family.setMusic(context, false);
+        member("Ibu Siti Aminah", Family.WOMAN, "Sehat selalu, Bu.");
+        assertTrue(Family.showIfDue(context));
+        openCard();
+        assertFalse(BirthdayCard.tunePlayingForTests());
+        BirthdayCard.dismiss();
+        idleFor(100);
+    }
+
+    private android.app.Activity homeForPictures;
 
     @Test
     public void cornerCardsSitSideBySideAndLeaveAfterTenSeconds() throws Exception {
         ShadowSettings.setCanDrawOverlays(true);
+        ActivityController<HomeModesIntegrationTest.FocusReportingHome> home =
+                Robolectric.buildActivity(HomeModesIntegrationTest.FocusReportingHome.class).setup();
+        opened.add(home);
+        idleFor(1500);
+        homeForPictures = home.get();
         assertTrue(CornerNotice.show(context, CornerNotice.WATCH_TIMER, R.drawable.ic_timer,
-                LocaleContext.wrap(context).getString(R.string.watch_timer_soon), "5 menit lagi · Batas harian"));
+                LocaleContext.wrap(context).getResources().getQuantityString(R.plurals.watch_timer_soon_line, 5, 5)));
         idleFor(3000);
         assertTrue(PrayerSoonReceiver.show(context, 4, System.currentTimeMillis() + 5 * 60_000L));
         idleFor(400);
         View timer = CornerNotice.card(CornerNotice.WATCH_TIMER), prayer = CornerNotice.card(CornerNotice.PRAYER_SOON);
         assertNotNull(timer);
         assertNotNull(prayer);
-        TextView title = prayer.findViewWithTag("corner_title");
+        TextView title = (TextView) prayer;
         assertTrue("in the TV's language: " + title.getText(), title.getText().toString().contains("menit"));
         float density = context.getResources().getDisplayMetrics().density;
         assertEquals("the newest in the corner", 0f, prayer.getTranslationX(), 0.5f);
-        assertEquals("the first slid left by a card and the gap", -(CornerNotice.CARD_DP + CornerNotice.EDGE_DP) * density,
-                timer.getTranslationX(), 0.5f);
+        prayer.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED);
+        assertEquals("the first slid left by the new one and the gap",
+                -(prayer.getMeasuredWidth() + CornerNotice.GAP_DP * density), timer.getTranslationX(), 1.5f);
+        int[] wifi = new int[2];
+        homeForPictures.findViewById(R.id.btnWifi).getLocationOnScreen(wifi);
+        assertTrue("above the Wi-Fi capsule, not over it: " + wifi[1] / density,
+                (CornerNotice.TOP_DP + CornerNotice.HEIGHT_DP + 2) * density <= wifi[1]);
         pictureCorner("family-03-corner-two-cards");
         idleFor(7500);
         assertFalse("the first leaves after its ten seconds", CornerNotice.showing(CornerNotice.WATCH_TIMER));
@@ -157,6 +212,42 @@ public class FamilyCardsScreensTest {
         assertFalse(CornerNotice.showing(CornerNotice.PRAYER_SOON));
         assertEquals("nothing left on screen", null, CornerNotice.windowForTests());
     }
+
+    @Test
+    public void loweredForATvThatCutsItsEdgesTheReminderTakesTheWifisPlace() throws Exception {
+        ShadowSettings.setCanDrawOverlays(true);
+        ActivityController<HomeModesIntegrationTest.FocusReportingHome> home =
+                Robolectric.buildActivity(HomeModesIntegrationTest.FocusReportingHome.class).setup();
+        opened.add(home);
+        idleFor(1500);
+        homeForPictures = home.get();
+        float density = context.getResources().getDisplayMetrics().density;
+        View wifi = home.get().findViewById(R.id.btnWifi);
+        int[] at = new int[2];
+        wifi.getLocationOnScreen(at);
+        assertEquals("level with the Wi-Fi capsule", at[1] / density, CornerNotice.LOWERED_TOP_DP, 1.5f);
+        CornerNotice.setLowered(context, true);
+        try {
+            assertTrue(PrayerSoonReceiver.show(context, 4, System.currentTimeMillis() + 5 * 60_000L));
+            idleFor(2000);
+            assertTrue(CornerNotice.show(context, CornerNotice.WATCH_TIMER, R.drawable.ic_timer,
+                    LocaleContext.wrap(context).getResources().getQuantityString(R.plurals.watch_timer_soon_line, 5, 5)));
+            idleFor(600);
+            assertEquals("Wi-Fi steps aside", 0f, wifi.getAlpha(), 0.01f);
+            assertEquals("the older one goes under the newer", (CornerNotice.HEIGHT_DP + CornerNotice.GAP_DP) * density,
+                    CornerNotice.card(CornerNotice.PRAYER_SOON).getTranslationY(), 1f);
+            loweredForPicture = true;
+            pictureCorner("family-08-corner-lowered");
+            idleFor(12_000);
+            assertEquals("nothing left on screen", null, CornerNotice.windowForTests());
+            assertEquals("Wi-Fi is back", 1f, wifi.getAlpha(), 0.01f);
+        } finally {
+            loweredForPicture = false;
+            CornerNotice.setLowered(context, false);
+        }
+    }
+
+    private boolean loweredForPicture;
 
     @Test
     public void withoutThePermissionTheWatchTimerKeepsItsOwnCard() {
@@ -182,52 +273,167 @@ public class FamilyCardsScreensTest {
             if (!glass) {
                 View nav = c.get().findViewById(R.id.navPill);
                 assertTrue("the Home capsules are dark glass", nav.getBackground() instanceof DarkGlass);
+                assertTrue("popups are dark glass too",
+                        UniversalGlassMaterial.panel(c.get(), null, 2f, 20f, 0, 0) instanceof DarkGlass);
+                ModernSettingsDialog.show(c.get());
+                idleFor(900);
+                android.app.Dialog settings = org.robolectric.shadows.ShadowDialog.getLatestDialog();
+                assertNotNull(settings);
+                View popup = settings.getWindow().getDecorView();
+                if (popup.getWidth() > 0) {
+                    // The popup over Home, as the TV shows it.
+                    Bitmap screen = Bitmap.createBitmap(1920, 1080, Bitmap.Config.ARGB_8888);
+                    Canvas canvas = new Canvas(screen);
+                    View decor = c.get().getWindow().getDecorView();
+                    canvas.save();
+                    canvas.scale(1920f / decor.getWidth(), 1080f / decor.getHeight());
+                    decor.draw(canvas);
+                    canvas.restore();
+                    canvas.translate((1920 - popup.getWidth()) / 2f, (1080 - popup.getHeight()) / 2f);
+                    popup.draw(canvas);
+                    save(screen, "family-07-settings-glass-off");
+                }
+                settings.dismiss();
+                idleFor(300);
             }
         }
     }
 
+    @Test
+    public void withTheHomeButtonOnRemindersNeedNoOtherPermission() throws Exception {
+        ShadowSettings.setCanDrawOverlays(false);
+        long soon = System.currentTimeMillis() + 5 * 60_000L;
+        assertFalse("neither the permission nor the service", PrayerSoonReceiver.show(context, 4, soon));
+        org.robolectric.android.controller.ServiceController<HomeKeyService> service =
+                Robolectric.buildService(HomeKeyService.class).create();
+        service.get().onServiceConnected();
+        assertTrue(PrayerSoonReceiver.show(context, 4, soon));
+        idleFor(400);
+        assertTrue(CornerNotice.showing(CornerNotice.PRAYER_SOON));
+        assertEquals("a window of the service's", android.view.WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
+                ((android.view.WindowManager.LayoutParams) CornerNotice.windowForTests().getLayoutParams()).type);
+        member("Ibu Siti Aminah", Family.WOMAN, "Sehat selalu, Bu.");
+        assertTrue("the birthday card too", Family.showIfDue(context));
+        service.destroy();
+        idleFor(300);
+        assertEquals("its windows go with it", null, CornerNotice.windowForTests());
+        assertFalse(BirthdayCard.showing());
+        assertFalse("and it cannot show without either", PrayerSoonReceiver.show(context, 4, soon));
+    }
+
+    @Test
+    public void theWiderFamilyHasItsOwnSubtabOnceItHasSomeone() throws Exception {
+        ActivityController<HomeModesIntegrationTest.FocusReportingHome> c =
+                Robolectric.buildActivity(HomeModesIntegrationTest.FocusReportingHome.class).setup();
+        opened.add(c);
+        idleFor(300);
+        relative("Aisyah", "Anak ke-1", Family.WOMAN, 2012);
+        relative("Siti Aminah", "Ibu", Family.WOMAN, 1988);
+        relative("Ahmad", "Ayah", Family.MAN, 1985);
+        android.widget.LinearLayout page = familyPage(c.get());
+        assertEquals("only the household: no subtabs", null, page.findViewWithTag(FamilySettings.GROUP_TAB + 0));
+        assertEquals("[Ahmad, Siti Aminah, Aisyah]", names(page).toString());
+        familyPicture(page, "family-09-list-core");
+
+        Family.Member grandpa = relative("Haji Hasan", "Kakek", Family.MAN, 1950);
+        page = familyPage(c.get());
+        View core = page.findViewWithTag(FamilySettings.GROUP_TAB + 0), wide = page.findViewWithTag(FamilySettings.GROUP_TAB + 1);
+        assertNotNull(core);
+        assertNotNull(wide);
+        assertEquals("[Ahmad, Siti Aminah, Aisyah]", names(page).toString());
+        wide.performClick();
+        page = familyPage(c.get());
+        assertEquals("[Haji Hasan]", names(page).toString());
+        assertTrue(page.findViewWithTag(FamilySettings.GROUP_TAB + 1).isSelected());
+        familyPicture(page, "family-10-list-wide");
+        Family.remove(context, grandpa.id);
+        page = familyPage(c.get());
+        assertEquals("the last one gone, so is the subtab", null, page.findViewWithTag(FamilySettings.GROUP_TAB + 1));
+        assertEquals("[Ahmad, Siti Aminah, Aisyah]", names(page).toString());
+    }
+
+    private Family.Member relative(String name, String relation, String gender, int year) throws Exception {
+        Family.Member m = Family.parse(new JSONObject().put("name", name).put("relation", relation).put("gender", gender)
+                .put("place", "Pagar Alam").put("year", year).put("month", 5).put("day", 17), Calendar.getInstance());
+        assertTrue(Family.save(context, m));
+        return m;
+    }
+
+    private static android.widget.LinearLayout familyPage(MainActivity home) {
+        android.widget.LinearLayout page = new android.widget.LinearLayout(home);
+        page.setOrientation(android.widget.LinearLayout.VERTICAL);
+        FamilySettings.addRows(home, page, home.getResources().getDisplayMetrics().density,
+                home.getResources().getFont(R.font.inter), () -> { });
+        return page;
+    }
+
+    /** Whoever the page lists, in its order. */
+    private List<String> names(android.widget.LinearLayout page) {
+        List<String> out = new ArrayList<>();
+        for (int i = 0; i < page.getChildCount(); i++) {
+            Object tag = page.getChildAt(i).getTag();
+            if (tag instanceof String && ((String) tag).startsWith("family.member.")) {
+                out.add(Family.get(context, ((String) tag).substring("family.member.".length())).name);
+            }
+        }
+        return out;
+    }
+
+    private void familyPicture(android.widget.LinearLayout page, String name) throws Exception {
+        float d = page.getResources().getDisplayMetrics().density;
+        int w = Math.round(520 * d);
+        page.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY), View.MeasureSpec.UNSPECIFIED);
+        page.layout(0, 0, w, page.getMeasuredHeight());
+        Bitmap screen = Bitmap.createBitmap(1920, 1080, Bitmap.Config.ARGB_8888);
+        Canvas canvas = new Canvas(screen);
+        canvas.drawColor(0xFF26323C);
+        canvas.translate((1920 - w) / 2f, 40);
+        page.draw(canvas);
+        save(screen, name);
+    }
+
     // ---- Helpers -------------------------------------------------------------------------------------------
 
-    private BirthdayActivity open(Intent intent) throws Exception {
-        ActivityController<BirthdayActivity> c = Robolectric.buildActivity(BirthdayActivity.class, intent).setup();
-        opened.add(c);
-        BirthdayActivity a = c.get();
-        for (int i = 0; i < 100 && !a.backdropReady(); i++) {
+    /** The card's window, laid out as a 1080p TV lays it out, once its photo is in. */
+    private View openCard() throws Exception {
+        assertTrue("the card is on screen", BirthdayCard.showing());
+        for (int i = 0; i < 100 && !BirthdayCard.backdropReadyForTests(); i++) {
             Thread.sleep(20);
             shadowOf(Looper.getMainLooper()).idle();
         }
-        idleFor(600);
-        return a;
+        idleFor(700);
+        View card = BirthdayCard.windowForTests();
+        assertNotNull(card);
+        layOut(card);
+        return card;
     }
 
-    private static String name(BirthdayActivity a) {
-        return ((TextView) a.getWindow().getDecorView().findViewWithTag("birthday_name")).getText().toString();
+    private static void layOut(View window) {
+        window.measure(View.MeasureSpec.makeMeasureSpec(1920, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(1080, View.MeasureSpec.EXACTLY));
+        window.layout(0, 0, 1920, 1080);
+    }
+
+    private static String name(View card) {
+        return ((TextView) card.findViewWithTag("birthday_name")).getText().toString();
+    }
+
+    private static void press(View window, int key) {
+        window.dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, key));
+        window.dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_UP, key));
+        idleFor(100);
     }
 
     private static void idleFor(long ms) {
         shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(ms));
     }
 
-    private static void press(android.app.Activity a, int key) {
-        boolean used = a.dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, key));
-        a.dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_UP, key));
-        int direction = key == KeyEvent.KEYCODE_DPAD_UP ? View.FOCUS_UP : key == KeyEvent.KEYCODE_DPAD_DOWN ? View.FOCUS_DOWN
-                : key == KeyEvent.KEYCODE_DPAD_LEFT ? View.FOCUS_LEFT : key == KeyEvent.KEYCODE_DPAD_RIGHT ? View.FOCUS_RIGHT : 0;
-        View focused = a.getWindow().getDecorView().findFocus();
-        if (!used && direction != 0 && focused != null) {
-            View next = focused.focusSearch(direction);
-            if (next != null && next != focused) next.requestFocus(direction);
-        }
-        idleFor(100);
-    }
-
-    private static void checkWords(android.app.Activity a) {
+    private static void checkWords(View root) {
         List<TextView> texts = new ArrayList<>();
-        collect(a.getWindow().getDecorView(), texts);
-        View root = a.getWindow().getDecorView();
+        collect(root, texts);
         Rect screen = new Rect(0, 0, root.getWidth(), root.getHeight());
         for (TextView t : texts) {
-            if (!t.isShown() || t.getText().length() == 0) continue;
+            if (t.getVisibility() != View.VISIBLE || t.getText().length() == 0) continue;
             Layout layout = t.getLayout();
             assertNotNull(layout);
             for (int i = 0; i < layout.getLineCount(); i++) {
@@ -235,10 +441,9 @@ public class FamilyCardsScreensTest {
             }
             assertTrue("'" + t.getText() + "' fits its box",
                     layout.getHeight() <= t.getHeight() - t.getPaddingTop() - t.getPaddingBottom() + 2);
-            int[] at = new int[2];
-            t.getLocationOnScreen(at);
-            assertTrue("'" + t.getText() + "' is on screen",
-                    screen.contains(new Rect(at[0], at[1], at[0] + t.getWidth(), at[1] + t.getHeight())));
+            Rect r = new Rect(0, 0, t.getWidth(), t.getHeight());
+            ((ViewGroup) root).offsetDescendantRectToMyCoords(t, r);
+            assertTrue("'" + t.getText() + "' is on screen", screen.contains(r));
         }
     }
 
@@ -251,35 +456,41 @@ public class FamilyCardsScreensTest {
     }
 
     private static void picture(android.app.Activity a, String name) throws Exception {
-        View decor = a.getWindow().getDecorView();
+        picture(a.getWindow().getDecorView(), name);
+    }
+
+    private static void picture(View decor, String name) throws Exception {
         Bitmap screen = Bitmap.createBitmap(decor.getWidth(), decor.getHeight(), Bitmap.Config.ARGB_8888);
         decor.draw(new Canvas(screen));
         save(screen, name);
     }
 
-    /** The corner's window drawn where the TV puts it, over a photo standing in for a film. */
+    /** The corner's window drawn where the TV puts it, over Home. */
     private void pictureCorner(String name) throws Exception {
         View window = CornerNotice.windowForTests();
         assertNotNull(window);
         int w = 1920, h = 1080;
         float d = context.getResources().getDisplayMetrics().density;
         if (window.getWidth() == 0) {
-            // Laid out as its window would be: two cards and the gap wide, as tall as a card.
-            int width = Math.round((CornerNotice.CARD_DP * 2 + CornerNotice.EDGE_DP) * d);
+            // Laid out as its window would be.
+            int width = Math.round(CornerNotice.ROOM_DP * d);
             window.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
                     View.MeasureSpec.makeMeasureSpec(h, View.MeasureSpec.AT_MOST));
             window.layout(0, 0, width, window.getMeasuredHeight());
         }
         Bitmap screen = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
         Canvas canvas = new Canvas(screen);
-        try (java.io.InputStream in = context.getAssets().open("dempo-tebat-gheban.jpg")) {
-            Bitmap photo = BitmapFactory.decodeStream(in);
-            canvas.drawBitmap(photo, null, new Rect(0, 0, w, h), null);
-        }
-        float density = context.getResources().getDisplayMetrics().density;
-        int edge = Math.round(CornerNotice.EDGE_DP * density);
+        // Over Home as it is, so the picture shows the card clear of the Wi-Fi and mic capsules.
+        assertNotNull("Home opened before the cards", homeForPictures);
+        View decor = homeForPictures.getWindow().getDecorView();
         canvas.save();
-        canvas.translate(w - edge - window.getWidth(), edge);
+        canvas.scale(w / (float) decor.getWidth(), h / (float) decor.getHeight());
+        decor.draw(canvas);
+        canvas.restore();
+        float density = context.getResources().getDisplayMetrics().density;
+        canvas.save();
+        canvas.translate(w - Math.round(CornerNotice.RIGHT_DP * density) - window.getWidth(),
+                Math.round((loweredForPicture ? CornerNotice.LOWERED_TOP_DP : CornerNotice.TOP_DP) * density));
         window.draw(canvas);
         canvas.restore();
         save(screen, name);

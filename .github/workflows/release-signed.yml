@@ -5,6 +5,10 @@ name: Signed release APK
 # added to it; if the tag was pushed on its own, a draft release is created for the owner to publish.
 # The key comes from the repository's Actions secrets; it is written to the runner's temporary folder for the
 # build, never printed, never uploaded, and removed when the job ends. See docs/RELEASE.md.
+#
+# Run by hand on a branch, it makes a test APK instead: the same key, so it installs over the release without
+# uninstalling anything, named Dempo-Home-<version>-uji-<number>.apk, on one draft release ("uji") that only the
+# owner sees and that each new test build replaces.
 
 on:
   push:
@@ -65,6 +69,7 @@ jobs:
           DEMPO_RELEASE_STORE_PASSWORD: ${{ secrets.DEMPO_RELEASE_STORE_PASSWORD }}
           DEMPO_RELEASE_KEY_ALIAS: ${{ secrets.DEMPO_RELEASE_KEY_ALIAS }}
           DEMPO_RELEASE_KEY_PASSWORD: ${{ secrets.DEMPO_RELEASE_KEY_PASSWORD }}
+          DEMPO_TEST_BUILD: ${{ github.ref_type != 'tag' && github.run_number || '' }}
         run: |
           chmod +x gradlew
           ./gradlew --no-daemon testReleaseUnitTest assembleRelease
@@ -83,7 +88,8 @@ jobs:
             exit 1
           fi
           version=$(grep -oP "versionName '\K[^']+" launcher/app/build.gradle)
-          name="Dempo-Home-${version}.apk"
+          if [ "${GITHUB_REF_TYPE}" = "tag" ]; then name="Dempo-Home-${version}.apk"
+          else name="Dempo-Home-${version}-uji-${GITHUB_RUN_NUMBER}.apk"; fi
           mkdir -p dist
           cp "$apk" "dist/$name"
           ( cd dist && sha256sum "$name" > "$name.sha256" )
@@ -103,7 +109,15 @@ jobs:
           CERT: ${{ steps.apk.outputs.cert }}
         run: |
           set -euo pipefail
-          if [ "${GITHUB_REF_TYPE}" = "tag" ]; then tag="${GITHUB_REF_NAME}"; else tag="v${VERSION}-${GITHUB_SHA::7}"; fi
+          if [ "${GITHUB_REF_TYPE}" != "tag" ]; then
+            # A test build: one draft, replaced each time, so test APKs never pile up among the releases.
+            gh release delete uji --yes >/dev/null 2>&1 || true
+            gh release create uji "dist/$NAME" "dist/$NAME.sha256" --target "$GITHUB_SHA" --draft \
+              --title "Uji ${VERSION}-uji.${GITHUB_RUN_NUMBER} (jangan diterbitkan)" \
+              --notes "APK uji dari ${GITHUB_REF_NAME} (${GITHUB_SHA::7}), bertanda tangan kunci rilis: bisa dipasang menimpa rilis."
+            exit 0
+          fi
+          tag="${GITHUB_REF_NAME}"
           notes="Dempo Home ${VERSION}, signed with the release key (certificate SHA-256: ${CERT}).
           Download the .apk below and install it with an ADB app or a file manager."
           if gh release view "$tag" >/dev/null 2>&1; then

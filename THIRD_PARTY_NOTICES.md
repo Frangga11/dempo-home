@@ -33,7 +33,17 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
+## Recitation of the prayer for breaking the fast
+
+`launcher/app/src/main/assets/doa-berbuka.ogg` was supplied by the project's owner, then trimmed, levelled and
+converted to Ogg. Source: the YouTube channel mediumislam (<https://www.youtube.com/@mediumislam>), "Doa Buka Puasa
+Ramadhan Dzahaba Dzoma u", 4 April 2023 (<https://www.youtube.com/shorts/TUUPgnEousc>). The page names no reciter and
+no licence for reuse. Permission has been asked for and, as of 25 December 2026, not yet received; the owner chose to release 1.0.2 with
+the recording meanwhile. The answer is to be recorded here, and the recording replaced if it is no. It is not covered by this project's licence.
+
 ## Interface sounds
+
+The guided setup's opening (`guide_opening.ogg`) is synthesised for this project by `tools/guide-sounds/opening.py`.
 
 The three sound packs (PlayStation 5, PS2 System and Nintendo Switch) were taken from TV Home Universal by Mihir Gupta and trimmed, levelled and converted to Ogg for Dempo Home. Their
 source files are listed in [docs/SOUND-SOURCES.json](docs/SOUND-SOURCES.json). These recordings, and the console

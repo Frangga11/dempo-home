@@ -57,6 +57,16 @@
         <intent>
             <action android:name="android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS" />
         </intent>
+        <!-- The guided setup's internet step: the TV's own Wi-Fi page and its remotes and accessories page. -->
+        <intent>
+            <action android:name="android.settings.WIFI_SETTINGS" />
+        </intent>
+        <intent>
+            <action android:name="android.settings.BLUETOOTH_SETTINGS" />
+        </intent>
+        <intent>
+            <action android:name="com.google.android.intent.action.CONNECT_INPUT" />
+        </intent>
         <!-- Standby › Android: the TV's own screen saver and screen-off pages, found on any TV (SettingsPages). -->
         <package android:name="com.android.tv.settings" />
         <intent>
@@ -124,12 +134,13 @@
             </intent-filter>
         </activity>
 
+        <!-- No fixed orientation on a see-through screen (this and RecentAppsActivity): Android 8.0 refuses to open
+             it, and a TV is always landscape. -->
         <activity
             android:name=".WeatherActivity"
             android:label="@string/weather_activity_label"
             android:exported="true"
             android:excludeFromRecents="false"
-            android:screenOrientation="landscape"
             android:theme="@style/Theme.TvHome.Panel">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -142,7 +153,6 @@
             android:label="@string/recent_apps_activity_label"
             android:exported="false"
             android:excludeFromRecents="true"
-            android:screenOrientation="landscape"
             android:theme="@style/Theme.TvHome.Translucent"
             android:launchMode="singleTop" />
 
@@ -192,6 +202,18 @@
             android:turnScreenOn="true"
             android:theme="@style/Theme.TvHome.AzanCard" />
 
+        <!-- The prayer for breaking the fast, after the Maghrib azan in Ramadan. -->
+        <receiver
+            android:name=".IftarDua"
+            android:exported="false" />
+        <activity
+            android:name=".IftarDuaActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:taskAffinity=""
+            android:launchMode="singleTask"
+            android:theme="@style/Theme.TvHome.AzanCard" />
+
         <!-- Watch timer: each step is one alarm; after a restart the sitting starts counting again. -->
         <receiver
             android:name=".WatchTimerReceiver"
@@ -213,14 +235,6 @@
             android:name=".LocationActivity"
             android:exported="false"
             android:excludeFromRecents="true"
-            android:theme="@style/Theme.TvHome" />
-        <!-- A family birthday: the card before Home, each time the TV is turned on that day -->
-        <activity
-            android:name=".BirthdayActivity"
-            android:exported="false"
-            android:excludeFromRecents="true"
-            android:launchMode="singleTask"
-            android:taskAffinity="id.dempo.home.birthday"
             android:theme="@style/Theme.TvHome" />
         <!-- The guided setup a new TV sees once (and Settings › General opens again) -->
         <activity

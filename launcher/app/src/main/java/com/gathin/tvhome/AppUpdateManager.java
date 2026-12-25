@@ -64,6 +64,7 @@ public final class AppUpdateManager {
     private static final int DOWNLOAD_CONNECT_TIMEOUT_MS = 10000;
     private static final int DOWNLOAD_READ_TIMEOUT_MS = 15000;
 
+    private static final String DOWNLOAD = "dempo-home-update.apk";
     private static final ExecutorService executor = Executors.newSingleThreadExecutor();
     private static final Handler mainHandler = new Handler(Looper.getMainLooper());
 
@@ -191,6 +192,7 @@ public final class AppUpdateManager {
                 int remoteVersionCode = json.optInt("versionCode", 0);
                 String remoteVersionName = json.optString("versionName", "");
                 String apkUrl = json.optString("apkUrl", "");
+                String sha256 = json.optString("sha256", "");
                 String changelog = json.optString("changelog", activity.getString(R.string.update_default_changelog));
 
                 PackageManager pm = activity.getPackageManager();
@@ -216,7 +218,8 @@ public final class AppUpdateManager {
 
                         if (manualCheck) {
                             markSeen(activity);
-                            showUpdateDialog(activity, remoteVersionName, currentVersionName, changelog, apkUrl);
+                            showUpdateDialog(activity, remoteVersionName, currentVersionName, changelog, apkUrl,
+                                    remoteVersionCode, sha256);
                         } else if (sp.getInt(KEY_ANNOUNCED_CODE, 0) < remoteVersionCode) {
                             // Told once per version, quietly; never again for the same one.
                             sp.edit().putInt(KEY_ANNOUNCED_CODE, remoteVersionCode).apply();
@@ -244,7 +247,8 @@ public final class AppUpdateManager {
         });
     }
 
-    private static void showUpdateDialog(Activity activity, String newVersionName, String currentVersionName, String changelog, String apkUrl) {
+    private static void showUpdateDialog(Activity activity, String newVersionName, String currentVersionName, String changelog, String apkUrl,
+            int versionCode, String sha256) {
         if (activity == null || activity.isFinishing()) return;
         SoundEffects.playSelect();
 
@@ -257,7 +261,7 @@ public final class AppUpdateManager {
         builder.setPositiveButton(R.string.update_now_action, (dialog, which) -> {
             SoundEffects.playSelect();
             dialog.dismiss();
-            downloadAndInstallApk(activity, apkUrl, newVersionName);
+            downloadAndInstallApk(activity, apkUrl, newVersionName, versionCode, sha256);
         });
 
         builder.setNegativeButton(R.string.update_later_action, (dialog, which) -> {
@@ -272,7 +276,8 @@ public final class AppUpdateManager {
     }
 
     @SuppressWarnings("deprecation")
-    private static void downloadAndInstallApk(Activity activity, String apkUrl, String versionName) {
+    private static void downloadAndInstallApk(Activity activity, String apkUrl, String versionName, int versionCode,
+            String sha256) {
         // Check install permission on Android 8.0+ (Oreo, API 26+)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             if (!activity.getPackageManager().canRequestPackageInstalls()) {
@@ -316,7 +321,7 @@ public final class AppUpdateManager {
 
         executor.execute(() -> {
             File cacheDir = activity.getExternalCacheDir() != null ? activity.getExternalCacheDir() : activity.getCacheDir();
-            File apkFile = new File(cacheDir, "dempo-home-update.apk");
+            File apkFile = new File(cacheDir, DOWNLOAD);
 
             InputStream is = null;
             FileOutputStream fos = null;
@@ -347,6 +352,7 @@ public final class AppUpdateManager {
                 is = conn.getInputStream();
                 fos = new FileOutputStream(apkFile);
 
+                java.security.MessageDigest digest = java.security.MessageDigest.getInstance("SHA-256");
                 byte[] buffer = new byte[8192];
                 long total = 0;
                 int count;
@@ -355,6 +361,7 @@ public final class AppUpdateManager {
                     if (cancelled.get()) throw new java.io.InterruptedIOException("Unduhan dibatalkan");
                     total += count;
                     fos.write(buffer, 0, count);
+                    digest.update(buffer, 0, count);
                     if (fileLength > 0) {
                         int progress = (int) Math.min(100L, (total * 100L) / fileLength);
                         mainHandler.post(() -> {
@@ -375,6 +382,10 @@ public final class AppUpdateManager {
                 conn.disconnect();
                 conn = null;
                 activeConnection.set(null);
+                PackageInfo inside = activity.getPackageManager().getPackageArchiveInfo(apkFile.getPath(), 0);
+                if (!isTheUpdate(inside, activity.getPackageName(), versionCode, hex(digest.digest()), sha256)) {
+                    throw new java.io.IOException(activity.getString(R.string.update_wrong_file));
+                }
 
                 mainHandler.post(() -> {
                     if (!isActivityUsable(activity)) return;
@@ -403,6 +414,29 @@ public final class AppUpdateManager {
                 }
             }
         });
+    }
+
+    /** The downloaded installer, once it has done its work; returns the bytes freed. */
+    static long removeDownload(File cacheDir) {
+        File apk = new File(cacheDir, DOWNLOAD);
+        long size = apk.length();
+        return apk.delete() ? size : 0;
+    }
+
+    /**
+     * Whether the downloaded file is the update that was offered: an app that can be read, this one, of the version
+     * version.json announced (or the TV would offer the same update for ever), and byte for byte the released file when
+     * version.json carries its SHA-256. Who signed it is Android's own check, at the install.
+     */
+    static boolean isTheUpdate(PackageInfo inside, String ownPackage, int versionCode, String sha256, String released) {
+        if (inside == null || !ownPackage.equals(inside.packageName) || inside.versionCode != versionCode) return false;
+        return released == null || released.trim().isEmpty() || released.trim().equalsIgnoreCase(sha256);
+    }
+
+    private static String hex(byte[] bytes) {
+        StringBuilder out = new StringBuilder(bytes.length * 2);
+        for (byte b : bytes) out.append(Character.forDigit((b >> 4) & 0xF, 16)).append(Character.forDigit(b & 0xF, 16));
+        return out.toString();
     }
 
     private static void installApk(Activity activity, File apkFile) {

@@ -8,7 +8,7 @@ import org.json.JSONObject;
 import java.util.Locale;
 
 /**
- * The phone's page for a family member: name, man or woman, where and when born, and the words for the birthday
+ * The phone's page for a family member: name, what they are called at home, man or woman, where and when born, and the words for the birthday
  * card. A gold glow behind one glass card, like the birthday card on the TV. Everything is inline: the page's
  * Content-Security-Policy allows nothing from outside the TV.
  */
@@ -29,7 +29,7 @@ final class FamilyFormPage {
 
     /** @param editing the member being changed, or null for a new one */
     static String html(Context c, String savePath, Family.Member editing) {
-        boolean woman = editing != null && editing.isWoman();
+        boolean woman = editing != null && editing.isWoman(), wide = editing != null && editing.isWide();
         String date = editing == null || editing.year <= 0 ? ""
                 : String.format(Locale.ROOT, "%04d-%02d-%02d", editing.year, editing.month, editing.day);
         String css = UploadPageStyle.CSS
@@ -48,6 +48,10 @@ final class FamilyFormPage {
                 + "padding:12px;border-radius:14px;border:1px solid rgba(255,255,255,.16);background:rgba(0,0,0,.2);"
                 + "font-size:15px;font-weight:600;color:#e2e8f0}"
                 + ".sex input{accent-color:#e3b865}.sex label.on{border-color:#e3b865;background:rgba(227,184,101,.14)}"
+                + ".sex.k label{padding:12px 6px;font-size:14px;gap:6px}"
+                + ".sex small{display:block;font-size:11.5px;font-weight:400;color:#94a3b8;margin-top:2px}"
+                // The faded example goes as soon as the field is entered, not at the first letter.
+                + "::placeholder{color:rgba(226,232,240,.38);opacity:1}input:focus::placeholder,textarea:focus::placeholder{color:transparent}"
                 + ".hint{font-size:12px;color:#64748b;margin-top:6px}"
                 + ".btn-submit{margin-top:20px;background:linear-gradient(135deg,#e3b865 0%,#c9893a 100%);color:#1b1408;"
                 + "box-shadow:0 8px 20px rgba(227,184,101,.3)}"
@@ -61,6 +65,15 @@ final class FamilyFormPage {
                 + "<label class='f' for='n'>" + t(c, R.string.family_field_name) + "</label>"
                 + "<input id='n' type='text' maxlength='" + Family.MAX_NAME + "' value='" + v(editing == null ? null : editing.name)
                 + "' placeholder='" + t(c, R.string.family_field_name_hint) + "'>"
+                + "<label class='f' for='r'>" + t(c, R.string.family_field_relation) + "</label>"
+                + "<input id='r' type='text' maxlength='" + Family.MAX_RELATION + "' value='" + v(editing == null ? null : editing.relation)
+                + "' placeholder='" + t(c, R.string.family_field_relation_hint) + "'>"
+                + "<div class='hint'>" + t(c, R.string.family_field_relation_note) + "</div>"
+                + "<label class='f'>" + t(c, R.string.family_field_group) + "</label><div class='sex k'>"
+                + "<label id='lc'><input type='radio' name='k' value='" + Family.CORE + "'" + (wide ? "" : " checked") + "><span>"
+                + t(c, R.string.family_group_core) + "<small>" + t(c, R.string.family_group_core_note) + "</small></span></label>"
+                + "<label id='lw'><input type='radio' name='k' value='" + Family.WIDE + "'" + (wide ? " checked" : "") + "><span>"
+                + t(c, R.string.family_group_wide) + "<small>" + t(c, R.string.family_group_wide_note) + "</small></span></label></div>"
                 + "<label class='f'>" + t(c, R.string.family_field_gender) + "</label><div class='sex'>"
                 + "<label id='lm'><input type='radio' name='g' value='" + Family.MAN + "'" + (editing != null && !woman ? " checked" : "")
                 + ">" + t(c, R.string.family_man) + "</label>"
@@ -83,19 +96,27 @@ final class FamilyFormPage {
                 + "<script>"
                 + "const $=i=>document.getElementById(i),s=$('s'),go=$('go');const adding=" + (editing == null) + ";"
                 + "const mark=()=>{$('lm').className=document.querySelector('input[value=" + Family.MAN + "]').checked?'on':'';"
-                + "$('lf').className=document.querySelector('input[value=" + Family.WOMAN + "]').checked?'on':'';};"
+                + "$('lf').className=document.querySelector('input[value=" + Family.WOMAN + "]').checked?'on':'';"
+                + "const w=document.querySelector('input[value=" + Family.WIDE + "]').checked;"
+                + "$('lc').className=w?'':'on';$('lw').className=w?'on':'';};"
+                // The group follows what is written, until the person picks one.
+                + "let picked=!adding;const core=/\\b(" + Family.CORE_WORDS + ")\\b/i,far=/\\b(" + Family.WIDE_WORDS + ")\\b/i;"
+                + "const group=g=>{document.querySelector('input[value='+g+']').checked=true;mark();};"
+                + "$('r').oninput=()=>{const x=$('r').value.trim();if(!picked)group(x&&(far.test(x)||!core.test(x))?'"
+                + Family.WIDE + "':'" + Family.CORE + "');};"
+                + "document.querySelectorAll('input[name=k]').forEach(r=>r.onchange=()=>{picked=true;mark();});"
                 + "document.querySelectorAll('input[name=g]').forEach(r=>r.onchange=mark);mark();"
                 + "go.onclick=()=>{const g=document.querySelector('input[name=g]:checked');const d=$('d').value.split('-');"
                 + "if(!$('n').value.trim()){s.textContent=" + q(c, R.string.family_need_name) + ";return;}"
                 + "if(!g){s.textContent=" + q(c, R.string.family_need_gender) + ";return;}"
                 + "if(d.length!==3){s.textContent=" + q(c, R.string.family_need_date) + ";return;}"
-                + "const body=JSON.stringify({name:$('n').value,gender:g.value,place:$('p').value,message:$('m').value,"
+                + "const body=JSON.stringify({name:$('n').value,relation:$('r').value,group:document.querySelector('input[name=k]:checked').value,gender:g.value,place:$('p').value,message:$('m').value,"
                 + "year:+d[0],month:+d[1],day:+d[2]});"
                 + "go.disabled=true;s.textContent=" + q(c, R.string.family_saving) + ";"
                 + "const r=new XMLHttpRequest();r.open('POST'," + JSONObject.quote(savePath) + ");r.timeout=30000;"
                 + "r.setRequestHeader('Content-Type','application/json');"
                 + "r.onload=()=>{go.disabled=false;if(r.status===200){s.textContent=" + q(c, R.string.family_saved) + ";"
-                + "if(adding){['n','p','d','m'].forEach(i=>$(i).value='');document.querySelectorAll('input[name=g]')"
+                + "if(adding){picked=false;group('" + Family.CORE + "');['n','r','p','d','m'].forEach(i=>$(i).value='');document.querySelectorAll('input[name=g]')"
                 + ".forEach(x=>x.checked=false);mark();go.textContent=" + q(c, R.string.family_save_another) + ";}}"
                 + "else{s.textContent=r.responseText;}};"
                 + "r.onerror=r.ontimeout=()=>{go.disabled=false;s.textContent=" + q(c, R.string.family_error_connection) + ";};"

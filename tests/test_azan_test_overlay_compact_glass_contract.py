@@ -3,6 +3,8 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 AZAN = (ROOT / "launcher/app/src/main/java/com/gathin/tvhome/AzanActivity.java").read_text(encoding="utf-8")
+SOUND = (ROOT / "launcher/app/src/main/java/com/gathin/tvhome/CardSound.java").read_text(encoding="utf-8")
+IFTAR = (ROOT / "launcher/app/src/main/java/com/gathin/tvhome/IftarDuaActivity.java").read_text(encoding="utf-8")
 MAIN = (ROOT / "launcher/app/src/main/java/com/gathin/tvhome/MainActivity.java").read_text(encoding="utf-8")
 
 
@@ -59,12 +61,22 @@ class AzanTestOverlayCompactGlassContractTest(unittest.TestCase):
             "focusOutline.setStroke",
             "playChime()",
             "play(file, soundChoice)",
-            "player.setOnCompletionListener(mp -> finish())",
+            "AudioAttributes.CONTENT_TYPE_SPEECH, this::finish",
             "KEYCODE_DPAD_CENTER",
             "KEYCODE_BACK",
-            "audio.abandonAudioFocusRequest(focus)",
+            "player.close()",
         ):
             self.assertIn(token, AZAN)
+        # The sound itself: heard to the end, then given back, and never waited for on the main thread,
+        # which froze Home when OK was pressed right after the azan began (owner's report, 2026-12-24).
+        for token in (
+            "player.setOnCompletionListener(p -> tell(ended))",
+            "abandonAudioFocusRequest(focus)",
+            'new HandlerThread("card-sound")',
+        ):
+            self.assertIn(token, SOUND)
+        for card in (AZAN, IFTAR):
+            self.assertNotIn("MediaPlayer", card)
 
 
 if __name__ == "__main__":

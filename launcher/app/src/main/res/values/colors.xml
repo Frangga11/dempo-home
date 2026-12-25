@@ -15,7 +15,6 @@
     <color name="tv_ui_settings_cursor">#FF5CC8FF</color>
     <color name="tv_ui_focus_border">#FFDCE5ED</color>
     <color name="tv_ui_islamic_gold">#FFFFC45A</color>
-    <color name="tv_ui_islamic_text_shadow">#CC000000</color>
     <color name="tv_ui_border">#FF9EABB8</color>
     <color name="tv_ui_disabled_surface">#223F4A55</color>
     <color name="tv_ui_disabled_border">#559EABB8</color>

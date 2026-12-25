@@ -34,7 +34,7 @@ final class UniversalGlassMaterial {
      */
     static Drawable homeCapsule(Context context, float density, float radiusDp,
                                 int fallbackSurfaceColor, int fallbackBorderColor) {
-        // Glass off on Home: dark glass, which keeps the wallpaper in view (popups stay solid).
+        // Glass off on Home: dark glass, which keeps the wallpaper in view.
         if (!isGlassEnabled(context)) return new DarkGlass(density, radiusDp);
         return new UniversalGlassDrawable(density, radiusDp, true);
     }
@@ -49,20 +49,10 @@ final class UniversalGlassMaterial {
     /** The same dark shade + DockGlassDrawable layer order used by Universal Home GlassMenu. */
     static Drawable panel(Context context, View owner, float density, float radiusDp,
                           int fallbackSurfaceColor, int fallbackBorderColor) {
-        if (!isGlassEnabled(context)) {
-            return solidSurface(density, radiusDp, fallbackSurfaceColor, fallbackBorderColor);
-        }
+        // Glass off: popups are dark glass too, a denser tint than Home's capsules for their many words.
+        if (!isGlassEnabled(context)) return new DarkGlass(density, radiusDp, DarkGlass.POPUP_TINT);
         if (owner != null) Backdrop.watch(owner);
         return new UniversalGlassDrawable(owner, density, radiusDp, false, true);
-    }
-
-    private static GradientDrawable solidSurface(float density, float radiusDp,
-                                                 int fillColor, int borderColor) {
-        GradientDrawable solid = new GradientDrawable();
-        solid.setCornerRadius(radiusDp * density);
-        solid.setColor(fillColor);
-        solid.setStroke(Math.max(1, Math.round(1.25f * density)), borderColor);
-        return solid;
     }
 
     /** Idle control surface from Universal Home GlassControls.surface(), with GTVH radius retained. */

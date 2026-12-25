@@ -3,7 +3,7 @@
 Panduan ini untuk siapa saja yang memakai Dempo Home di rumah: cara memasang, cara memakai dengan remote, dan
 penjelasan setiap pengaturan. Versi bahasa Inggris: [USER_GUIDE.md](USER_GUIDE.md).
 
-Dempo Home versi 1.0.1 · paket `id.dempo.home` · Android TV atau Google TV, Android 8.0 atau lebih baru.
+Dempo Home versi 1.0.2 · paket `id.dempo.home` · Android TV atau Google TV, Android 8.0 atau lebih baru.
 
 ## Daftar isi
 
@@ -60,7 +60,7 @@ pasang APK, lalu jadikan layar utama.
 
 ### 3.1 Siapkan APK
 
-Unduh `Dempo-Home-1.0.1.apk` dari halaman
+Unduh `Dempo-Home-1.0.2.apk` dari halaman
 [Releases](https://github.com/Frangga11/dempo-home/releases), atau minta berkasnya dari pembuat Dempo Home.
 
 ### 3.2 Nyalakan debugging di TV
@@ -77,7 +77,7 @@ Letak menu ini bisa berbeda pada tiap merek. Catatan per model ada di folder [ex
 1. Pasang aplikasi ADB di HP (misalnya Bugjaeger atau aplikasi ADB lain) dan pastikan HP satu Wi-Fi dengan TV.
 2. Sambungkan aplikasi ke alamat IP TV, port 5555.
 3. Saat TV menampilkan **Allow USB debugging?**, centang **Always allow** lalu tekan OK.
-4. Pasang berkas `Dempo-Home-1.0.1.apk` dari aplikasi itu.
+4. Pasang berkas `Dempo-Home-1.0.2.apk` dari aplikasi itu.
 5. Jalankan perintah berikut di menu shell aplikasi, agar tombol Home membuka Dempo Home:
 
    ```
@@ -88,7 +88,7 @@ Letak menu ini bisa berbeda pada tiap merek. Catatan per model ada di folder [ex
 
 ```
 adb connect <IP-TV>:5555
-adb install Dempo-Home-1.0.1.apk
+adb install Dempo-Home-1.0.2.apk
 adb shell cmd package set-home-activity id.dempo.home/com.gathin.tvhome.MainActivity
 ```
 
@@ -110,24 +110,31 @@ alternatif tanpa menonaktifkan apa pun, nyalakan [layanan tombol Home](#13-layan
 
 ### 3.6 Pertama kali dibuka
 
-Saat pertama dibuka di TV yang baru dipasang, Dempo Home menampilkan **Panduan awal** lima langkah. Semua
-langkah dipandu dengan remote, dan setiap tombol membuka langsung halaman yang dimaksud:
+Saat pertama dibuka di TV yang baru dipasang, Dempo Home menampilkan **Panduan awal**. Layar pertama mengenalkan
+Dempo Home secara singkat, lalu Anda memilih cara memulai: **Mulai**, **Pulihkan dari cadangan** (salin pengaturan TV
+lain lewat QR), atau **Lewati**. Setelah itu ada enam langkah, satu hal per layar, dengan bilah kemajuan di kiri:
 
 1. **Bahasa**: Indonesia atau English.
-2. **Lokasi TV**: ketik desa atau kelurahan, lalu pilih dari daftar. Jadwal salat mengikuti jadwal resmi
+2. **Internet dan Bluetooth**: menunjukkan sambungan TV sekarang. Tekan OK untuk membuka halaman Wi-Fi TV; kabel LAN
+   dikenali sendiri. Bluetooth (remote, speaker, headset, gamepad) opsional. Tanpa internet pun bisa lanjut.
+3. **Lokasi TV**: ketik desa atau kelurahan, lalu pilih dari daftar. Jadwal salat mengikuti jadwal resmi
    Kemenag untuk kab/kota tempat desa itu berada, dan namanya ditampilkan. Kalau zona jam TV berbeda dengan
    zona daerah (WIB, WITA, WIT), ada tombol ke pengaturan Tanggal & waktu.
-3. **Salat**: azan, ayat harian, dan Mode Ramadan.
-4. **Jadikan layar utama**: launcher utama, tombol Home, dan akses notifikasi (opsional), masing-masing
-   dengan tanda ✓ bila sudah aktif. Kalau TV tidak menawarkan pilihan launcher, panduan membuka halaman
-   **Tentang** (tekan *Build* 7 kali) lalu **Opsi pengembang** (nyalakan *Debugging USB*); setelah itu Dempo
-   Home mengatur dirinya sendiri, TV cukup ditanya sekali "Izinkan debugging USB?" (centang *Selalu
-   izinkan*). Launcher bawaan TV tidak dimatikan. Terakhir, uji dengan menekan tombol Home.
-5. **Ringkasan**, lalu **Selesai**.
+4. **Salat**: azan, ayat harian, dan Mode Ramadan.
+5. **Aktifkan Dempo Home**: launcher utama dan tombol Home di remote. Yang opsional: **Izin akses notifikasi** (judul
+   lagu tampil di Beranda) dan tombol Input untuk pilih HDMI (hanya di TV yang punya HDMI). Bila debugging TV menyala,
+   cukup satu tombol, **Aktifkan semua**; TV bertanya sekali "Izinkan debugging USB?" (centang *Selalu izinkan*). Bila
+   belum menyala, panduan menunjukkan **Cara cepat** (di halaman Tentang tekan *Build* 7 kali, lalu nyalakan *Debugging
+   USB*), atau tiap bagian satu per satu di halaman Android. Launcher bawaan TV tidak dimatikan. **Uji tombol Home**:
+   tekan OK lalu Home di remote; barisnya hilang setelah berhasil. **Lewati** melompati yang belum diatur;
+   **Lanjut** mengingatkan dulu bila tombol Home belum aktif.
+6. **Kenali remote**: gambar remote dan fungsi tombolnya. Tekan tombol arah atau tahan OK, gambarnya ikut menyala.
 
-Di layar sambutan ada juga **Pulihkan dari cadangan** (salin pengaturan TV lain lewat QR) dan **Lewati**.
-TV yang hanya memperbarui Dempo Home tidak melihat panduan ini. Panduan bisa dibuka lagi di Pengaturan ›
-Umum › Panduan awal.
+Selama panduan tampil, hanya tombol arah, OK, Kembali, volume, dan daya yang bekerja. Sebelum tombol Home aktif, menekan
+Home bisa menutup panduan, tetapi panduan terbuka lagi di langkah yang sama begitu Dempo Home tampil.
+
+Layar terakhir merangkum keadaan TV, dengan satu tombol besar **Masuk ke Beranda**. TV yang hanya memperbarui
+Dempo Home tidak melihat panduan ini. Panduan bisa dibuka lagi kapan saja di Pengaturan › Umum › Panduan awal.
 
 ### 3.7 Memperbarui ke versi baru
 
@@ -210,7 +217,8 @@ Buka dari **Pengaturan Cepat → Pengaturan Launcher TV**. Ada enam tab di kiri 
 
 **Efek kaca** (tab Tampilan): saat dimatikan, kapsul dan Dock di layar utama menjadi **kaca gelap**: tembus
 pandang yang lebih pekat, dengan tepi tipis dan tanpa blur, sehingga tulisan lebih kontras dan TV lebih
-ringan. Popup dan pengaturan menjadi panel gelap polos. Berguna untuk mata yang sudah kurang awas.
+ringan. Popup (Profil, Pengaturan, Wi-Fi, Ayat pilihan, Waktu salat) dan kartu pengingat juga memakai kaca
+gelap, sedikit lebih pekat karena isinya lebih banyak. Berguna untuk mata yang sudah kurang awas.
 
 **Suara launcher** (tab Perangkat TV): tiga paket suara navigasi, yaitu PS5 (lembut dan pendek, pilihan
 bawaan), Switch (klik yang tegas), dan PS2 (dentang ala menu PS2), atau tanpa suara, dengan volume sendiri.
@@ -228,14 +236,16 @@ keras, penyimpanan, jaringan, dan lama TV menyala, dibaca langsung dari TV saat 
 - **Azan dan pengingat** (tab Layar Utama → Azan dan pengingat): kartu azan muncul di atas aplikasi apa pun dan
   ditutup dengan OK atau Kembali. Pilih suaranya: Masjidil Haram (Makkah), Masjid Nabawi (Madinah), nada
   pendek, atau tanpa suara. Setiap waktu salat bisa dinyalakan atau dimatikan sendiri,
-  dan **Coba pengingat** memutar contohnya.
+  dan ada tombol untuk mencoba azannya.
 - **5 menit sebelum azan** (di halaman yang sama, menyala bawaan): kartu kecil muncul di pojok kanan atas,
-  misalnya "Maghrib 5 menit lagi", lalu hilang sendiri setelah 10 detik. Kartu ini tidak mengambil remote, jadi
+  tepat di atas kapsul Wi-Fi dan mic tanpa menutupinya, misalnya "Azan Maghrib 5 menit lagi, pukul 18.24", lalu hilang sendiri setelah 10 detik. Kartu ini tidak mengambil remote, jadi
   tontonan tidak terganggu. Kalau peringatan batas waktu menonton muncul bersamaan, kartu yang lebih dulu
-  bergeser ke kiri. **Coba kartu 5 menit** menampilkan contohnya.
-- **Tampil di atas aplikasi lain**: izin Android yang dibutuhkan kartu pojok agar terlihat di atas YouTube,
-  Netflix, dan lainnya. Setup awal memberikannya lewat debugging bawaan; bisa juga dari baris **Izin tampil di
-  atas aplikasi** di halaman Azan dan pengingat. Tanpa izin ini, kartu 5 menit hanya tampil di layar utama, dan
+  bergeser ke kiri. **Posisi pengingat** menampilkan contohnya dan menanyakan
+  apakah tulisannya terlihat utuh. Kalau TV memotong tepi layar, pilih **Tidak, tepinya terpotong**: pengingat turun
+  sejajar kapsul Wi-Fi.
+- **Tampil di atas aplikasi lain**: kapsul pengingat dan ucapan ulang tahun tampil di atas YouTube, Netflix, dan lainnya
+  begitu [layanan tombol Home](#13-layanan-tombol-home) aktif, tanpa izin tambahan. Bila layanan itu mati, bisa juga
+  lewat baris **Izin tampil di atas aplikasi** di halaman Azan dan pengingat. Tanpa keduanya, kapsul hanya tampil di layar utama, dan
   peringatan batas waktu memakai kartu lamanya.
 - **Ayat dan doa harian**: berganti setiap hari, dengan terjemahan. Ayat tampil di dalam panel jadwal salat,
   jadi panel itu harus aktif.
@@ -243,7 +253,12 @@ keras, penyimpanan, jaringan, dan lama TV menyala, dibaca langsung dari TV saat 
   muncul di bawah kapsul cuaca. Malam sampai imsak ia menghitung mundur ke imsak (10 menit sebelum Subuh),
   siang hari ke berbuka, dan saat Maghrib menampilkan "Selamat berbuka". Tekan OK untuk kartu lengkap: hari ke
   berapa, hitung mundur dengan kemajuan puasa hari ini, jam Imsak, Subuh dan Maghrib, imsak besok, dan tanggal
-  Hijriah dengan tombol **−1 hari** dan **+1 hari**. Susunan jadwal salat tidak berubah.
+  Hijriah hari ini. Tekan OK pada baris **Sesuaikan** bila tanggalnya berbeda dengan sidang isbat. Susunan jadwal salat tidak berubah.
+- **Doa berbuka puasa** (halaman Azan dan pengingat, menyala bawaan): selama Ramadan, tepat saat Maghrib muncul kartu
+  doa berbuka: riwayatnya, teks Arab, cara membaca, dan artinya. Doanya dibacakan sekali. Setelah itu kartu azan muncul di atasnya, dan kartu doa
+  tetap tampil, juga setelah azan selesai, sampai ditutup dengan remote. OK atau Kembali menutup azan dulu;
+  tekan sekali lagi untuk menutup kartu doa.
+  Kalau azan Maghrib dimatikan, hanya kartu doa yang muncul. **Coba doa berbuka, lalu azan** menampilkannya kapan saja.
 - **Koreksi tanggal Hijriah** (tab Umum → Lokasi TV, juga di kartu Ramadan): geser tanggal Hijriah satu hari
   agar sama dengan hasil sidang isbat. Koreksi ini juga mengubah tanggal Hijriah di judul jadwal salat dan
   menentukan hari pertama Ramadan.
@@ -285,12 +300,17 @@ keluar dari profil itu perlu PIN.
 
 Agar layar waktu habis tampil di atas aplikasi lain, nyalakan [layanan tombol Home](#13-layanan-tombol-home).
 
-**Anggota keluarga dan ulang tahun** (tab Profil → Anggota keluarga): terpisah dari profil TV. Tekan **Tambah
-anggota** lalu pindai kode QR dengan HP di Wi-Fi yang sama, dan isi nama, laki-laki atau perempuan, tempat lahir,
-tanggal lahir (tahun boleh dikosongkan), dan pesan ucapan. Pada hari ulang tahunnya, setiap kali TV dinyalakan
-muncul kartu ucapan di tengah layar sebelum layar utama, dengan ikon laki-laki atau perempuan, umur, dan pesan
-Anda, diiringi melodi pendek (bisa dimatikan). Tekan OK atau Kembali untuk menutup; bila dua orang berulang
-tahun di hari yang sama, OK menampilkan orang berikutnya. Yang lahir 29 Februari diberi ucapan pada 28 Februari
+**Anggota keluarga dan ulang tahun** (tab Profil → Daftar profil → subtab **Anggota keluarga**): terpisah dari
+profil TV. Tekan **Tambah anggota keluarga** lalu pindai kode QR dengan HP di Wi-Fi yang sama, dan isi nama, sebutan dalam
+keluarga (misalnya Ayah, Anak ke-1, atau Kakek; ditulis bebas), kelompoknya, laki-laki atau perempuan, tempat lahir,
+tanggal lahir, dan pesan ucapan. Kelompoknya terpilih sendiri dari sebutan, dan bisa diganti: **Keluarga inti** (ayah,
+ibu, anak) atau **Keluarga besar** (kakek, nenek, om, bibi). Subtab Keluarga besar baru muncul setelah ada anggotanya.
+Daftarnya selalu urut dari yang paling tua, siapa pun yang diisi lebih dulu. Pada hari ulang tahunnya, sekali setiap kali TV
+dinyalakan, kartu ucapan langsung muncul di tengah layar, di atas apa pun yang tampil pertama (layar utama atau
+aplikasi), dengan ikon laki-laki atau perempuan, umur, dan pesan Anda, diiringi melodi pendek (bisa dimatikan).
+Tekan OK sekali atau Kembali untuk menutup; kartu dan melodinya memudar bersama. Bila dua orang berulang tahun
+di hari yang sama, OK menampilkan orang berikutnya. Melodi hanya berbunyi selama kartu tampil, dan berhenti
+bila TV dimatikan. Yang lahir 29 Februari diberi ucapan pada 28 Februari
 di tahun biasa. Data keluarga **hanya disimpan di TV ini**: tidak ikut cadangan pengaturan dan tidak dikirim ke
 mana pun. **Pratinjau** menampilkan kartu seseorang kapan saja.
 

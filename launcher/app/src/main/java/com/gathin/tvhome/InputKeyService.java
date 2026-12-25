@@ -32,6 +32,7 @@ public class InputKeyService extends AccessibilityService {
     @Override
     protected boolean onKeyEvent(KeyEvent event) {
         if (!isInputKeyCode(event.getKeyCode(), inputKeycodes)) return false;
+        if (SetupActivity.keepsRemoteFrom(event)) return true;
         if (event.getAction() == KeyEvent.ACTION_UP && !event.isCanceled()) {
             try {
                 Intent openInputs = new Intent(this, MainActivity.class)

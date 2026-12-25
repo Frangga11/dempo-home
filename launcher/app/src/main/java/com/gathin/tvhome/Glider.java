@@ -420,7 +420,8 @@ final class Glider extends View {
         fade.start();
     }
 
-    private boolean moving() {
+    /** Whether the shape is still gliding to its target. */
+    boolean moving() {
         for (SpringAnimation sp : springs) if (sp.isRunning()) return true;
         return false;
     }

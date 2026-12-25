@@ -70,10 +70,12 @@ public final class ModernSettingsDialog {
     private static final int PROFILE_LIST = 2;
     private static final int PROFILE_PARENTAL = 3;
     private static final int PROFILE_TIMER = 4;
+    /** Not a page of its own: Daftar profil opened on its "Anggota keluarga" subtab (search results use it). */
     private static final int PROFILE_FAMILY = 5;
+    /** Daftar profil's two subtabs: the TV's profiles, and the family (birthdays). */
+    static final int PROFILE_SUBTAB_TV = 0, PROFILE_SUBTAB_FAMILY = 1;
     /** The front-page row that leads to each page. */
-    static final String[] PROFILE_PAGE_ROWS = {null, "profile.avatars", "profile.list", "profile.parental", "profile.timer",
-            "profile.family"};
+    static final String[] PROFILE_PAGE_ROWS = {null, "profile.avatars", "profile.list", "profile.parental", "profile.timer"};
     /** The Home screen tab's two subtabs. */
     static final int HOME_SUBTAB_SCREEN = 0, HOME_SUBTAB_APPS = 1;
 
@@ -175,6 +177,7 @@ public final class ModernSettingsDialog {
         android.content.SharedPreferences navigationPrefs = activity.getSharedPreferences(NavigationState.PREFS, Context.MODE_PRIVATE);
         int[] activeTab = new int[]{NavigationState.normalizeSettingsTab(navigationPrefs.getInt(NavigationState.SETTINGS_TAB, TAB_PROFILE))};
         int[] homeSubtab = new int[]{navigationPrefs.getInt("home_subtab", HOME_SUBTAB_SCREEN)};
+        int[] profileSubtab = new int[]{PROFILE_SUBTAB_TV};
         int[] standbySubtab = new int[]{activity.getSharedPreferences("standby_prefs", Context.MODE_PRIVATE)
                 .getInt("settings_subtab", 0)};
 
@@ -466,6 +469,7 @@ public final class ModernSettingsDialog {
 
         IntConsumer openProfilePage = page -> {
             int from = profilePage[0];
+            if (page == PROFILE_LIST) profileSubtab[0] = PROFILE_SUBTAB_TV;
             profilePage[0] = page;
             renderRightPane[0].run();
             View target = page == PROFILE_MAIN ? rightContent.findViewWithTag(PROFILE_PAGE_ROWS[from])
@@ -612,10 +616,18 @@ public final class ModernSettingsDialog {
                         avatarChanged.run();
                         TvFeedback.show(activity, R.string.avatar_default_restored, Toast.LENGTH_SHORT);
                     }));
+                } else if (page == PROFILE_LIST && profileSubtab[0] == PROFILE_SUBTAB_FAMILY) {
+                    // The family: kept apart from the TV's profiles, under its own subtab.
+                    TextView[] tabs = profileListHeader(activity, density, outfit, rightContent, back, profileSubtab,
+                            renderRightPane);
+                    FamilySettings.addRows(activity, rightContent, density, outfit, () -> {
+                        if (renderRightPane[0] != null) renderRightPane[0].run();
+                    });
+                    chainBelowSubtabs(rightContent, (View) tabs[0].getParent(), tabs[PROFILE_SUBTAB_FAMILY]);
+                    FamilySettings.chainGroups(rightContent);
                 } else if (page == PROFILE_LIST) {
-                    rightContent.addView(pageHeader(activity, density, outfit, R.drawable.ic_people,
-                            activity.getString(R.string.profile_list_title),
-                            activity.getString(R.string.profile_list_summary), back));
+                    TextView[] tabs = profileListHeader(activity, density, outfit, rightContent, back, profileSubtab,
+                            renderRightPane);
 
                     for (ProfileManager.UserProfile p : allProfiles) {
                         boolean isCur = p.id.equals(activeP.id);
@@ -688,6 +700,7 @@ public final class ModernSettingsDialog {
                         });
                     });
                     rightContent.addView(addUserBtn);
+                    chainBelowSubtabs(rightContent, (View) tabs[0].getParent(), tabs[PROFILE_SUBTAB_TV]);
 
                 } else if (page == PROFILE_PARENTAL) {
                     rightContent.addView(pageHeader(activity, density, outfit, R.drawable.ic_shield_child,
@@ -755,10 +768,6 @@ public final class ModernSettingsDialog {
                             activity.getString(R.string.change_pin_summary),
                             () -> ChildModeManager.isDefaultPin(activity) ? activity.getString(R.string.default_pin_label) : "••••",
                             () -> showChangePinDialog(activity, density, outfit)));
-                } else if (page == PROFILE_FAMILY) {
-                    FamilySettings.addPage(activity, rightContent, density, outfit, back, () -> {
-                        if (renderRightPane[0] != null) renderRightPane[0].run();
-                    });
                 } else if (page == PROFILE_TIMER) {
                     WatchTimerSettings.addPage(activity, rightContent, density, outfit, back, () -> {
                         if (renderRightPane[0] != null) renderRightPane[0].run();
@@ -803,8 +812,7 @@ public final class ModernSettingsDialog {
                     }));
                     frontRows.addView(frontRow(activity, density, outfit, PROFILE_PAGE_ROWS[PROFILE_LIST],
                             activity.getString(R.string.profile_list_title),
-                            valueLabel(activity, outfit, () -> activity.getResources().getQuantityString(
-                                    R.plurals.profile_count_value, allProfiles.size(), allProfiles.size())),
+                            valueLabel(activity, outfit, () -> profileListValue(activity, allProfiles.size())),
                             () -> openProfilePage.accept(PROFILE_LIST)));
                     frontRows.addView(frontRow(activity, density, outfit, PROFILE_PAGE_ROWS[PROFILE_PARENTAL],
                             activity.getString(R.string.parent_controls_section),
@@ -814,11 +822,6 @@ public final class ModernSettingsDialog {
                             activity.getString(R.string.watch_timer_title),
                             valueLabel(activity, outfit, () -> WatchTimerSettings.summary(activity)),
                             () -> openProfilePage.accept(PROFILE_TIMER)));
-                    // The family, for birthdays: apart from the TV profiles above.
-                    frontRows.addView(frontRow(activity, density, outfit, PROFILE_PAGE_ROWS[PROFILE_FAMILY],
-                            activity.getString(R.string.family_title),
-                            valueLabel(activity, outfit, () -> FamilySettings.summary(activity)),
-                            () -> openProfilePage.accept(PROFILE_FAMILY)));
                     rightContent.addView(front);
                 }
 
@@ -1290,6 +1293,12 @@ public final class ModernSettingsDialog {
                                 if (match.tabId == TAB_STANDBY) standbySubtab[0] = match.page;
                                 if (match.tabId == TAB_HOME_SCREEN) homeSubtab[0] = match.page;
                                 profilePage[0] = match.tabId == TAB_PROFILE ? match.page : PROFILE_MAIN;
+                                if (profilePage[0] == PROFILE_FAMILY) {
+                                    profilePage[0] = PROFILE_LIST;
+                                    profileSubtab[0] = PROFILE_SUBTAB_FAMILY;
+                                } else if (profilePage[0] == PROFILE_LIST) {
+                                    profileSubtab[0] = PROFILE_SUBTAB_TV;
+                                }
                                 for (NavItem item : navItems) {
                                     if (item.tabId == match.tabId) activeSidebarView[0] = item.rowView;
                                 }
@@ -1694,7 +1703,7 @@ public final class ModernSettingsDialog {
     }
 
     /** A strip of subtabs under a page's title, styled as the StandBy tab's. {@code choose} draws the page again. */
-    private static TextView[] addSubtabs(MainActivity activity, float density, Typeface font, LinearLayout page,
+    static TextView[] addSubtabs(MainActivity activity, float density, Typeface font, LinearLayout page,
                                          String[] labels, int selected, IntConsumer choose) {
         LinearLayout bar = new LinearLayout(activity);
         bar.setOrientation(LinearLayout.HORIZONTAL);
@@ -1891,6 +1900,28 @@ public final class ModernSettingsDialog {
         return samples;
     }
 
+    /** Daftar profil's heading and its two subtabs, Profil TV and Anggota keluarga. */
+    private static TextView[] profileListHeader(MainActivity activity, float density, Typeface font, LinearLayout page,
+                                                Runnable back, int[] subtab, Runnable[] render) {
+        page.addView(pageHeader(activity, density, font, R.drawable.ic_people,
+                activity.getString(R.string.profile_list_title),
+                activity.getString(R.string.profile_list_summary), back));
+        return addSubtabs(activity, density, font, page, new String[]{
+                activity.getString(R.string.profile_subtab_tv), activity.getString(R.string.family_title)},
+                subtab[0], target -> {
+                    subtab[0] = target;
+                    if (render[0] != null) render[0].run();
+                });
+    }
+
+    /** "2 profil · 3 keluarga": the front row says what is behind both subtabs. */
+    static String profileListValue(MainActivity activity, int profiles) {
+        String value = activity.getResources().getQuantityString(R.plurals.profile_count_value, profiles, profiles);
+        int family = Family.all(activity).size();
+        return family == 0 ? value : value + " · "
+                + activity.getResources().getQuantityString(R.plurals.family_count_short, family, family);
+    }
+
     /** A front-page row: what it is, how it stands, and an arrow because it opens something. */
     private static LinearLayout frontRow(Context ctx, float density, Typeface font, String id,
                                          String title, View value, Runnable action) {
@@ -1961,8 +1992,6 @@ public final class ModernSettingsDialog {
                 activity.getString(R.string.parent_controls_section), activity.getString(R.string.child_mode_switch_description));
         addSearchEntry(entries, PROFILE_PAGE_ROWS[PROFILE_TIMER], TAB_PROFILE,
                 activity.getString(R.string.watch_timer_title), activity.getString(R.string.watch_timer_page_summary));
-        addSearchEntry(entries, PROFILE_PAGE_ROWS[PROFILE_FAMILY], TAB_PROFILE,
-                activity.getString(R.string.family_title), activity.getString(R.string.family_page_summary));
         addSearchEntry(entries, "family.add", TAB_PROFILE, PROFILE_FAMILY,
                 activity.getString(R.string.family_add_title), activity.getString(R.string.family_add_summary));
         addSearchEntry(entries, "timer.start", TAB_PROFILE, PROFILE_TIMER,

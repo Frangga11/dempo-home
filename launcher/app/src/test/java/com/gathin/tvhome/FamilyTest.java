@@ -30,6 +30,12 @@ public class FamilyTest {
         Family.prefs(context).edit().clear().commit();
     }
 
+    @org.junit.After
+    public void noCardLeft() {
+        BirthdayCard.dismiss();
+        idle();
+    }
+
     private static Calendar day(int y, int m, int d) {
         Calendar c = Calendar.getInstance();
         c.clear();
@@ -84,7 +90,42 @@ public class FamilyTest {
     }
 
     @Test
-    public void theCardIsDueOncePerTurningOnAndOnlyOnTheDay() throws Exception {
+    public void theOldestComesFirstWhoeverWasFilledInFirst() throws Exception {
+        Calendar today = day(2026, 12, 22);
+        Family.save(context, Family.parse(person("Anak kedua", Family.WOMAN, 2015, 3, 1), today));
+        Family.save(context, Family.parse(person("Tanpa tahun", Family.MAN, 0, 1, 1), today));
+        Family.save(context, Family.parse(person("Ayah", Family.MAN, 1985, 6, 2), today));
+        Family.save(context, Family.parse(person("Kembar kecil", Family.MAN, 2012, 8, 9), today));
+        Family.save(context, Family.parse(person("Kakek", Family.MAN, 1950, 9, 9), today));
+        Family.save(context, Family.parse(person("Kembar besar", Family.MAN, 2012, 8, 8), today));
+        StringBuilder order = new StringBuilder();
+        for (Family.Member m : Family.all(context)) order.append(m.name).append('|');
+        assertEquals("Kakek|Ayah|Kembar besar|Kembar kecil|Anak kedua|Tanpa tahun|", order.toString());
+    }
+
+    @Test
+    public void whatSomeoneIsCalledPicksTheGroupAndTheirOwnChoiceWins() throws Exception {
+        for (String s : new String[]{"Ayah", "ibu", "Anak ke 1", "Anak ke-2", "Kakak", "Istri", ""}) {
+            assertEquals(s, Family.CORE, Family.groupOf(s));
+        }
+        for (String s : new String[]{"Kakek", "Nenek", "Om", "Bibi", "Ibu mertua", "Anak om Budi", "Kakak ipar", "Pengasuh"}) {
+            assertEquals(s, Family.WIDE, Family.groupOf(s));
+        }
+        Calendar today = day(2026, 12, 22);
+        Family.Member m = Family.parse(person("Siti", Family.WOMAN, 1963, 12, 22).put("relation", " Nenek "), today);
+        assertEquals("Nenek", m.relation);
+        assertTrue(m.isWide());
+        assertTrue(Family.save(context, m));
+        assertTrue("kept", Family.get(context, m.id).isWide());
+        Family.Member chosen = Family.parse(person("Siti", Family.WOMAN, 1963, 12, 22).put("relation", "Nenek")
+                .put("group", Family.CORE), today);
+        assertFalse("a grandmother of the household, when they say so", chosen.isWide());
+        assertFalse("someone saved before there were groups", Family.parse(person("Andi", Family.MAN, 1990, 1, 1), today).isWide());
+    }
+
+    @Test
+    public void theCardShowsOncePerTurningOnEvenWhenAndroidSaysItTwice() throws Exception {
+        org.robolectric.shadows.ShadowSettings.setCanDrawOverlays(true);
         Calendar now = Calendar.getInstance();
         assertFalse("nobody", Family.due(context, now.getTimeInMillis()));
         Family.Member m = Family.parse(person("Ibu", Family.WOMAN, 1960, now.get(Calendar.MONTH) + 1,
@@ -93,10 +134,33 @@ public class FamilyTest {
         Family.save(context, m);
         long t = now.getTimeInMillis();
         assertTrue("today, not yet shown", Family.due(context, t));
-        Family.prefs(context).edit().putLong("shown_at", t).commit();
-        assertFalse("shown since the TV came on", Family.due(context, t + 1000));
-        Family.prefs(context).edit().putLong("screen_on_at", t + 2000).commit();
-        assertTrue("turned on again", Family.due(context, t + 3000));
+        assertTrue(Family.showIfDue(context));
+        assertTrue(BirthdayCard.showing());
+        BirthdayCard.dismiss();
+        idle();
+        assertFalse("shown this turn-on", Family.due(context, t + 1000));
+        // Android may report the same wake twice, or a boot as well as a wake: one turn-on, one card.
+        Family.screenOn(context);
+        Family.screenOn(context);
+        assertFalse("no screen-off between them: the same turn-on", BirthdayCard.showing());
+        assertFalse(Family.due(context, t + 2000));
+        // Turned off and on again: a new turn-on.
+        Family.screenOff(context);
+        Family.screenOn(context);
+        assertTrue("turned on again: the card again", BirthdayCard.showing());
+        BirthdayCard.dismiss();
+        idle();
+        org.robolectric.shadows.ShadowSettings.setCanDrawOverlays(false);
+    }
+
+    @Test
+    public void withoutAWindowForItTheCardWaitsForHome() throws Exception {
+        org.robolectric.shadows.ShadowSettings.setCanDrawOverlays(false);
+        Calendar now = Calendar.getInstance();
+        Family.save(context, Family.parse(person("Ibu", Family.WOMAN, 1960, now.get(Calendar.MONTH) + 1,
+                now.get(Calendar.DAY_OF_MONTH)), Calendar.getInstance()));
+        assertFalse("no permission and Home not in front", Family.showIfDue(context));
+        assertTrue("still due: Home shows it when it comes up", Family.due(context, now.getTimeInMillis()));
     }
 
     @Test
@@ -124,5 +188,9 @@ public class FamilyTest {
         assertTrue(page.contains("&lt;script&gt;"));
         assertTrue(FamilyFormServer.isPagePath("/keluarga/" + add.token(), add.token()));
         assertFalse(FamilyFormServer.isPagePath("/keluarga/other", add.token()));
+    }
+
+    private static void idle() {
+        org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();
     }
 }

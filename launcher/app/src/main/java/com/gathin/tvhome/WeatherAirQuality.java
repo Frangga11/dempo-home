@@ -45,7 +45,6 @@ final class WeatherAirQuality {
     private static final String KEY_AQI_PARAM = "aqi_param";
     private static final String KEY_AQI_STATION_PLACE = "aqi_place";
     private static final String KEY_AQI_DATETIME = "aqi_datetime";
-    private static final String KEY_LAST_UPDATE = "last_update";
     private static final String KEY_WEATHER_LAST_SUCCESS = "weather_last_success";
     private static final String KEY_AQI_LAST_SUCCESS = "aqi_last_success";
     private static final String KEY_WEATHER_LAT = "weather_cache_lat";
@@ -356,7 +355,6 @@ final class WeatherAirQuality {
                     if (aqiJson != null) {
                         edit.putString(KEY_AQI_STATION_PLACE, defaultPlace);
                     }
-                    if (wJson != null || aqiJson != null) edit.putLong(KEY_LAST_UPDATE, completedAt);
                     edit.apply();
                 }
 

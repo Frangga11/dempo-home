@@ -51,6 +51,14 @@ class ReleaseSigningContractTest(unittest.TestCase):
     def test_a_test_signed_apk_is_never_published_as_a_release(self):
         self.assertLess(RELEASE.index('grep -q "CN=Android Debug"'), RELEASE.index("gh release create"))
 
+    def test_a_build_by_hand_is_a_marked_test_apk_on_one_replaced_draft(self):
+        self.assertIn("DEMPO_TEST_BUILD: ${{ github.ref_type != 'tag' && github.run_number || '' }}", RELEASE)
+        self.assertIn('name="Dempo-Home-${version}-uji-${GITHUB_RUN_NUMBER}.apk"', RELEASE)
+        self.assertLess(RELEASE.index("gh release delete uji --yes"), RELEASE.index("gh release create uji"))
+        creates = RELEASE.count("gh release create")
+        self.assertEqual(creates, RELEASE.count("--draft\n") + RELEASE.count("--draft \\\n"))
+        self.assertIn("System.getenv('DEMPO_TEST_BUILD')", GRADLE)
+
     def test_test_builds_keep_the_test_key(self):
         self.assertIn("signingConfig releaseStore ? signingConfigs.release : signingConfigs.debug", GRADLE)
         self.assertIn("System.getenv('DEMPO_RELEASE_STORE_FILE')", GRADLE)

@@ -56,10 +56,8 @@ public class WatchTimerReceiver extends BroadcastReceiver {
     static void warn(Context context, WatchTimer.Plan plan, long now) {
         Context ctx = LocaleContext.wrap(context);
         long minutes = Math.max(1L, (plan.deadline - now + 59_999) / 60_000);
-        String detail = ctx.getResources().getQuantityString(R.plurals.watch_timer_minutes_left, (int) minutes,
-                (int) minutes) + " · " + WatchTimerActivity.reason(ctx, plan.reason);
-        if (!CornerNotice.show(ctx, CornerNotice.WATCH_TIMER, R.drawable.ic_timer,
-                ctx.getString(R.string.watch_timer_soon), detail)) {
+        if (!CornerNotice.show(ctx, CornerNotice.WATCH_TIMER, R.drawable.ic_timer, ctx.getResources()
+                .getQuantityString(R.plurals.watch_timer_soon_line, (int) minutes, (int) minutes))) {
             show(context, WatchTimerActivity.MODE_WARN);
         }
     }

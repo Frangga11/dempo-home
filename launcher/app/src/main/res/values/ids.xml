@@ -4,4 +4,7 @@
     <item name="popup_left_shift" type="id" />
     <item name="setup_end" type="id" />
     <item name="setup_key" type="id" />
+    <!-- The Weather app's rows, made in code: their names find the row the cursor was on after a refresh. -->
+    <item name="hourlyTime" type="id" />
+    <item name="dailyDay" type="id" />
 </resources>

@@ -68,8 +68,14 @@ public class HomeKeyService extends AccessibilityService {
         cancelPendingSingleHomeAction();
         homePressTracker.cancel();
         secondHomeTapInProgress = false;
+        CornerNotice.hostGone(getApplicationContext());
         if (instance == this) instance = null;
         super.onDestroy();
+    }
+
+    /** The running service, whose windows may show over other apps; null while it is off. */
+    static HomeKeyService host() {
+        return instance;
     }
 
     public static boolean sleepScreen() {
@@ -397,6 +403,8 @@ public class HomeKeyService extends AccessibilityService {
     }
 
     private void performSingleHomeAction() {
+        // The guided setup is waiting for this press to prove the Home button works: it stays on screen.
+        if (SetupActivity.catchHomeTest(this)) return;
         if (RecentAppsActivity.isForeground()) {
             RecentAppsActivity.dismissFromGlobal();
             return;
@@ -498,6 +506,15 @@ public class HomeKeyService extends AccessibilityService {
 
     @Override
     protected boolean onKeyEvent(KeyEvent event) {
+        // The guided setup keeps the remote until it is finished: only its own keys work.
+        if (SetupActivity.keepsRemoteFrom(event)) {
+            onInterrupt();
+            isHomeLongPressed = false;
+            boolean home = event.getKeyCode() == KeyEvent.KEYCODE_HOME || event.getKeyCode() == KeyEvent.KEYCODE_ALL_APPS;
+            if (home && event.getAction() == KeyEvent.ACTION_UP && !event.isCanceled()) SetupActivity.catchHomeTest(this);
+            return true;
+        }
+
         if (isSettingsKey(event)) {
             if (event.getAction() == KeyEvent.ACTION_DOWN) {
                 homeHandler.removeCallbacks(longPressHomeRunnable);

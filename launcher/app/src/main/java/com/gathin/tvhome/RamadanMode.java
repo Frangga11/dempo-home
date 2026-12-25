@@ -70,6 +70,13 @@ final class RamadanMode {
         }
     }
 
+    /** The moment everything Ramadan on Home goes by; the tests set their own. */
+    static java.util.function.LongSupplier clock = System::currentTimeMillis;
+
+    static long now() {
+        return clock.getAsLong();
+    }
+
     private RamadanMode() {}
 
     private static SharedPreferences prefs(Context context) {
@@ -105,6 +112,15 @@ final class RamadanMode {
         prefs(context).edit().putLong(KEY_PREVIEW_UNTIL, on ? nowMs + PREVIEW_LENGTH_MS : 0L).apply();
     }
 
+    /** Whether the civil day of {@code atMs} on this TV is a Ramadan fasting day, or the preview stands in for one. */
+    static boolean fastingDay(Context context, long atMs) {
+        if (!enabled(context)) return false;
+        ZoneId zone = PrayerTimes.calendar(context).getTimeZone().toZoneId();
+        LocalDate date = Instant.ofEpochMilli(atMs).atZone(zone).toLocalDate();
+        return hijri(date, hijriOffset(context)).get(ChronoField.MONTH_OF_YEAR) == RAMADAN_MONTH
+                || previewOn(context, atMs);
+    }
+
     /** The Hijri date of a civil date, moved by the correction. */
     static HijrahDate hijri(LocalDate date, int offset) {
         return HijrahDate.from(date.plusDays(clampOffset(offset)));
@@ -114,7 +130,8 @@ final class RamadanMode {
     static State current(Context context) {
         if (context == null || !enabled(context)) return null;
         Calendar now = PrayerTimes.calendar(context);
-        long nowMs = now.getTimeInMillis();
+        long nowMs = now();
+        now.setTimeInMillis(nowMs);
         long[] today = PrayerTimes.timesFor(context, now);
         Calendar tomorrowCal = (Calendar) now.clone();
         tomorrowCal.add(Calendar.DAY_OF_MONTH, 1);

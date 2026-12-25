@@ -2,7 +2,6 @@
 <!-- US English: the date reads "Tuesday, October 20", the standard written US order. Other English
      regions keep the default "Tuesday 20 October". Everything else falls back to values/. -->
 <resources>
-    <string name="date_format">MMM d, yyyy</string>
     <string name="dock_orientation_title">Dock orientation</string>
     <string name="dock_orientation_summary">Choose a horizontal or vertical Dock layout.</string>
     <string name="dock_orientation_horizontal">Horizontal</string>

@@ -1,7 +1,6 @@
 package com.gathin.tvhome;
 
 import android.content.Context;
-import android.content.Intent;
 import android.content.SharedPreferences;
 import android.util.Log;
 
@@ -15,26 +14,30 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * The family, for birthdays: name, man or woman, where and when born, and the words to show on the day. Apart
+ * The family, for birthdays: name, what they are called at home, man or woman, where and when born, and the words to show on the day. Apart
  * from the TV profiles (who watches, avatar, settings): a grandmother needs no profile to have her birthday
  * remembered. Kept on this TV only: not in the settings backup, and Android's own backup is off.
  * <p>
- * On a birthday the card shows each time the TV is turned on, before Home: when the TV starts, when it wakes
- * (the Home button service hears the screen come on, even with another app in front), and, if neither was
- * heard, the first time Home shows that day.
+ * On a birthday the card shows once each time the TV is turned on, over whatever comes up first: when the TV
+ * starts (Home's first moment), when it wakes (the screen coming on, even with another app in front), and, if
+ * neither was heard, the first time Home shows that day.
  */
 final class Family {
     static final String PREFS = "family_members";
     static final String MAN = "m", WOMAN = "f";
-    static final int MAX_MEMBERS = 30, MAX_NAME = 40, MAX_PLACE = 40, MAX_MESSAGE = 240;
+    static final int MAX_MEMBERS = 30, MAX_NAME = 40, MAX_PLACE = 40, MAX_MESSAGE = 240, MAX_RELATION = 24;
+    /** The household (father, mother, children), and everyone around it (grandparents, uncles, aunts…). */
+    static final String CORE = "core", WIDE = "wide";
     private static final String KEY_LIST = "members", KEY_MUSIC = "music";
-    private static final String KEY_SCREEN_ON = "screen_on_at", KEY_SHOWN = "shown_at";
+    /** This turn-on of the TV, and the one the card last showed in (see {@link #session}). */
+    private static final String KEY_ON_BOOT = "on_boot", KEY_ON_SERIAL = "on_serial", KEY_OFF_SEEN = "off_seen";
+    private static final String KEY_SHOWN_SESSION = "shown_session", KEY_SHOWN_DAY = "shown_day";
     private static final String TAG = "TvHome.Family";
 
     private Family() { }
 
     static final class Member {
-        String id, name, gender, place, message;
+        String id, name, relation, group, gender, place, message;
         /** The year may be unknown (0): then no age is shown. */
         int year, month, day;
 
@@ -42,8 +45,13 @@ final class Family {
             return WOMAN.equals(gender);
         }
 
+        boolean isWide() {
+            return WIDE.equals(group);
+        }
+
         JSONObject json() throws JSONException {
             return new JSONObject().put("id", id).put("name", name).put("gender", gender)
+                    .put("relation", relation == null ? "" : relation).put("group", group)
                     .put("place", place == null ? "" : place).put("message", message == null ? "" : message)
                     .put("year", year).put("month", month).put("day", day);
         }
@@ -55,6 +63,7 @@ final class Family {
         return c.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
     }
 
+    /** Everyone, the oldest first whoever was filled in first; without a birth year, at the end. */
     static synchronized List<Member> all(Context c) {
         List<Member> out = new ArrayList<>();
         try {
@@ -66,6 +75,8 @@ final class Family {
         } catch (JSONException broken) {
             Log.w(TAG, "family list unreadable: " + broken.getMessage());
         }
+        out.sort(java.util.Comparator.<Member>comparingInt(m -> m.year > 0 ? m.year : Integer.MAX_VALUE)
+                .thenComparingInt(m -> m.month).thenComparingInt(m -> m.day));
         return out;
     }
 
@@ -119,6 +130,9 @@ final class Family {
         m.id = clean(o.optString("id", ""), 40);
         if (m.id != null && !m.id.matches("[A-Za-z0-9-]{1,40}")) m.id = null;
         m.name = clean(o.optString("name", ""), MAX_NAME);
+        m.relation = clean(o.optString("relation", "").replace('\n', ' '), MAX_RELATION);
+        String group = o.optString("group", "");
+        m.group = CORE.equals(group) || WIDE.equals(group) ? group : groupOf(m.relation);
         m.gender = o.optString("gender", "");
         m.place = clean(o.optString("place", ""), MAX_PLACE);
         m.message = clean(o.optString("message", ""), MAX_MESSAGE);
@@ -138,6 +152,25 @@ final class Family {
             if (check.after(today)) return null;
         }
         return m;
+    }
+
+    /** What people call the household, and those around it; the phone's page suggests the group with the same words. */
+    static final String CORE_WORDS = "ayah|bapak|bapa|papa|papi|abi|abah|buya|ibu|bunda|mama|mami|umi|ummi|emak|mamak|"
+            + "suami|istri|anak|putra|putri|kakak|adik|abang|father|dad|mother|mom|mum|husband|wife|son|daughter|child";
+    static final String WIDE_WORDS = "kakek|nenek|opa|oma|eyang|mbah|datuk|buyut|om|paman|tante|bibi|pakde|bude|paklik|"
+            + "bulik|uwak|sepupu|keponakan|ponakan|cucu|cicit|mertua|menantu|ipar|besan|grandfather|grandmother|grandpa|"
+            + "grandma|uncle|aunt|cousin|nephew|niece|grandson|granddaughter|grandchild";
+
+    /** The group a word like "Anak ke-1" or "Ibu mertua" belongs to; nothing written yet: the household. */
+    static String groupOf(String relation) {
+        if (relation == null || relation.isEmpty()) return CORE;
+        if (has(WIDE_WORDS, relation)) return WIDE;
+        return has(CORE_WORDS, relation) ? CORE : WIDE;
+    }
+
+    private static boolean has(String words, String text) {
+        return java.util.regex.Pattern.compile("\\b(" + words + ")\\b", java.util.regex.Pattern.CASE_INSENSITIVE)
+                .matcher(text).find();
     }
 
     private static String clean(String s, int max) {
@@ -175,46 +208,83 @@ final class Family {
         prefs(c).edit().putBoolean(KEY_MUSIC, on).apply();
     }
 
-    /** The TV was turned on or woke: on a birthday, the card shows. */
-    static void screenOn(Context c) {
-        prefs(c).edit().putLong(KEY_SCREEN_ON, System.currentTimeMillis()).apply();
+    /**
+     * The screen came on. Only a real wake counts as the TV being turned on again: Android may tell the same
+     * moment twice, and a wake without a screen-off before it is not a new one. On a birthday, the card shows.
+     */
+    static synchronized void screenOn(Context c) {
+        SharedPreferences p = prefs(c);
+        int boot = bootCount(c);
+        if (p.getInt(KEY_ON_BOOT, -1) != boot) {
+            // The first screen-on heard since the TV started is the start itself, not a second turn-on.
+            p.edit().putInt(KEY_ON_BOOT, boot).putInt(KEY_ON_SERIAL, 0).putBoolean(KEY_OFF_SEEN, false).commit();
+        } else if (p.getBoolean(KEY_OFF_SEEN, false)) {
+            p.edit().putInt(KEY_ON_SERIAL, p.getInt(KEY_ON_SERIAL, 0) + 1).putBoolean(KEY_OFF_SEEN, false).commit();
+        }
         showIfDue(c);
     }
 
+    /** The screen went off: a card still showing goes, with its tune; the next screen-on is a new turn-on. */
+    static synchronized void screenOff(Context c) {
+        SharedPreferences p = prefs(c);
+        SharedPreferences.Editor e = p.edit().putBoolean(KEY_OFF_SEEN, true);
+        int boot = bootCount(c);
+        if (p.getInt(KEY_ON_BOOT, -1) != boot) e.putInt(KEY_ON_BOOT, boot).putInt(KEY_ON_SERIAL, 0);
+        e.commit();
+        BirthdayCard.dismiss();
+    }
+
     /**
-     * Whether the card is due {@code now}: someone's birthday today, and not yet shown since the TV was last
-     * turned on (or, when that was never heard, not yet today).
+     * This turn-on of the TV: the boot it is in (Android counts them) and the wakes since. A clock that is set
+     * after the TV starts cannot make one turn-on look like two.
      */
+    static String session(Context c) {
+        SharedPreferences p = prefs(c);
+        int boot = bootCount(c);
+        return boot + "/" + (p.getInt(KEY_ON_BOOT, -1) == boot ? p.getInt(KEY_ON_SERIAL, 0) : 0);
+    }
+
+    private static int bootCount(Context c) {
+        try {
+            return android.provider.Settings.Global.getInt(c.getContentResolver(),
+                    android.provider.Settings.Global.BOOT_COUNT, 0);
+        } catch (RuntimeException unavailable) {
+            return 0;
+        }
+    }
+
+    /** Whether the card is due {@code now}: someone's birthday today, and not yet shown this turn-on and day. */
     static boolean due(Context c, long now) {
         Calendar today = Calendar.getInstance();
         today.setTimeInMillis(now);
         if (birthdaysOn(c, today).isEmpty()) return false;
-        Calendar midnight = (Calendar) today.clone();
-        midnight.set(Calendar.HOUR_OF_DAY, 0);
-        midnight.set(Calendar.MINUTE, 0);
-        midnight.set(Calendar.SECOND, 0);
-        midnight.set(Calendar.MILLISECOND, 0);
-        long turnedOn = Math.max(prefs(c).getLong(KEY_SCREEN_ON, 0), midnight.getTimeInMillis());
-        return prefs(c).getLong(KEY_SHOWN, 0) < turnedOn;
+        SharedPreferences p = prefs(c);
+        return !(session(c).equals(p.getString(KEY_SHOWN_SESSION, null))
+                && dayKey(today).equals(p.getString(KEY_SHOWN_DAY, null)));
     }
 
-    /** Shows the card when it is due. Returns whether it was started. */
+    private static String dayKey(Calendar day) {
+        return day.get(Calendar.YEAR) + "-" + day.get(Calendar.DAY_OF_YEAR);
+    }
+
+    /**
+     * Shows the card when it is due: at once, over whatever is on screen, so it comes before Home rather than
+     * after it. Returns whether it is showing; when it cannot show yet (no permission to show over other apps,
+     * and Home not in front), it stays due and Home shows it when it comes up.
+     */
     static synchronized boolean showIfDue(Context c) {
         long now = System.currentTimeMillis();
+        if (BirthdayCard.showing()) return true;
         if (!due(c, now)) return false;
-        prefs(c).edit().putLong(KEY_SHOWN, now).apply();
-        try {
-            c.startActivity(new Intent(c, BirthdayActivity.class)
-                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP
-                            | Intent.FLAG_ACTIVITY_NO_ANIMATION));
-            Log.i(TAG, "birthday card shown");
-            return true;
-        } catch (RuntimeException blocked) {
-            // Android refused a start from the background; Home shows it when it comes up.
-            prefs(c).edit().putLong(KEY_SHOWN, 0).apply();
-            Log.w(TAG, "birthday card not shown: " + blocked.getMessage());
+        Calendar today = Calendar.getInstance();
+        today.setTimeInMillis(now);
+        if (!BirthdayCard.show(c, birthdaysOn(c, today))) {
+            Log.i(TAG, "birthday card waits for Home");
             return false;
         }
+        prefs(c).edit().putString(KEY_SHOWN_SESSION, session(c)).putString(KEY_SHOWN_DAY, dayKey(today)).commit();
+        Log.i(TAG, "birthday card shown");
+        return true;
     }
 
     /** "22 Desember 1963", or "22 Desember" when the year is not known. */

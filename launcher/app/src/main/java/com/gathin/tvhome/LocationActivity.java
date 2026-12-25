@@ -167,7 +167,7 @@ public class LocationActivity extends Activity {
      */
     private void apply(Location.Zone z, String prayerZone) {
         Location.choose(this, z);
-        Location.publish(this, z.code, z.town, z.state, z.lat, z.lon);
+        Location.publish(this, z.town);
         PrayerTimes.setZone(this, prayerZone, z.town, z.lat, z.lon);
         if ("ID_PGA".equals(z.code)) {
             // Pagar Alam has no verified local air-quality ground station; keep its own coordinates.

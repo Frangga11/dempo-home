@@ -12,6 +12,23 @@ import android.os.PowerManager;
  * Dempo Home may open the azan over another app because its remote-key service is bound.
  */
 public class AzanReceiver extends BroadcastReceiver {
+    /** Opens the azan's card over whatever is on. */
+    static void open(Context ctx, int prayer, boolean quiet) {
+        Intent azanIntent = new Intent(ctx, AzanActivity.class)
+                .putExtra("prayer", prayer)
+                .putExtra(AzanActivity.EXTRA_QUIET, quiet)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NO_ANIMATION);
+
+        try {
+            ctx.startActivity(azanIntent);
+        } catch (Exception e) {
+            Azan.note(ctx, "Direct launch error: " + e.getMessage());
+        }
+
+        // Also trigger via high-priority FullScreenIntent notification so system guarantees overlay on all Android versions
+        Azan.showFullScreenNotification(ctx, prayer, azanIntent);
+    }
+
     @Override
     public void onReceive(Context ctx, Intent intent) {
         int prayer = intent.getIntExtra("prayer", -1);
@@ -34,19 +51,9 @@ public class AzanReceiver extends BroadcastReceiver {
                             | PowerManager.ACQUIRE_CAUSES_WAKEUP | PowerManager.ON_AFTER_RELEASE, "TvHome:azan");
                     wl.acquire(15_000);
                 }
-                Intent azanIntent = new Intent(ctx, AzanActivity.class)
-                        .putExtra("prayer", prayer)
-                        .putExtra(AzanActivity.EXTRA_QUIET, liveTv)
-                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NO_ANIMATION);
-
-                try {
-                    ctx.startActivity(azanIntent);
-                } catch (Exception e) {
-                    Azan.note(ctx, "Direct launch error: " + e.getMessage());
-                }
-
-                // Also trigger via high-priority FullScreenIntent notification so system guarantees overlay on all Android versions
-                Azan.showFullScreenNotification(ctx, prayer, azanIntent);
+                // On a Ramadan day the prayer for breaking the fast opens first and calls the azan when it is said.
+                if (prayer == IftarDua.MAGHRIB && IftarDua.due(ctx, at)) IftarDua.openThenAzan(ctx, liveTv);
+                else open(ctx, prayer, liveTv);
 
                 Azan.note(ctx, name + ": azan popup played, quiet=" + liveTv + " (in front: " + InputKeyService.front() + ")");
             } else {

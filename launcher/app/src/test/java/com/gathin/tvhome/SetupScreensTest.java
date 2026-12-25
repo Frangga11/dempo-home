@@ -73,8 +73,8 @@ public class SetupScreensTest {
 
     @Test
     public void withTheTvsAnimationsOffItShowsAtOnce() throws Exception {
-        SetupActivity a = open("WELCOME");
-        View title = find(a.getWindow().getDecorView(), a.getString(R.string.setup_welcome_title));
+        SetupActivity a = open("INTRO");
+        View title = find(a.getWindow().getDecorView(), a.getString(R.string.setup_intro_title));
         assertEquals("nothing waits on an animation that will not play", 1f, title.getAlpha(), 0.001f);
         assertNotNull(focus(a));
     }
@@ -82,8 +82,8 @@ public class SetupScreensTest {
     @Test
     public void theOpeningPlaysThenSettlesOnStart() throws Exception {
         motionOn();
-        SetupActivity a = open("WELCOME");
-        View title = find(a.getWindow().getDecorView(), a.getString(R.string.setup_welcome_title));
+        SetupActivity a = open("INTRO");
+        View title = find(a.getWindow().getDecorView(), a.getString(R.string.setup_intro_title));
         // The opening, frame by frame, as the TV draws it.
         long[] at = {0, 250, 500, 800, 1100, 1400, 1800};
         for (long t : at) {
@@ -99,8 +99,22 @@ public class SetupScreensTest {
         assertEquals(0f, title.getTranslationY(), 0.001f);
         idleFor(100);
         View focus = focus(a);
-        assertNotNull("the remote starts on a card", focus);
-        assertTrue(text(focus).contains(a.getString(R.string.setup_start)));
+        assertNotNull("the remote starts on the one button", focus);
+        assertTrue(text(focus).contains(a.getString(R.string.setup_next)));
+        picture(a, "00-intro");
+        checkWords(a);
+        for (int name : new int[]{R.string.setup_intro_clean, R.string.setup_intro_yours, R.string.setup_intro_prayer,
+                R.string.setup_intro_family}) {
+            assertEquals("a tile's name stays on one line: " + a.getString(name), 1,
+                    ((TextView) find(a.getWindow().getDecorView(), a.getString(name))).getLayout().getLineCount());
+        }
+        for (int key : new int[]{KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_DPAD_RIGHT, KeyEvent.KEYCODE_DPAD_UP,
+                KeyEvent.KEYCODE_DPAD_DOWN}) {
+            press(a, key);
+            assertEquals("one thing on this screen", focus, focus(a));
+        }
+        press(a, KeyEvent.KEYCODE_DPAD_CENTER);
+        idleFor(600);
         picture(a, "01-welcome");
         checkWords(a);
 
@@ -122,7 +136,8 @@ public class SetupScreensTest {
 
     @Test
     public void everyStepReadsWholeAndTheRemoteReachesEveryRow() throws Exception {
-        String[] steps = {"LANGUAGE", "LOCATION", "PRAYER", "READY", "SUMMARY"};
+        String[] steps = {"LANGUAGE", "NETWORK", "LOCATION", "PRAYER", "READY", "REMOTE"};
+        shadowOf(context.getPackageManager()).setSystemFeature(android.content.pm.PackageManager.FEATURE_BLUETOOTH, true);
         for (int i = 0; i < steps.length; i++) {
             SetupActivity a = open(steps[i]);
             idleFor(800);
@@ -134,15 +149,59 @@ public class SetupScreensTest {
     }
 
     @Test
+    public void withDebuggingOnTheHomeStepIsOneButtonAndAChecklist() throws Exception {
+        android.provider.Settings.Global.putInt(context.getContentResolver(), android.provider.Settings.Global.ADB_ENABLED, 1);
+        try {
+            SetupActivity a = open("READY");
+            idleFor(800);
+            picture(a, "05-ready-auto");
+            assertTrue("the cursor starts on the one button",
+                    text(focus(a)).contains(a.getString(R.string.setup_all_title)));
+            checkWords(a);
+            walk(a, "READY", "05-ready-auto");
+        } finally {
+            android.provider.Settings.Global.putInt(context.getContentResolver(), android.provider.Settings.Global.ADB_ENABLED, 0);
+        }
+    }
+
+    @Test
     public void englishReadsWholeToo() throws Exception {
         AppLanguage.setLanguage(context, AppLanguage.LANG_EN);
-        String[] steps = {"WELCOME", "LOCATION", "READY"};
+        String[] steps = {"INTRO", "WELCOME", "NETWORK", "LOCATION", "PRAYER", "READY", "REMOTE", "SUMMARY"};
         for (String step : steps) {
             SetupActivity a = open(step);
             idleFor(2500);
             picture(a, "en-" + step.toLowerCase(java.util.Locale.ROOT));
             checkWords(a);
         }
+    }
+
+    @Test
+    public void theRemoteStepLightsTheKeyThatWasPressed() throws Exception {
+        SetupActivity a = open("REMOTE");
+        idleFor(800);
+        press(a, KeyEvent.KEYCODE_DPAD_UP);
+        picture(a, "08-remote-arrows");
+        assertEquals("the cursor stays on the way on", a.getString(R.string.setup_next),
+                ((TextView) focus(a)).getText().toString());
+        idleFor(1500);
+        long t = android.os.SystemClock.uptimeMillis();
+        a.dispatchKeyEvent(new KeyEvent(t, t, KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DPAD_CENTER, 0));
+        a.dispatchKeyEvent(new KeyEvent(t, t + 500, KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DPAD_CENTER, 1));
+        picture(a, "08-remote-hold");
+        a.dispatchKeyEvent(new KeyEvent(t, t + 520, KeyEvent.ACTION_UP, KeyEvent.KEYCODE_DPAD_CENTER, 0));
+    }
+
+    @Test
+    public void theLastScreenIsOneButtonIntoHome() throws Exception {
+        SetupActivity a = open("SUMMARY");
+        idleFor(800);
+        picture(a, "09-finish");
+        checkWords(a);
+        View go = focus(a);
+        assertEquals(a.getString(R.string.setup_done), ((TextView) go).getText().toString());
+        press(a, KeyEvent.KEYCODE_DPAD_DOWN);
+        assertEquals(go, focus(a));
     }
 
     @Test
@@ -221,11 +280,17 @@ public class SetupScreensTest {
         press(a, KeyEvent.KEYCODE_DPAD_RIGHT);
         assertEquals(step + ": right on Next stays", next, focus(a));
         press(a, KeyEvent.KEYCODE_DPAD_LEFT);
-        assertEquals(step + ": left from Next is Back", back, focus(a));
+        View skip = find(footer(a), a.getString(R.string.setup_skip_optional));
+        if (skip != null) {
+            assertEquals(step + ": Skip is beside Next", skip, focus(a));
+            press(a, KeyEvent.KEYCODE_DPAD_LEFT);
+        }
+        assertEquals(step + ": then Back", back, focus(a));
         press(a, KeyEvent.KEYCODE_DPAD_LEFT);
         assertEquals(step + ": left on Back stays", back, focus(a));
         press(a, KeyEvent.KEYCODE_DPAD_RIGHT);
-        assertEquals(step + ": right from Back is Next", next, focus(a));
+        if (skip != null) press(a, KeyEvent.KEYCODE_DPAD_RIGHT);
+        assertEquals(step + ": and right again to Next", next, focus(a));
         if (!rows.isEmpty()) {
             press(a, KeyEvent.KEYCODE_DPAD_UP);
             assertEquals(step + ": up from Next is the last row", rows.get(rows.size() - 1), focus(a));
@@ -250,7 +315,7 @@ public class SetupScreensTest {
 
     private ViewGroup footer(SetupActivity a) {
         View next = find(a.getWindow().getDecorView(), a.getString(R.string.setup_next));
-        if (next == null) next = find(a.getWindow().getDecorView(), a.getString(R.string.setup_done));
+        if (next == null) next = find(a.getWindow().getDecorView(), a.getString(R.string.setup_skip_optional));
         return (ViewGroup) next.getParent();
     }
 
@@ -277,6 +342,11 @@ public class SetupScreensTest {
         collect(root, texts);
         Rect screen = new Rect(0, 0, root.getWidth(), root.getHeight());
         View scroll = scroll(a);
+        if (scroll != null && shown(scroll) && rows(a).isEmpty()) {
+            assertTrue("a step with nothing to press shows whole, without scrolling: "
+                    + ((ViewGroup) scroll).getChildAt(0).getHeight() + " in " + scroll.getHeight(),
+                    ((ViewGroup) scroll).getChildAt(0).getHeight() <= scroll.getHeight());
+        }
         View panel = scroll != null && shown(scroll) ? (View) scroll.getParent() : null;
         List<TextView> placed = new ArrayList<>();
         for (TextView t : texts) {

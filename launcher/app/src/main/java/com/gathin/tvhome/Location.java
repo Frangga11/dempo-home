@@ -136,10 +136,10 @@ final class Location {
         prefs(ctx).edit().putBoolean("asked", true).apply();
     }
 
-    /** What Home uses now, kept for the Weather app to read (LocationProvider). */
-    static void publish(Context ctx, String code, String town, String state, double lat, double lon) {
-        prefs(ctx).edit().putString("now_code", code).putString("now_town", town).putString("now_state", state)
-                .putString("now_lat", String.valueOf(lat)).putString("now_lon", String.valueOf(lon)).apply();
+    /** The place's name, for the azan card. */
+    static void publish(Context ctx, String town) {
+        prefs(ctx).edit().putString("now_town", town)
+                .remove("now_code").remove("now_state").remove("now_lat").remove("now_lon").apply();
     }
 
     static SharedPreferences prefs(Context ctx) {

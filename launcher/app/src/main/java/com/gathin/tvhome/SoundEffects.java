@@ -115,14 +115,66 @@ final class SoundEffects {
         if (THEME_OFF.equals(activeTheme) || context == null) return;
         loaded = activeTheme;
         try {
-            pool = new SoundPool.Builder().setMaxStreams(2).setAudioAttributes(new AudioAttributes.Builder()
-                    .setUsage(AudioAttributes.USAGE_ASSISTANCE_SONIFICATION)
-                    .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build()).build();
+            pool = newPool();
             int[] resources = RESOURCES[index(activeTheme)];
             for (int i = 0; i < resources.length; i++) sounds[i] = pool.load(context, resources[i], 1);
         } catch (RuntimeException ignored) {
             release();
         }
+    }
+
+    /**
+     * The guided setup's opening, the same with every pack: it is let go when it has rung out, and any key pressed
+     * before that fades it, so it never covers the key's own sound.
+     */
+    private static SoundPool welcomePool;
+    private static int welcomeStream;
+    private static final long WELCOME_LENGTH_MS = 6_500, WELCOME_LATEST_MS = 1_500, WELCOME_RETRY_MS = 50;
+    private static final int WELCOME_FADE_STEPS = 10, WELCOME_FADE_STEP_MS = 40;
+
+    static void playWelcome(Context context) {
+        fadeWelcome();
+        if (context == null || THEME_OFF.equals(activeTheme) || volume == 0) return;
+        final SoundPool own;
+        final int sound;
+        try {
+            own = newPool();
+            sound = own.load(context.getApplicationContext(), R.raw.guide_opening, 1);
+        } catch (RuntimeException unavailable) {
+            return;
+        }
+        welcomePool = own;
+        final float gain = volume / 100f;
+        final long asked = SystemClock.uptimeMillis();
+        MAIN.post(new Runnable() {
+            @Override public void run() {
+                if (welcomePool != own) return;
+                welcomeStream = own.play(sound, gain, gain, 1, 0, 1f);
+                // 0: not decoded yet.
+                boolean wait = welcomeStream == 0 && SystemClock.uptimeMillis() - asked < WELCOME_LATEST_MS;
+                if (wait) MAIN.postDelayed(this, WELCOME_RETRY_MS);
+                else MAIN.postDelayed(() -> { if (welcomePool == own) fadeWelcome(); }, WELCOME_LENGTH_MS);
+            }
+        });
+    }
+
+    static void fadeWelcome() {
+        final SoundPool own = welcomePool;
+        final int playing = welcomeStream;
+        welcomePool = null;
+        welcomeStream = 0;
+        if (own == null) return;
+        for (int i = 1; i < WELCOME_FADE_STEPS; i++) {
+            float left = volume / 100f * (WELCOME_FADE_STEPS - i) / WELCOME_FADE_STEPS;
+            MAIN.postDelayed(() -> own.setVolume(playing, left, left), (long) i * WELCOME_FADE_STEP_MS);
+        }
+        MAIN.postDelayed(own::release, (long) WELCOME_FADE_STEPS * WELCOME_FADE_STEP_MS);
+    }
+
+    private static SoundPool newPool() {
+        return new SoundPool.Builder().setMaxStreams(2).setAudioAttributes(new AudioAttributes.Builder()
+                .setUsage(AudioAttributes.USAGE_ASSISTANCE_SONIFICATION)
+                .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build()).build();
     }
 
     static void setTheme(Context context, String theme) {
@@ -262,6 +314,8 @@ final class SoundEffects {
         pressAt = SystemClock.uptimeMillis();
         pressHeard = false;
         int code = event.getKeyCode();
+        if (event.getRepeatCount() == 0 && code != KeyEvent.KEYCODE_VOLUME_UP && code != KeyEvent.KEYCODE_VOLUME_DOWN
+                && code != KeyEvent.KEYCODE_VOLUME_MUTE) fadeWelcome();
         if (code < KeyEvent.KEYCODE_DPAD_UP || code > KeyEvent.KEYCODE_DPAD_RIGHT) return;
         lastArrow = SystemClock.uptimeMillis();
         if (event.getRepeatCount() > 0) return;  // a held key at an edge bumps once, not on every repeat

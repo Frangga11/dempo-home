@@ -5,7 +5,7 @@ each setting does. Indonesian version: [PANDUAN_PENGGUNA.md](PANDUAN_PENGGUNA.md
 language (Indonesian or English) unless another is chosen in its settings; setting names below are given as
 they appear in Indonesian, with English in brackets.
 
-Dempo Home 1.0.1 · package `id.dempo.home` · Android TV or Google TV, Android 8.0 or newer.
+Dempo Home 1.0.2 · package `id.dempo.home` · Android TV or Google TV, Android 8.0 or newer.
 
 ## Contents
 
@@ -61,7 +61,7 @@ TV, install the APK, make it the home screen.
 
 ### 3.1 Get the APK
 
-Download `Dempo-Home-1.0.1.apk` from the [Releases](https://github.com/Frangga11/dempo-home/releases) page, or
+Download `Dempo-Home-1.0.2.apk` from the [Releases](https://github.com/Frangga11/dempo-home/releases) page, or
 ask Dempo Home's maker for the file.
 
 ### 3.2 Turn on debugging on the TV
@@ -78,7 +78,7 @@ These menus differ between brands. Notes per model are in [examples/](examples/)
 1. Install an ADB app on the phone (Bugjaeger or another) and make sure the phone is on the TV's Wi-Fi.
 2. Connect the app to the TV's IP address, port 5555.
 3. When the TV shows **Allow USB debugging?**, tick **Always allow** and press OK.
-4. Install `Dempo-Home-1.0.1.apk` from the app.
+4. Install `Dempo-Home-1.0.2.apk` from the app.
 5. Run this in the app's shell, so the Home button opens Dempo Home:
 
    ```
@@ -89,7 +89,7 @@ These menus differ between brands. Notes per model are in [examples/](examples/)
 
 ```
 adb connect <TV-IP>:5555
-adb install Dempo-Home-1.0.1.apk
+adb install Dempo-Home-1.0.2.apk
 adb shell cmd package set-home-activity id.dempo.home/com.gathin.tvhome.MainActivity
 ```
 
@@ -110,23 +110,31 @@ anything, turn on the [Home button service](#13-the-home-button-service) instead
 
 ### 3.6 First start
 
-On a newly installed TV, Dempo Home first shows a five-step **Guided setup**, all done with the remote; every
-button opens the right page directly:
+On a newly installed TV, Dempo Home first shows a **Guided setup**. The first screen says briefly what Dempo Home is;
+then you choose how to begin: **Start**, **Restore from a backup** (copy another TV's settings by QR) or **Skip**.
+Six steps follow, one thing per screen, with a progress bar on the left:
 
 1. **Language**: Indonesian or English.
-2. **TV location**: type the village or kelurahan and pick it. Prayer times follow Kemenag's official schedule
+2. **Internet and Bluetooth**: shows how the TV is connected now. OK opens the TV's Wi-Fi page; a network cable is
+   noticed by itself. Bluetooth (remote, speaker, headset, gamepad) is optional. You can go on without internet.
+3. **TV location**: type the village or kelurahan and pick it. Prayer times follow Kemenag's official schedule
    for the kab/kota that village is in, and its name is shown. If the TV clock is on another zone than the area
    (WIB, WITA, WIT), a button opens Date & time.
-3. **Prayer**: azan, the daily verse and Ramadan mode.
-4. **Set as home screen**: main launcher, Home button and notification access (optional), each ticked ✓ once
-   on. If the TV offers no choice of launcher, the setup opens **About** (press *Build* 7 times) and then
-   **Developer options** (turn on *USB debugging*); Dempo Home then sets itself up, and the TV asks once
-   "Allow USB debugging?" (tick *Always allow*). The TV's own launcher is not turned off. Last, a test: press
-   Home.
-5. **Summary**, then **Done**.
+4. **Prayer**: azan, the daily verse and Ramadan mode.
+5. **Turn on Dempo Home**: the main launcher and the remote's Home button. Optional: **Izin akses notifikasi**
+   (Notification access: song titles show on Home) and the Input button for HDMI (only on a TV with HDMI). With the TV's
+   debugging on, one button does it, **Aktifkan semua** (Turn everything on); the TV asks once "Allow USB debugging?"
+   (tick *Always allow*). With debugging off, the setup shows the quick way (on the About page press *Build* 7 times, then
+   turn on *USB debugging*), or each part one by one on Android's pages. The TV's own launcher is not turned off. **Uji
+   tombol Home** (Test the Home button): press OK, then Home on the remote; its row goes once it works. **Skip** passes
+   over the rest; **Next** reminds you first when the Home button is not on yet.
+6. **Know your remote**: a picture of a remote and what its keys do. Press an arrow or hold OK and the picture lights up.
 
-The welcome screen also offers **Restore from a backup** (copy another TV's settings by QR) and **Skip**. A TV
-that only updates Dempo Home never sees the setup. Settings › General › Guided setup opens it again.
+While the setup shows, only the arrows, OK, Back, volume and power work. Before the Home button is on, pressing Home can
+close the setup, but it opens again on the same step as soon as Dempo Home shows.
+
+The last screen sums up where the TV stands, with one large **Go to Home** button. A TV that only updates Dempo Home
+never sees the setup. Settings › General › Guided setup opens it again at any time.
 
 ### 3.7 Updating to a new version
 
@@ -210,7 +218,8 @@ above them.
 
 **Glass effect** (Appearance tab): when off, the capsules and Dock on the home screen become **dark glass**: a
 denser see-through tint with a thin edge and no blur, so text has more contrast and the TV does less work.
-Popups and settings become plain dark panels. Useful for eyes that no longer see as sharply.
+Popups (Profile, Settings, Wi-Fi, the daily verse, prayer times) and the reminder cards use dark glass too, a
+little denser for their many words. Useful for eyes that no longer see as sharply.
 
 **Launcher sounds** (TV device tab): three navigation sound packs, PS5 (soft and short, the default), Switch (a
 firm click) and PS2 (a deep PS2-menu chime), or no sound, with their own volume.
@@ -228,15 +237,17 @@ hardware, storage, network and uptime, read from the TV when opened.
   explanation.
 - **Azan and reminders** (Home screen tab → Azan dan pengingat): the azan card shows over any app and closes
   with OK or Back. Pick its sound: Masjidil Haram (Makkah), Masjid Nabawi (Madinah), a short tone,
-  or silent. Each prayer can be switched on or off on its own, and **Coba pengingat** (Try the
-  reminder) plays an example.
-- **5 minutes before the azan** (same page, on by default): a small card shows in the top-right corner, for
-  example "Maghrib 5 menit lagi", and goes by itself after 10 seconds. It does not take the remote, so the show
-  carries on. If the watch time warning shows at the same time, the earlier card slides to the left. **Coba kartu
-  5 menit** (Try the 5-minute card) shows an example.
-- **Show over other apps**: the Android permission the corner cards need to be seen over YouTube, Netflix and
-  the rest. First-run setup grants it through the built-in debugging; the **Izin tampil di atas aplikasi** row on
-  the azan page can do it too. Without it, the 5-minute card shows only on the home screen, and the watch time
+  or silent. Each prayer can be switched on or off on its own, and a button plays
+  the azan to try it.
+- **5 minutes before the azan** (same page, on by default): a small card shows in the top-right corner, just
+  above the Wi-Fi and mic capsules without covering them, for example "Azan Maghrib 5 menit lagi, pukul 18.24", and goes by itself after 10 seconds. It does not take the remote, so the show
+  carries on. If the watch time warning shows at the same time, the earlier card slides to the left. **Posisi
+  pengingat** (Reminder position) shows an example and asks whether you see it whole. If the TV cuts off the edge of
+  the picture, choose **Tidak, tepinya terpotong** (No, its edge is cut off): it moves down level with the Wi-Fi
+  capsule.
+- **Show over other apps**: the reminder capsules and the birthday card show over YouTube, Netflix and the rest as soon
+  as the Home button service is on, with no other permission. With it off, the **Izin tampil di atas aplikasi** row on
+  the azan page can do it too. Without either, the capsules show only on the home screen, and the watch time
   warning uses its older card.
 - **Daily verse and prayer**: changes every day, with a translation. It shows inside the prayer times panel,
   so that panel has to be on.
@@ -244,7 +255,12 @@ hardware, storage, network and uptime, read from the TV when opened.
   capsule appears under the weather capsule. From night to imsak it counts down to imsak (10 minutes before
   Fajr), through the day to iftar, and at Maghrib it says it is time to break the fast. Press OK for the full
   card: the day of Ramadan, the countdown with today's progress, Imsak, Subuh and Maghrib, tomorrow's imsak, and
-  the Hijri date with **−1 day** and **+1 day**. The prayer timetable itself does not change.
+  today's Hijri date; press OK on **Sesuaikan** (Adjust) if it differs from the official one. The prayer timetable itself does not change.
+- **Doa berbuka puasa** (prayer for breaking the fast; Azan and reminders page, on by default): during Ramadan, right at
+  Maghrib, a card shows the prayer: its source, the Arabic, how to read it and what it means. It is read aloud once. Then the azan's card opens
+  above it, and the prayer stays, after the azan too, until the remote closes it. OK or Back
+  closes the azan first; press again to close the prayer. With the Maghrib azan off, only the prayer shows. **Coba doa berbuka, lalu azan** (Try the prayer, then the
+  azan) shows it at any time.
 - **Koreksi tanggal Hijriah** (Hijri date correction; General tab → Lokasi TV, also on the Ramadan card): moves
   the Hijri date a day either way to match the official moon sighting (sidang isbat). It also moves the Hijri
   date in the prayer heading and decides the first day of Ramadan.
@@ -285,12 +301,16 @@ on or off needs the PIN. A profile marked as a child profile restricts apps, and
 
 For the time's-up screen to show over other apps, turn on the [Home button service](#13-the-home-button-service).
 
-**Family members and birthdays** (Profil tab → Anggota keluarga): kept apart from the TV profiles. Press **Tambah
-anggota** (Add member), scan the QR code with a phone on the same Wi-Fi, and fill in the name, man or woman,
-place of birth, date of birth (the year may be left out) and a message. On their birthday, each time the TV is
-turned on a greeting card shows in the middle of the screen before Home, with a man or woman icon, their age and
-your message, and a short melody (it can be turned off). OK or Back closes it; when two people share the day, OK
-shows the next. Someone born on 29 February is greeted on 28 February in ordinary years. Family data **stays on
+**Family members and birthdays** (Profil tab → Daftar profil → the **Anggota keluarga** subtab): kept apart from
+the TV profiles. Press **Tambah anggota keluarga** (Add a family member), scan the QR code with a phone on the same Wi-Fi, and fill in the name, the
+place in the family (such as Father, 1st child or Grandpa; written freely), the group, man or woman, place of birth, date
+of birth and a message. The group is picked from what you write and can be changed: **Keluarga inti** (household) or
+**Keluarga besar** (extended family), whose subtab shows once someone is in it. The list always runs from the oldest,
+whoever was filled in first. On their birthday, once each time the TV
+is turned on, a greeting card shows at once in the middle of the screen, over whatever comes up first (Home or an
+app), with a man or woman icon, their age and your message, and a short melody (it can be turned off). One OK or
+Back closes it; card and melody fade out together. When two people share the day, OK shows the next. The melody
+only plays while the card shows, and stops if the TV is turned off. Someone born on 29 February is greeted on 28 February in ordinary years. Family data **stays on
 this TV only**: it is not in the settings backup and is not sent anywhere. **Pratinjau** (Preview) shows
 someone's card at any time.
 
