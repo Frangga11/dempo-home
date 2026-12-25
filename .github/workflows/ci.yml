@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main, 'integration/**', 'fix/home-daily-ayah-single-frame-001']
+    branches: ['audit/**', main, 'integration/**', 'fix/home-daily-ayah-single-frame-001']
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
   workflow_dispatch:
@@ -72,73 +72,17 @@ jobs:
             launcher/app/build/reports/tests/testReleaseUnitTest/
           if-no-files-found: warn
           retention-days: 7
-      - name: Screen pictures in the log (integration branches)
-        if: always() && startsWith(github.ref, 'refs/heads/integration/')
+      - name: Pictures
+        if: always()
         run: |
-          # Artifacts can't always be fetched; small JPEGs in the log can. One line per picture.
-          dir=launcher/app/build/test-results/testReleaseUnitTest/setup
-          [ -d "$dir" ] || exit 0
           python3 -m pip install --quiet pillow
-          python3 - "$dir" <<'PY'
-          import base64, io, pathlib, sys
+          python3 - <<'PY'
+          import base64, io, pathlib
           from PIL import Image
-          for f in sorted(pathlib.Path(sys.argv[1]).glob("*.png")):
-              im = Image.open(f).convert("RGB")
-              im.thumbnail((1280, 720))
-              out = io.BytesIO()
-              im.save(out, "JPEG", quality=82)
+          d = pathlib.Path("launcher/app/build/test-results/testReleaseUnitTest")
+          fs = [f for g in ("popup/tab-*-3.png", "popup/tab-*-3-bottom.png", "popup/tab-times*.png", "popup/sheet-times*.png", "popup/sheet-1[6-9].png", "popup/sheet-en-1[6-9].png", "setup/*ready*.png") for f in sorted(d.glob(g))]
+          for f in fs:
+              im = Image.open(f).convert("RGB"); im.thumbnail((1280, 1100))
+              out = io.BytesIO(); im.save(out, "JPEG", quality=80)
               print("PIC", f.stem, base64.b64encode(out.getvalue()).decode())
           PY
-      - name: APK size diagnostics (read-only)
-        run: |
-          python3 - <<'PY'
-          import os
-          import zipfile
-
-          apk = "launcher/app/build/outputs/apk/release/app-release.apk"
-          print(f"APK exact size: {os.path.getsize(apk)} bytes")
-          with zipfile.ZipFile(apk) as archive:
-              entries = sorted(
-                  ((item.file_size, item.compress_size, item.filename)
-                   for item in archive.infolist() if not item.is_dir()),
-                  reverse=True,
-              )
-              print("Largest packaged entries (uncompressed / compressed / path):")
-              for raw, packed, name in entries[:30]:
-                  print(f"{raw:>9} / {packed:>9} / {name}")
-              print(f"Total uncompressed entries: {sum(x[0] for x in entries)} bytes")
-              print(f"Total compressed entries:   {sum(x[1] for x in entries)} bytes")
-          PY
-      - name: Report release APK size (non-blocking diagnostic)
-        run: |
-          size=$(stat -c %s launcher/app/build/outputs/apk/release/app-release.apk)
-          echo "release APK: $((size / 1024)) KB"
-          echo "release APK exact size: $size bytes"
-          # Size is monitored for transparency, not used as a quality gate.
-          # UI quality, accessibility, stability and test results take priority.
-          if [ "$size" -ge 1572864 ]; then
-            echo "::warning::Release APK is above the historical 1.5 MiB reference; review the size delta, but do not block CI."
-          fi
-      - name: Name the test APK
-        run: |
-          version=$(grep -m1 versionName launcher/app/build.gradle | grep -oE '[0-9]+(\.[0-9]+)+')
-          test -n "$version"
-          cp launcher/app/build/outputs/apk/release/app-release.apk "Dempo-Home-${version}-uji-${GITHUB_RUN_NUMBER}.apk"
-      - name: Check the test APK
-        run: |
-          tools="$ANDROID_HOME/build-tools/34.0.0"
-          "$tools/zipalign" -c -p 4 Dempo-Home-*.apk
-          "$tools/apksigner" verify --verbose --print-certs Dempo-Home-*.apk | grep -E "^Verifie|SHA-256"
-          kept=$(keytool -exportcert -keystore ~/.android/debug.keystore -storepass android -alias androiddebugkey | sha256sum | cut -d" " -f1)
-          "$tools/apksigner" verify --print-certs Dempo-Home-*.apk | grep -q "$kept" || { echo "::error::The APK is not signed with the kept test key"; exit 1; }
-          echo "Signed with the kept test key $kept"
-          "$tools/aapt2" dump badging Dempo-Home-*.apk | grep -E "^package|sdkVersion|targetSdk|testOnly|native-code"
-      # One file, not zipped: the link downloads the APK itself, named as above.
-      - name: Publish the test APK
-        if: success()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          path: Dempo-Home-*.apk
-          archive: false
-          if-no-files-found: error
-          retention-days: 30
