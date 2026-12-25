@@ -17,7 +17,7 @@ check it **before** connecting, asking for an IP address, downloading tools or t
 
 1. Look it up in [docs/DEVICES.md](docs/DEVICES.md) and the table below.
 2. If it is **not supported** (Samsung Tizen, Hisense or Toshiba VIDAA, Roku, Vizio, Panasonic My Home Screen,
-   Apple TV, LG webOS, an older unifi IPTV box), or only partly (Fire TV and the debloat-only models: no
+   Apple TV, LG webOS), or only partly (Fire TV and the debloat-only models: no
    Dempo Home), say so **first**, in plain words, before any setup step. For example:
    "Your Samsung QN90B runs Tizen, so Dempo Home can't run on it. A Google TV stick in its HDMI port gives you
    all of it." Then stop, unless they choose the box or the partial option.
@@ -156,7 +156,7 @@ Written so that any model can follow it to the letter:
 - Configure in `launcher/app/src/main/res/values/config.xml`, or better with a theme (step 6): ask which four
   apps go in the dock and in what order, using the package names from `pm list packages -3`.
 - Build: `cd launcher && ./gradlew testReleaseUnitTest assembleRelease`. CI reports the APK's size.
-- **Check**: `launcher/app/build/outputs/apk/release/app-release.apk` exists (about 3.4 MB for 1.0.1: the
+- **Check**: `launcher/app/build/outputs/apk/release/app-release.apk` exists (about 3.8 MB for 1.0.2: the
   fonts, sound packs and built-in Pagar Alam wallpapers are inside it).
 - Or skip the build: download the signed `Dempo-Home-<version>.apk` from the repository's Releases page.
 
