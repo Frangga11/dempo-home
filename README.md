@@ -15,7 +15,7 @@
 </p>
 
 <p align="center">
-  <code>id.dempo.home</code> · versi 1.0.1 · Android 8.0 atau lebih baru
+  <code>id.dempo.home</code> · versi 1.0.2 · Android 8.0 atau lebih baru
 </p>
 
 ---
@@ -106,7 +106,7 @@ Dempo Home dipasang lewat ADB, dari komputer atau dari aplikasi ADB di HP Androi
    menu ini berbeda pada tiap merek; panduan per model ada di [docs/DEVICES.md](docs/DEVICES.md).
 2. **Pasang APK.**
    ```
-   adb install Dempo-Home-1.0.1.apk
+   adb install Dempo-Home-1.0.2.apk
    ```
 3. **Jadikan layar utama.**
    ```

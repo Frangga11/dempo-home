@@ -5,7 +5,7 @@ each setting does. Indonesian version: [PANDUAN_PENGGUNA.md](PANDUAN_PENGGUNA.md
 language (Indonesian or English) unless another is chosen in its settings; setting names below are given as
 they appear in Indonesian, with English in brackets.
 
-Dempo Home 1.0.1 · package `id.dempo.home` · Android TV or Google TV, Android 8.0 or newer.
+Dempo Home 1.0.2 · package `id.dempo.home` · Android TV or Google TV, Android 8.0 or newer.
 
 ## Contents
 
@@ -61,7 +61,7 @@ TV, install the APK, make it the home screen.
 
 ### 3.1 Get the APK
 
-Download `Dempo-Home-1.0.1.apk` from the [Releases](https://github.com/Frangga11/dempo-home/releases) page, or
+Download `Dempo-Home-1.0.2.apk` from the [Releases](https://github.com/Frangga11/dempo-home/releases) page, or
 ask Dempo Home's maker for the file.
 
 ### 3.2 Turn on debugging on the TV
@@ -78,7 +78,7 @@ These menus differ between brands. Notes per model are in [examples/](examples/)
 1. Install an ADB app on the phone (Bugjaeger or another) and make sure the phone is on the TV's Wi-Fi.
 2. Connect the app to the TV's IP address, port 5555.
 3. When the TV shows **Allow USB debugging?**, tick **Always allow** and press OK.
-4. Install `Dempo-Home-1.0.1.apk` from the app.
+4. Install `Dempo-Home-1.0.2.apk` from the app.
 5. Run this in the app's shell, so the Home button opens Dempo Home:
 
    ```
@@ -89,7 +89,7 @@ These menus differ between brands. Notes per model are in [examples/](examples/)
 
 ```
 adb connect <TV-IP>:5555
-adb install Dempo-Home-1.0.1.apk
+adb install Dempo-Home-1.0.2.apk
 adb shell cmd package set-home-activity id.dempo.home/com.gathin.tvhome.MainActivity
 ```
 

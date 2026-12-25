@@ -38,8 +38,8 @@ SOFTWARE.
 `launcher/app/src/main/assets/doa-berbuka.ogg` was supplied by the project's owner, then trimmed, levelled and
 converted to Ogg. Source: the YouTube channel mediumislam (<https://www.youtube.com/@mediumislam>), "Doa Buka Puasa
 Ramadhan Dzahaba Dzoma u", 4 April 2023 (<https://www.youtube.com/shorts/TUUPgnEousc>). The page names no reciter and
-no licence for reuse. Permission has been asked for and not yet received: it must be recorded here before a release,
-or the recording replaced. It is not covered by this project's licence.
+no licence for reuse. Permission has been asked for and, as of 25 December 2026, not yet received; the owner chose to release 1.0.2 with
+the recording meanwhile. The answer is to be recorded here, and the recording replaced if it is no. It is not covered by this project's licence.
 
 ## Interface sounds
 
