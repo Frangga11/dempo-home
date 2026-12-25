@@ -94,7 +94,7 @@ and choose the branch to test. After about fifteen minutes the APK is on the dra
 Releases page, which only the owner sees while signed in. Do not publish that draft.
 
 - It installs over the release: settings, profiles, permissions and the Home role stay as they are.
-- Its version reads `1.0.1-uji.7`, so the TV always shows which build it runs.
+- Its version reads `1.0.2-uji.7`, so the TV always shows which build it runs.
 - Keep `versionCode` at the last release's while testing and raise it only in the release's own pull request. The
   test APK then installs over the release, the release installs back over the test APK, and the next release
   still reaches the TV through the app's own update.

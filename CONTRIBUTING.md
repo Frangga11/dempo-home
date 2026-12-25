@@ -15,7 +15,7 @@ menampilkan keduanya), apa yang terjadi, dan apa yang Anda harapkan. Tangkapan l
 2. Tulis model, versi Android, dan build firmware di bagian atas berkas.
 3. Hanya cantumkan paket yang benar-benar sudah Anda nonaktifkan dan dipakai beberapa hari. Catat apa yang
    rusak dan apa yang Anda nyalakan lagi.
-4. Tambahkan satu baris di `examples/README.md`.
+4. Tambahkan satu baris di `examples/README.md`, dan satu lagi di tabel `docs/CLEANYOURTV-README.md`.
 
 Jangan pernah mencantumkan paket untuk *dihapus*. Semua di repositori ini memakai `pm disable-user`, yang bisa
 dikembalikan dari pengaturan TV.

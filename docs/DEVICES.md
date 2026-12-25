@@ -11,7 +11,7 @@ azan, weather, standby screen, profiles, watch timer, Quick Settings and the TV 
 
 | Device | System | Notes |
 |---|---|---|
-| Xiaomi TV Box S (MiTV-AYFR0) on an LG TV | Android TV 11, 2 GB RAM | Used every day; installed from a phone with an ADB app |
+| Xiaomi TV Stick 4K (MiTV-AYFR0) on an LG TV | Android TV 11, 2 GB RAM | Used every day; installed from a phone with an ADB app |
 | Polytron 2K Google TV (POLYTRON2K) | Google TV, Android 11 | Dempo Home is Home; the stock launcher and the setup wizard (`setupwraith`) disabled with `pm disable-user` |
 
 ## 1b. Tested with Glass TV Home, the app Dempo Home grew from
@@ -103,8 +103,7 @@ Android TV or Google TV 8 or newer, so nothing stands in the way, but no one has
 
 | Device | System | Notes |
 |---|---|---|
-| Google TV Streamer, Xiaomi TV Stick 4K, onn. and other Google TV sticks and boxes | Google TV 10+ | Google's setup app can take Home after the install; the install script handles it |
-| unifi Plus Box (TM, Malaysia; Skyworth HP40A3, ZTE B866V2K) | Android TV 9+ | Certified Android TV. Runs standard APK without root; does NOT void TM warranty. Keep TM's unifi TV app to retain live channels. 100% reversible via standard uninstall. |
+| Google TV Streamer, onn. and other Google TV sticks and boxes | Google TV 10+ | Google's setup app can take Home after the install; the install script handles it |
 | Other Sony, TCL, Philips, Hisense (Android models), Sharp, Toshiba (Android models) TVs | Android TV / Google TV 8+ | Use the nearest example list as a starting point, never as is |
 
 ## 5. Not supported
@@ -114,7 +113,6 @@ Android TV or Google TV 8 or newer, so nothing stands in the way, but no one has
 | Samsung (Tizen) | No Android apps, and no app can replace its Home or Home button | A Google TV or Android TV box in an HDMI port |
 | LG (webOS) | Same | A box in an HDMI port |
 | Hisense / Toshiba VIDAA, Roku, Vizio SmartCast, Panasonic My Home Screen, Apple TV | Same | A box |
-| Older unifi IPTV set-top boxes (before the Plus Box) | Not Android TV | A box |
 
 With a box, the TV becomes the screen and Dempo Home is the whole experience. Turn on HDMI-CEC on the TV (Anynet+
 on Samsung, SIMPLINK on LG, "CEC Control" on Hisense) so the TV's remote drives the box.
