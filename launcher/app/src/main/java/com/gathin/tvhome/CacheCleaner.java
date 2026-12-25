@@ -254,6 +254,29 @@ final class CacheCleaner {
         return "shell:appops set " + pkg + " SYSTEM_ALERT_WINDOW allow && echo " + TRIM_SUCCESS_MARKER;
     }
 
+    /**
+     * Writes Android settings, each named by its table and name ({@code "secure sleep_timeout"}); a null value clears
+     * one. Only numbers and component names get through; null for anything else.
+     */
+    static String settingsCommand(java.util.Map<String, String> changes) {
+        if (changes == null || changes.isEmpty()) return null;
+        StringBuilder command = new StringBuilder("shell:");
+        for (java.util.Map.Entry<String, String> change : changes.entrySet()) {
+            String key = change.getKey(), value = change.getValue();
+            if (key == null || !key.matches("(secure|system) [a-z_]+")) return null;
+            if (value == null) {
+                command.append("settings delete ").append(key);
+            } else if (value.matches("-?[0-9]+")) {
+                command.append("settings put ").append(key).append(' ').append(value);
+            } else {
+                for (String name : value.split(",", -1)) if (!isComponent(name)) return null;
+                command.append("settings put ").append(key).append(" '").append(value).append('\'');
+            }
+            command.append(" && ");
+        }
+        return command.append("echo ").append(TRIM_SUCCESS_MARKER).toString();
+    }
+
     /** Puts the TV in standby, as its remote's power key does. */
     static String sleepCommand() {
         return "shell:input keyevent KEYCODE_SLEEP && echo " + TRIM_SUCCESS_MARKER;
@@ -276,8 +299,19 @@ final class CacheCleaner {
         run(ctx, homeCommand(home.flattenToString()), callback);
     }
 
+    /** The way to the TV; the tests put their own TV here. */
+    interface Shell {
+        void run(Context context, String command, HomeCallback callback);
+    }
+
+    static Shell tv = CacheCleaner::throughDebugging;
+
     /** Runs one checked command through the TV's own debugging service; the TV asks once to allow it. */
     static void run(Context ctx, String command, HomeCallback callback) {
+        tv.run(ctx, command, callback);
+    }
+
+    private static void throughDebugging(Context ctx, String command, HomeCallback callback) {
         Context app = ctx.getApplicationContext();
         android.os.Handler main = new android.os.Handler(android.os.Looper.getMainLooper());
         new Thread(() -> {

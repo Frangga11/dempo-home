@@ -47,13 +47,19 @@ class StandbyWidgetEditorContractTest(unittest.TestCase):
         self.assertNotIn("content.setTranslationY(0f)", main)
 
     def test_android_sync_tab_reads_live_system_settings(self):
-        settings = SETTINGS.read_text(encoding="utf-8")
-        self.assertIn("buildStandbyDiagnosticsCard", settings)
-        self.assertIn('"screensaver_enabled"', settings)
-        self.assertIn('"screensaver_components"', settings)
-        self.assertIn("SCREEN_OFF_TIMEOUT", settings)
-        self.assertIn('"sleep_timeout"', settings)
-        self.assertIn("R.string.android_state_unreadable", settings)
+        java = SETTINGS.parent
+        self.assertIn("ScreenTimesSettings.rows(", SETTINGS.read_text(encoding="utf-8"))
+        times = (java / "ScreenTimes.java").read_text(encoding="utf-8")
+        for key in ("secure screensaver_enabled", "secure screensaver_activate_on_sleep",
+                    "secure screensaver_components", "system screen_off_timeout", "secure sleep_timeout"):
+            self.assertIn('"' + key + '"', times)
+        rows = (java / "ScreenTimesSettings.java").read_text(encoding="utf-8")
+        self.assertIn("R.string.android_state_unreadable", rows)
+
+    def test_the_tvs_times_change_only_when_a_person_asks(self):
+        # Nothing writes them when Home starts: only the Standby page and the guide's one button.
+        users = sorted(p.name for p in SETTINGS.parent.glob("*.java") if "ScreenTimes.apply(" in p.read_text(encoding="utf-8"))
+        self.assertEqual(["ScreenTimesSettings.java", "SetupActivity.java"], users)
 
     def test_panel_uses_shared_silver_cyan_material(self):
         main = MAIN.read_text(encoding="utf-8")
