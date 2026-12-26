@@ -462,11 +462,18 @@ public class HomePhoneUploadsTest {
         }
     }
 
-    private static void assertClosed(URI url) {
-        try (Socket phone = new Socket()) {
-            phone.connect(new InetSocketAddress(url.getHost(), url.getPort()), 2000);
-        } catch (IOException refused) {
-            return;
+    /**
+     * The server stops for good. The system frees the port only once the thread waiting on it has woken up, a moment
+     * after the server is closed, so one connection may still get through: asked again until refused.
+     */
+    private static void assertClosed(URI url) throws Exception {
+        for (int i = 0; i < 100; i++) {
+            try (Socket phone = new Socket()) {
+                phone.connect(new InetSocketAddress(url.getHost(), url.getPort()), 2000);
+            } catch (IOException refused) {
+                return;
+            }
+            Thread.sleep(50);
         }
         throw new AssertionError("still open: " + url);
     }
