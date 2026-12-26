@@ -60,7 +60,7 @@ class F07PerformanceStabilityContractTest(unittest.TestCase):
         self.assertIn("readyBlur.recycle()", helper)
 
     def test_qr_wallpaper_preview_decode_is_off_the_ui_thread(self):
-        source = (JAVA / "MainActivity.java").read_text(encoding="utf-8")
+        source = (JAVA / "HomePhoneUploads.java").read_text(encoding="utf-8")
         upload_callback = method_body(source, "private void onCustomWallpaperUploaded(")
         self.assertIn("queueWallpaperThumbnail(file)", upload_callback)
         self.assertNotIn("decodeWallpaper(file)", upload_callback)
@@ -69,7 +69,13 @@ class F07PerformanceStabilityContractTest(unittest.TestCase):
         self.assertIn("wallpaperThumbnailGeneration.incrementAndGet()", preview)
         self.assertIn("qrUploadDialog.isShowing()", preview)
         self.assertIn("generation != wallpaperThumbnailGeneration.get()", preview)
-        self.assertIn("wallpaperThumbnailGeneration.incrementAndGet()", source)
+        # Closing the popup and closing Home both drop a preview still being decoded.
+        dismiss = source.split("setOnDismissListener(", 1)[1].split("});", 1)[0]
+        self.assertIn("wallpaperThumbnailGeneration.incrementAndGet()", dismiss)
+        main = (JAVA / "MainActivity.java").read_text(encoding="utf-8")
+        destroy = method_body(main, "protected void onDestroy()")
+        self.assertIn("phoneUploads.wallpaperThumbnailGeneration.incrementAndGet()", destroy)
+        self.assertIn("phoneUploads.stopPhoneServers()", destroy)
         self.assertIn("thumb.recycle()", preview)
 
     def test_wallpaper_selection_uses_latest_request_worker(self):

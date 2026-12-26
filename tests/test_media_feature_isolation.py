@@ -20,6 +20,7 @@ class MediaFeatureIsolationTest(unittest.TestCase):
         cls.standby = (JAVA / "StandbyPhotoStore.java").read_text(encoding="utf-8")
         cls.metadata = (JAVA / "WallpaperMetadata.java").read_text(encoding="utf-8")
         cls.main = (JAVA / "MainActivity.java").read_text(encoding="utf-8")
+        cls.uploads = (JAVA / "HomePhoneUploads.java").read_text(encoding="utf-8")
         cls.settings = (JAVA / "ModernSettingsDialog.java").read_text(encoding="utf-8")
 
     def test_each_feature_uses_a_distinct_private_storage_root(self):
@@ -108,35 +109,35 @@ class MediaFeatureIsolationTest(unittest.TestCase):
 
 
     def test_avatar_qr_callback_targets_the_captured_profile_id(self):
-        method = self.main.split(
+        method = self.uploads.split(
             "void showAvatarUploadQrDialog(String profileId, Runnable onUpdated)", 1
         )[1].split(
             "void showWallpaperUploadQrDialog()", 1
         )[0]
-        self.assertIn("new AvatarUploadServer(this, profileId, file ->", method)
-        self.assertIn("ProfileManager.replaceCustomAvatar(this, profileId, file)", method)
-        self.assertNotIn("ProfileManager.getActiveProfile(this)", method)
+        self.assertIn("new AvatarUploadServer(home, profileId, file ->", method)
+        self.assertIn("ProfileManager.replaceCustomAvatar(home, profileId, file)", method)
+        self.assertNotIn("ProfileManager.getActiveProfile(home)", method)
 
     def test_wallpaper_and_standby_qr_sessions_use_separate_server_modes(self):
-        wallpaper = self.main.split(
+        wallpaper = self.uploads.split(
             "void showWallpaperUploadQrDialog()", 1
         )[1].split(
             "void showStandbyUploadQrDialog()", 1
         )[0]
-        standby = self.main.split(
+        standby = self.uploads.split(
             "void showStandbyUploadQrDialog()", 1
         )[1].split(
             "void showPhoneUploadQrDialog(", 1
         )[0]
-        self.assertIn("new WallpaperUploadServer(this, 8080, createUploadListener())", wallpaper)
+        self.assertIn("new WallpaperUploadServer(home, 8080, createUploadListener())", wallpaper)
         self.assertIn("uploadServer.getWallpaperPath()", wallpaper)
-        self.assertIn("new WallpaperUploadServer(this, 8080, listener, true)", standby)
+        self.assertIn("new WallpaperUploadServer(home, 8080, listener, true)", standby)
         self.assertIn("uploadServer.getStandbyPath()", standby)
         self.assertIn("onStandbyUploaded(File imageFile)", standby)
         self.assertIn("onStandbyPhotoUploaded(imageFile)", standby)
 
     def test_shared_qr_dialog_dismissal_stops_both_server_types(self):
-        method = self.main.split(
+        method = self.uploads.split(
             "void showPhoneUploadQrDialog(", 1
         )[1].split(
             "private WallpaperUploadServer.UploadListener createUploadListener()", 1
@@ -145,24 +146,24 @@ class MediaFeatureIsolationTest(unittest.TestCase):
         self.assertIn("stopPhoneServers();", dismiss)
         # A late dismissal of an older sheet must not stop the server of the sheet now showing.
         self.assertIn("if (qrUploadDialog != shownDialog) return;", dismiss)
-        helper = self.main.split("private void stopPhoneServers() {", 1)[1].split("\n    }\n", 1)[0]
+        helper = self.uploads.split("void stopPhoneServers() {", 1)[1].split("\n    }\n", 1)[0]
         for server in ("uploadServer", "avatarUploadServer", "settingsBackupServer"):
             self.assertIn(server + ".stop()", helper)
             self.assertIn(server + " = null", helper)
 
     def test_standby_ui_refresh_requires_durable_collection_membership(self):
-        method = self.main.split(
+        method = self.uploads.split(
             "private void onStandbyPhotoUploaded(File file)", 1
         )[1].split(
             "private void onCustomWallpaperUploaded(File file)", 1
         )[0]
-        self.assertIn("StandbyPhotoStore.getUris(this).contains(Uri.fromFile(file))", method)
-        self.assertIn("if (screensaverActive) updateNightstandScreensaver()", method)
+        self.assertIn("StandbyPhotoStore.getUris(home).contains(Uri.fromFile(file))", method)
+        self.assertIn("if (home.screensaverActive) home.updateNightstandScreensaver()", method)
 
 
     def test_bulk_wallpaper_cleanup_checks_delete_failures_before_success_feedback(self):
-        delete_all = self.main.split("private void deleteAllUploadedWallpapers(", 1)[1].split("\n    }\n", 1)[0]
-        keep_one = self.main.split("private void keepOnlyUploadedWallpaper(", 1)[1].split("\n    }\n", 1)[0]
+        delete_all = self.uploads.split("private void deleteAllUploadedWallpapers(", 1)[1].split("\n    }\n", 1)[0]
+        keep_one = self.uploads.split("private void keepOnlyUploadedWallpaper(", 1)[1].split("\n    }\n", 1)[0]
         self.assertIn("f.exists() && !f.delete()", delete_all)
         self.assertIn("onCustomWallpaperCleared()", delete_all)
         self.assertIn("f.exists() && !f.delete()", keep_one)
@@ -184,12 +185,12 @@ class MediaFeatureIsolationTest(unittest.TestCase):
 
 
     def test_single_wallpaper_delete_checks_file_delete_result(self):
-        single_delete = self.main.split("private void deleteUploadedWallpaper(", 1)[1].split("\n    }\n", 1)[0]
+        single_delete = self.uploads.split("private void deleteUploadedWallpaper(", 1)[1].split("\n    }\n", 1)[0]
         self.assertIn("if (!file.exists() || file.delete())", single_delete)
         self.assertIn("R.string.wallpaper_delete_failed", single_delete)
 
     def test_partial_wallpaper_delete_refreshes_remaining_custom_files(self):
-        method = self.main.split(
+        method = self.uploads.split(
             "private void onCustomWallpaperDeleteFailed()", 1
         )[1].split(
             "private void onCustomWallpaperCleared()", 1
@@ -198,7 +199,7 @@ class MediaFeatureIsolationTest(unittest.TestCase):
         self.assertIn("listFiles(", method)
         self.assertIn('putBoolean("custom_single_mode", false)', method)
         self.assertIn('remove("custom_single_file")', method)
-        self.assertIn("wallpapers = new ArrayList<>(Arrays.asList(remaining))", method)
+        self.assertIn("home.wallpapers = new ArrayList<>(Arrays.asList(remaining))", method)
         self.assertIn("R.string.wallpaper_delete_failed", method)
 
 
@@ -228,7 +229,7 @@ class MediaFeatureIsolationTest(unittest.TestCase):
         )[1].split(
             "private void sendSimpleJsonResponse(", 1
         )[0]
-        listener = self.main.split(
+        listener = self.uploads.split(
             "private WallpaperUploadServer.UploadListener createUploadListener()", 1
         )[1].split(
             "private void onStandbyPhotoUploaded(File file)", 1

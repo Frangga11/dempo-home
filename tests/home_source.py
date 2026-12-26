@@ -16,6 +16,7 @@ HOME_PARTS = (
     "HomeInputsMenu.java",
     "HomePrayerSettings.java",
     "HomeSystemDialogs.java",
+    "HomePhoneUploads.java",
 )
 
 

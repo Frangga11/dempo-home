@@ -10,11 +10,11 @@ JAVA = ROOT / "launcher" / "app" / "src" / "main" / "java" / "com" / "gathin" / 
 class WallpaperDeleteFailureFeedbackTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.main = (JAVA / "MainActivity.java").read_text(encoding="utf-8")
+        cls.uploads = (JAVA / "HomePhoneUploads.java").read_text(encoding="utf-8")
         cls.server = (JAVA / "WallpaperUploadServer.java").read_text(encoding="utf-8")
 
     def method(self, name):
-        return self.main.split("private void " + name + "(", 1)[1].split("\n    }\n", 1)[0]
+        return self.uploads.split("private void " + name + "(", 1)[1].split("\n    }\n", 1)[0]
 
     def test_single_delete_only_reports_deleted_after_success_or_prior_absence(self):
         action = self.method("deleteUploadedWallpaper")
@@ -34,23 +34,23 @@ class WallpaperDeleteFailureFeedbackTest(unittest.TestCase):
         self.assertIn("R.string.wallpaper_delete_failed", action)
 
     def test_every_deletion_asks_first_and_starts_on_cancel(self):
-        popups = self.main[self.main.index("void showCustomWallpaperManagerDialog(boolean"):
-                           self.main.index("private void deleteUploadedWallpaper(")]
+        popups = self.uploads[self.uploads.index("void showCustomWallpaperManagerDialog(boolean"):
+                              self.uploads.index("private void deleteUploadedWallpaper(")]
         self.assertEqual(popups.count("SettingsSheet.question("), 3)
         self.assertEqual(popups.count(".focusCancel()"), 3)
 
     def test_partial_failure_clears_stale_pin_and_refreshes_remaining_collection(self):
-        method = self.main.split("private void onCustomWallpaperDeleteFailed()", 1)[1].split(
+        method = self.uploads.split("private void onCustomWallpaperDeleteFailed()", 1)[1].split(
             "private void onCustomWallpaperCleared()", 1
         )[0]
         self.assertIn('"custom_wallpapers"', method)
         self.assertIn('putBoolean("custom_single_mode", false)', method)
         self.assertIn('remove("custom_single_file")', method)
-        self.assertIn("wallpapers = new ArrayList<>(Arrays.asList(remaining))", method)
+        self.assertIn("home.wallpapers = new ArrayList<>(Arrays.asList(remaining))", method)
         self.assertIn("R.string.wallpaper_delete_failed", method)
 
     def test_qr_api_clear_failure_callback_is_wired_to_same_reconciliation(self):
-        listener = self.main.split("private WallpaperUploadServer.UploadListener createUploadListener()", 1)[1].split(
+        listener = self.uploads.split("private WallpaperUploadServer.UploadListener createUploadListener()", 1)[1].split(
             "private void onStandbyPhotoUploaded(File file)", 1
         )[0]
         self.assertIn("onClearFailed()", listener)
