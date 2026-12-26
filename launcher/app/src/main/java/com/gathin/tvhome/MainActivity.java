@@ -6015,13 +6015,11 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
 
     void showRestartDialog() {
         showPowerQuestion(R.drawable.ic_restart, R.string.restart_tv_title, R.string.restart_tv_question,
-                R.string.restart_tv_action, () -> handler.postDelayed(() -> TvFeedback.show(this,
-                        HomeKeyService.restartTv(this) ? R.string.restart_tv_requested : R.string.restart_tv_failed,
-                        Toast.LENGTH_LONG), 300));
+                R.string.restart_tv_action, () -> handler.postDelayed(() -> TvPower.restart(this), 300));
     }
 
     void showTurnOffDialog() {
-        if (!DeviceSettingsStatus.isAccessibilityServiceEnabled(this, HomeKeyService.class)) {
+        if (!TvPower.available(this)) {
             showPowerQuestion(R.drawable.ic_power, R.string.power_tv_title, 0, 0, null);
             return;
         }
@@ -6030,23 +6028,20 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
         sheet.row("power.sleep", R.drawable.ic_sleep, getString(R.string.power_sleep_title),
                 getString(R.string.power_sleep_summary), null, () -> {
                     sheet.dialog.dismiss();
-                    if (!HomeKeyService.sleepScreen()) {
-                        TvFeedback.show(this, R.string.power_menu_failed, Toast.LENGTH_LONG);
-                    }
+                    TvPower.sleep(this);
                 });
-        sheet.row("power.off", R.drawable.ic_power, getString(R.string.power_tv_action),
+        // Without the service there is no power menu to turn the TV off from, only standby.
+        if (TvPower.serviceOn(this)) sheet.row("power.off", R.drawable.ic_power, getString(R.string.power_tv_action),
                 getString(R.string.power_tv_question), null, () -> {
                     sheet.dialog.dismiss();
-                    if (!HomeKeyService.turnOffTv(this)) {
-                        TvFeedback.show(this, R.string.power_menu_failed, Toast.LENGTH_LONG);
-                    }
+                    TvPower.turnOff(this);
                 });
         sheet.show(SettingsSheet.LIST_WIDTH_DP);
     }
 
     /** Android lets only the accessibility service open the power menu. Without it, offer the way to turn it on. */
     private void showPowerQuestion(int icon, int title, int question, int action, Runnable request) {
-        if (DeviceSettingsStatus.isAccessibilityServiceEnabled(this, HomeKeyService.class)) {
+        if (TvPower.available(this)) {
             SettingsSheet.question(this, icon, getString(title), getString(question), getString(action), request)
                     .show(SettingsSheet.QUESTION_WIDTH_DP);
             return;
@@ -6475,11 +6470,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
                 android.speech.RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
         ways.add(recognize);
         for (Intent way : ways) {
-            android.content.pm.ResolveInfo target = getPackageManager().resolveActivity(way, 0);
-            if (target == null || target.activityInfo == null) continue;
-            String pkg = target.activityInfo.packageName;
-            // Home itself, or the "choose an app" sheet, is not a voice search.
-            if (getPackageName().equals(pkg) || "android".equals(pkg)) continue;
+            String pkg = VoiceSearch.target(this, way);
+            if (pkg == null) continue;
             try {
                 way.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                 startActivity(way);

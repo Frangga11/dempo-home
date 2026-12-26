@@ -348,6 +348,9 @@
     <string name="standby_photos_skipped">%1$d photos skipped because the collection limit was reached.</string>
     <string name="restart_tv_requested">Power menu opened. If the TV does not restart, select Restart manually.</string>
     <string name="restart_tv_failed">Could not restart. Enable the Dempo Home accessibility service first.</string>
+    <string name="restart_tv_starting">The TV restarts in a moment. If the TV asks, tick Always allow and press OK.</string>
+    <string name="power_menu_absent">This TV shows no power menu. Turn on USB debugging in Developer options, then try again.</string>
+    <string name="power_menu_not_obeyed">The TV took the command but did not carry it out.</string>
     <string name="power_menu_failed">Could not send the power command. Check the Dempo Home accessibility service and the TV\'s HDMI-CEC setting.</string>
     <string name="wallpaper_auto_change_off">The wallpaper no longer changes by itself.</string>
     <string name="wallpaper_auto_change_interval">The wallpaper changes every %1$s.</string>

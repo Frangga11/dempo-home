@@ -360,6 +360,10 @@ Beberapa TV mengunci tombol Home ke launcher bawaannya. **Layanan tombol Home** 
 Home mengikuti pilihan Anda, dan juga diperlukan untuk menahan Home, menu daya, serta layar waktu habis di atas
 aplikasi lain.
 
+Bila layanan ini mati atau TV tidak punya menu daya, **Tidurkan** dan **Mulai ulang TV** tetap bekerja lewat debugging
+TV, asalkan Debugging USB menyala. Di TV tanpa menu daya, **Matikan TV** menidurkan TV, supaya selalu bisa dinyalakan
+lagi dari remote.
+
 - **Aktifkan otomatis**: lewat debugging jaringan TV. Saat TV bertanya, pilih **Izinkan**.
 - **Manual**: buka pengaturan Aksesibilitas Android, pilih **Tombol Home**, lalu aktifkan.
 - **Aksi tombol Home**: atur apa yang terjadi saat Home ditekan sekali, dua kali, atau ditahan (pengaturan

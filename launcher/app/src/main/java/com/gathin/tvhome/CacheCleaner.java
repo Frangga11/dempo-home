@@ -282,6 +282,14 @@ final class CacheCleaner {
         return "shell:input keyevent KEYCODE_SLEEP && echo " + TRIM_SUCCESS_MARKER;
     }
 
+    /**
+     * Restarts the TV, as {@code adb reboot} does. The first asks Android and waits; the second is for a TV without it.
+     * The marker comes first and says only that the TV let us in: one that obeys cuts the connection.
+     */
+    static String restartCommand() {
+        return "shell:echo " + TRIM_SUCCESS_MARKER + "; svc power reboot; reboot";
+    }
+
     /** What a person types after {@code adb shell} to do the same by hand. */
     static String typed(String command) {
         if (command == null) return "";

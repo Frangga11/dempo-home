@@ -13,6 +13,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.pm.ActivityInfo;
+import android.content.pm.ApplicationInfo;
 import android.content.res.Resources;
 import android.os.Build;
 import android.os.Looper;
@@ -254,6 +255,9 @@ public class PowerAndVoiceTest {
         info.packageName = pkg;
         info.name = pkg + ".Assist";
         info.exported = true;
+        // Without this the simulated TV opens the first one, where Android shows its list.
+        info.applicationInfo = new ApplicationInfo();
+        info.applicationInfo.packageName = pkg;
         packages.addOrUpdateActivity(info);
         IntentFilter filter = new IntentFilter(Intent.ACTION_ASSIST);
         filter.addCategory(Intent.CATEGORY_DEFAULT);
