@@ -15,6 +15,7 @@ HOME_PARTS = (
     "HomeWallpaperLibrary.java",
     "HomeInputsMenu.java",
     "HomePrayerSettings.java",
+    "HomeSystemDialogs.java",
 )
 
 

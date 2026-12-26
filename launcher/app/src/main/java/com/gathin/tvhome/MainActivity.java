@@ -5870,50 +5870,18 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
     }
 
     void showDockOrientationDialog() {
-        DockPreferences current = DockPreferences.load(this);
-        boolean vertical = current.orientation == DockPreferences.Orientation.VERTICAL;
-        SettingsSheet sheet = new SettingsSheet(this, R.drawable.ic_dock, getString(R.string.dock_orientation_title),
-                getString(R.string.dock_orientation_sheet_summary));
-        sheet.choice("dock.horizontal", 0, getString(R.string.dock_orientation_horizontal),
-                getString(R.string.dock_orientation_horizontal_summary), !vertical,
-                () -> saveDockPreferences(DockPreferences.Orientation.HORIZONTAL, current.capacity));
-        sheet.choice("dock.vertical", 0, getString(R.string.dock_orientation_vertical),
-                getString(R.string.dock_orientation_vertical_summary), vertical,
-                () -> saveDockPreferences(DockPreferences.Orientation.VERTICAL, current.capacity));
-        sheet.show(SettingsSheet.LIST_WIDTH_DP);
+        new HomeSystemDialogs(this).showDockOrientationDialog();
     }
 
-    /** Umum › Lokasi TV: move the Hijri date a day either way, each choice showing the date it gives. */
     void showHijriOffsetDialog() {
-        int current = RamadanMode.hijriOffset(this);
-        SettingsSheet sheet = new SettingsSheet(this, R.drawable.ic_mosque, getString(R.string.hijri_offset_title),
-                getString(R.string.hijri_offset_explained));
-        for (int offset = RamadanMode.MIN_OFFSET; offset <= RamadanMode.MAX_OFFSET; offset++) {
-            final int chosen = offset;
-            // The date itself is the choice: which one is today, by the government's announcement.
-            sheet.choice("hijri.offset." + offset, 0, PrayerTimes.getHijriDate(this, offset),
-                    getString(offset < 0 ? R.string.hijri_offset_back : offset > 0 ? R.string.hijri_offset_forward
-                            : R.string.hijri_offset_none), current == offset, () -> {
-                        RamadanMode.setHijriOffset(this, chosen);
-                        onRamadanSettingsChanged();
-                    });
-        }
-        sheet.show(SettingsSheet.LIST_WIDTH_DP);
+        new HomeSystemDialogs(this).showHijriOffsetDialog();
     }
 
     void showDockCapacityDialog() {
-        DockPreferences current = DockPreferences.load(this);
-        SettingsSheet sheet = new SettingsSheet(this, R.drawable.ic_grid, getString(R.string.dock_capacity_title),
-                getString(R.string.dock_capacity_sheet_summary));
-        for (int capacity = 4; capacity <= 6; capacity++) {
-            final int chosen = capacity;
-            sheet.choice("dock.capacity." + capacity, 0, getString(R.string.app_count_value, capacity), null,
-                    current.capacity == capacity, () -> saveDockPreferences(current.orientation, chosen));
-        }
-        sheet.show(SettingsSheet.LIST_WIDTH_DP);
+        new HomeSystemDialogs(this).showDockCapacityDialog();
     }
 
-    private void saveDockPreferences(DockPreferences.Orientation orientation, int capacity) {
+    void saveDockPreferences(DockPreferences.Orientation orientation, int capacity) {
         if (!DockPreferences.save(this, orientation, capacity)) {
             TvFeedback.show(this, R.string.dock_settings_save_failed, Toast.LENGTH_SHORT);
             return;
@@ -5938,60 +5906,15 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
     }
 
     void showSoundEffectsDialog() {
-        String[] keys = {SoundEffects.THEME_PS5, SoundEffects.THEME_PS2, SoundEffects.THEME_SWITCH,
-                SoundEffects.THEME_OFF};
-        int[] summaries = {R.string.sound_ps5_summary, R.string.sound_ps2_summary, R.string.sound_switch_summary,
-                R.string.sound_off_summary};
-        String current = SoundEffects.getActiveTheme(this);
-        SettingsSheet sheet = new SettingsSheet(this, R.drawable.ic_sound, getString(R.string.interface_sound_title),
-                getString(R.string.interface_sound_summary));
-        for (int i = 0; i < keys.length; i++) {
-            final String key = keys[i];
-            String name = SoundEffects.getThemeDisplayName(key, this);
-            sheet.choice("sound." + key, 0, name, getString(summaries[i]), key.equalsIgnoreCase(current), () -> {
-                SoundEffects.setTheme(this, key);
-                if (SoundEffects.THEME_OFF.equalsIgnoreCase(key)) {
-                    TvFeedback.show(this, R.string.sound_effects_off, Toast.LENGTH_SHORT);
-                } else {
-                    TvFeedback.show(this, getString(R.string.sound_effects_selected, name), Toast.LENGTH_SHORT);
-                    // Play sample of the selected theme
-                    handler.postDelayed(SoundEffects::playSelect, 120);
-                }
-            });
-        }
-        sheet.show(SettingsSheet.LIST_WIDTH_DP);
+        new HomeSystemDialogs(this).showSoundEffectsDialog();
     }
 
-    /** How loud the navigation sounds are, 10 to 100%; each step plays the chosen pack's volume sound. */
     void showSoundVolumeDialog(Runnable changed) {
-        ValuePicker.Spec spec = new ValuePicker.Spec();
-        spec.icon = R.drawable.ic_sound;
-        spec.title = getString(R.string.sound_volume_title);
-        spec.summary = getString(R.string.sound_volume_summary);
-        spec.value = Math.max(10, SoundEffects.volume(this));
-        spec.min = 10;
-        spec.max = 100;
-        spec.step = 10;
-        spec.quick = new int[]{30, 50, 70, 100};
-        spec.label = level -> getString(R.string.sound_volume_value, level);
-        spec.action = getString(R.string.save_action);
-        ValuePicker.show(this, spec, level -> {
-            SoundEffects.setVolume(this, level);
-            SoundEffects.playSelect();
-            if (changed != null) changed.run();
-        });
+        new HomeSystemDialogs(this).showSoundVolumeDialog(changed);
     }
 
     void showLanguageDialog() {
-        SoundEffects.playSelect();
-        String current = AppLanguage.getLanguage(this);
-        SettingsSheet sheet = new SettingsSheet(this, R.drawable.ic_language, getString(R.string.app_language_title),
-                getString(R.string.app_language_summary));
-        sheet.choice("language.id", 0, "Bahasa Indonesia", null, AppLanguage.LANG_ID.equalsIgnoreCase(current),
-                () -> applyLanguage(AppLanguage.LANG_ID, current));
-        sheet.choice("language.en", 0, "English", null, AppLanguage.LANG_EN.equalsIgnoreCase(current),
-                () -> applyLanguage(AppLanguage.LANG_EN, current));
-        sheet.show(SettingsSheet.LIST_WIDTH_DP);
+        new HomeSystemDialogs(this).showLanguageDialog();
     }
 
     void applyLanguage(String chosenLang, String currentLang) {
@@ -6014,46 +5937,11 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
     }
 
     void showRestartDialog() {
-        showPowerQuestion(R.drawable.ic_restart, R.string.restart_tv_title, R.string.restart_tv_question,
-                R.string.restart_tv_action, () -> handler.postDelayed(() -> TvFeedback.show(this,
-                        HomeKeyService.restartTv(this) ? R.string.restart_tv_requested : R.string.restart_tv_failed,
-                        Toast.LENGTH_LONG), 300));
+        new HomeSystemDialogs(this).showRestartDialog();
     }
 
     void showTurnOffDialog() {
-        if (!DeviceSettingsStatus.isAccessibilityServiceEnabled(this, HomeKeyService.class)) {
-            showPowerQuestion(R.drawable.ic_power, R.string.power_tv_title, 0, 0, null);
-            return;
-        }
-        SettingsSheet sheet = new SettingsSheet(this, R.drawable.ic_power, getString(R.string.power_tv_title),
-                getString(R.string.power_tv_summary));
-        sheet.row("power.sleep", R.drawable.ic_sleep, getString(R.string.power_sleep_title),
-                getString(R.string.power_sleep_summary), null, () -> {
-                    sheet.dialog.dismiss();
-                    if (!HomeKeyService.sleepScreen()) {
-                        TvFeedback.show(this, R.string.power_menu_failed, Toast.LENGTH_LONG);
-                    }
-                });
-        sheet.row("power.off", R.drawable.ic_power, getString(R.string.power_tv_action),
-                getString(R.string.power_tv_question), null, () -> {
-                    sheet.dialog.dismiss();
-                    if (!HomeKeyService.turnOffTv(this)) {
-                        TvFeedback.show(this, R.string.power_menu_failed, Toast.LENGTH_LONG);
-                    }
-                });
-        sheet.show(SettingsSheet.LIST_WIDTH_DP);
-    }
-
-    /** Android lets only the accessibility service open the power menu. Without it, offer the way to turn it on. */
-    private void showPowerQuestion(int icon, int title, int question, int action, Runnable request) {
-        if (DeviceSettingsStatus.isAccessibilityServiceEnabled(this, HomeKeyService.class)) {
-            SettingsSheet.question(this, icon, getString(title), getString(question), getString(action), request)
-                    .show(SettingsSheet.QUESTION_WIDTH_DP);
-            return;
-        }
-        SettingsSheet.question(this, icon, getString(title), getString(R.string.power_service_needed),
-                getString(R.string.service_turn_on_action), () -> ModernSettingsDialog.showHomeService(this, null))
-                .show(SettingsSheet.QUESTION_WIDTH_DP);
+        new HomeSystemDialogs(this).showTurnOffDialog();
     }
 
     void showCleanTvCacheDialog() {
@@ -6095,19 +5983,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
     }
 
     void showManualUpdateDialog() {
-        SoundEffects.playSelect();
-        boolean available = AppUpdateManager.UPDATE_CHANNEL_ENABLED;
-        SettingsSheet sheet = new SettingsSheet(this, R.drawable.ic_update, getString(R.string.check_updates_title),
-                getString(R.string.version_value, getAppVersionName()));
-        sheet.note(getString(available ? R.string.ota_manual_update_status : R.string.update_no_release_yet));
-        if (available) {
-            sheet.cancel(getString(R.string.close_label));
-            sheet.primary(getString(R.string.ota_check_now), () -> {
-                sheet.dialog.dismiss();
-                AppUpdateManager.checkForUpdates(MainActivity.this, true);
-            });
-        }
-        sheet.show(SettingsSheet.QUESTION_WIDTH_DP);
+        new HomeSystemDialogs(this).showManualUpdateDialog();
     }
 
     private void updateNowPlayingUi(NowPlayingManager.MediaInfo info) {

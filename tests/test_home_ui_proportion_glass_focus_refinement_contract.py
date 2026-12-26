@@ -5,6 +5,7 @@ import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
 MAIN = (ROOT / "launcher/app/src/main/java/com/gathin/tvhome/MainActivity.java").read_text(encoding="utf-8")
+DIALOGS = (ROOT / "launcher/app/src/main/java/com/gathin/tvhome/HomeSystemDialogs.java").read_text(encoding="utf-8")
 UPDATE = (ROOT / "launcher/app/src/main/java/com/gathin/tvhome/AppUpdateManager.java").read_text(encoding="utf-8")
 SETTINGS = (ROOT / "launcher/app/src/main/java/com/gathin/tvhome/ModernSettingsDialog.java").read_text(encoding="utf-8")
 DOCK = (ROOT / "launcher/app/src/main/java/com/gathin/tvhome/DockAdapter.java").read_text(encoding="utf-8")
@@ -22,6 +23,7 @@ class HomeUiProportionGlassFocusContractTest(unittest.TestCase):
         # and nothing downloads or installs until Update is pressed.
         self.assertIn("AppUpdateManager.checkQuietlyIfDue(this)", MAIN)
         self.assertNotIn("checkForUpdates(this, false)", MAIN)
+        self.assertNotIn("checkForUpdates(home, false)", DIALOGS)
         self.assertIn("QUIET_CHECK_INTERVAL_MS = 24L * 60L * 60L * 1000L", UPDATE)
         self.assertIn("sp.getInt(KEY_ANNOUNCED_CODE, 0) < remoteVersionCode", UPDATE)
         self.assertIn("putInt(KEY_ANNOUNCED_CODE, remoteVersionCode)", UPDATE)
@@ -31,8 +33,9 @@ class HomeUiProportionGlassFocusContractTest(unittest.TestCase):
         self.assertIn("if (manualCheck) {\n                            markSeen(activity);\n                            showUpdateDialog", UPDATE)
         self.assertIn("AppUpdateManager.hasUnseenUpdate(activity)", SETTINGS)
         self.assertIn("AppUpdateManager.markSeen(activity)", SETTINGS)
-        self.assertNotIn("showAutoUpdateDialog", MAIN)
-        self.assertIn("AppUpdateManager.checkForUpdates(MainActivity.this, true)", MAIN)
+        self.assertNotIn("showAutoUpdateDialog", MAIN + DIALOGS)
+        self.assertIn("new HomeSystemDialogs(this).showManualUpdateDialog();", MAIN)
+        self.assertIn("AppUpdateManager.checkForUpdates(home, true)", DIALOGS)
         self.assertIn("AppUpdateManager.checkForUpdates(activity, true)", SETTINGS)
 
     def test_update_channel_points_only_at_this_repository(self):
@@ -50,14 +53,15 @@ class HomeUiProportionGlassFocusContractTest(unittest.TestCase):
         self.assertIn("Intent.ACTION_VIEW", UPDATE)
         self.assertIn("application/vnd.android.package-archive", UPDATE)
         self.assertIn("canRequestPackageInstalls()", UPDATE)
-        self.assertIn("R.string.ota_check_now", MAIN)
+        self.assertIn("R.string.ota_check_now", DIALOGS)
 
     def test_update_red_badge_and_auto_controls_are_absent(self):
         home = ET.parse(HOME_XML).getroot()
         self.assertFalse(any(node.get(ANDROID + "id") == "@+id/badgeSettingsUpdate"
                              for node in home.iter()))
         # With the channel off there is nothing to check, so the popup says so instead of offering a button.
-        popup = MAIN[MAIN.index("void showManualUpdateDialog()"):MAIN.index("private void updateNowPlayingUi(")]
+        start = DIALOGS.index("void showManualUpdateDialog()")
+        popup = DIALOGS[start:DIALOGS.index("\n    }\n", start)]
         self.assertIn("available ? R.string.ota_manual_update_status : R.string.update_no_release_yet", popup)
         self.assertLess(popup.index("if (available) {"), popup.index("R.string.ota_check_now"))
         for path in (
