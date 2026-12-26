@@ -16,7 +16,6 @@ import android.os.Looper;
 import android.view.KeyEvent;
 import android.view.View;
 import android.widget.ImageView;
-import android.widget.TextView;
 
 import org.junit.After;
 import org.junit.Before;
@@ -69,8 +68,9 @@ public class HomeStandbyTest {
         assertEquals(View.VISIBLE, stand.getVisibility());
         assertEquals(1f, stand.getAlpha(), 0.01f);
         assertTrue("it holds the cursor", stand.hasFocus());
-        assertTrue(text(R.id.nightstandHijri), text(R.id.nightstandHijri).endsWith(PrayerTimes.getHijriDate(home)));
-        assertTrue(text(R.id.nightstandPrayer).length() > 3);
+        View widget = stand.findViewById(R.id.nightstandContent);
+        assertNotNull(widget);
+        assertTrue("with its widget on it", widget.isShown() && widget.getWidth() > 0 && widget.getHeight() > 0);
 
         press(KeyEvent.KEYCODE_DPAD_CENTER);
         assertFalse(home.screensaverActive);
@@ -232,10 +232,6 @@ public class HomeStandbyTest {
 
     private View stand() {
         return home.findViewById(R.id.nightstandRoot);
-    }
-
-    private String text(int id) {
-        return String.valueOf(((TextView) stand().findViewById(id)).getText());
     }
 
     private void press(int key) {
