@@ -264,8 +264,12 @@ public class PowerAndVoiceTest {
         packages.addIntentFilterForActivity(new ComponentName(pkg, info.name), filter);
     }
 
-    private Intent micOpens() {
+    private Intent micOpens(boolean twoAnswer) {
         MainActivity home = home();
+        // Android's own list of apps, which the simulated TV keeps per screen.
+        Shadows.shadowOf(home.getPackageManager()).setShouldShowActivityChooser(twoAnswer);
+        if (twoAnswer) assertEquals("the case on trial", "android", home.getPackageManager().resolveActivity(
+                new Intent(Intent.ACTION_ASSIST), 0).activityInfo.packageName);
         while (Shadows.shadowOf(home).getNextStartedActivity() != null) { }
         home.findViewById(R.id.btnAssistant).performClick();
         return Shadows.shadowOf(home).getNextStartedActivity();
@@ -274,15 +278,15 @@ public class PowerAndVoiceTest {
     @Test public void theMicOpensGooglesVoiceSearchFirst() {
         assistant("com.other.assistant");
         assistant("com.google.android.katniss");
-        assertEquals("com.google.android.katniss", micOpens().getPackage());
+        assertEquals("com.google.android.katniss", micOpens(false).getPackage());
     }
 
     @Test public void aTvWithTwoOtherAssistantsStillOpensOne() {
-        Shadows.shadowOf(context.getPackageManager()).setShouldShowActivityChooser(true);
         assistant("com.first.assistant");
         assistant("com.second.assistant");
-        Intent opened = micOpens();
+        Intent opened = micOpens(true);
         assertNotNull("Android answers with its list; the press must not be lost", opened);
+        assertNotNull(opened.toString(), opened.getComponent());
         assertEquals("com.first.assistant", opened.getComponent().getPackageName());
     }
 }

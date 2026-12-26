@@ -348,6 +348,9 @@
     <string name="standby_photos_skipped">%1$d foto dilewati karena batas koleksi.</string>
     <string name="restart_tv_requested">Menu daya dibuka. Jika TV tidak mulai ulang, pilih Restart secara manual.</string>
     <string name="restart_tv_failed">Tidak dapat memulai ulang. Aktifkan layanan aksesibilitas Dempo Home terlebih dahulu.</string>
+    <string name="restart_tv_starting">TV mulai ulang sebentar lagi. Bila TV bertanya, centang Selalu izinkan lalu tekan OK.</string>
+    <string name="power_menu_absent">TV ini tidak menampilkan menu daya. Nyalakan Debugging USB di Opsi pengembang, lalu coba lagi.</string>
+    <string name="power_menu_not_obeyed">TV menerima perintah, tetapi tidak menjalankannya.</string>
     <string name="power_menu_failed">Tidak dapat mengirim perintah daya. Periksa layanan aksesibilitas Dempo Home dan HDMI-CEC TV.</string>
     <string name="wallpaper_auto_change_off">Wallpaper tidak berganti otomatis.</string>
     <string name="wallpaper_auto_change_interval">Wallpaper berganti setiap %1$s.</string>
