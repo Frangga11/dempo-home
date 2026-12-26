@@ -32,7 +32,7 @@ class HomeFocusOverlayDpadContractTest(unittest.TestCase):
         self.assertEqual(views["@+id/btnSettingsContainer"].get(ANDROID + "layout_weight"), "1")
 
     def test_home_has_no_permanent_selected_or_elevated_state(self):
-        start = MAIN.index("private void updateHomeTabIndicator()")
+        start = MAIN.index("void updateHomeTabIndicator()")
         end = MAIN.index("private void applyHeaderWidths()", start)
         method = MAIN[start:end]
         self.assertIn("btnHome.setSelected(false);", method)

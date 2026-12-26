@@ -267,6 +267,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
     private final java.util.concurrent.atomic.AtomicLong wallpaperRequestGeneration = new java.util.concurrent.atomic.AtomicLong();
     /** Photos and forms sent from the phone, and the user's own wallpapers. */
     private final HomePhoneUploads phoneUploads = new HomePhoneUploads(this);
+    final HomeStandby standby = new HomeStandby(this);
     private long wallShownAt;
     android.widget.ImageView wallView;
     private android.graphics.Bitmap wallBitmap;
@@ -276,19 +277,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
     /** The theme's settings, kept from onCreate. */
     Config config;
     boolean screensaverActive = false;
-    private StandbyCoordinator standbyCoordinator;
-    private View screensaverView;
-    String standbyPhotoUriShown = "";
-    private String standbyPhotoUriLoading = "";
-    private final Runnable standbyPhotoTick = new Runnable() {
-        @Override public void run() {
-            if (screensaverActive) {
-                updateNightstandPhoto();
-                handler.postDelayed(this, StandbyPhotoStore.ROTATION_INTERVAL_MS);
-            }
-        }
-    };
-    private boolean wallpaperFullscreen = false;
+    StandbyCoordinator standbyCoordinator;
+    boolean wallpaperFullscreen = false;
     private View mainContent;
     private static final int REQUEST_STANDBY_PHOTOS = 6041;
     private static final int REQUEST_SETUP = 6042;
@@ -366,7 +356,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
             updateIslamicShelf();
             if (ramadan != null) ramadan.refresh();
             refreshOnlineWallpapersIfDue();
-            refreshManualNightstand();
+            standby.refreshManualNightstand();
             handler.postDelayed(this, MINUTE_MS);
         }
     };
@@ -1566,35 +1556,11 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
     }
 
     boolean setStandbyPhotoMode(boolean enabled) {
-        if (enabled && getStandbyPhotoCount() == 0) {
-            TvFeedback.show(this, R.string.standby_photo_required, Toast.LENGTH_LONG);
-            return false;
-        }
-        if (!StandbyPhotoStore.setPhotoMode(this, enabled)) {
-            TvFeedback.show(this, R.string.standby_mode_save_failed, Toast.LENGTH_LONG);
-            return false;        }
-        standbyPhotoUriShown = "";        updateNightstandScreensaver();
-        TvFeedback.show(this, enabled ? R.string.standby_photo_mode_enabled : R.string.standby_clock_mode_enabled, Toast.LENGTH_SHORT);
-        return true;
+        return standby.setStandbyPhotoMode(enabled);
     }
 
     void clearStandbyPhotos() {
-        List<Uri> selectedUris = StandbyPhotoStore.clearCollectionAndMode(this);
-        if (selectedUris == null) {
-            TvFeedback.show(this, R.string.standby_clear_failed, Toast.LENGTH_LONG);
-            return;
-        }
-        for (Uri uri : selectedUris) {
-            // Managed QR photos are file:// URIs and their files were removed by the store.
-            if ("file".equalsIgnoreCase(uri.getScheme())) continue;
-            try {
-                getContentResolver().releasePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION);
-            } catch (Exception ignored) {
-            }
-        }
-        standbyPhotoUriShown = "";
-        updateNightstandScreensaver();
-        TvFeedback.show(this, R.string.standby_list_cleared, Toast.LENGTH_SHORT);
+        standby.clearStandbyPhotos();
     }
 
     @Override
@@ -1676,7 +1642,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
             TvFeedback.show(this, message, Toast.LENGTH_LONG);
             return;
         }
-        standbyPhotoUriShown = "";
+        standby.standbyPhotoUriShown = "";
         updateNightstandScreensaver();
         String message = getString(R.string.standby_photos_added, added, finalUris.size());
         if (skipped > 0) message += " " + getString(R.string.standby_photos_skipped, skipped);
@@ -2259,7 +2225,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
         }
     }
 
-    private void setWallpaperFullscreen(boolean fullscreen) {
+    void setWallpaperFullscreen(boolean fullscreen) {
         if (wallpaperFullscreen == fullscreen) return;
         wallpaperFullscreen = fullscreen;
         float alpha = fullscreen ? 0f : 1f;
@@ -5189,7 +5155,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
         if (root != null) root.post(this::applyHeaderWidths);
     }
 
-    private void updateHomeTabIndicator() {
+    void updateHomeTabIndicator() {
         if (btnHome == null) return;
         // Beranda is a peer navigation tab, not a permanently selected/raised Home badge.
         btnHome.setSelected(false);
@@ -6527,223 +6493,24 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
         startActivity(new Intent(this, LocationActivity.class));
     }
 
-    private void applyStandbyPanelPreferences() {
-        if (screensaverView == null) return;
-        View content = screensaverView.findViewById(R.id.nightstandContent);
-        if (content == null) return;
-        android.content.SharedPreferences prefs = getSharedPreferences("standby_prefs", MODE_PRIVATE);
-        String widgetLayout = prefs.getString("widget_layout", StandbyWidgetLayoutController.DEFAULT_SHAPE);
-        if (content.getLayoutParams() instanceof FrameLayout.LayoutParams) {
-            FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) content.getLayoutParams();
-            lp.gravity = Gravity.TOP | Gravity.START;
-            lp.leftMargin = 0;
-            lp.topMargin = 0;
-            lp.rightMargin = 0;
-            lp.bottomMargin = 0;
-            content.setLayoutParams(lp);
-        }
-        // The layout controller changes only the widget composition. The same live TextViews
-        // remain bound to PrayerTimes and WeatherAirQuality; Compact restores the original tree.
-        StandbyWidgetLayoutController.apply(this, (LinearLayout) content, density, widgetLayout);
-        // Where it was saved, or where its shape belongs (Linear low in the middle, Column at the right).
-        if (content.getParent() != null) {
-            StandbyWidgetLayoutController.placeSettled(content, prefs, widgetLayout, density);
-        }
-    }
-
     void showStandbyPreviewWindow() {
-        if (isFinishing() || isDestroyed()) return;
-        if (!screensaverActive) showNightstandScreensaver();
-        if (screensaverView == null || !(screensaverView.getParent() instanceof ViewGroup)) return;
-        StandbyPreviewWindow.show(this, screensaverView, this::dismissScreensaver);
+        standby.showStandbyPreviewWindow();
     }
 
     void showStandbyWidgetEditor() {
-        if (isFinishing() || isDestroyed()) return;
-        if (!screensaverActive) showNightstandScreensaver();
-        if (screensaverView == null) return;
-        View content = screensaverView.findViewById(R.id.nightstandContent);
-        if (content == null) return;
-        StandbyWidgetEditor.show(this, (FrameLayout) screensaverView, content, density,
-                () -> applyStandbyPanelPreferences(), this::dismissScreensaver);
-    }
-
-    /** Refreshes only the manually opened in-launcher nightstand; Android owns idle transitions. */
-    private void refreshManualNightstand() {
-        if (screensaverActive && screensaverView != null && !isFinishing() && !isDestroyed()) {
-            updateNightstandScreensaver();
-        }
+        standby.showStandbyWidgetEditor();
     }
 
     void showNightstandScreensaver() {
-        if (screensaverActive || isFinishing() || isDestroyed()) return;
-        if (wallpaperFullscreen) {
-            setWallpaperFullscreen(false);
-        }
-        screensaverActive = true;
-        if (standbyCoordinator != null) standbyCoordinator.onManualStandbyStarted();
-        updateHomeTabIndicator();
-        if (screensaverView == null) {
-            screensaverView = getLayoutInflater().inflate(R.layout.view_nightstand, root, false);
-            screensaverView.setFocusable(true);
-            screensaverView.setFocusableInTouchMode(true);
-            screensaverView.setOnClickListener(v -> dismissScreensaver());
-            screensaverView.setOnKeyListener((v, keyCode, event) -> {
-                if (event.getAction() != KeyEvent.ACTION_DOWN) return true;
-                if (keyCode == KeyEvent.KEYCODE_DPAD_LEFT
-                        || keyCode == KeyEvent.KEYCODE_DPAD_RIGHT
-                        || keyCode == KeyEvent.KEYCODE_DPAD_UP
-                        || keyCode == KeyEvent.KEYCODE_DPAD_DOWN) {
-                    dismissScreensaver();
-                    return true;
-                }
-                if (keyCode == KeyEvent.KEYCODE_BACK || keyCode == KeyEvent.KEYCODE_ESCAPE) {
-                    dismissScreensaver();
-                    return true;
-                }
-                return false;
-            });
-            root.addView(screensaverView, new FrameLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
-        }
-
-        applyStandbyPanelPreferences();
-        updateNightstandScreensaver();
-        handler.removeCallbacks(standbyPhotoTick);
-        handler.postDelayed(standbyPhotoTick, StandbyPhotoStore.ROTATION_INTERVAL_MS);
-
-        screensaverView.setVisibility(View.VISIBLE);
-        screensaverView.setAlpha(0f);
-        screensaverView.animate().alpha(1f).setDuration(500).start();
-        screensaverView.requestFocus();
-        android.util.Log.i("TvHome", "Nightstand screensaver activated");
+        standby.showNightstandScreensaver();
     }
 
     void updateNightstandScreensaver() {
-        if (screensaverView == null) return;
-        updateNightstandPhoto();
-        TextView hijri = screensaverView.findViewById(R.id.nightstandHijri);
-        if (hijri != null) hijri.setText("🌙 " + PrayerTimes.getHijriDate(this));
-
-        TextView prayer = screensaverView.findViewById(R.id.nightstandPrayer);
-        if (prayer != null) prayer.setText("🕌 " + PrayerTimes.getNextPrayerSummary(this));
-
-        // Preserve the persisted widget position. Refreshing clock/prayer metrics must
-        // never force the dashboard back to the origin or interrupt an active editor.
-
-        // iPhone StandBy Wind Down Mode: 10:00 PM (22:00) to 6:00 AM (06:00) -> Red Monochrome
-        java.util.Calendar cal = PrayerTimes.calendar(this);
-        int hour = cal.get(java.util.Calendar.HOUR_OF_DAY);
-        boolean isNightMode = (hour >= 22 || hour < 6);
-        StandbyDashboardBinder.updateMetrics(this, screensaverView, isNightMode);
-
-        TextView clock = screensaverView.findViewById(R.id.nightstandClock);
-        TextView ampm = screensaverView.findViewById(R.id.nightstandAmPm);
-        TextView date = screensaverView.findViewById(R.id.nightstandDate);
-        TextView hint = screensaverView.findViewById(R.id.nightstandHint);
-
-        if (isNightMode) {
-            int red = 0xFFFF453A;
-            if (clock != null) clock.setTextColor(red);
-            if (ampm != null) ampm.setTextColor(0xCCFF453A);
-            if (date != null) date.setTextColor(0xE6FF453A);
-            if (hijri != null) hijri.setTextColor(0xE6FF453A);
-            if (prayer != null) {
-                prayer.setTextColor(red);
-                android.graphics.drawable.GradientDrawable redPill = new android.graphics.drawable.GradientDrawable();
-                redPill.setShape(android.graphics.drawable.GradientDrawable.RECTANGLE);
-                redPill.setColor(0x26FF453A);
-                redPill.setStroke((int) (1 * density), 0x59FF453A);
-                redPill.setCornerRadius(21 * density);
-                prayer.setBackground(redPill);
-            }
-            if (hint != null) hint.setTextColor(0x55FF453A);
-        } else {
-            if (clock != null) clock.setTextColor(0xFF172334);
-            if (ampm != null) ampm.setTextColor(0xCC475569);
-            if (date != null) date.setTextColor(0xFF475569);
-            if (hijri != null) hijri.setTextColor(TvUiTokens.TEXT_SECONDARY);
-            if (prayer != null) {
-                prayer.setTextColor(0xFF172334);
-                prayer.setBackgroundResource(R.drawable.bg_standby_metric);
-            }
-            if (hint != null) hint.setTextColor(0x66475569);
-        }
-        String widgetLayout = getSharedPreferences("standby_prefs", MODE_PRIVATE)
-                .getString("widget_layout", StandbyWidgetLayoutController.DEFAULT_SHAPE);
-        StandbyWidgetLayoutController.refreshPalette(screensaverView, widgetLayout, density);
-    }
-
-    private void updateNightstandPhoto() {
-        if (screensaverView == null) return;
-        ImageView photo = screensaverView.findViewById(R.id.nightstandPhoto);
-        View scrim = screensaverView.findViewById(R.id.nightstandPhotoScrim);
-        if (photo == null || scrim == null) return;
-
-        List<Uri> uris = StandbyPhotoStore.getUris(this);
-        if (!StandbyPhotoStore.isPhotoMode(this) || uris.isEmpty()) {
-            photo.setImageDrawable(null);
-            photo.setVisibility(View.GONE);
-            scrim.setVisibility(View.GONE);
-            standbyPhotoUriShown = "";
-            return;
-        }
-
-        int index = StandbyPhotoStore.getCurrentPhotoIndex(uris.size());
-        if (index < 0 || index >= uris.size()) return;
-        Uri uri = uris.get(index);
-        photo.setVisibility(View.VISIBLE);
-        scrim.setVisibility(View.VISIBLE);
-        final String requestedUri = uri.toString();
-        boolean imageMissing = photo.getDrawable() == null;
-        if (!requestedUri.equals(standbyPhotoUriShown)) {
-            standbyPhotoUriShown = requestedUri;
-            photo.setImageDrawable(null);
-            imageMissing = true;
-        }
-        if (imageMissing && !requestedUri.equals(standbyPhotoUriLoading)) {
-            standbyPhotoUriLoading = requestedUri;
-            StandbyPhotoStore.loadBitmapAsync(this, uri, bitmap -> {
-                if (requestedUri.equals(standbyPhotoUriLoading)) standbyPhotoUriLoading = "";
-                // The editor/preview may be dismissed while decoding. Keep the successfully
-                // decoded image on the retained standby view so the next opening is not blank.
-                boolean stillCurrent = screensaverView != null
-                        && photo.getParent() != null
-                        && StandbyPhotoStore.isPhotoMode(this)
-                        && requestedUri.equals(standbyPhotoUriShown);
-                if (bitmap == null) {
-                    if (stillCurrent) {
-                        standbyPhotoUriShown = "";
-                        photo.setImageDrawable(null);
-                        photo.setVisibility(View.GONE);
-                        scrim.setVisibility(View.GONE);
-                        android.util.Log.w("TvHome.StandBy", "Skipping unreadable StandBy photo: " + uri);
-                    }
-                    return;
-                }
-                if (!stillCurrent) {
-                    bitmap.recycle();
-                    return;
-                }
-                photo.setImageBitmap(bitmap);
-                photo.setVisibility(View.VISIBLE);
-                scrim.setVisibility(View.VISIBLE);
-            });
-        }
+        standby.updateNightstandScreensaver();
     }
 
     private void dismissScreensaver() {
-        if (!screensaverActive || screensaverView == null) return;
-        screensaverActive = false;
-        if (standbyCoordinator != null) standbyCoordinator.onManualStandbyDismissed();
-        updateHomeTabIndicator();
-        handler.removeCallbacks(standbyPhotoTick);
-        screensaverView.animate().alpha(0f).setDuration(350).withEndAction(() -> {
-            if (!screensaverActive && screensaverView != null) {
-                screensaverView.setVisibility(View.GONE);
-            }
-        }).start();
-        android.util.Log.i("TvHome", "Nightstand screensaver dismissed");
+        standby.dismissScreensaver();
     }
 
     /**

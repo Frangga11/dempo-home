@@ -4,7 +4,7 @@ import unittest
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 CLOCK = ROOT / "launcher/app/src/main/java/com/gathin/tvhome/ClockDream.java"
 BINDER = ROOT / "launcher/app/src/main/java/com/gathin/tvhome/StandbyDashboardBinder.java"
-MAIN = ROOT / "launcher/app/src/main/java/com/gathin/tvhome/MainActivity.java"
+STANDBY = ROOT / "launcher/app/src/main/java/com/gathin/tvhome/HomeStandby.java"
 LAYOUT = ROOT / "launcher/app/src/main/res/layout/view_nightstand.xml"
 
 
@@ -12,13 +12,13 @@ class StandbyFamilyDashboardContractTest(unittest.TestCase):
     def test_both_standby_paths_share_existing_weather_and_prayer_owners(self):
         binder = BINDER.read_text(encoding="utf-8")
         clock = CLOCK.read_text(encoding="utf-8")
-        main = MAIN.read_text(encoding="utf-8")
+        standby = STANDBY.read_text(encoding="utf-8")
         self.assertIn("WeatherAirQuality.getFullWeather(context)", binder)
         self.assertIn("PrayerTimes.day(context, null, PrayerTimes.calendar(context))", binder)
         self.assertIn("WeatherAirQuality.syncIfDue(this", clock)
         self.assertIn("PrayerTimes.syncIfDue(this", clock)
         self.assertIn("StandbyDashboardBinder.updateMetrics(this, content", clock)
-        self.assertIn("StandbyDashboardBinder.updateMetrics(this, screensaverView", main)
+        self.assertIn("StandbyDashboardBinder.updateMetrics(home, screensaverView", standby)
         self.assertNotIn("https://api.open-meteo.com", binder)
 
     def test_compact_centered_panel_and_five_prayer_columns_are_present(self):

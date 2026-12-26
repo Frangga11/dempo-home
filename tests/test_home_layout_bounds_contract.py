@@ -37,7 +37,7 @@ class HomeLayoutBoundsContractTest(unittest.TestCase):
 
     def test_bottom_dock_tray_uses_the_same_safe_frame_as_top_and_sides(self):
         start = MAIN.index("private void applyDockLayout()")
-        end = MAIN.index("private void updateHomeTabIndicator()", start)
+        end = MAIN.index("void updateHomeTabIndicator()", start)
         dock_layout = MAIN[start:end]
         # The measured idle anchor is calculated once and reused for both states.
         self.assertIn(

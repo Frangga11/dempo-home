@@ -20,6 +20,7 @@ class MediaFeatureIsolationTest(unittest.TestCase):
         cls.standby = (JAVA / "StandbyPhotoStore.java").read_text(encoding="utf-8")
         cls.metadata = (JAVA / "WallpaperMetadata.java").read_text(encoding="utf-8")
         cls.main = (JAVA / "MainActivity.java").read_text(encoding="utf-8")
+        cls.standby_screen = (JAVA / "HomeStandby.java").read_text(encoding="utf-8")
         cls.uploads = (JAVA / "HomePhoneUploads.java").read_text(encoding="utf-8")
         cls.settings = (JAVA / "ModernSettingsDialog.java").read_text(encoding="utf-8")
 
@@ -174,13 +175,13 @@ class MediaFeatureIsolationTest(unittest.TestCase):
         self.assertIn("StandbyPhotoStore.getUris(this)", dream)
         self.assertIn("StandbyPhotoStore.isPhotoMode(this)", dream)
         self.assertIn("StandbyPhotoStore.getCurrentPhotoIndex(uris.size())", dream)
-        overlay = self.main.split(
+        overlay = self.standby_screen.split(
             "private void updateNightstandPhoto()", 1
         )[1].split(
-            "private void dismissScreensaver()", 1
+            "void dismissScreensaver()", 1
         )[0]
-        self.assertIn("StandbyPhotoStore.getUris(this)", overlay)
-        self.assertIn("StandbyPhotoStore.isPhotoMode(this)", overlay)
+        self.assertIn("StandbyPhotoStore.getUris(home)", overlay)
+        self.assertIn("StandbyPhotoStore.isPhotoMode(home)", overlay)
         self.assertIn("StandbyPhotoStore.getCurrentPhotoIndex(uris.size())", overlay)
 
 
@@ -261,13 +262,13 @@ class MediaFeatureIsolationTest(unittest.TestCase):
         self.assertIn("commitClearedState(preferences)", clear)
         self.assertLess(clear.index("commitClearedState(preferences)"), clear.index("clearUploadedFiles(context)"))
         self.assertIn("if (!saved) return null", clear)
-        main_clear = self.main.split(
+        screen_clear = self.standby_screen.split(
             "void clearStandbyPhotos()", 1
         )[1].split(
-            "protected void onActivityResult(", 1
+            "private void applyStandbyPanelPreferences()", 1
         )[0]
-        self.assertIn('if ("file".equalsIgnoreCase(uri.getScheme())) continue;', main_clear)
-        self.assertIn("releasePersistableUriPermission", main_clear)
+        self.assertIn('if ("file".equalsIgnoreCase(uri.getScheme())) continue;', screen_clear)
+        self.assertIn("releasePersistableUriPermission", screen_clear)
 
 
 if __name__ == "__main__":

@@ -3,6 +3,7 @@ import unittest
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 MAIN = ROOT / "launcher/app/src/main/java/com/gathin/tvhome/MainActivity.java"
+STANDBY = ROOT / "launcher/app/src/main/java/com/gathin/tvhome/HomeStandby.java"
 SETTINGS = ROOT / "launcher/app/src/main/java/com/gathin/tvhome/ModernSettingsDialog.java"
 EDITOR = ROOT / "launcher/app/src/main/java/com/gathin/tvhome/StandbyWidgetEditor.java"
 
@@ -10,7 +11,7 @@ EDITOR = ROOT / "launcher/app/src/main/java/com/gathin/tvhome/StandbyWidgetEdito
 class StandbyWidgetEditorContractTest(unittest.TestCase):
     def test_editor_is_reached_from_layout_settings(self):
         self.assertIn("activity::showStandbyWidgetEditor", SETTINGS.read_text(encoding="utf-8"))
-        self.assertIn("StandbyWidgetEditor.show", MAIN.read_text(encoding="utf-8"))
+        self.assertIn("StandbyWidgetEditor.show", STANDBY.read_text(encoding="utf-8"))
 
     def test_editor_supports_move_save_cancel_and_reset(self):
         editor = EDITOR.read_text(encoding="utf-8")
@@ -30,12 +31,12 @@ class StandbyWidgetEditorContractTest(unittest.TestCase):
         self.assertIn("FLAG_LAYOUT_IN_SCREEN", editor)
 
     def test_preview_dpad_exits_and_refresh_does_not_reset_widget(self):
-        main = MAIN.read_text(encoding="utf-8")
-        self.assertIn("StandbyPreviewWindow.show", main)
-        self.assertIn("standbyPhotoUriLoading", main)
-        self.assertIn("boolean stillCurrent", main)
-        photo_loader = main.split("    private void updateNightstandPhoto() {", 1)[1].split("    private void dismissScreensaver()", 1)[0]
-        self.assertNotIn("!screensaverActive", photo_loader)
+        standby = STANDBY.read_text(encoding="utf-8")
+        self.assertIn("StandbyPreviewWindow.show", standby)
+        self.assertIn("standbyPhotoUriLoading", standby)
+        self.assertIn("boolean stillCurrent", standby)
+        photo_loader = standby.split("    private void updateNightstandPhoto() {", 1)[1].split("    void dismissScreensaver()", 1)[0]
+        self.assertNotIn("screensaverActive", photo_loader)
         preview = (ROOT / "launcher/app/src/main/java/com/gathin/tvhome/StandbyPreviewWindow.java").read_text(encoding="utf-8")
         self.assertIn("KEYCODE_DPAD_LEFT", preview)
         self.assertIn("KEYCODE_DPAD_RIGHT", preview)
@@ -43,8 +44,8 @@ class StandbyWidgetEditorContractTest(unittest.TestCase):
         self.assertIn("KEYCODE_DPAD_DOWN", preview)
         self.assertIn("dispatchKeyEvent", preview)
         self.assertNotIn("preview.setOnKeyListener", preview)
-        self.assertNotIn("content.setTranslationX(0f)", main)
-        self.assertNotIn("content.setTranslationY(0f)", main)
+        self.assertNotIn("content.setTranslationX(0f)", standby)
+        self.assertNotIn("content.setTranslationY(0f)", standby)
 
     def test_android_sync_tab_reads_live_system_settings(self):
         settings = SETTINGS.read_text(encoding="utf-8")
@@ -59,16 +60,17 @@ class StandbyWidgetEditorContractTest(unittest.TestCase):
         main = MAIN.read_text(encoding="utf-8")
         self.assertIn("UniversalGlassMaterial.homeCapsule(", main)
         self.assertNotIn("new int[]{0xEAF8FFFF, 0xDDEAF7FF, 0xD3DCEBFA}", main)
+        self.assertNotIn("new int[]{0xEAF8FFFF, 0xDDEAF7FF, 0xD3DCEBFA}", STANDBY.read_text(encoding="utf-8"))
 
     def test_four_standby_widget_layouts_are_selectable_and_compact_is_default(self):
         settings = SETTINGS.read_text(encoding="utf-8")
-        main = MAIN.read_text(encoding="utf-8")
+        standby = STANDBY.read_text(encoding="utf-8")
         controller_path = ROOT / "launcher/app/src/main/java/com/gathin/tvhome/StandbyWidgetLayoutController.java"
         controller = controller_path.read_text(encoding="utf-8")
         for token in ('"linear", "column", "bentang", "compact"', "R.string.standby_shape_title"):
             self.assertIn(token, settings)
-        self.assertIn('getString("widget_layout", StandbyWidgetLayoutController.DEFAULT_SHAPE)', main)
-        self.assertIn("StandbyWidgetLayoutController.apply(", main)
+        self.assertIn('getString("widget_layout", StandbyWidgetLayoutController.DEFAULT_SHAPE)', standby)
+        self.assertIn("StandbyWidgetLayoutController.apply(", standby)
         for token in ("buildLinear(", "buildColumn(", "buildBentang(", "buildCompact(",
                       "refreshPalette(", "nightstandPrayerSchedule"):
             self.assertIn(token, controller)

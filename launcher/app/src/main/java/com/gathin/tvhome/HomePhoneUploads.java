@@ -374,7 +374,7 @@ final class HomePhoneUploads {
                 if (qrStatusText != null) qrStatusText.setText(R.string.standby_photo_save_failed);
                 return;
             }
-            home.standbyPhotoUriShown = "";
+            home.standby.standbyPhotoUriShown = "";
             if (home.screensaverActive) home.updateNightstandScreensaver();
             int count = StandbyPhotoStore.getPhotoCount(home);
             if (qrStatusText != null) qrStatusText.setText(home.getString(R.string.standby_photo_saved_count, count));

@@ -4,6 +4,7 @@ import unittest
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 COORDINATOR = ROOT / "launcher/app/src/main/java/com/gathin/tvhome/StandbyCoordinator.java"
 MAIN = ROOT / "launcher/app/src/main/java/com/gathin/tvhome/MainActivity.java"
+STANDBY = ROOT / "launcher/app/src/main/java/com/gathin/tvhome/HomeStandby.java"
 CLOCK = ROOT / "launcher/app/src/main/java/com/gathin/tvhome/ClockDream.java"
 MANIFEST = ROOT / "launcher/app/src/main/AndroidManifest.xml"
 
@@ -24,12 +25,13 @@ class StandbyLifecycleCoordinatorContractTest(unittest.TestCase):
 
     def test_home_and_native_dream_report_lifecycle_to_coordinator(self):
         main = MAIN.read_text(encoding="utf-8")
+        standby = STANDBY.read_text(encoding="utf-8")
         clock = CLOCK.read_text(encoding="utf-8")
         self.assertIn("standbyCoordinator.onUserInteraction()", main)
         self.assertIn("standbyCoordinator.onHomeResumed()", main)
         self.assertIn("standbyCoordinator.onHomePaused()", main)
-        self.assertIn("standbyCoordinator.onManualStandbyStarted()", main)
-        self.assertIn("standbyCoordinator.onManualStandbyDismissed()", main)
+        self.assertIn("standbyCoordinator.onManualStandbyStarted()", standby)
+        self.assertIn("standbyCoordinator.onManualStandbyDismissed()", standby)
         self.assertIn("StandbyCoordinator.get(this).onDreamStarted()", clock)
         self.assertIn("StandbyCoordinator.get(this).onDreamStopped()", clock)
 

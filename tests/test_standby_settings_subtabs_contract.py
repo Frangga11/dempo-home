@@ -4,6 +4,7 @@ import unittest
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 SETTINGS = ROOT / "launcher/app/src/main/java/com/gathin/tvhome/ModernSettingsDialog.java"
 MAIN = ROOT / "launcher/app/src/main/java/com/gathin/tvhome/MainActivity.java"
+STANDBY = ROOT / "launcher/app/src/main/java/com/gathin/tvhome/HomeStandby.java"
 COORDINATOR = ROOT / "launcher/app/src/main/java/com/gathin/tvhome/StandbyCoordinator.java"
 UPLOAD = ROOT / "launcher/app/src/main/java/com/gathin/tvhome/WallpaperUploadServer.java"
 
@@ -27,18 +28,18 @@ class StandbySettingsSubtabsContractTest(unittest.TestCase):
 
     def test_layout_preferences_are_persisted_and_applied(self):
         settings = SETTINGS.read_text(encoding="utf-8")
-        main = MAIN.read_text(encoding="utf-8")
+        standby = STANDBY.read_text(encoding="utf-8")
         editor = (ROOT / "launcher/app/src/main/java/com/gathin/tvhome/StandbyWidgetEditor.java").read_text(encoding="utf-8")
         self.assertIn('StandbyWidgetLayoutController.xKey(shape[0])', editor)
         self.assertIn('StandbyWidgetLayoutController.yKey(shape[0])', editor)
         self.assertIn('"widget_layout"', settings)
         for shape in ("linear", "column", "wide", "compact"):
             self.assertIn("R.string.standby_shape_" + shape, settings)
-        self.assertIn("applyStandbyPanelPreferences()", main)
+        self.assertIn("applyStandbyPanelPreferences()", standby)
         controller = (ROOT / "launcher/app/src/main/java/com/gathin/tvhome/StandbyWidgetLayoutController.java").read_text(encoding="utf-8")
         self.assertIn("new StandbyGlass(", controller)  # clear frosted glass, from the picture behind
-        self.assertIn("StandbyWidgetLayoutController.apply(", main)
-        self.assertIn("Gravity.TOP | Gravity.START", main)
+        self.assertIn("StandbyWidgetLayoutController.apply(", standby)
+        self.assertIn("Gravity.TOP | Gravity.START", standby)
 
     def test_subtabs_are_compact_and_dpad_navigation_is_explicit(self):
         settings = SETTINGS.read_text(encoding="utf-8")
