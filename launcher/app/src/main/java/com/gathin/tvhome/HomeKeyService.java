@@ -2,10 +2,14 @@ package com.gathin.tvhome;
 
 import android.accessibilityservice.AccessibilityService;
 import android.app.ActivityManager;
+import android.app.LocaleManager;
 import android.content.Context;
 import android.content.Intent;
+import android.content.res.Configuration;
+import android.content.res.Resources;
 import android.media.AudioManager;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
@@ -46,6 +50,20 @@ public class HomeKeyService extends AccessibilityService {
             pendingPowerAction = POWER_ACTION_NONE;
         }
     };
+    /** Android waits 5 s for its own menu before it draws a plain one; after this none is coming. */
+    private static final long POWER_MENU_WAIT_MS = 7000;
+    /** Whether another window came up since the power menu was asked for: Android itself never says it did not. */
+    private boolean powerMenuSeen;
+    /** The app in front when the menu was asked for; its buttons are not the menu's. */
+    private String powerActionFrom;
+    /** What this TV itself calls the action that was asked for. */
+    private String systemPowerLabel = "";
+    private final Runnable powerMenuCheck = () -> {
+        if (pendingPowerAction == POWER_ACTION_NONE || powerMenuSeen) return;
+        boolean restart = pendingPowerAction == POWER_ACTION_RESTART;
+        endPowerAction();
+        TvPower.menuNeverCame(this, restart);
+    };
 
     /** Scancodes of remote buttons that should open Settings (config.xml, settings_key_scancodes). */
     private int[] settingsScancodes = new int[0];
@@ -64,6 +82,7 @@ public class HomeKeyService extends AccessibilityService {
     public void onDestroy() {
         homeHandler.removeCallbacks(longPressHomeRunnable);
         homeHandler.removeCallbacks(powerActionTimeout);
+        homeHandler.removeCallbacks(powerMenuCheck);
         forceStopHandler.removeCallbacksAndMessages(null);
         cancelPendingSingleHomeAction();
         homePressTracker.cancel();
@@ -78,8 +97,9 @@ public class HomeKeyService extends AccessibilityService {
         return instance;
     }
 
+    /** False when the service is off, or on Android 8, which has no such action. */
     public static boolean sleepScreen() {
-        if (instance != null) {
+        if (instance != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
             Log.i(TAG, "Executing GLOBAL_ACTION_LOCK_SCREEN to turn off TV display");
             return instance.performGlobalAction(GLOBAL_ACTION_LOCK_SCREEN);
         }
@@ -109,15 +129,46 @@ public class HomeKeyService extends AccessibilityService {
     }
 
     private boolean openPowerDialogAndSelect(int action) {
-        homeHandler.removeCallbacks(powerActionTimeout);
+        endPowerAction();
+        AccessibilityNodeInfo front = getRootInActiveWindow();
+        CharSequence from = front == null ? null : front.getPackageName();
+        // Android's own windows are where the menu comes up, whatever was in front.
+        powerActionFrom = from == null || "android".contentEquals(from) || "com.android.systemui".contentEquals(from)
+                ? null : from.toString();
+        systemPowerLabel = systemPowerLabel(action == POWER_ACTION_RESTART
+                ? "global_action_restart" : "global_action_power_off");
+        powerMenuSeen = false;
         pendingPowerAction = action;
         boolean opened = performGlobalAction(GLOBAL_ACTION_POWER_DIALOG);
         if (!opened) {
-            pendingPowerAction = POWER_ACTION_NONE;
+            endPowerAction();
             return false;
         }
         homeHandler.postDelayed(powerActionTimeout, 12000);
+        homeHandler.postDelayed(powerMenuCheck, POWER_MENU_WAIT_MS);
         return true;
+    }
+
+    private void endPowerAction() {
+        pendingPowerAction = POWER_ACTION_NONE;
+        homeHandler.removeCallbacks(powerActionTimeout);
+        homeHandler.removeCallbacks(powerMenuCheck);
+    }
+
+    /** The words Android itself puts on its power menu, in the TV's language, which Dempo Home's own may differ from. */
+    private String systemPowerLabel(String name) {
+        try {
+            Resources system = Resources.getSystem();
+            int id = system.getIdentifier(name, "string", "android");
+            if (id == 0) return "";
+            Configuration tv = new Configuration(system.getConfiguration());
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                tv.setLocales(getSystemService(LocaleManager.class).getSystemLocales());
+            }
+            return normalizePowerLabel(createConfigurationContext(tv).getText(id));
+        } catch (RuntimeException unavailable) {
+            return "";
+        }
     }
 
     private static String normalizePowerLabel(CharSequence value) {
@@ -128,13 +179,17 @@ public class HomeKeyService extends AccessibilityService {
 
     private boolean isRequestedPowerLabel(CharSequence value) {
         String label = normalizePowerLabel(value);
+        if (label.isEmpty()) return false;
+        if (label.equals(systemPowerLabel)) return true;
         if (pendingPowerAction == POWER_ACTION_RESTART) {
             return label.equals("restart") || label.equals("reboot") || label.equals("restart tv")
                     || label.equals("reboot system") || label.equals("mulai ulang")
                     || label.equals("mulai ulang tv") || label.equals("mulakan semula");
         }
         if (pendingPowerAction == POWER_ACTION_OFF) {
-            return label.equals("power off") || label.equals("turn off") || label.equals("turn tv off")
+            // "Matikan daya" and "Matikan perangkat" are Android 8 to 10 in Indonesian.
+            return label.equals("matikan daya") || label.equals("matikan perangkat")
+                    || label.equals("power off") || label.equals("turn off") || label.equals("turn tv off")
                     || label.equals("shut down") || label.equals("shutdown") || label.equals("power down")
                     || label.equals("matikan") || label.equals("matikan tv") || label.equals("nonaktifkan")
                     || label.equals("nonaktifkan tv") || label.equals("sleep") || label.equals("sleep tv")
@@ -149,8 +204,7 @@ public class HomeKeyService extends AccessibilityService {
         if (isRequestedPowerLabel(node.getText()) || isRequestedPowerLabel(node.getContentDescription())) {
             if (clickNodeOrAncestor(node)) {
                 Log.i(TAG, "Selected system power action: " + normalizePowerLabel(node.getText()));
-                pendingPowerAction = POWER_ACTION_NONE;
-                homeHandler.removeCallbacks(powerActionTimeout);
+                endPowerAction();
                 return true;
             }
         }
@@ -269,9 +323,14 @@ public class HomeKeyService extends AccessibilityService {
     }
 
     private boolean scanPowerWindow(AccessibilityNodeInfo root, int windowId) {
-        if (root == null) return false;
+        if (root == null || !mayBePowerMenu(root.getPackageName())) return false;
         Log.d(TAG, "Scanning power-menu accessibility window id=" + windowId);
         return selectPowerAction(root, 0);
+    }
+
+    /** Dempo Home's own rows say "Mulai ulang TV" and "Matikan TV" too, and must never be pressed in the menu's place. */
+    private boolean mayBePowerMenu(CharSequence pkg) {
+        return pkg == null || !getPackageName().contentEquals(pkg) && !pkg.toString().equals(powerActionFrom);
     }
 
     @Override
@@ -280,6 +339,8 @@ public class HomeKeyService extends AccessibilityService {
             replaceUnwantedLauncher(event.getPackageName());
         }
         if (pendingPowerAction != POWER_ACTION_NONE) {
+            if (event.getEventType() == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED
+                    && event.getPackageName() != null && mayBePowerMenu(event.getPackageName())) powerMenuSeen = true;
             if (scanPowerWindow(getRootInActiveWindow(), -1)) return;
             // Android TV vendors may expose the power sheet in a non-active system window.
             try {
@@ -439,7 +500,7 @@ public class HomeKeyService extends AccessibilityService {
                 openAndroidSettings();
                 break;
             case HomeChoice.SLEEP:
-                sleepScreen();
+                TvPower.sleep(this);
                 break;
             default:
                 break;

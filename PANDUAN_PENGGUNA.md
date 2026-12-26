@@ -124,7 +124,8 @@ lain lewat QR), atau **Lewati**. Setelah itu ada enam langkah, masing-masing sat
 4. **Salat**: azan, ayat harian, dan Mode Ramadan.
 5. **Aktifkan Dempo Home**: menjadikannya launcher utama dan membuat tombol Home di remote membukanya.
    - Debugging TV sudah menyala? Cukup tekan **Aktifkan semua**. TV bertanya sekali "Izinkan debugging USB?"; centang
-     *Selalu izinkan*, lalu OK.
+     *Selalu izinkan*, lalu OK. Waktu istirahat TV ikut diatur: 15 menit Layar Siaga, 30 menit screensaver, 60 menit
+     TV tidur. Semuanya bisa diganti atau dikembalikan ([bagian 11](#11-layar-siaga)).
    - Belum menyala? Ikuti **Cara cepat** di layar: tekan *Build* 7 kali di halaman Tentang, lalu nyalakan *Debugging
      USB*. Bisa juga mengaktifkannya satu per satu.
    - Yang opsional: **Izin akses notifikasi**, supaya judul lagu tampil di Beranda, dan tombol Input untuk memilih HDMI
@@ -220,7 +221,7 @@ Buka dari **Pengaturan Cepat → Pengaturan Launcher TV**. Ada enam tab di kiri 
 | **Profil** | Nama dan avatar profil, foto avatar dari HP, daftar profil, Mode Anak, kunci dan sembunyikan aplikasi, PIN orang tua, batas waktu menonton, anggota keluarga (ulang tahun) |
 | **Layar Utama** | Dock (horizontal atau vertikal, 4/5/6 aplikasi), urutan aplikasi, sembunyikan aplikasi dari beranda, hapus aplikasi, kapsul atas, panel jadwal salat, ayat harian, Mode Ramadan, azan dan pengingat |
 | **Tampilan** | Koleksi wallpaper, ganti otomatis, foto sendiri, efek kaca, animasi dan cahaya ikon, animasi cuaca |
-| **Layar Siaga** | Layar Siaga otomatis, bentuk dan posisi widget, foto keluarga, pengaturan screensaver dan layar mati Android |
+| **Layar Siaga** | Layar Siaga otomatis, bentuk dan posisi widget, foto keluarga, serta kapan screensaver Android muncul dan TV tidur |
 | **Perangkat TV** | Launcher utama, layanan tombol Home, layanan tombol Input, akses notifikasi (judul musik), suara launcher dan volumenya, matikan dan mulai ulang TV, bersihkan cache |
 | **Umum** | Lokasi TV, sumber jadwal salat, koreksi tanggal Hijriah, bahasa, pembaruan, cadangan pengaturan, Spesifikasi TV, tips remote, pengaturan Android |
 
@@ -335,6 +336,11 @@ tombol apa pun untuk kembali.
 - **Foto keluarga**: unggah dari HP dengan memindai kode QR, sampai 100 foto (maksimal 60 MB per foto, total
   512 MB). Foto berganti setiap 20 detik di belakang jam. Wallpaper layar utama tidak berubah.
 - **Lihat sekarang**: membuka Layar Siaga dengan pengaturan saat ini.
+- **Android**: apa yang terjadi setelah Layar Siaga. Tekan **Pakai waktu yang disarankan** untuk urutan ini, dihitung
+  sejak remote terakhir ditekan: 15 menit Layar Siaga, 30 menit screensaver Android, 60 menit TV tidur. Tiap waktu
+  dan tampilan screensavernya bisa dipilih sendiri, dan **Kembalikan setelan lama TV** membatalkan semuanya. Bagian
+  ini memerlukan debugging TV; langkahnya muncul di layar. Tanpa debugging, Layar Siaga tetap bekerja. Sebagian merek
+  punya timer mati otomatis sendiri, yang hanya bisa diubah di pengaturan TV itu.
 
 ## 12. Wallpaper dan foto dari HP
 
@@ -353,6 +359,10 @@ Foto yang dikirim dari HP berjalan langsung ke TV lewat jaringan rumah dan tidak
 Beberapa TV mengunci tombol Home ke launcher bawaannya. **Layanan tombol Home** (tab Perangkat TV) membuat tombol
 Home mengikuti pilihan Anda, dan juga diperlukan untuk menahan Home, menu daya, serta layar waktu habis di atas
 aplikasi lain.
+
+Bila layanan ini mati atau TV tidak punya menu daya, **Tidurkan** dan **Mulai ulang TV** tetap bekerja lewat debugging
+TV, asalkan Debugging USB menyala. Di TV tanpa menu daya, **Matikan TV** menidurkan TV, supaya selalu bisa dinyalakan
+lagi dari remote.
 
 - **Aktifkan otomatis**: lewat debugging jaringan TV. Saat TV bertanya, pilih **Izinkan**.
 - **Manual**: buka pengaturan Aksesibilitas Android, pilih **Tombol Home**, lalu aktifkan.

@@ -67,7 +67,11 @@
         <intent>
             <action android:name="com.google.android.intent.action.CONNECT_INPUT" />
         </intent>
-        <!-- Standby › Android: the TV's own screen saver and screen-off pages, found on any TV (SettingsPages). -->
+        <!-- Standby › Android: the screensavers this TV has (ScreenTimes), to choose from and to see that one is there. -->
+        <intent>
+            <action android:name="android.service.dreams.DreamService" />
+        </intent>
+        <!-- The TV's own screen saver and screen-off pages, for where debugging stays off (SettingsPages). -->
         <package android:name="com.android.tv.settings" />
         <intent>
             <action android:name="android.settings.SETTINGS" />
@@ -94,6 +98,9 @@
         </intent>
         <intent>
             <action android:name="android.intent.action.VOICE_ASSIST" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VOICE_COMMAND" />
         </intent>
         <intent>
             <action android:name="android.speech.action.WEB_SEARCH" />
