@@ -112,10 +112,13 @@ public class HomeWallpaperTest {
 
     @Test public void minimalistWithoutItsPicturesIsBlackAndNothingElse() throws Exception {
         prefs().edit().putString("active_category", "Minimalist").commit();
-        launch();
-        assertTrue(home.wallpapers.isEmpty());
-        assertEquals(Color.BLACK, ((ColorDrawable) home.root.getBackground()).getColor());
-        assertTrue(home.wallView == null || home.wallView.getDrawable() == null);
+        // Its download waits for this lock: a machine with internet could have the pictures before we look.
+        synchronized (OnlineWallpapers.class) {
+            launch();
+            assertTrue(home.wallpapers.isEmpty());
+            assertEquals(Color.BLACK, ((ColorDrawable) home.root.getBackground()).getColor());
+            assertTrue(home.wallView == null || home.wallView.getDrawable() == null);
+        }
     }
 
     // Taking turns
