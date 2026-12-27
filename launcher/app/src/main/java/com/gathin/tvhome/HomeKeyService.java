@@ -65,6 +65,20 @@ public class HomeKeyService extends AccessibilityService {
         TvPower.menuNeverCame(this, restart);
     };
 
+    /** Long enough for every row of the menu to be there. */
+    private static final long POWER_MENU_ROWS_MS = 1500;
+    /**
+     * The menu is open and has no Off in it: TV sticks, always on their plug, offer a restart and nothing else. Left
+     * open, it asks someone who wanted the TV off whether to restart it. It is closed, and the TV sleeps instead.
+     */
+    private final Runnable menuWithoutOff = () -> {
+        if (pendingPowerAction != POWER_ACTION_OFF || pressInPowerMenu()) return;
+        Log.i(TAG, "the TV's power menu has no Off: standby instead");
+        endPowerAction();
+        performGlobalAction(GLOBAL_ACTION_BACK);
+        homeHandler.postDelayed(() -> TvPower.sleep(this), 300);
+    };
+
     /** Scancodes of remote buttons that should open Settings (config.xml, settings_key_scancodes). */
     private int[] settingsScancodes = new int[0];
 
@@ -83,6 +97,7 @@ public class HomeKeyService extends AccessibilityService {
         homeHandler.removeCallbacks(longPressHomeRunnable);
         homeHandler.removeCallbacks(powerActionTimeout);
         homeHandler.removeCallbacks(powerMenuCheck);
+        homeHandler.removeCallbacks(menuWithoutOff);
         forceStopHandler.removeCallbacksAndMessages(null);
         cancelPendingSingleHomeAction();
         homePressTracker.cancel();
@@ -151,6 +166,7 @@ public class HomeKeyService extends AccessibilityService {
 
     private void endPowerAction() {
         pendingPowerAction = POWER_ACTION_NONE;
+        homeHandler.removeCallbacks(menuWithoutOff);
         homeHandler.removeCallbacks(powerActionTimeout);
         homeHandler.removeCallbacks(powerMenuCheck);
     }
@@ -328,6 +344,24 @@ public class HomeKeyService extends AccessibilityService {
         return selectPowerAction(root, 0);
     }
 
+    /** Presses the row that was asked for, if the menu on screen has it. */
+    private boolean pressInPowerMenu() {
+        if (scanPowerWindow(getRootInActiveWindow(), -1)) return true;
+        // Android TV vendors may expose the power sheet in a non-active system window.
+        try {
+            List<AccessibilityWindowInfo> windows = getWindows();
+            if (windows != null) {
+                for (AccessibilityWindowInfo window : windows) {
+                    if (window == null) continue;
+                    if (scanPowerWindow(window.getRoot(), window.getId())) return true;
+                }
+            }
+        } catch (Exception e) {
+            Log.w(TAG, "Unable to inspect interactive power-menu windows", e);
+        }
+        return false;
+    }
+
     /** Dempo Home's own rows say "Mulai ulang TV" and "Matikan TV" too, and must never be pressed in the menu's place. */
     private boolean mayBePowerMenu(CharSequence pkg) {
         return pkg == null || !getPackageName().contentEquals(pkg) && !pkg.toString().equals(powerActionFrom);
@@ -340,20 +374,13 @@ public class HomeKeyService extends AccessibilityService {
         }
         if (pendingPowerAction != POWER_ACTION_NONE) {
             if (event.getEventType() == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED
-                    && event.getPackageName() != null && mayBePowerMenu(event.getPackageName())) powerMenuSeen = true;
-            if (scanPowerWindow(getRootInActiveWindow(), -1)) return;
-            // Android TV vendors may expose the power sheet in a non-active system window.
-            try {
-                List<AccessibilityWindowInfo> windows = getWindows();
-                if (windows != null) {
-                    for (AccessibilityWindowInfo window : windows) {
-                        if (window == null) continue;
-                        if (scanPowerWindow(window.getRoot(), window.getId())) return;
-                    }
+                    && event.getPackageName() != null && mayBePowerMenu(event.getPackageName())) {
+                if (!powerMenuSeen && pendingPowerAction == POWER_ACTION_OFF) {
+                    homeHandler.postDelayed(menuWithoutOff, POWER_MENU_ROWS_MS);
                 }
-            } catch (Exception e) {
-                Log.w(TAG, "Unable to inspect interactive power-menu windows", e);
+                powerMenuSeen = true;
             }
+            if (pressInPowerMenu()) return;
         }
         if (!isProcessingForceStop || targetForceStopPackage == null) return;
 

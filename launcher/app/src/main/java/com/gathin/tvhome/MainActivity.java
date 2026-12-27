@@ -230,6 +230,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
     /** Last focused top-bar pill, restored when returning from an external Android screen. */
     private static boolean lastFocusWasTopPill;
     private static String lastFocusedTopPillKey;
+    /** The remote of the last key press, by Android's number for it. */
+    private int pressedOnDevice;
     float density;
     /** Module cards (res/values/config.xml, module_cards): discovered on resume, shown only after the owner's Show. */
     private boolean moduleCards;
@@ -1475,6 +1477,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
      * from.
      */
     private void returnToStart() {
+        tilesKeepCursor = false;
         if (cardPrompt != null) cardPrompt.dismiss();
         if (openPopup != null) openPopup.dismiss();
         if (quickSettingsDialog != null && quickSettingsDialog.isShowing()) quickSettingsDialog.dismiss();
@@ -1606,6 +1609,12 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
     static final long FOCUS_GUARD_MS = 450;
     /** A tile had the cursor when the app list changed: it must land on a tile again, not on some hint. */
     private boolean tileHadCursor;
+    /**
+     * The tiles were rebuilt while the cursor belonged on one. Removing an app takes its tile from under the cursor,
+     * and Android then puts the cursor on the first control it finds, the location capsule, as if someone had moved it
+     * there. Until the next key press only a tile may have it.
+     */
+    private boolean tilesKeepCursor;
 
     /** After the app list changed: the cursor must sit on a live control, or it goes where Home puts it. */
     private final Runnable focusGuard = () -> {
@@ -1631,7 +1640,15 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
         final int returnSlot = lastFocused;
         final boolean restoreFocus = animate || grid.hasFocus() || (dockRecycler != null && dockRecycler.hasFocus());
         long started = android.os.SystemClock.uptimeMillis();
+        final boolean tilesKeptCursor = tilesKeepCursor;
+        tilesKeepCursor = restoreFocus && !lastFocusWasTopPill && !NavigationState.startAtHome;
         boolean rebuilt = reloadTiles();
+        if (!rebuilt) tilesKeepCursor = tilesKeptCursor;
+        else if (tilesKeepCursor) {
+            tileHadCursor = true;
+            handler.removeCallbacks(focusGuard);
+            handler.postDelayed(focusGuard, FOCUS_GUARD_MS);
+        }
         // Nothing installed or removed: Home comes back exactly as it was left, with no rebuild and
         // no shelf, glow or selection fading back in.
         if (restoreFocus && rebuilt) {
@@ -4200,7 +4217,11 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
     @Override
     public boolean dispatchKeyEvent(KeyEvent event) {
         SoundEffects.keyDown(event, getWindow().getDecorView());
-        if (event.getAction() == KeyEvent.ACTION_DOWN) holdBerandaFocus = false;  // the owner is driving now
+        if (event.getAction() == KeyEvent.ACTION_DOWN) {  // the owner is driving now
+            holdBerandaFocus = false;
+            tilesKeepCursor = false;
+            if (event.getRepeatCount() == 0) pressedOnDevice = event.getDeviceId();
+        }
         // A popup or a panel (weather, the full verse) that closes on the press leaves its release to Home. Home
         // acts on Back and OK at release, so it would act a second time: Back emptied the screen down to the
         // wallpaper. A release whose press Home never had is swallowed.
@@ -5864,6 +5885,9 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
             Intent assist = new Intent(Intent.ACTION_ASSIST);
             assist.putExtra("search_type", 1);                                   // 1: voice, not keyboard
             assist.putExtra("android.intent.extra.ASSIST_INPUT_HINT_KEYBOARD", false);
+            // Which remote was pressed: Google's own launcher says so too, and the search listens through that one.
+            assist.putExtra(Intent.EXTRA_ASSIST_INPUT_DEVICE_ID, pressedOnDevice);
+            assist.addFlags(Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED);
             if (pkg != null) assist.setPackage(pkg);
             ways.add(assist);
         }
@@ -6374,12 +6398,15 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
 
     /** The cursor left a tile only because the tile itself went (detached or hidden), for a view outside the apps. */
     private boolean cursorLostFromTile(View oldF, View newF) {
-        if (oldF == null || oldF.getId() != R.id.card || newF == null || newF.getId() == R.id.card) return false;
+        if (newF == null || newF.getId() == R.id.card) return false;
+        boolean fromTile = oldF != null && oldF.getId() == R.id.card;
+        if (!fromTile && !tilesKeepCursor) return false;
         // A list taking the cursor back to itself is its own focus recovery: it hands it on to a tile.
         if (newF == grid || newF == dockRecycler || newF == gridWrap
                 || isDescendantOf(newF, grid) || (dockRecycler != null && isDescendantOf(newF, dockRecycler))) return false;
-        if (oldF.isAttachedToWindow() && oldF.isShown()) return false;
+        if (!tilesKeepCursor && oldF.isAttachedToWindow() && oldF.isShown()) return false;
         if (openMenu != null || movingPos >= 0 || inMenu(newF)) return false;
+        if (tilesKeepCursor && (screensaverActive || holdBerandaFocus)) return false;
         return true;
     }
 
