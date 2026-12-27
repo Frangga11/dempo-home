@@ -47,12 +47,13 @@ class F07PerformanceStabilityContractTest(unittest.TestCase):
 
     def test_wallpaper_fallback_decode_never_runs_inline_on_home_thread(self):
         source = (JAVA / "MainActivity.java").read_text(encoding="utf-8")
+        engine = (JAVA / "HomeWallpaperEngine.java").read_text(encoding="utf-8")
         self.assertNotRegex(
-            source,
+            source + engine,
             r"setWallpaper\(decodeWallpaper\(cfg\.wallpaper\),\s*false\)",
         )
         self.assertIn("queueWallpaperDecode(cfg.wallpaper, false, false, false)", source)
-        helper = method_body(source, "private void queueWallpaperDecode(")
+        helper = method_body(engine, "void queueWallpaperDecode(")
         self.assertIn("wallDecoder.execute", helper)
         self.assertIn("wallpaperRequestGeneration.incrementAndGet()", helper)
         self.assertIn("generation != wallpaperRequestGeneration.get()", helper)
@@ -80,7 +81,8 @@ class F07PerformanceStabilityContractTest(unittest.TestCase):
 
     def test_wallpaper_selection_uses_latest_request_worker(self):
         source = (JAVA / "MainActivity.java").read_text(encoding="utf-8")
-        body = method_body(source, "void showNextWallpaper(")
+        engine = (JAVA / "HomeWallpaperEngine.java").read_text(encoding="utf-8")
+        body = method_body(engine, "void showNextWallpaper(")
         self.assertIn("queueWallpaperDecode(file, fade, !firstPicture, true)", body)
         self.assertNotIn("wallDecoder.execute", body)
         destroy = method_body(source, "protected void onDestroy()")

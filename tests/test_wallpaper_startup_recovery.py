@@ -9,21 +9,23 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 MAIN = ROOT / "launcher" / "app" / "src" / "main" / "java" / "com" / "gathin" / "tvhome" / "MainActivity.java"
-HELPER = "private String reconcileActiveWallpaperCategoryForStartup()"
+LIBRARY = MAIN.with_name("HomeWallpaperLibrary.java")
+HELPER = "String reconcileActiveWallpaperCategoryForStartup()"
 
 
 class WallpaperStartupRecoveryTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.source = MAIN.read_text(encoding="utf-8")
+        cls.library = LIBRARY.read_text(encoding="utf-8")
 
     def startup_helper(self):
         self.assertIn(
             HELPER,
-            self.source,
+            self.library,
             "startup must reconcile persisted Custom wallpaper state before rendering",
         )
-        return self.source.split(HELPER, 1)[1].split(
+        return self.library.split(HELPER, 1)[1].split(
             "private boolean isSupportedWallpaperCategory(", 1
         )[0]
 

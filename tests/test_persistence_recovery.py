@@ -131,8 +131,9 @@ class PersistenceRecoveryContractTest(unittest.TestCase):
     def test_wallpaper_custom_selection_recovery_is_part_of_startup_path(self):
         on_create = self.main.split("protected void onCreate(Bundle savedInstanceState)", 1)[1]
         self.assertIn("reconcileActiveWallpaperCategoryForStartup()", on_create)
-        helper = self.main.split(
-            "private String reconcileActiveWallpaperCategoryForStartup()", 1
+        library = (JAVA / "HomeWallpaperLibrary.java").read_text(encoding="utf-8")
+        helper = library.split(
+            "String reconcileActiveWallpaperCategoryForStartup()", 1
         )[1].split(
             "private boolean isSupportedWallpaperCategory(", 1
         )[0]

@@ -144,7 +144,7 @@ final class HomeWallpaperLibrary {
                 }
                 TvFeedback.show(home, R.string.default_wallpaper_missing, Toast.LENGTH_LONG);
             }
-            home.handler.removeCallbacks(home.wallTick);
+            home.handler.removeCallbacks(home.wallEngine.wallTick);
             return;
         }
         if ("Minimalist".equalsIgnoreCase(category)) {
@@ -315,5 +315,113 @@ final class HomeWallpaperLibrary {
                 if (index >= 0 && index < home.wallpapers.size()) home.setPlace(home.wallpapers.get(index));
             }
         }
+    }
+
+    /** Keeps retired or unknown wallpaper selections compatible with the current catalog. */
+    String getActiveWallpaperCategory() {
+        android.content.SharedPreferences prefs = home.getSharedPreferences("wallpaper_prefs", Context.MODE_PRIVATE);
+        String category = prefs.getString("active_category", "Default");
+        if (!isSupportedWallpaperCategory(category)) {
+            category = "Default";
+            prefs.edit().putString("active_category", category).apply();
+        }
+        return category;
+    }
+
+    /**
+     * Reconciles durable Custom-wallpaper preferences with the private files that survived
+     * process death or an interrupted delete before the collection is rendered.
+     */
+    String reconcileActiveWallpaperCategoryForStartup() {
+        android.content.SharedPreferences prefs =
+                home.getSharedPreferences("wallpaper_prefs", Context.MODE_PRIVATE);
+        String category = getActiveWallpaperCategory();
+        if (!"Custom".equalsIgnoreCase(category)) return category;
+
+        File customDir = new File(home.getFilesDir(), "custom_wallpapers");
+        File[] files = customDir.exists()
+                ? customDir.listFiles((dir, name) -> UploadFilePolicy.isSafeStoredImageName(name))
+                : new File[0];
+        // A null listing from an existing directory is an I/O/permission error, not proof that
+        // the collection is empty. Preserve the user's saved selection until it can be inspected.
+        if (customDir.exists() && files == null) return category;
+
+        if (files == null || files.length == 0) {
+            prefs.edit().putString("active_category", "Natural")
+                    .putBoolean("custom_single_mode", false)
+                    .remove("custom_single_file")
+                    .apply();
+            return "Natural";
+        }
+
+        boolean singleMode = prefs.getBoolean("custom_single_mode", false);
+        String singleFile = prefs.getString("custom_single_file", null);
+        if (singleMode) {
+            File selected = singleFile != null && UploadFilePolicy.isSafeStoredImageName(singleFile)
+                    ? new File(customDir, singleFile) : null;
+            if (selected == null || !selected.isFile() || selected.length() <= 0) {
+                prefs.edit().putBoolean("custom_single_mode", false)
+                        .remove("custom_single_file")
+                        .apply();
+            }
+        } else if (singleFile != null) {
+            prefs.edit().remove("custom_single_file").apply();
+        }
+        return category;
+    }
+
+    private boolean isSupportedWallpaperCategory(String category) {
+        return "Default".equalsIgnoreCase(category)
+                || "Natural".equalsIgnoreCase(category)
+                || "Skyscraper".equalsIgnoreCase(category)
+                || "Space".equalsIgnoreCase(category)
+                || "Ocean".equalsIgnoreCase(category)
+                || "Minimalist".equalsIgnoreCase(category)
+                || "Custom".equalsIgnoreCase(category);
+    }
+
+    void showWallpaperCollectionDialog(boolean returnToQuickControl) {
+        String current = getActiveWallpaperCategory();
+        String[] keys = {"Default", "Natural", "Skyscraper", "Space", "Ocean", "Minimalist"};
+        int[] summaries = {R.string.wallpaper_default_summary, R.string.wallpaper_natural_summary,
+                R.string.wallpaper_skyscraper_summary, R.string.wallpaper_space_summary,
+                R.string.wallpaper_ocean_summary, R.string.wallpaper_minimalist_summary};
+        SettingsSheet sheet = new SettingsSheet(home, R.drawable.ic_wallpaper,
+                home.getString(R.string.wallpaper_collection_title), home.getString(R.string.wallpaper_collection_sheet_summary));
+        for (int i = 0; i < keys.length; i++) {
+            final String key = keys[i];
+            sheet.choice("wallpaper." + key, 0, wallpaperCollectionName(key), home.getString(summaries[i]),
+                    key.equalsIgnoreCase(current), () -> switchWallpaperCategory(key));
+        }
+        LinearLayout own = sheet.row("wallpaper.own", R.drawable.ic_upload, home.getString(R.string.wallpaper_manage_title_card),
+                home.getString(R.string.wallpaper_manage_summary_card),
+                () -> home.getString(R.string.photo_count_value, uploadedWallpapers().length), () -> {
+                    sheet.dialog.dismiss();
+                    home.showCustomWallpaperManagerDialog(returnToQuickControl);
+                });
+        if ("Custom".equalsIgnoreCase(current)) sheet.focus(own);
+        sheet.section(home.getString(R.string.wallpaper_display_section));
+        sheet.toggle("wallpaper.description", R.drawable.ic_info, home.getString(R.string.wallpaper_description_title),
+                home.getString(R.string.wallpaper_description_summary), home.isWallpaperDescEnabled(), this::showWallpaperDescription);
+        if (returnToQuickControl) sheet.onBack(home::showWallpaperDialog);
+        sheet.show(SettingsSheet.LIST_WIDTH_DP);
+    }
+
+    void showWallpaperIntervalDialog(boolean returnToQuickControl) {
+        SoundEffects.playSelect();
+        int current = home.getWallpaperIntervalMinutes();
+        SettingsSheet sheet = new SettingsSheet(home, R.drawable.ic_standby_clock,
+                home.getString(R.string.wallpaper_interval_title), home.getString(R.string.wallpaper_interval_summary));
+        for (int minutes : new int[]{1, 5, 10, 15, 30, 60, 0}) {
+            String name = minutes == 0 ? home.getString(R.string.wallpaper_interval_manual)
+                    : minutes == 60 ? home.getString(R.string.one_hour_label) : home.getString(R.string.minutes_label, minutes);
+            String purpose = minutes == 0 ? home.getString(R.string.wallpaper_interval_manual_summary) : null;
+            sheet.choice("wallpaper.interval." + minutes, 0, name, purpose, minutes == current, () -> {
+                home.applyWallpaperInterval(minutes);
+                if (returnToQuickControl) home.showWallpaperDialog();
+            });
+        }
+        if (returnToQuickControl) sheet.onBack(home::showWallpaperDialog);
+        sheet.show(SettingsSheet.LIST_WIDTH_DP);
     }
 }
