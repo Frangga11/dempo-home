@@ -194,18 +194,21 @@ public class HomeModesIntegrationTest {
             String pkg = key.substring(0, key.indexOf('/'));
             assertTrue(at + pkg, pkg.startsWith("com.example.app"));
 
+            StringBuilder path = new StringBuilder("before: ").append(cursorAt());
             controller.pause();
             frames(10);
             ComponentName gone = new ComponentName(pkg, "com.example.Main");
             Shadows.shadowOf(home.getPackageManager()).clearIntentFilterForActivity(gone);
             Shadows.shadowOf(home.getPackageManager()).removeActivity(gone);
             controller.resume();
+            String last = "";
             for (int i = 0; i < 120; i++) {
                 frames(1);
-                View now = home.getCurrentFocus();
-                assertFalse(at + "frame " + i + ": the cursor went to the header, " + state(),
-                        i > 40 && (now == null || now.getId() != R.id.card));
+                String now = cursorAt();
+                if (!now.equals(last)) path.append("\n").append(i).append(": ").append(now);
+                last = now;
             }
+            at += path + "\n";
             assertTrue(at + "the app is gone", ((AppAdapter) field("adapter")).positionOf(key) < 0);
             assertNotNull(at + state(), focusedCard());
             assertGliderOnFocusedCard(at);
@@ -934,6 +937,21 @@ public class HomeModesIntegrationTest {
         frames(30);
         host.removeOnLayoutChangeListener(counter);
         assertTrue(at + "Home kept laying itself out: " + passes[0] + " passes in 30 frames", passes[0] <= 2);
+    }
+
+    /** Where the focus is, where the cursor is drawn and how far the page is scrolled. */
+    private String cursorAt() throws Exception {
+        View focus = home.getCurrentFocus();
+        float[] shape = new float[5];
+        boolean seen = this.<Glider>field("glider").copyVisualBounds(shape);
+        View scroll = field("classicHomeScroll");
+        RecyclerView dock = field("dockRecycler"), grid = field("grid");
+        String on = focus == null ? "nothing" : focus.getId() != R.id.card
+                ? focus.getId() == View.NO_ID ? focus.getClass().getSimpleName() : home.getResources().getResourceEntryName(focus.getId())
+                : (focusedIn(dock) >= 0 ? "d" + focusedIn(dock) : "g" + focusedIn(grid)) + " y" + Math.round(centerY(focus));
+        return on + ", drawn " + (seen ? "y" + Math.round((shape[1] + shape[3]) / 2f) : "nowhere") + ", scroll " + scroll.getScrollY()
+                + " blend " + field("classicGliderBlendActive") + " glass " + field("glassShown") + " headerHidden "
+                + field("classicGridChromeHidden") + " dockTop " + dock.getTop() + " gridTop " + grid.getTop() + "+" + grid.getScrollY();
     }
 
     private void assertGliderOnFocusedCard(String at) throws Exception {

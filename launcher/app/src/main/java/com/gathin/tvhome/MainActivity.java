@@ -1610,8 +1610,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
     /** A tile had the cursor when the app list changed: it must land on a tile again, not on some hint. */
     private boolean tileHadCursor;
     /**
-     * The tiles were rebuilt while the cursor belonged on one. Removing an app takes its tile from under the cursor,
-     * and Android then puts the cursor on the first control it finds, the location capsule, as if someone had moved it
+     * The app under the cursor was removed, and its tile with it. Android then puts the cursor on the first control it finds, the location capsule, as if someone had moved it
      * there. Until the next key press only a tile may have it.
      */
     private boolean tilesKeepCursor;
@@ -1634,17 +1633,21 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
         return focus == grid || (dockRecycler != null && focus == dockRecycler);
     }
 
+    private boolean hasTile(String key) {
+        return key != null && (adapter.positionOf(key) >= 0 || dockAdapter != null && dockAdapter.positionOf(key) >= 0);
+    }
+
     private void reloadApps(boolean animate) {
         // Capture the app before rebinding can move focus and overwrite its key.
         final String returnKey = lastFocusedKey;
         final int returnSlot = lastFocused;
         final boolean restoreFocus = animate || grid.hasFocus() || (dockRecycler != null && dockRecycler.hasFocus());
         long started = android.os.SystemClock.uptimeMillis();
-        final boolean tilesKeptCursor = tilesKeepCursor;
-        tilesKeepCursor = restoreFocus && !lastFocusWasTopPill && !NavigationState.startAtHome;
+        final boolean cursorOnApp = restoreFocus && !lastFocusWasTopPill && !NavigationState.startAtHome
+                && hasTile(returnKey);
         boolean rebuilt = reloadTiles();
-        if (!rebuilt) tilesKeepCursor = tilesKeptCursor;
-        else if (tilesKeepCursor) {
+        if (rebuilt && cursorOnApp && !hasTile(returnKey)) {
+            tilesKeepCursor = true;
             tileHadCursor = true;
             handler.removeCallbacks(focusGuard);
             handler.postDelayed(focusGuard, FOCUS_GUARD_MS);
@@ -4211,6 +4214,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
     @Override
     public void onUserInteraction() {
         super.onUserInteraction();
+        tilesKeepCursor = false;
         if (standbyCoordinator != null) standbyCoordinator.onUserInteraction();
     }
 
