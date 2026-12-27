@@ -270,12 +270,36 @@ final class WeatherAirQuality {
         }
     }
 
+    /** A question to the weather service that has no answer yet, and everyone waiting for it. */
+    private static final class Request {
+        final double lat, lon;
+        final String language;
+        final List<Runnable> waiting = new ArrayList<>();
+
+        Request(double lat, double lon, String language) {
+            this.lat = lat;
+            this.lon = lon;
+            this.language = language;
+        }
+
+        boolean asksFor(double lat, double lon, String language) {
+            return isSameLocation(this.lat, this.lon, lat, lon) && this.language.equals(language);
+        }
+    }
+
+    /** The newest question still open, or null. Only its answer is kept. Guarded by the class's lock. */
+    private static Request running;
+
     /** Forces an immediate background sync regardless of cache freshness. */
     static void sync(Context context, Runnable onUpdated) {
         syncInternal(context, onUpdated, true);
     }
 
-    /** Fetches weather and air quality in background if due (30-min cache). */
+    /**
+     * Fetches weather and air quality in background if due (30-min cache). While the same place is being asked for
+     * already, it waits for that answer: a new question would void it, and on a slow connection, going in and out of
+     * Home piled questions up without one of them ever being kept.
+     */
     static void syncIfDue(Context context, Runnable onUpdated) {
         syncInternal(context, onUpdated, false);
     }
@@ -289,6 +313,7 @@ final class WeatherAirQuality {
         final String defaultPlace = AppLocationManager.getStationPlace(appContext);
         final String requestLanguage = AppLanguage.getLanguage(appContext);
         final long requestGeneration;
+        final Request request = new Request(lat, lon, requestLanguage);
         long now = System.currentTimeMillis();
         synchronized (WeatherAirQuality.class) {
             boolean weatherFresh = isCacheFresh(prefs.contains(KEY_WEATHER_JSON), now,
@@ -300,6 +325,17 @@ final class WeatherAirQuality {
                     prefs.getString(KEY_AQI_LAT, null), prefs.getString(KEY_AQI_LON, null),
                     lat, lon, REFRESH_INTERVAL_MS);
             if (!force && weatherFresh && aqiFresh) return;
+            if (!force && running != null && running.asksFor(lat, lon, requestLanguage)) {
+                if (onUpdated != null) running.waiting.add(onUpdated);
+                return;
+            }
+            if (running != null) {
+                // Its answer will not be kept: whoever waits for it hears of this one instead.
+                request.waiting.addAll(running.waiting);
+                running.waiting.clear();
+            }
+            if (onUpdated != null) request.waiting.add(onUpdated);
+            running = request;
             requestGeneration = prefs.getLong(KEY_REQUEST_GENERATION, 0L) + 1L;
             prefs.edit().putLong(KEY_REQUEST_GENERATION, requestGeneration)
                     .putBoolean(KEY_WEATHER_LAST_FAILED, false)
@@ -368,7 +404,14 @@ final class WeatherAirQuality {
                     }
                 }
             } finally {
-                if (onUpdated != null) new Handler(Looper.getMainLooper()).post(onUpdated);
+                List<Runnable> waiting;
+                synchronized (WeatherAirQuality.class) {
+                    if (running == request) running = null;
+                    waiting = new ArrayList<>(request.waiting);
+                    request.waiting.clear();
+                }
+                Handler main = new Handler(Looper.getMainLooper());
+                for (Runnable updated : waiting) main.post(updated);
             }
         }, "weather-aqi-sync").start();
     }
