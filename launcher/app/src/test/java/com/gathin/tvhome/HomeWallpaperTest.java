@@ -323,6 +323,35 @@ public class HomeWallpaperTest {
         assertTrue("one of them is on screen", width() > 30);
     }
 
+    @Test public void theBuiltInPicturesGoOnTakingTurnsOnceChosen() throws Exception {
+        own(20, 30);
+        every(1);
+        launch();
+        home.switchWallpaperCategory("Default");
+        decoded();
+        Bitmap first = shown();
+        assertTrue(first.getWidth() > 30);
+        pass(MINUTE / 2);
+        assertEquals("not before its time", first, shown());
+        pass(MINUTE / 2);
+        Bitmap second = shown();
+        assertNotEquals("without leaving Home first", first, second);
+        assertEquals("Default", home.getActiveWallpaperCategory());
+        pass(MINUTE);
+        assertNotEquals("and on", second, shown());
+    }
+
+    @Test public void theBuiltInPicturesStayWhenChangedByHand() throws Exception {
+        own(20, 30);
+        every(0);
+        launch();
+        home.switchWallpaperCategory("Default");
+        decoded();
+        Bitmap first = shown();
+        pass(61 * MINUTE);
+        assertEquals(first, shown());
+    }
+
     @Test public void theOrderIsSwitchedAndBegunAnew() throws Exception {
         own(20, 30);
         prefs().edit().putString("shuffle_cycle", "[]").putInt("shuffle_position", 1).commit();
