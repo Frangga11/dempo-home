@@ -135,6 +135,7 @@ final class HomeWallpaperLibrary {
                 home.wallpapers = bundled;
                 home.getSharedPreferences("wallpaper", Context.MODE_PRIVATE).edit().putInt("index", -1).apply();
                 home.showNextWallpaper(true);
+                home.startWallpaperRotation();
             } else {
                 // Do not leave the previous category visible or fall back to a stale image.
                 home.root.setBackgroundColor(android.graphics.Color.BLACK);
@@ -143,8 +144,8 @@ final class HomeWallpaperLibrary {
                     home.wallView.setBackgroundColor(android.graphics.Color.BLACK);
                 }
                 TvFeedback.show(home, R.string.default_wallpaper_missing, Toast.LENGTH_LONG);
+                home.handler.removeCallbacks(home.wallEngine.wallTick);
             }
-            home.handler.removeCallbacks(home.wallEngine.wallTick);
             return;
         }
         if ("Minimalist".equalsIgnoreCase(category)) {
