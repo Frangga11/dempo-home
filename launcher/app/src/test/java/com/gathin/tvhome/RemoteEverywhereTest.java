@@ -380,7 +380,11 @@ public class RemoteEverywhereTest {
         rounds(c, 6);
         int views = count(home.getWindow().getDecorView()), threads = ours();
         int waiting = waiting();
-        rounds(c, 60);
+        StringBuilder diag = new StringBuilder("DIAG start " + names());
+        for (int k = 0; k < 5; k++) { rounds(c, 60); diag.append(" || after ").append(k).append(" ").append(names()); }
+        try { Thread.sleep(45_000); } catch (InterruptedException e) { throw new AssertionError(e); }
+        diag.append(" || rested ").append(names());
+        if (true) throw new AssertionError(diag.toString());
         assertTrue("views on Home: " + views + " then " + count(home.getWindow().getDecorView()),
                 count(home.getWindow().getDecorView()) <= views + 2);
         assertTrue("threads: " + threads + " then " + ours(), ours() <= threads + 3);
@@ -412,6 +416,13 @@ public class RemoteEverywhereTest {
             throw new AssertionError(e);
         }
         return n;
+    }
+
+    private static String names() {
+        java.util.TreeMap<String, Integer> n = new java.util.TreeMap<>();
+        int all = 0;
+        for (Thread t : Thread.getAllStackTraces().keySet()) if (t.isAlive()) { all++; n.merge(t.getName().replaceAll("[0-9]+", "#"), 1, Integer::sum); }
+        return all + " " + n;
     }
 
     private static int ours() {
