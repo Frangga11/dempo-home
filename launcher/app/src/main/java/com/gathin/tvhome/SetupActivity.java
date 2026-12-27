@@ -1166,7 +1166,10 @@ public class SetupActivity extends Activity {
 
         if (debug && !allOn()) {
             row(R.drawable.ic_check, getString(R.string.setup_all_title),
-                    getString(working ? R.string.setup_working : R.string.setup_all_summary), End.NONE, this::autoSetup);
+                    getString(working ? R.string.setup_working : R.string.setup_all_summary)
+                            + (!working && ScreenTimes.offeredInSetup(this) ? "\n" + getString(R.string.setup_all_times,
+                            ScreenTimes.STANDBY_MINUTES, ScreenTimes.SCREENSAVER_MINUTES, ScreenTimes.SLEEP_MINUTES) : ""),
+                    End.NONE, this::autoSetup);
         } else if (!debug && (!home || !key)) {
             section(R.string.setup_quick_way);
             debuggingRow();
@@ -1383,8 +1386,8 @@ public class SetupActivity extends Activity {
 
     /**
      * Everything at once through the TV's own debugging service, one part after the other: Home, the Home
-     * button, the Input button (TVs with HDMI), showing over other apps, song titles. Each service command is
-     * written when its turn comes, so it adds to the list the one before it left.
+     * button, the Input button (TVs with HDMI), showing over other apps, song titles, and last the times the row
+     * itself names. Each service command is written when its turn comes, so it adds to the list the one before it left.
      */
     private void autoSetup() {
         if (working) return;
@@ -1400,6 +1403,8 @@ public class SetupActivity extends Activity {
         if (!notificationsOn(this)) parts.add(() ->
                 ServiceSwitch.command(this, ServiceSwitch.Kind.NOTIFICATION, MediaNotificationListener.class));
         CacheCleaner.HomeResult[] first = new CacheCleaner.HomeResult[1];
+        CacheCleaner.HomeResult[] last = new CacheCleaner.HomeResult[1];
+        boolean[] times = {ScreenTimes.offeredInSetup(this)};
         Runnable[] nextPart = new Runnable[1];
         nextPart[0] = () -> {
             if (isFinishing() || isDestroyed()) {
@@ -1407,6 +1412,12 @@ public class SetupActivity extends Activity {
                 return;
             }
             java.util.function.Supplier<String> part = parts.poll();
+            if (part == null && times[0] && ScreenTimes.ready()
+                    && (last[0] == null || last[0] == CacheCleaner.HomeResult.DONE)) {
+                times[0] = false;
+                ScreenTimes.apply(this, ScreenTimes.recommended(this), result -> nextPart[0].run());
+                return;
+            }
             if (part == null) {
                 working = false;
                 if (!isHome(this) && !homeKeyOn(this) && first[0] != null) {
@@ -1418,13 +1429,16 @@ public class SetupActivity extends Activity {
             }
             String command = part.get();
             if (command == null) nextPart[0].run();
-            else CacheCleaner.run(this, command, result -> nextPart[0].run());
+            else CacheCleaner.run(this, command, result -> {
+                last[0] = result;
+                nextPart[0].run();
+            });
         };
         if (isHome(this)) {
             nextPart[0].run();
         } else {
             CacheCleaner.setHome(this, new ComponentName(this, MainActivity.class), result -> {
-                first[0] = result;
+                first[0] = last[0] = result;
                 nextPart[0].run();
             });
         }

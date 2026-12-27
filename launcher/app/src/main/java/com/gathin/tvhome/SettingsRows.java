@@ -89,6 +89,9 @@ final class SettingsRows {
         ICONS.put("standby.shape", R.drawable.ic_grid);
         ICONS.put("standby.android-screensaver", R.drawable.ic_sleep);
         ICONS.put("standby.screen-off", R.drawable.ic_power);
+        ICONS.put("standby.times", R.drawable.ic_check);
+        ICONS.put("standby.screensaver-after", R.drawable.ic_timer);
+        ICONS.put("standby.times-restore", R.drawable.ic_restart);
         ICONS.put("device.default-launcher", R.drawable.ic_header_home);
         ICONS.put("device.home-key", R.drawable.ic_remote);
         ICONS.put("device.input-key", R.drawable.ic_input);

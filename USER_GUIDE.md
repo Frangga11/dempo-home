@@ -124,7 +124,8 @@ Six steps follow, one thing per screen, with a progress bar on the left:
 4. **Prayer**: azan, the daily verse and Ramadan mode.
 5. **Turn on Dempo Home**: makes it the main launcher, and the remote's Home button open it.
    - Debugging already on? Press **Aktifkan semua** (Turn everything on). The TV asks once "Allow USB debugging?"; tick
-     *Always allow* and press OK.
+     *Always allow* and press OK. It also sets the TV's rest times: 15 minutes standby screen, 30 minutes screensaver,
+     60 minutes asleep. All of it can be changed or put back ([section 11](#11-standby-screen)).
    - Not on yet? Follow the quick way on screen: press *Build* 7 times on the About page, then turn on *USB debugging*. You
      can also turn things on one by one.
    - Optional: **Izin akses notifikasi** (Notification access), so song titles show on Home, and the Input button for HDMI
@@ -221,7 +222,7 @@ above them.
 | **Profil** (Profile) | Profile name and avatar, avatar photo from a phone, profile list, Kids Mode, locking and hiding apps, parent PIN, watch time limit, family members (birthdays) |
 | **Layar Utama** (Home screen) | Dock (horizontal or vertical, 4/5/6 apps), app order, hiding apps from Home, removing apps, top capsules, prayer times panel, daily verse, Ramadan mode, azan and reminders |
 | **Tampilan** (Appearance) | Wallpaper collection, automatic change, own photos, glass effect, icon animation and glow, weather animation |
-| **Layar Siaga** (Standby) | Automatic standby screen, widget shape and position, family photos, Android screensaver and screen-off settings |
+| **Layar Siaga** (Standby) | Automatic standby screen, widget shape and position, family photos, and when the Android screensaver starts and the TV sleeps |
 | **Perangkat TV** (TV device) | Default launcher, Home button service, Input button service, notification access (music titles), launcher sounds and their volume, turning off and restarting the TV, clearing cache |
 | **Umum** (General) | TV location, prayer times source, Hijri date correction, language, updates, settings backup, TV specifications, remote tips, Android settings |
 
@@ -337,6 +338,11 @@ has been idle for 15 minutes. Press any key to go back.
 - **Family photos**: upload from a phone by scanning a QR code, up to 100 photos (60 MB each at most, 512 MB in
   all). They change every 20 seconds behind the clock. The home screen wallpaper does not change.
 - **Lihat sekarang** (See it now): opens the standby screen with the current settings.
+- **Android**: what follows the standby screen. Press **Pakai waktu yang disarankan** (Use the suggested times) for this
+  order, counted from the last press on the remote: 15 minutes standby screen, 30 minutes Android screensaver, 60 minutes
+  asleep. Each time and the screensaver itself can be chosen, and **Kembalikan setelan lama TV** (Put the TV's old
+  settings back) undoes it all. This part needs the TV's debugging; the steps are on screen. Without it the standby
+  screen still works. Some brands have an automatic power-off timer of their own, changed only in that TV's settings.
 
 ## 12. Wallpapers and photos from a phone
 

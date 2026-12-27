@@ -6254,11 +6254,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
                 android.speech.RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
         ways.add(recognize);
         for (Intent way : ways) {
-            android.content.pm.ResolveInfo target = getPackageManager().resolveActivity(way, 0);
-            if (target == null || target.activityInfo == null) continue;
-            String pkg = target.activityInfo.packageName;
-            // Home itself, or the "choose an app" sheet, is not a voice search.
-            if (getPackageName().equals(pkg) || "android".equals(pkg)) continue;
+            String pkg = VoiceSearch.target(this, way);
+            if (pkg == null) continue;
             try {
                 way.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                 startActivity(way);

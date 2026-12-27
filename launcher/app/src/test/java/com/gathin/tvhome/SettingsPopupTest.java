@@ -298,6 +298,10 @@ public class SettingsPopupTest {
             {NavigationState.TAB_HOME_SCREEN, 0, "prayer.azan"},
             {NavigationState.TAB_HOME_SCREEN, 0, "prayer.azan>azan.sound"},
             {NavigationState.TAB_STANDBY, 2, "standby.shape"},
+            {NavigationState.TAB_STANDBY, 3, "standby.times"},
+            {NavigationState.TAB_STANDBY, 3, "standby.android-screensaver"},
+            {NavigationState.TAB_STANDBY, 3, "standby.screensaver-after"},
+            {NavigationState.TAB_STANDBY, 3, "standby.screen-off"},
             {NavigationState.TAB_HOME_SCREEN, 1, "home.apps-order"},
             {NavigationState.TAB_HOME_SCREEN, 1, "home.apps-hide"},
             {NavigationState.TAB_HOME_SCREEN, 1, "home.apps-remove"},
@@ -401,6 +405,68 @@ public class SettingsPopupTest {
         File pictures = new File("build/test-results/testReleaseUnitTest/popup");
         pictures.mkdirs();
         picture(decor, new File(pictures, String.format(java.util.Locale.ROOT, "sheet-%s%02d.png", prefix, number)));
+    }
+
+    /** Standby › Android with debugging on: a press changes the TV, the page says so, and it can be undone. */
+    @Test public void theScreenTimesAreSetFromTheirPage() throws Exception {
+        CacheCleaner.Shell before = CacheCleaner.tv;
+        FakeTv.plugIn(home);
+        FakeTv.stockScreensaver(home, true);
+        FakeTv.set(home, ScreenTimes.ENABLED, "1");
+        FakeTv.set(home, ScreenTimes.ON_SLEEP, "1");
+        FakeTv.set(home, ScreenTimes.COMPONENT, FakeTv.STOCK.flattenToString());
+        FakeTv.set(home, ScreenTimes.START, "600000");
+        FakeTv.set(home, ScreenTimes.SLEEP, "3600000");
+        try {
+            for (String language : new String[] {AppLanguage.LANG_ID, AppLanguage.LANG_EN}) {
+                closeHome();
+                AppLanguage.setLanguage(home, language);
+                launchHome();
+                String prefix = "times-" + language + "-";
+                View popup = open(NavigationState.TAB_STANDBY, 3);
+                AlertDialog page = ShadowAlertDialog.getLatestAlertDialog();
+                assertEquals(null, popup.findViewWithTag("standby.times-restore"));
+                View row = popup.findViewWithTag("standby.times");
+                row.requestFocus();
+                row.performClick();
+                settle();
+                assertTrue(ScreenTimes.isRecommended(home));
+                assertEquals("the cursor stays", "standby.times", focusTag(popup));
+                popup.layout(0, 0, popup.getWidth(), popup.getHeight());
+                View restore = popup.findViewWithTag("standby.times-restore");
+                assertNotNull("the way back appears", restore);
+                View again = open(NavigationState.TAB_STANDBY, 3);
+                File pictures = new File("build/test-results/testReleaseUnitTest/popup");
+                pictures.mkdirs();
+                picture(again, new File(pictures, "tab-" + prefix + "page.png"));
+                List<TextView> texts = new ArrayList<>();
+                collect(again, TextView.class, texts);
+                for (TextView text : texts) {
+                    if (!text.isShown() || text.getLayout() == null || text.getLineCount() == 0) continue;
+                    assertEquals("cut off \"" + text.getText() + "\"", 0, text.getLayout().getEllipsisCount(text.getLineCount() - 1));
+                }
+                int number = 0;
+                for (String id : new String[] {"standby.android-screensaver", "standby.screensaver-after", "standby.screen-off"}) {
+                    page = ShadowAlertDialog.getLatestAlertDialog();
+                    again.findViewWithTag(id).performClick();
+                    settle();
+                    AlertDialog sheet = ShadowAlertDialog.getLatestAlertDialog();
+                    assertTrue(id + " opens its choices", sheet != page);
+                    check(id, prefix, number++, sheet.getWindow().getDecorView());
+                    press(sheet, KeyEvent.KEYCODE_BACK);
+                    assertFalse(sheet.isShowing());
+                }
+                View back = again.findViewWithTag("standby.times-restore");
+                back.requestFocus();
+                back.performClick();
+                settle();
+                assertEquals("600000", FakeTv.get(home, ScreenTimes.START));
+                assertEquals("nothing left to undo", null, again.findViewWithTag("standby.times-restore"));
+                assertEquals("the cursor moves to the row above", "standby.times", focusTag(again));
+            }
+        } finally {
+            FakeTv.unplug(home, before);
+        }
     }
 
     /** What opens from a page stays off the categories and in the middle of the page. */

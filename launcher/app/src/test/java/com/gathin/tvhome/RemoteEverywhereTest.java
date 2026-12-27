@@ -102,6 +102,18 @@ public class RemoteEverywhereTest {
     @Test public void standbySecondRows() { rows(NavigationState.TAB_STANDBY, 1); }
     @Test public void standbyThirdRows() { rows(NavigationState.TAB_STANDBY, 2); }
     @Test public void standbyFourthRows() { rows(NavigationState.TAB_STANDBY, 3); }
+    @Test public void standbyFourthRowsWithDebuggingOn() throws Exception {
+        Context c = RuntimeEnvironment.getApplication();
+        CacheCleaner.Shell before = CacheCleaner.tv;
+        FakeTv.plugIn(c);
+        FakeTv.stockScreensaver(c, true);
+        try {
+            ScreenTimes.apply(c, ScreenTimes.startingAfter(c, 20), r -> { });
+            rows(NavigationState.TAB_STANDBY, 3);
+        } finally {
+            FakeTv.unplug(c, before);
+        }
+    }
     @Test public void deviceRows() { rows(NavigationState.TAB_DEVICE_SETTINGS, 0); }
     @Test public void generalRows() { rows(NavigationState.TAB_GENERAL, 0); }
 

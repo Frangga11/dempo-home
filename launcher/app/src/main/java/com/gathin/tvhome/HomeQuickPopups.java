@@ -280,8 +280,7 @@ final class HomeQuickPopups {
         return ask(activity, "restart", R.drawable.ic_restart, activity.getString(R.string.restart_tv_title),
                 activity.getString(R.string.restart_tv_question_short), R.drawable.ic_restart,
                 activity.getString(R.string.restart_tv_action), () -> activity.handler.postDelayed(() ->
-                        TvFeedback.show(activity, HomeKeyService.restartTv(activity)
-                                ? R.string.restart_tv_requested : R.string.restart_tv_failed, Toast.LENGTH_LONG), 300), R.id.btnSettings);
+                        TvPower.restart(activity), 300), R.id.btnSettings);
     }
 
     /** Sleep, then Turn off, one under the other; Back closes. */
@@ -298,24 +297,26 @@ final class HomeQuickPopups {
         sleep.setOnClickListener(v -> {
             SoundEffects.playSelect();
             dialog[0].dismiss();
-            if (!HomeKeyService.sleepScreen()) TvFeedback.show(activity, R.string.power_menu_failed, Toast.LENGTH_LONG);
+            TvPower.sleep(activity);
         });
         LinearLayout off = HomePopupStyle.capsule(activity, "power.off", R.drawable.ic_power,
                 activity.getString(R.string.power_tv_action), null);
         off.setOnClickListener(v -> {
             SoundEffects.playSelect();
             dialog[0].dismiss();
-            if (!HomeKeyService.turnOffTv(activity)) TvFeedback.show(activity, R.string.power_menu_failed, Toast.LENGTH_LONG);
+            TvPower.turnOff(activity);
         });
         root.addView(sleep, HomePopupStyle.below(density));
-        root.addView(off, HomePopupStyle.below(density));
-        dialog[0] = HomePopupStyle.show(activity, root, new View[]{sleep, off}, sleep, null, R.id.btnSettings);
+        // Without the service there is no power menu to turn the TV off from, only standby.
+        boolean menu = TvPower.serviceOn(activity);
+        if (menu) root.addView(off, HomePopupStyle.below(density));
+        dialog[0] = HomePopupStyle.show(activity, root, menu ? new View[]{sleep, off} : new View[]{sleep}, sleep, null, R.id.btnSettings);
         return dialog[0];
     }
 
-    /** Without the Home-button service Android refuses power actions: offer to turn the service on instead. */
+    /** With neither the Home-button service nor debugging Android refuses power actions: offer to turn the service on. */
     private static boolean serviceReady(MainActivity activity, int icon, int title) {
-        if (DeviceSettingsStatus.isAccessibilityServiceEnabled(activity, HomeKeyService.class)) return true;
+        if (TvPower.available(activity)) return true;
         ask(activity, "service", icon, activity.getString(title), activity.getString(R.string.power_service_needed),
                 R.drawable.ic_power, activity.getString(R.string.service_turn_on_action),
                 () -> ModernSettingsDialog.showHomeService(activity, null), R.id.btnSettings);

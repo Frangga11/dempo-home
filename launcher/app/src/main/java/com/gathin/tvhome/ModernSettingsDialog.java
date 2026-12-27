@@ -1096,16 +1096,7 @@ public final class ModernSettingsDialog {
                                 shapes.show(SettingsSheet.LIST_WIDTH_DP);
                             }));
                 } else {
-                    rightContent.addView(buildCardRow(activity, density, outfit, "standby.android-screensaver",
-                            activity.getString(R.string.screensaver_settings_title),
-                            activity.getString(R.string.screensaver_settings_summary), null,
-                            () -> openDeviceSettingsOrFeedback(activity, SettingsPages.screensaver(activity))));
-                    rightContent.addView(buildCardRow(activity, density, outfit, "standby.screen-off",
-                            activity.getString(R.string.display_timeout_title),
-                            activity.getString(R.string.display_timeout_summary), null,
-                            () -> openDeviceSettingsOrFeedback(activity, SettingsPages.screenOff(activity))));
-                    addSectionHeader(rightContent, outfit, activity.getString(R.string.android_screensaver_status_title));
-                    rightContent.addView(buildStandbyDiagnosticsCard(activity, density, outfit));
+                    ScreenTimesSettings.rows(activity, density, outfit, rightContent);
                 }
                 int selectedIndex = standbySubtab[0] >= 0 && standbySubtab[0] < subtabViews.length
                         ? standbySubtab[0] : 0;
@@ -1842,6 +1833,22 @@ public final class ModernSettingsDialog {
         if (refresh != null) refresh.run();
     }
 
+    /** As {@link #refreshPane()}; a cursor on {@code from}, a row that goes away now, moves to {@code to} first. */
+    static void refreshPane(String from, String to) {
+        LinearLayout content = sSettingsRightContent == null ? null : sSettingsRightContent.get();
+        View focused = content == null ? null : content.findFocus();
+        View next = content == null ? null : content.findViewWithTag(to);
+        if (focused != null && next != null && from.equals(focused.getTag())) next.requestFocus();
+        refreshPane();
+    }
+
+    /** The popup is open over {@code activity}. */
+    static boolean isOpen(MainActivity activity) {
+        AlertDialog dialog = sSettingsDialog == null ? null : sSettingsDialog.get();
+        return activity != null && dialog != null && dialog.isShowing()
+                && sSettingsHost != null && sSettingsHost.get() == activity;
+    }
+
     static void onHostDestroyed(MainActivity activity) {
         clearHostReferences(activity);
     }
@@ -2088,10 +2095,14 @@ public final class ModernSettingsDialog {
                 activity.getString(R.string.standby_position_title), activity.getString(R.string.standby_position_summary));
         addSearchEntry(entries, "standby.shape", TAB_STANDBY, STANDBY_LAYOUT,
                 activity.getString(R.string.standby_shape_title), activity.getString(R.string.standby_shape_summary));
+        addSearchEntry(entries, "standby.times", TAB_STANDBY, STANDBY_ANDROID,
+                activity.getString(R.string.screen_times_title), ScreenTimesSettings.order(activity));
         addSearchEntry(entries, "standby.android-screensaver", TAB_STANDBY, STANDBY_ANDROID,
                 activity.getString(R.string.screensaver_settings_title), activity.getString(R.string.screensaver_settings_summary));
         addSearchEntry(entries, "standby.screen-off", TAB_STANDBY, STANDBY_ANDROID,
-                activity.getString(R.string.display_timeout_title), activity.getString(R.string.display_timeout_summary));
+                activity.getString(R.string.display_timeout_title), activity.getString(R.string.screen_times_counted));
+        addSearchEntry(entries, "standby.screensaver-after", TAB_STANDBY, STANDBY_ANDROID,
+                activity.getString(R.string.screensaver_after_title), activity.getString(R.string.screen_times_counted));
 
         addSearchEntry(entries, "device.default-launcher", TAB_DEVICE_SETTINGS,
                 activity.getString(R.string.default_launcher_status_title), activity.getString(R.string.default_launcher_status_summary));
@@ -2167,53 +2178,6 @@ public final class ModernSettingsDialog {
             }
         }
         return null;
-    }
-
-    /** What Android itself reports about its screensaver. Some TVs refuse to say. */
-    private static LinearLayout buildStandbyDiagnosticsCard(Context ctx, float density, Typeface font) {
-        String components = readSetting(ctx, true, "screensaver_components");
-        String chosen;
-        if (components == null) chosen = ctx.getString(R.string.android_state_unreadable);
-        else if (components.contains(ctx.getPackageName())) chosen = ctx.getString(R.string.app_name);
-        else if (components.contains("com.google.android.backdrop")) chosen = "Google Backdrop";
-        else if (components.trim().isEmpty()) chosen = ctx.getString(R.string.android_state_none);
-        else chosen = components;
-        return buildInfoList(ctx, density, font, "standby.android-status",
-                ctx.getString(R.string.android_screensaver_status_title), new String[][] {
-                {ctx.getString(R.string.android_screensaver_state), settingState(ctx, readSetting(ctx, true, "screensaver_enabled"))},
-                {ctx.getString(R.string.android_screensaver_chosen), chosen},
-                {ctx.getString(R.string.android_screensaver_on_sleep), settingState(ctx, readSetting(ctx, true, "screensaver_activate_on_sleep"))},
-                {ctx.getString(R.string.android_screen_off_after), formatTimeout(ctx, readSetting(ctx, false, Settings.System.SCREEN_OFF_TIMEOUT))},
-                {ctx.getString(R.string.android_sleep_after), formatTimeout(ctx, readSetting(ctx, true, "sleep_timeout"))},
-        });
-    }
-
-    private static String readSetting(Context ctx, boolean secure, String key) {
-        try {
-            return secure
-                    ? Settings.Secure.getString(ctx.getContentResolver(), key)
-                    : Settings.System.getString(ctx.getContentResolver(), key);
-        } catch (RuntimeException e) {
-            return null;
-        }
-    }
-
-    private static String settingState(Context ctx, String value) {
-        if (value == null) return ctx.getString(R.string.android_state_unreadable);
-        if ("1".equals(value) || "true".equalsIgnoreCase(value)) return ctx.getString(R.string.device_service_enabled);
-        if ("0".equals(value) || "false".equalsIgnoreCase(value)) return ctx.getString(R.string.device_service_disabled);
-        return value;
-    }
-
-    private static String formatTimeout(Context ctx, String value) {
-        if (value == null) return ctx.getString(R.string.android_state_unreadable);
-        try {
-            long millis = Long.parseLong(value);
-            if (millis <= 0 || millis >= Integer.MAX_VALUE) return ctx.getString(R.string.android_state_never);
-            return ctx.getString(R.string.minutes_label, (int) (millis / 60000L));
-        } catch (NumberFormatException e) {
-            return value;
-        }
     }
 
     private static void showProfileOptions(MainActivity activity, ProfileManager.UserProfile profile, Runnable changed) {
@@ -2557,12 +2521,6 @@ public final class ModernSettingsDialog {
             case HomeChoice.ANDROID_SETTINGS: return context.getString(R.string.android_settings_title);
             case HomeChoice.SLEEP: return context.getString(R.string.power_sleep_title);
             default: return context.getString(R.string.home_action_nothing);
-        }
-    }
-
-    private static void openDeviceSettingsOrFeedback(Context context, Intent... intents) {
-        if (!openDeviceSettings(context, intents)) {
-            TvFeedback.show(context, R.string.android_settings_unavailable, Toast.LENGTH_LONG);
         }
     }
 

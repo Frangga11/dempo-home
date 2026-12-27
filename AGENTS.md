@@ -206,7 +206,8 @@ A theme is a folder with `config.json` (and optional `wallpaper.jpg` or `wallpap
 - **Android 10 quirk**: the first time the launcher gains the internet permission, sockets fail with `EPERM`
   until the TV restarts. Ask before restarting it.
 - Point the screensaver at the launcher's clock before disabling the stock screensaver:
-  `settings put secure screensaver_components id.dempo.home/com.gathin.tvhome.ClockDream`.
+  `settings put secure screensaver_components id.dempo.home/com.gathin.tvhome.ClockDream`. A disabled screensaver
+  leaves Android nothing to show; Settings → Layar Siaga → Android → **Pakai waktu yang disarankan** repairs that too.
 - **Location, weather and prayer times**: Ask the person where the TV is (village, district or city, e.g. Pagar Alam). Set it via:
   `adb shell am broadcast -a com.gathin.tvhome.SET_LOCATION -p id.dempo.home --es query "<LOCATION>"`
   This sets the weather and air quality (Open-Meteo) and the prayer times (worked out on the TV by the Kemenag RI method; for Kota Pagar Alam tested against every day of Kemenag's official schedule).

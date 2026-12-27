@@ -116,13 +116,11 @@ final class HomeSystemDialogs {
 
     void showRestartDialog() {
         showPowerQuestion(R.drawable.ic_restart, R.string.restart_tv_title, R.string.restart_tv_question,
-                R.string.restart_tv_action, () -> home.handler.postDelayed(() -> TvFeedback.show(home,
-                        HomeKeyService.restartTv(home) ? R.string.restart_tv_requested : R.string.restart_tv_failed,
-                        Toast.LENGTH_LONG), 300));
+                R.string.restart_tv_action, () -> home.handler.postDelayed(() -> TvPower.restart(home), 300));
     }
 
     void showTurnOffDialog() {
-        if (!DeviceSettingsStatus.isAccessibilityServiceEnabled(home, HomeKeyService.class)) {
+        if (!TvPower.available(home)) {
             showPowerQuestion(R.drawable.ic_power, R.string.power_tv_title, 0, 0, null);
             return;
         }
@@ -131,23 +129,21 @@ final class HomeSystemDialogs {
         sheet.row("power.sleep", R.drawable.ic_sleep, home.getString(R.string.power_sleep_title),
                 home.getString(R.string.power_sleep_summary), null, () -> {
                     sheet.dialog.dismiss();
-                    if (!HomeKeyService.sleepScreen()) {
-                        TvFeedback.show(home, R.string.power_menu_failed, Toast.LENGTH_LONG);
-                    }
+                    TvPower.sleep(home);
                 });
-        sheet.row("power.off", R.drawable.ic_power, home.getString(R.string.power_tv_action),
+        // Without the service there is no power menu to turn the TV off from, only standby.
+        if (TvPower.serviceOn(home)) sheet.row("power.off", R.drawable.ic_power,
+                home.getString(R.string.power_tv_action),
                 home.getString(R.string.power_tv_question), null, () -> {
                     sheet.dialog.dismiss();
-                    if (!HomeKeyService.turnOffTv(home)) {
-                        TvFeedback.show(home, R.string.power_menu_failed, Toast.LENGTH_LONG);
-                    }
+                    TvPower.turnOff(home);
                 });
         sheet.show(SettingsSheet.LIST_WIDTH_DP);
     }
 
     /** Android lets only the accessibility service open the power menu. Without it, offer the way to turn it on. */
     private void showPowerQuestion(int icon, int title, int question, int action, Runnable request) {
-        if (DeviceSettingsStatus.isAccessibilityServiceEnabled(home, HomeKeyService.class)) {
+        if (TvPower.available(home)) {
             SettingsSheet.question(home, icon, home.getString(title), home.getString(question),
                     home.getString(action), request)
                     .show(SettingsSheet.QUESTION_WIDTH_DP);
