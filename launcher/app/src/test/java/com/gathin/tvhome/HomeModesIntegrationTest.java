@@ -169,51 +169,71 @@ public class HomeModesIntegrationTest {
         assertTrue(state() + "the cursor moved", before != home.getCurrentFocus() || focusedIn(grid) >= 0);
     }
 
-    /** Removed the ordinary way, through Android's own question: Home is left, then comes back to one app fewer. */
+    /** Removed through Android's own question, the app going before Home is back, or a moment after. */
     @Test public void theCursorStaysOnTheAppsAfterAnUninstall() throws Exception {
         choose(DockPreferences.Orientation.VERTICAL, 4);
         RecyclerView grid = field("grid");
         RecyclerView dock = field("dockRecycler");
-        // A tile in the first row, one further down, the last one there is, then one in the Dock.
-        for (int slot : new int[] {1, 5, -1, -2}) {
-            String at = "tile " + slot + ": ";
-            focusHeader(at);
-            press(KeyEvent.KEYCODE_DPAD_DOWN, 40);
-            if (slot == -2) {
-                press(KeyEvent.KEYCODE_DPAD_RIGHT, 30);
-            } else {
-                press(KeyEvent.KEYCODE_DPAD_DOWN, 60);
-                int goal = slot < 0 ? grid.getAdapter().getItemCount() - 1 : slot;
-                for (int row = 0; row < goal / 4; row++) press(KeyEvent.KEYCODE_DPAD_DOWN, 60);
-                while (focusedIn(grid) % 4 < goal % 4) press(KeyEvent.KEYCODE_DPAD_RIGHT, 30);
-                while (focusedIn(grid) % 4 > goal % 4) press(KeyEvent.KEYCODE_DPAD_LEFT, 30);
-                assertEquals(at + state(), goal, focusedIn(grid));
-            }
-            String key = slot == -2 ? ((DockAdapter) dock.getAdapter()).keyAt(focusedIn(dock))
-                    : ((AppAdapter) grid.getAdapter()).keyAt(focusedIn(grid));
-            String pkg = key.substring(0, key.indexOf('/'));
-            assertTrue(at + pkg, pkg.startsWith("com.example.app"));
+        AppAdapter apps = field("adapter");
+        for (boolean goneBeforeHomeIsBack : new boolean[] {true, false}) {
+            // A tile in the first row, one further down, the last one there is, then one in the Dock.
+            for (int slot : goneBeforeHomeIsBack ? new int[] {1, 5, -1, -2} : new int[] {1, -1, -2}) {
+                String at = (goneBeforeHomeIsBack ? "gone before" : "gone after") + ", tile " + slot + ": ";
+                boolean inDock = slot == -2;
+                focusHeader(at);
+                press(KeyEvent.KEYCODE_DPAD_DOWN, 40);
+                int goal = slot;
+                if (inDock) {
+                    press(KeyEvent.KEYCODE_DPAD_RIGHT, 30);
+                    goal = focusedIn(dock);
+                } else {
+                    press(KeyEvent.KEYCODE_DPAD_DOWN, 60);
+                    if (slot < 0) {
+                        goal = apps.getItemCount() - 1;
+                        while (!apps.keyAt(goal).startsWith("com.example.app")) goal--;
+                    }
+                    for (int row = 0; row < goal / 4; row++) press(KeyEvent.KEYCODE_DPAD_DOWN, 60);
+                    for (int i = 0; i < 4 && focusedIn(grid) % 4 < goal % 4; i++) press(KeyEvent.KEYCODE_DPAD_RIGHT, 30);
+                    for (int i = 0; i < 4 && focusedIn(grid) % 4 > goal % 4; i++) press(KeyEvent.KEYCODE_DPAD_LEFT, 30);
+                    assertEquals(at + state(), goal, focusedIn(grid));
+                }
+                String key = inDock ? ((DockAdapter) dock.getAdapter()).keyAt(goal) : apps.keyAt(goal);
+                String pkg = key.substring(0, key.indexOf('/'));
+                assertTrue(at + pkg, pkg.startsWith("com.example.app"));
 
-            StringBuilder path = new StringBuilder("before: ").append(cursorAt());
-            controller.pause();
-            frames(10);
-            ComponentName gone = new ComponentName(pkg, "com.example.Main");
-            Shadows.shadowOf(home.getPackageManager()).clearIntentFilterForActivity(gone);
-            Shadows.shadowOf(home.getPackageManager()).removeActivity(gone);
-            controller.resume();
-            String last = "";
-            for (int i = 0; i < 120; i++) {
-                frames(1);
-                String now = cursorAt();
-                if (!now.equals(last)) path.append("\n").append(i).append(": ").append(now);
-                last = now;
+                StringBuilder path = new StringBuilder("before: ").append(cursorAt());
+                controller.pause();
+                frames(10);
+                ComponentName gone = new ComponentName(pkg, "com.example.Main");
+                if (!goneBeforeHomeIsBack) {
+                    controller.resume();
+                    frames(20);
+                }
+                Shadows.shadowOf(home.getPackageManager()).clearIntentFilterForActivity(gone);
+                Shadows.shadowOf(home.getPackageManager()).removeActivity(gone);
+                if (goneBeforeHomeIsBack) controller.resume();
+                else home.sendBroadcast(new Intent(Intent.ACTION_PACKAGE_REMOVED, android.net.Uri.fromParts("package", pkg, null)));
+                String last = "";
+                for (int i = 0; i < 120; i++) {
+                    frames(1);
+                    String now = cursorAt();
+                    if (!now.equals(last)) path.append("\n").append(i).append(": ").append(now);
+                    last = now;
+                }
+                at += path + "\n";
+                assertTrue(at + "the app is gone", apps.positionOf(key) < 0);
+                RecyclerView list = inDock ? dock : grid;
+                assertEquals(at + "the tile that took its place", Math.min(goal, list.getAdapter().getItemCount() - 1), focusedIn(list));
+                assertGliderOnFocusedCard(at);
+                android.graphics.Rect card = inRoot(focusedCard());
+                assertTrue(at + "the whole tile is on screen " + card, card.top >= 0
+                        && card.bottom <= home.getWindow().getDecorView().getHeight());
+                assertFalse(at + "the header is not remembered as the place to return to",
+                        (Boolean) field("lastFocusWasTopPill"));
+                // The remote still goes on from there, and up to the header.
+                for (int i = 0; i < 5; i++) press(KeyEvent.KEYCODE_DPAD_UP, 60);
+                assertTrue(at + "UP leaves the apps", focusedCard() == null && home.getCurrentFocus() != null);
             }
-            at += path + "\n";
-            assertTrue(at + "the app is gone", ((AppAdapter) field("adapter")).positionOf(key) < 0);
-            assertNotNull(at + state(), focusedCard());
-            assertGliderOnFocusedCard(at);
-            assertFalse(at + "the header is not remembered as the place to return to",
-                    (Boolean) field("lastFocusWasTopPill"));
         }
     }
 

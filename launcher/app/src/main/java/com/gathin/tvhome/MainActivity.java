@@ -1163,6 +1163,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
         // Hide the glass when focus leaves the tiles.
         getWindow().getDecorView().getViewTreeObserver().addOnGlobalFocusChangeListener((oldF, newF) -> {
             if (newF != null && newF == gridWrap) return; // Move Mode is holding focus between two tiles.
+            if (cursorBelongsOn != null && newF != null && newF.getId() != R.id.card
+                    && !isDescendantOf(newF, gridWrap) && cursorStrayedTo(null)) return;
             if (cursorLostFromTile(oldF, newF)) {
                 // The tile went from under the cursor (the grid scrolled it away or rebuilt it) and Android put
                 // the cursor on a view of its own choosing, the verse or the prayer heading. It was not moved
@@ -1477,7 +1479,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
      * from.
      */
     private void returnToStart() {
-        tilesKeepCursor = false;
+        cursorBelongsOn = null;
         if (cardPrompt != null) cardPrompt.dismiss();
         if (openPopup != null) openPopup.dismiss();
         if (quickSettingsDialog != null && quickSettingsDialog.isShowing()) quickSettingsDialog.dismiss();
@@ -1610,10 +1612,33 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
     /** A tile had the cursor when the app list changed: it must land on a tile again, not on some hint. */
     private boolean tileHadCursor;
     /**
-     * The app under the cursor was removed, and its tile with it. Android then puts the cursor on the first control it finds, the location capsule, as if someone had moved it
-     * there. Until the next key press only a tile may have it.
+     * The app under the cursor was removed, and its tile with it: the tile that took its place, which the cursor
+     * belongs on until the next key press, else null. Android meanwhile puts the cursor on whatever it finds first, the
+     * Dock's first app or the location capsule. Taken for a move by the person, that called off the way back, brought
+     * the header back in and left the page scrolled past the app with the cursor drawn over the capsules.
      */
-    private boolean tilesKeepCursor;
+    private String cursorBelongsOn;
+    /** Bounds the way back, should something keep taking the cursor. */
+    private int cursorReturnsLeft;
+
+    /** Whether the cursor just landed somewhere nobody moved it to; if so it is on its way back. */
+    private boolean cursorStrayedTo(String key) {
+        if (cursorBelongsOn == null || cursorBelongsOn.equals(NavigationState.normalizeFocusKey(key))) return false;
+        if (screensaverActive || holdBerandaFocus || openMenu != null || movingPos >= 0
+                || !hasTile(cursorBelongsOn) || cursorReturnsLeft-- <= 0) {
+            cursorBelongsOn = null;
+            return false;
+        }
+        handler.removeCallbacks(returnStrayedCursor);
+        handler.post(returnStrayedCursor);
+        return true;
+    }
+
+    private final Runnable returnStrayedCursor = () -> {
+        if (cursorBelongsOn == null || isFinishing() || isDestroyed()) return;
+        lastFocusedKey = cursorBelongsOn;
+        focusLastTile();
+    };
 
     /** After the app list changed: the cursor must sit on a live control, or it goes where Home puts it. */
     private final Runnable focusGuard = () -> {
@@ -1643,11 +1668,19 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
         final int returnSlot = lastFocused;
         final boolean restoreFocus = animate || grid.hasFocus() || (dockRecycler != null && dockRecycler.hasFocus());
         long started = android.os.SystemClock.uptimeMillis();
+        final boolean returnInDock = lastFocusedDock;
         final boolean cursorOnApp = restoreFocus && !lastFocusWasTopPill && !NavigationState.startAtHome
                 && hasTile(returnKey);
         boolean rebuilt = reloadTiles();
         if (rebuilt && cursorOnApp && !hasTile(returnKey)) {
-            tilesKeepCursor = true;
+            // The same place in the same region: a Dock app's neighbour, not a tile down in the Grid.
+            if (returnInDock && dockAdapter != null && dockAdapter.getItemCount() > 0) {
+                lastFocusedDock = true;
+                lastFocused = Math.min(Math.max(0, returnSlot), dockAdapter.getItemCount() - 1);
+                lastFocusedKey = lastDockFocusedKey = NavigationState.normalizeFocusKey(dockAdapter.keyAt(lastFocused));
+            }
+            cursorBelongsOn = lastFocusedKey;
+            cursorReturnsLeft = 8;
             tileHadCursor = true;
             handler.removeCallbacks(focusGuard);
             handler.postDelayed(focusGuard, FOCUS_GUARD_MS);
@@ -2208,13 +2241,14 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
     @Override
     public void onTileFocused(int position, View card) {
         if (adapter == null || card == null || position < 0 || position >= adapter.getItemCount()) return;
+        if (cursorStrayedTo(adapter.keyAt(position))) return;
         if (classicPendingGridPosition == position) classicPendingGridPosition = RecyclerView.NO_POSITION;
         handleTileFocused(adapter.keyAt(position), position, card, false);
     }
 
     @Override
     public void onDockTileFocused(String key, View card) {
-        if (dockAdapter == null || card == null) return;
+        if (dockAdapter == null || card == null || cursorStrayedTo(key)) return;
         classicPendingGridPosition = RecyclerView.NO_POSITION;
         classicDockGridHandoffPending = false;
         int position = dockAdapter.positionOf(key);
@@ -4214,7 +4248,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
     @Override
     public void onUserInteraction() {
         super.onUserInteraction();
-        tilesKeepCursor = false;
+        cursorBelongsOn = null;
         if (standbyCoordinator != null) standbyCoordinator.onUserInteraction();
     }
 
@@ -4223,7 +4257,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
         SoundEffects.keyDown(event, getWindow().getDecorView());
         if (event.getAction() == KeyEvent.ACTION_DOWN) {  // the owner is driving now
             holdBerandaFocus = false;
-            tilesKeepCursor = false;
+            cursorBelongsOn = null;
             if (event.getRepeatCount() == 0) pressedOnDevice = event.getDeviceId();
         }
         // A popup or a panel (weather, the full verse) that closes on the press leaves its release to Home. Home
@@ -6402,15 +6436,12 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, D
 
     /** The cursor left a tile only because the tile itself went (detached or hidden), for a view outside the apps. */
     private boolean cursorLostFromTile(View oldF, View newF) {
-        if (newF == null || newF.getId() == R.id.card) return false;
-        boolean fromTile = oldF != null && oldF.getId() == R.id.card;
-        if (!fromTile && !tilesKeepCursor) return false;
+        if (oldF == null || oldF.getId() != R.id.card || newF == null || newF.getId() == R.id.card) return false;
         // A list taking the cursor back to itself is its own focus recovery: it hands it on to a tile.
         if (newF == grid || newF == dockRecycler || newF == gridWrap
                 || isDescendantOf(newF, grid) || (dockRecycler != null && isDescendantOf(newF, dockRecycler))) return false;
-        if (!tilesKeepCursor && oldF.isAttachedToWindow() && oldF.isShown()) return false;
+        if (oldF.isAttachedToWindow() && oldF.isShown()) return false;
         if (openMenu != null || movingPos >= 0 || inMenu(newF)) return false;
-        if (tilesKeepCursor && (screensaverActive || holdBerandaFocus)) return false;
         return true;
     }
 
