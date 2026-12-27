@@ -169,6 +169,51 @@ public class HomeModesIntegrationTest {
         assertTrue(state() + "the cursor moved", before != home.getCurrentFocus() || focusedIn(grid) >= 0);
     }
 
+    /** Removed the ordinary way, through Android's own question: Home is left, then comes back to one app fewer. */
+    @Test public void theCursorStaysOnTheAppsAfterAnUninstall() throws Exception {
+        choose(DockPreferences.Orientation.VERTICAL, 4);
+        RecyclerView grid = field("grid");
+        RecyclerView dock = field("dockRecycler");
+        // A tile in the first row, one further down, the last one there is, then one in the Dock.
+        for (int slot : new int[] {1, 5, -1, -2}) {
+            String at = "tile " + slot + ": ";
+            focusHeader(at);
+            press(KeyEvent.KEYCODE_DPAD_DOWN, 40);
+            if (slot == -2) {
+                press(KeyEvent.KEYCODE_DPAD_RIGHT, 30);
+            } else {
+                press(KeyEvent.KEYCODE_DPAD_DOWN, 60);
+                int goal = slot < 0 ? grid.getAdapter().getItemCount() - 1 : slot;
+                for (int row = 0; row < goal / 4; row++) press(KeyEvent.KEYCODE_DPAD_DOWN, 60);
+                while (focusedIn(grid) % 4 < goal % 4) press(KeyEvent.KEYCODE_DPAD_RIGHT, 30);
+                while (focusedIn(grid) % 4 > goal % 4) press(KeyEvent.KEYCODE_DPAD_LEFT, 30);
+                assertEquals(at + state(), goal, focusedIn(grid));
+            }
+            String key = slot == -2 ? ((DockAdapter) dock.getAdapter()).keyAt(focusedIn(dock))
+                    : ((AppAdapter) grid.getAdapter()).keyAt(focusedIn(grid));
+            String pkg = key.substring(0, key.indexOf('/'));
+            assertTrue(at + pkg, pkg.startsWith("com.example.app"));
+
+            controller.pause();
+            frames(10);
+            ComponentName gone = new ComponentName(pkg, "com.example.Main");
+            Shadows.shadowOf(home.getPackageManager()).clearIntentFilterForActivity(gone);
+            Shadows.shadowOf(home.getPackageManager()).removeActivity(gone);
+            controller.resume();
+            for (int i = 0; i < 120; i++) {
+                frames(1);
+                View now = home.getCurrentFocus();
+                assertFalse(at + "frame " + i + ": the cursor went to the header, " + state(),
+                        i > 40 && (now == null || now.getId() != R.id.card));
+            }
+            assertTrue(at + "the app is gone", ((AppAdapter) field("adapter")).positionOf(key) < 0);
+            assertNotNull(at + state(), focusedCard());
+            assertGliderOnFocusedCard(at);
+            assertFalse(at + "the header is not remembered as the place to return to",
+                    (Boolean) field("lastFocusWasTopPill"));
+        }
+    }
+
     @Test public void verticalModeAppliesEveryCapacityToTheDockAndItsFocusPath() throws Exception {
         for (int capacity : new int[] {4, 6, 5}) {
             String at = "capacity " + capacity + ": ";

@@ -193,6 +193,40 @@ public class PowerAndVoiceTest {
         assertFalse("a stick that is shut down needs its plug pulled", ran(tv, "shutdown"));
     }
 
+    /** TV sticks: always on their plug, so their power menu has a restart and nothing else. */
+    @Test public void aMenuWithOnlyARestartIsClosedAndTheTvSleeps() {
+        FakeTv tv = FakeTv.plugIn(context);
+        turnServiceOn();
+        for (String word : new String[] {"Mulai ulang", "Restart", "Mulai ulang sekarang"}) {
+            assertTrue(HomeKeyService.turnOffTv(context));
+            AccessibilityNodeInfo restart = row(SYSTEM, word);
+            appears(SYSTEM, window(SYSTEM, restart));
+            pass(3);
+            assertFalse(word + ": asked for off, never a restart", pressed(restart));
+            java.util.List<Integer> done = Shadows.shadowOf((AccessibilityService) service).getGlobalActionsPerformed();
+            int n = done.size();
+            assertEquals(word + " " + done, Integer.valueOf(AccessibilityService.GLOBAL_ACTION_LOCK_SCREEN), done.get(n - 1));
+            assertEquals(word + " " + done, Integer.valueOf(AccessibilityService.GLOBAL_ACTION_BACK), done.get(n - 2));
+            pass(20);
+            assertEquals(word + ": once", n, Shadows.shadowOf((AccessibilityService) service).getGlobalActionsPerformed().size());
+        }
+        assertTrue(tv.commands.toString(), tv.commands.isEmpty());
+    }
+
+    /** The menu's rows can come one after another: off is still taken when it comes second. */
+    @Test public void offThatComesAfterRestartIsStillPressed() {
+        turnServiceOn();
+        assertTrue(HomeKeyService.turnOffTv(context));
+        AccessibilityNodeInfo restart = row(SYSTEM, "Mulai ulang"), off = row(SYSTEM, "Matikan daya");
+        appears(SYSTEM, window(SYSTEM, restart));
+        appears(SYSTEM, window(SYSTEM, restart, off));
+        pass(20);
+        assertTrue(pressed(off));
+        assertFalse(pressed(restart));
+        assertFalse(Shadows.shadowOf((AccessibilityService) service).getGlobalActionsPerformed()
+                .contains(AccessibilityService.GLOBAL_ACTION_BACK));
+    }
+
     @Test public void aMenuItCannotReadIsLeftToThePerson() {
         FakeTv tv = FakeTv.plugIn(context);
         turnServiceOn();
@@ -279,6 +313,24 @@ public class PowerAndVoiceTest {
         assistant("com.other.assistant");
         assistant("com.google.android.katniss");
         assertEquals("com.google.android.katniss", micOpens(false).getPackage());
+    }
+
+    /** Google's search listens through the remote it is told about, as Google's own launcher tells it. */
+    @Test public void theMicTellsTheAssistantWhichRemoteWasPressed() {
+        assistant("com.google.android.katniss");
+        MainActivity home = home();
+        while (Shadows.shadowOf(home).getNextStartedActivity() != null) { }
+        View mic = home.findViewById(R.id.btnAssistant);
+        assertTrue(mic.requestFocus());
+        for (int action : new int[] {KeyEvent.ACTION_DOWN, KeyEvent.ACTION_UP}) {
+            home.dispatchKeyEvent(new KeyEvent(0, 0, action, KeyEvent.KEYCODE_DPAD_CENTER, 0, 0, 7, 0));
+        }
+        pass(1);
+        Intent opened = Shadows.shadowOf(home).getNextStartedActivity();
+        assertNotNull(opened);
+        assertEquals(Intent.ACTION_ASSIST, opened.getAction());
+        assertEquals(7, opened.getIntExtra(Intent.EXTRA_ASSIST_INPUT_DEVICE_ID, -1));
+        assertEquals("voice", 1, opened.getIntExtra("search_type", 0));
     }
 
     @Test public void aTvWithTwoOtherAssistantsStillOpensOne() {

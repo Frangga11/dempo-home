@@ -9,6 +9,7 @@ import static org.junit.Assert.assertTrue;
 
 import android.app.AlertDialog;
 import android.content.ComponentName;
+import android.content.Context;
 import android.os.Looper;
 import android.provider.Settings;
 import android.view.KeyEvent;
@@ -118,6 +119,47 @@ public class HomeSystemDialogsTest {
                     text(row("hijri.offset." + offset), PrayerTimes.getHijriDate(home, offset)));
             choose("hijri.offset." + offset);
             assertEquals(offset, RamadanMode.hijriOffset(home));
+        }
+    }
+
+    /** Every place that shows the Hijri date follows the correction at once, and still does later on. */
+    @Test public void theCorrectedHijriDateIsTheOneShownEverywhere() throws Exception {
+        TextView heading = home.findViewById(R.id.prayerHeader);
+        // The shape from the start has no Hijri line; this one does.
+        home.getSharedPreferences("standby_prefs", Context.MODE_PRIVATE).edit()
+                .putString("widget_layout", StandbyWidgetLayoutController.COLUMN).commit();
+        for (int offset : new int[]{1, -1, 0}) {
+            String at = "correction " + offset + ": ";
+            home.getSharedPreferences(NavigationState.PREFS, Context.MODE_PRIVATE).edit()
+                    .putInt(NavigationState.SETTINGS_TAB, NavigationState.TAB_GENERAL).commit();
+            ModernSettingsDialog.show(home);
+            AlertDialog settings = shown();
+            settle();
+            row("prayer.hijri-offset").performClick();
+            settle();
+            choose("hijri.offset." + offset);
+            settle(2000);
+            String date = PrayerTimes.getHijriDate(home, offset);
+            for (int other = -1; other <= 1; other++) {
+                if (other != offset) assertFalse(date.equals(PrayerTimes.getHijriDate(home, other)));
+            }
+            String upper = date.toUpperCase(java.util.Locale.ROOT);
+            assertTrue(at + heading.getText(), heading.getText().toString().contains(upper));
+            settle(61_000);
+            assertTrue(at + "a minute later " + heading.getText(), heading.getText().toString().contains(upper));
+            controller.pause().resume();
+            settle();
+            assertTrue(at + "after another app " + heading.getText(), heading.getText().toString().contains(upper));
+            home.showPrayerAndAyahDialog();
+            assertNotNull(at + "the prayer facts", text(decor(), date));
+            shown().dismiss();
+            home.showNightstandScreensaver();
+            settle(1000);
+            assertNotNull(at + "standby", text(home.findViewById(R.id.nightstandRoot), date));
+            home.findViewById(R.id.nightstandRoot).performClick();
+            settle(1000);
+            settings.dismiss();
+            settle();
         }
     }
 
