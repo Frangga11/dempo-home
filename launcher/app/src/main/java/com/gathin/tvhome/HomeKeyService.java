@@ -56,8 +56,6 @@ public class HomeKeyService extends AccessibilityService {
     private boolean powerMenuSeen;
     /** The app in front when the menu was asked for; its buttons are not the menu's. */
     private String powerActionFrom;
-    /** What this TV itself calls the action that was asked for. */
-    private String systemPowerLabel = "";
     private final Runnable powerMenuCheck = () -> {
         if (pendingPowerAction == POWER_ACTION_NONE || powerMenuSeen) return;
         boolean restart = pendingPowerAction == POWER_ACTION_RESTART;
@@ -68,16 +66,32 @@ public class HomeKeyService extends AccessibilityService {
     /** Long enough for every row of the menu to be there. */
     private static final long POWER_MENU_ROWS_MS = 1500;
     /**
-     * The menu is open and has no Off in it: TV sticks, always on their plug, offer a restart and nothing else. Left
-     * open, it asks someone who wanted the TV off whether to restart it. It is closed, and the TV sleeps instead.
+     * The menu is open with a restart in it and no Off, as on many TV sticks: the maker left it out, so there is nothing
+     * to press. It is closed, and the TV is turned off the other way. A menu that cannot be read is left to the person.
      */
-    private final Runnable menuWithoutOff = () -> {
+    private final Runnable menuWithoutOff = this::lookForMenuWithoutOff;
+
+    private void lookForMenuWithoutOff() {
         if (pendingPowerAction != POWER_ACTION_OFF || pressInPowerMenu()) return;
-        Log.i(TAG, "the TV's power menu has no Off: standby instead");
+        List<String> rows = new java.util.ArrayList<>();
+        for (AccessibilityNodeInfo root : powerMenuRoots()) collectTexts(root, rows, 0);
+        boolean restart = false;
+        for (String row : rows) restart |= isPowerLabel(row, POWER_ACTION_RESTART);
+        if (!restart) {
+            homeHandler.postDelayed(menuWithoutOff, POWER_MENU_ROWS_MS);
+            return;
+        }
         endPowerAction();
         performGlobalAction(GLOBAL_ACTION_BACK);
-        homeHandler.postDelayed(() -> TvPower.sleep(this), 300);
-    };
+        homeHandler.postDelayed(() -> TvPower.noOffInMenu(this, android.text.TextUtils.join(", ", rows)), 300);
+    }
+
+    private static void collectTexts(AccessibilityNodeInfo node, List<String> texts, int depth) {
+        if (node == null || depth > 10) return;
+        CharSequence text = node.getText() != null ? node.getText() : node.getContentDescription();
+        if (text != null && text.length() > 0 && !texts.contains(text.toString())) texts.add(text.toString());
+        for (int i = 0; i < node.getChildCount(); i++) collectTexts(node.getChild(i), texts, depth + 1);
+    }
 
     /** Scancodes of remote buttons that should open Settings (config.xml, settings_key_scancodes). */
     private int[] settingsScancodes = new int[0];
@@ -150,8 +164,6 @@ public class HomeKeyService extends AccessibilityService {
         // Android's own windows are where the menu comes up, whatever was in front.
         powerActionFrom = from == null || "android".contentEquals(from) || "com.android.systemui".contentEquals(from)
                 ? null : from.toString();
-        systemPowerLabel = systemPowerLabel(action == POWER_ACTION_RESTART
-                ? "global_action_restart" : "global_action_power_off");
         powerMenuSeen = false;
         pendingPowerAction = action;
         boolean opened = performGlobalAction(GLOBAL_ACTION_POWER_DIALOG);
@@ -194,23 +206,27 @@ public class HomeKeyService extends AccessibilityService {
     }
 
     private boolean isRequestedPowerLabel(CharSequence value) {
+        return isPowerLabel(value, pendingPowerAction);
+    }
+
+    private boolean isPowerLabel(CharSequence value, int action) {
         String label = normalizePowerLabel(value);
         if (label.isEmpty()) return false;
-        if (label.equals(systemPowerLabel)) return true;
-        if (pendingPowerAction == POWER_ACTION_RESTART) {
-            return label.equals("restart") || label.equals("reboot") || label.equals("restart tv")
+        if (action == POWER_ACTION_RESTART) {
+            return label.equals(systemPowerLabel("global_action_restart"))
+                    || label.equals("restart") || label.equals("reboot") || label.equals("restart tv")
                     || label.equals("reboot system") || label.equals("mulai ulang")
                     || label.equals("mulai ulang tv") || label.equals("mulakan semula");
         }
-        if (pendingPowerAction == POWER_ACTION_OFF) {
-            // "Matikan daya" and "Matikan perangkat" are Android 8 to 10 in Indonesian.
-            return label.equals("matikan daya") || label.equals("matikan perangkat")
+        if (action == POWER_ACTION_OFF) {
+            // "Matikan daya" and "Matikan perangkat" are Android 8 to 10 in Indonesian. Standby is not off, and
+            // "Power" is only the menu's heading: neither is pressed for it.
+            return label.equals(systemPowerLabel("global_action_power_off"))
+                    || label.equals("matikan daya") || label.equals("matikan perangkat")
                     || label.equals("power off") || label.equals("turn off") || label.equals("turn tv off")
-                    || label.equals("shut down") || label.equals("shutdown") || label.equals("power down")
-                    || label.equals("matikan") || label.equals("matikan tv") || label.equals("nonaktifkan")
-                    || label.equals("nonaktifkan tv") || label.equals("sleep") || label.equals("sleep tv")
-                    || label.equals("standby") || label.equals("tidur") || label.equals("mode tidur")
-                    || label.equals("power");
+                    || label.equals("turn off tv") || label.equals("shut down") || label.equals("shutdown")
+                    || label.equals("power down") || label.equals("matikan") || label.equals("matikan tv")
+                    || label.equals("nonaktifkan") || label.equals("nonaktifkan tv");
         }
         return false;
     }
@@ -338,28 +354,29 @@ public class HomeKeyService extends AccessibilityService {
         return node.performAction(AccessibilityNodeInfo.ACTION_CLICK);
     }
 
-    private boolean scanPowerWindow(AccessibilityNodeInfo root, int windowId) {
-        if (root == null || !mayBePowerMenu(root.getPackageName())) return false;
-        Log.d(TAG, "Scanning power-menu accessibility window id=" + windowId);
-        return selectPowerAction(root, 0);
-    }
-
     /** Presses the row that was asked for, if the menu on screen has it. */
     private boolean pressInPowerMenu() {
-        if (scanPowerWindow(getRootInActiveWindow(), -1)) return true;
-        // Android TV vendors may expose the power sheet in a non-active system window.
+        for (AccessibilityNodeInfo root : powerMenuRoots()) if (selectPowerAction(root, 0)) return true;
+        return false;
+    }
+
+    /** What is on screen that may be the menu; some makers show theirs in a system window that is not the active one. */
+    private List<AccessibilityNodeInfo> powerMenuRoots() {
+        List<AccessibilityNodeInfo> roots = new java.util.ArrayList<>();
+        AccessibilityNodeInfo active = getRootInActiveWindow();
+        if (active != null && mayBePowerMenu(active.getPackageName())) roots.add(active);
         try {
             List<AccessibilityWindowInfo> windows = getWindows();
             if (windows != null) {
                 for (AccessibilityWindowInfo window : windows) {
-                    if (window == null) continue;
-                    if (scanPowerWindow(window.getRoot(), window.getId())) return true;
+                    AccessibilityNodeInfo root = window == null ? null : window.getRoot();
+                    if (root != null && mayBePowerMenu(root.getPackageName())) roots.add(root);
                 }
             }
         } catch (Exception e) {
             Log.w(TAG, "Unable to inspect interactive power-menu windows", e);
         }
-        return false;
+        return roots;
     }
 
     /** Dempo Home's own rows say "Mulai ulang TV" and "Matikan TV" too, and must never be pressed in the menu's place. */

@@ -350,6 +350,8 @@
     <string name="restart_tv_failed">Tidak dapat memulai ulang. Aktifkan layanan aksesibilitas Dempo Home terlebih dahulu.</string>
     <string name="restart_tv_starting">TV mulai ulang sebentar lagi. Bila TV bertanya, centang Selalu izinkan lalu tekan OK.</string>
     <string name="power_menu_absent">TV ini tidak menampilkan menu daya. Nyalakan Debugging USB di Opsi pengembang, lalu coba lagi.</string>
+    <string name="power_off_starting">TV dimatikan total. Bila TV bertanya, centang Selalu izinkan lalu tekan OK. Jika nanti remote tidak menyalakannya, cabut lalu pasang lagi kabel dayanya.</string>
+    <string name="power_off_not_offered">Menu daya TV ini tidak punya pilihan Matikan, hanya: %1$s. Nyalakan Debugging USB di Opsi pengembang, lalu coba lagi.</string>
     <string name="power_menu_not_obeyed">TV menerima perintah, tetapi tidak menjalankannya.</string>
     <string name="power_menu_failed">Tidak dapat mengirim perintah daya. Periksa layanan aksesibilitas Dempo Home dan HDMI-CEC TV.</string>
     <string name="wallpaper_auto_change_off">Wallpaper tidak berganti otomatis.</string>
@@ -634,7 +636,7 @@
     <string name="tip_settings">Di dalam Pengaturan</string>
     <string name="tip_settings_body">OK atau kanan untuk masuk halaman, kiri atau Kembali untuk keluar.</string>
     <string name="power_service_needed">Android hanya mengizinkan ini lewat layanan tombol Home, dan layanan itu belum aktif.</string>
-    <string name="power_tv_question">Membuka menu daya Android dan memilih Matikan jika TV menyediakannya.</string>
+    <string name="power_tv_question">Mati total, bukan tidur. Sebagian stick baru menyala lagi setelah kabel dayanya dicabut lalu dipasang.</string>
     <string name="power_tv_action">Matikan TV</string>
     <string name="restart_tv_question">Aplikasi yang sedang berjalan akan ditutup. TV menyala lagi setelah beberapa saat.</string>
     <string name="restart_tv_action">Mulai ulang</string>

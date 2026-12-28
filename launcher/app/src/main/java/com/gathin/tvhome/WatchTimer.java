@@ -417,7 +417,12 @@ final class WatchTimer {
         Plan plan = plan(ctx, now);
         prefs(ctx).edit().putLong(SESSION_END, 0L).putLong(TIME_UP_AT, 0L).putLong(GRANT_UNTIL, 0L).commit();
         Log.i(TAG, "turning the TV off (reason " + plan.reason + ")");
-        if (END_POWER_OFF.equals(endAction(ctx)) && HomeKeyService.turnOffTv(ctx)) return;
+        // Time is up: a TV that cannot be turned off goes to standby, rather than play on.
+        if (END_POWER_OFF.equals(endAction(ctx))) TvPower.turnOff(ctx, () -> standby(ctx));
+        else standby(ctx);
+    }
+
+    private static void standby(Context ctx) {
         if (HomeKeyService.sleepScreen()) return;
         CacheCleaner.run(ctx, CacheCleaner.sleepCommand(), result ->
                 Log.i(TAG, "standby through debugging: " + result));

@@ -350,6 +350,8 @@
     <string name="restart_tv_failed">Could not restart. Enable the Dempo Home accessibility service first.</string>
     <string name="restart_tv_starting">The TV restarts in a moment. If the TV asks, tick Always allow and press OK.</string>
     <string name="power_menu_absent">This TV shows no power menu. Turn on USB debugging in Developer options, then try again.</string>
+    <string name="power_off_starting">The TV is shutting down. If the TV asks, tick Always allow and press OK. If the remote does not turn it on later, unplug its power cable and plug it back in.</string>
+    <string name="power_off_not_offered">This TV\'s power menu has no Power off, only: %1$s. Turn on USB debugging in Developer options, then try again.</string>
     <string name="power_menu_not_obeyed">The TV took the command but did not carry it out.</string>
     <string name="power_menu_failed">Could not send the power command. Check the Dempo Home accessibility service and the TV\'s HDMI-CEC setting.</string>
     <string name="wallpaper_auto_change_off">The wallpaper no longer changes by itself.</string>
@@ -637,7 +639,7 @@
     <string name="tip_settings">Inside Settings</string>
     <string name="tip_settings_body">OK or right enters a page, left or Back leaves it.</string>
     <string name="power_service_needed">Android allows this only through the Home button service, which is still off.</string>
-    <string name="power_tv_question">Opens Android\'s power menu and picks Power off if the TV offers it.</string>
+    <string name="power_tv_question">Fully off, not asleep. Some sticks start again only after their power cable is unplugged and plugged back in.</string>
     <string name="power_tv_action">Turn off TV</string>
     <string name="restart_tv_question">Running apps will close. The TV comes back on after a moment.</string>
     <string name="restart_tv_action">Restart</string>

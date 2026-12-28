@@ -41,11 +41,47 @@ final class TvPower {
     }
 
     /**
-     * Off through the TV's power menu, else standby. Never a full shutdown by command: a TV stick would then need its
-     * plug pulled to start again, and standby always wakes from the remote.
+     * Off, and never standby in its place: that is its own button. Pressed in the TV's power menu where the maker put
+     * an Off there. Many TV sticks have only a restart in it, and then the TV's debugging service shuts it down.
      */
     static void turnOff(Context c) {
-        if (!HomeKeyService.turnOffTv(c)) sleep(c);
+        turnOff(c, null);
+    }
+
+    /** As {@link #turnOff(Context)}; {@code otherwise} runs, instead of a message, on a TV that cannot be turned off. */
+    static void turnOff(Context c, Runnable otherwise) {
+        offOtherwise = otherwise;
+        if (!HomeKeyService.turnOffTv(c)) offWithoutMenu(c, c.getString(R.string.power_menu_failed));
+    }
+
+    private static Runnable offOtherwise;
+
+    /** The TV's power menu came up without an Off; {@code rows} is what it has. */
+    static void noOffInMenu(Context c, String rows) {
+        Log.i(TAG, "no Off in the TV's power menu, only: " + rows);
+        offWithoutMenu(c, LocaleContext.wrap(c).getString(R.string.power_off_not_offered, rows));
+    }
+
+    private static void offWithoutMenu(Context c, String whyNot) {
+        if (!SetupActivity.debuggingOn(c)) {
+            offFailed(c, whyNot);
+            return;
+        }
+        Log.i(TAG, "off through debugging");
+        say(c, R.string.power_off_starting);
+        CacheCleaner.run(c, CacheCleaner.offCommand(), result -> {
+            Runnable failed = () -> offFailed(c, LocaleContext.wrap(c).getString(failure(result)));
+            if (result == CacheCleaner.HomeResult.NOT_ALLOWED) failed.run();
+            // As with a restart: a TV going down cuts the connection. One still here later did not.
+            else new Handler(Looper.getMainLooper()).postDelayed(failed, RESTART_WAIT_MS);
+        });
+    }
+
+    private static void offFailed(Context c, String why) {
+        Runnable otherwise = offOtherwise;
+        offOtherwise = null;
+        if (otherwise != null) otherwise.run();
+        else TvFeedback.show(LocaleContext.wrap(c), why, Toast.LENGTH_LONG);
     }
 
     static void restart(Context c) {
@@ -57,7 +93,7 @@ final class TvPower {
     /** The TV was asked for its power menu and showed none. */
     static void menuNeverCame(Context c, boolean restart) {
         Log.w(TAG, "the TV showed no power menu");
-        if (!restart) sleep(c);
+        if (!restart) offWithoutMenu(c, LocaleContext.wrap(c).getString(R.string.power_menu_absent));
         else if (SetupActivity.debuggingOn(c)) restartThroughDebugging(c);
         else say(c, R.string.power_menu_absent);
     }

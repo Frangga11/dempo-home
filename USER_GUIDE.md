@@ -206,7 +206,9 @@ Pick the **Pengaturan** (Settings) capsule on the home screen. It holds:
 - **Input**: switch to HDMI or another source.
 - **Bahasa** (Language).
 - **Restart TV**: closes running apps and starts the TV again.
-- **Matikan TV** (Turn off TV) or **Tidurkan** (Sleep): sleep turns the screen off; the remote wakes it.
+- **Matikan TV** (Turn off TV) or **Tidurkan** (Sleep): sleep turns the screen off and the remote
+  wakes it; turning off shuts the TV down. Where the TV's own power menu has no Power off (many TV sticks), this needs USB
+  debugging, and the stick may start again only after its power cable is unplugged and plugged back in.
 - **Clear cache**: removes temporary files. Accounts and app data stay safe.
 - **Wallpaper**: show the next photo, set how often it changes, or manage photos.
 - **Pengaturan Launcher TV** (Launcher settings): opens Dempo Home's full settings ([section 7](#7-full-settings)).

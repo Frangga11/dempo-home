@@ -183,34 +183,74 @@ public class PowerAndVoiceTest {
         assertEquals("asked once", 1, tv.commands.size());
     }
 
-    @Test public void aTvWithoutAMenuGoesToStandbyInsteadOfOff() {
-        FakeTv tv = FakeTv.plugIn(context);
-        turnServiceOn();
-        assertTrue(HomeKeyService.turnOffTv(context));
-        pass(8);
-        assertTrue(Shadows.shadowOf((AccessibilityService) service).getGlobalActionsPerformed()
-                .contains(AccessibilityService.GLOBAL_ACTION_LOCK_SCREEN));
-        assertFalse("a stick that is shut down needs its plug pulled", ran(tv, "shutdown"));
+    private List<Integer> systemActions() {
+        return Shadows.shadowOf((AccessibilityService) service).getGlobalActionsPerformed();
     }
 
-    /** TV sticks: always on their plug, so their power menu has a restart and nothing else. */
-    @Test public void aMenuWithOnlyARestartIsClosedAndTheTvSleeps() {
+    /** Off is off: Tidurkan is the button for standby. */
+    @Test public void aTvWithoutAMenuIsTurnedOffThroughDebugging() {
         FakeTv tv = FakeTv.plugIn(context);
         turnServiceOn();
-        for (String word : new String[] {"Mulai ulang", "Restart", "Mulai ulang sekarang"}) {
-            assertTrue(HomeKeyService.turnOffTv(context));
-            AccessibilityNodeInfo restart = row(SYSTEM, word);
-            appears(SYSTEM, window(SYSTEM, restart));
+        TvPower.turnOff(context);
+        pass(8);
+        assertEquals(tv.commands.toString(), 1, tv.commands.size());
+        assertTrue(tv.commands.toString(), ran(tv, "svc power shutdown; reboot -p"));
+        assertFalse(systemActions().contains(AccessibilityService.GLOBAL_ACTION_LOCK_SCREEN));
+    }
+
+    /** Many TV sticks: the maker put a restart in the power menu and no Off. */
+    @Test public void aMenuWithOnlyARestartStillEndsInOff() {
+        FakeTv tv = FakeTv.plugIn(context);
+        turnServiceOn();
+        for (String word : new String[] {"Mulai ulang", "Restart", "Reboot"}) {
+            tv.commands.clear();
+            TvPower.turnOff(context);
+            AccessibilityNodeInfo restart = row(SYSTEM, word), heading = row(SYSTEM, "Power"), standby = row(SYSTEM, "Sleep");
+            appears(SYSTEM, window(SYSTEM, heading, restart, standby));
             pass(3);
             assertFalse(word + ": asked for off, never a restart", pressed(restart));
-            java.util.List<Integer> done = Shadows.shadowOf((AccessibilityService) service).getGlobalActionsPerformed();
-            int n = done.size();
-            assertEquals(word + " " + done, Integer.valueOf(AccessibilityService.GLOBAL_ACTION_LOCK_SCREEN), done.get(n - 1));
-            assertEquals(word + " " + done, Integer.valueOf(AccessibilityService.GLOBAL_ACTION_BACK), done.get(n - 2));
+            assertFalse(word + ": nor standby", pressed(standby));
+            assertFalse(word + ": nor the heading", pressed(heading));
+            assertEquals("the menu is closed", Integer.valueOf(AccessibilityService.GLOBAL_ACTION_BACK),
+                    systemActions().get(systemActions().size() - 1));
+            assertEquals(tv.commands.toString(), 1, tv.commands.size());
+            assertTrue(tv.commands.toString(), ran(tv, "svc power shutdown; reboot -p"));
             pass(20);
-            assertEquals(word + ": once", n, Shadows.shadowOf((AccessibilityService) service).getGlobalActionsPerformed().size());
+            assertEquals(word + ": once", 1, tv.commands.size());
+            assertEquals("a TV still on says so", context.getString(R.string.power_menu_not_obeyed), ShadowToast.getTextOfLatestToast());
         }
+        assertFalse(systemActions().contains(AccessibilityService.GLOBAL_ACTION_LOCK_SCREEN));
+    }
+
+    @Test public void withoutDebuggingItSaysWhatTheMenuHasInsteadOfSleeping() {
+        turnServiceOn();
+        TvPower.turnOff(context);
+        appears(SYSTEM, window(SYSTEM, row(SYSTEM, "Mulai ulang")));
+        pass(3);
+        assertEquals(context.getString(R.string.power_off_not_offered, "Mulai ulang"), ShadowToast.getTextOfLatestToast());
+        pass(20);
+        assertFalse(systemActions().contains(AccessibilityService.GLOBAL_ACTION_LOCK_SCREEN));
+    }
+
+    /** A child's time is up: a TV that cannot be turned off must not play on. */
+    @Test public void theWatchTimerStillEndsInStandbyWhereOffIsImpossible() {
+        turnServiceOn();
+        WatchTimer.setEndAction(context, WatchTimer.END_POWER_OFF);
+        WatchTimer.turnOff(context);
+        appears(SYSTEM, window(SYSTEM, row(SYSTEM, "Mulai ulang")));
+        pass(3);
+        assertTrue(systemActions().contains(AccessibilityService.GLOBAL_ACTION_LOCK_SCREEN));
+    }
+
+    @Test public void anOffMenuItCannotReadIsLeftOpen() {
+        FakeTv tv = FakeTv.plugIn(context);
+        turnServiceOn();
+        TvPower.turnOff(context);
+        appears(SYSTEM, window(SYSTEM, row(SYSTEM, "???")));
+        pass(13);
         assertTrue(tv.commands.toString(), tv.commands.isEmpty());
+        assertFalse(systemActions().contains(AccessibilityService.GLOBAL_ACTION_BACK));
+        assertEquals(context.getString(R.string.power_menu_not_recognised), ShadowToast.getTextOfLatestToast());
     }
 
     /** The menu's rows can come one after another: off is still taken when it comes second. */

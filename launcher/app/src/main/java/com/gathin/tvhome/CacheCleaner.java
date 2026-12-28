@@ -290,6 +290,11 @@ final class CacheCleaner {
         return "shell:echo " + TRIM_SUCCESS_MARKER + "; svc power reboot; reboot";
     }
 
+    /** Shuts the TV down for good. Android 9 and older refuse the first from here, and take the second. */
+    static String offCommand() {
+        return "shell:echo " + TRIM_SUCCESS_MARKER + "; svc power shutdown; reboot -p";
+    }
+
     /** What a person types after {@code adb shell} to do the same by hand. */
     static String typed(String command) {
         if (command == null) return "";
